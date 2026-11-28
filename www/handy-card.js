@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.30)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.31)
 // Bereiche: Begrüßung, Personen, Wetter, Haustür, Alarmanlage, Energie, Müllkalender. Alle Bereiche sind optional.
 // Dazu: custom:handy-floor (Etagen-Seite mit kleinen Raumkacheln) und die Leiste unten (`nav: [{name, icon, path}]` an beiden Karten).
 // Müll: je Tonne optional `image` (z. B. /local/muell/blau.png), sonst wird die Tonne gezeichnet.
@@ -405,7 +405,9 @@ class HandyCard extends HTMLElement {
     // schwache Batterien
     const lim = H.battery_limit || 15, ex = (H.battery_exclude || []).map(x => x.toLowerCase());
     const low = Object.entries(this._hass.states).filter(([id, s]) => id.startsWith('sensor.') && s.attributes.device_class === 'battery' && !isNaN(parseFloat(s.state)) && parseFloat(s.state) < lim && !ex.some(x => id.includes(x) || String(s.attributes.friendly_name || '').toLowerCase().includes(x)));
-    if (low.length) out.push(['mdi:battery-alert-variant-outline', low.length === 1 ? `Batterie schwach: ${nm(low[0][0])} (${P_fmt(parseFloat(low[0][1].state), 0)} %)` : `${low.length} Batterien schwach`, 'info', low[0][0]]);
+    // jede schwache Batterie einzeln, schwächste zuerst; Namen aus hints.battery_names, sonst Gerätename ohne „Batterie“
+    const bn = (id) => (H.battery_names || {})[id] || String(nm(id)).replace(/\s*(Batterie|Battery|Akku)\s*$/i, '');
+    low.sort((a, b) => parseFloat(a[1].state) - parseFloat(b[1].state)).slice(0, 8).forEach(([id, st]) => out.push([parseFloat(st.state) < 10 ? 'mdi:battery-alert-variant-outline' : 'mdi:battery-10', `Batterie ${P_fmt(parseFloat(st.state), 0)} % – ${bn(id)}`, 'info', id]));
     return out;
   }
   hints() { const l = this.hintList(); return l.length ? `<div class="full hn">${l.map(([ic, t, lv, e]) => `<div class="hi ${lv}" data-act="more" data-e="${e}">${P_icon(ic, 17)}<span>${P_esc(t)}</span></div>`).join('')}</div>` : ''; }

@@ -64,6 +64,13 @@ views:
     hints_style: bell   # Hinweise als Glocke mit Zahl neben dem Menü
     hints:
       battery_limit: 15
+      battery_names:
+        sensor.taster_badezimmer_batterie: Hue-Dimmer Bad
+        sensor.shelly_blu_h_t_c34d_battery: Klimasensor HWR
+        sensor.bthome_sensor_5dca_batterie: Klimasensor Terrasse
+        sensor.bthome_sensor_4d05_battery: Sensor Holzregal (Garten)
+        sensor.taster_kuche_batterie: Hue-Dimmer Küche
+        sensor.hue_dimmer_buro_batterie: Hue-Dimmer Büro
       battery_exclude: [cupra, formentor, iphone, ipad, evcc, varta, _soc, ss_batterie]
       windows:
       - {entity: binary_sensor.multi_state_sensor_p100_tur_3, name: Terrassentür}
