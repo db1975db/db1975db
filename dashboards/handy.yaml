@@ -81,6 +81,17 @@ views:
       name: Carlo
     energy:
       layout: ring
+      # Fenster im Hausbild leuchten nur, wenn dahinter Licht an ist (Nummern wie im Bild)
+      windows:
+        '1': [light.wohnzimmer_aqara_sofa_1, light.wohnzimmer_aqara_sofa_2, light.wohnzimmer_aqara_sofa_3]   # Flur oben
+        '2': [light.wohnzimmer_aqara_sofa_1, light.wohnzimmer_aqara_sofa_2, light.wohnzimmer_aqara_sofa_3]   # Flur oben
+        '3': [light.badezimmer, light.hue_sauna, light.hue_surimu_panel_1, light.badezimmer_aqara_taster_badezimmer]   # Bad
+        '4': [light.badezimmer, light.hue_sauna, light.hue_surimu_panel_1, light.badezimmer_aqara_taster_badezimmer]   # Bad
+        '5': [light.flur_unten_aqara_flur_led_1, light.flur_unten_aqara_flur_led_2, light.flur_unten_aqara_flur_led_3, light.flur_unten_aqara_flur_led_4]   # Flur unten
+        '8': [light.flur_unten_aqara_flur_led_1, light.flur_unten_aqara_flur_led_2, light.flur_unten_aqara_flur_led_3, light.flur_unten_aqara_flur_led_4]   # Haustür-Glas
+        '6': [switch.shellyplus1pm_d4d4da7cb368]   # WC
+        '7': [switch.shelly1pmmini_348518e06610]   # HWR
+      # LED-Schlauch am Dachkasten: ohne Entität an, wenn die Sonne unter dem Horizont ist
       pv: sensor.pv_produktion_aktuell
       home: sensor.hausverbrauch_aktuell
       grid_import: sensor.netzbezug_aktuell
