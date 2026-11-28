@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.29)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.30)
 // Bereiche: Begrüßung, Personen, Wetter, Haustür, Alarmanlage, Energie, Müllkalender. Alle Bereiche sind optional.
 // Dazu: custom:handy-floor (Etagen-Seite mit kleinen Raumkacheln) und die Leiste unten (`nav: [{name, icon, path}]` an beiden Karten).
 // Müll: je Tonne optional `image` (z. B. /local/muell/blau.png), sonst wird die Tonne gezeichnet.
@@ -83,6 +83,11 @@ const P_CSS = `
 .al.trig{background:linear-gradient(150deg,#7a1d22,#c3333a);border-color:transparent;animation:alt 1.2s ease-in-out infinite}.al.trig .st,.al.trig .sh{color:#fff}.al.trig .sub,.al.trig .tl{color:rgba(255,255,255,.85)}
 @keyframes alt{50%{filter:brightness(1.25)}}
 .al .stop{margin-top:10px;width:100%;background:#fff;color:#a3202a;padding:12px;font-size:15px}
+.hello .hb{display:flex;gap:8px;align-items:center}.hello .hdd{grid-column:1/-1;margin-top:6px}
+.hello .bl{position:relative;color:var(--p-fg2)}.hello .bl b{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;padding:0 5px;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;background:#5b6375;color:#fff;border:2px solid var(--p-bg)}
+.hello .bl.warn{color:#ffb27a}.hello .bl.warn b{background:#ef8a3c}.hello .bl.bad{color:#ff8f8e}.hello .bl.bad b{background:#e34948}.hello .bl.op{background:rgba(255,255,255,.12)}
+.hello .bl.warn:not(.op) ha-icon,.hello .bl.bad:not(.op) ha-icon{animation:bring 2.5s ease-in-out infinite;transform-origin:50% 10%}
+@keyframes bring{0%,80%,100%{transform:rotate(0)}84%{transform:rotate(14deg)}88%{transform:rotate(-12deg)}92%{transform:rotate(8deg)}96%{transform:rotate(-4deg)}}
 .hn{display:flex;flex-direction:column;gap:5px}.hn .hi{display:flex;align-items:center;gap:8px;border-radius:12px;padding:8px 11px;font-size:13px;font-weight:600;cursor:pointer;background:rgba(255,255,255,.06);border:1px solid var(--p-line)}
 .hn .hi.warn{background:rgba(239,138,60,.16);border-color:rgba(239,138,60,.45);color:#ffb27a}.hn .hi.bad{background:rgba(227,73,72,.2);border-color:rgba(227,73,72,.55);color:#ff8f8e}.hn .hi.info{color:var(--p-fg)}.hn .hi ha-icon{flex:none}
 .qk{display:flex;gap:8px}.qk button{flex:1;border:1px solid var(--p-line);background:var(--p-card);color:var(--p-fg);border-radius:16px;padding:10px 4px 8px;font:inherit;font-size:11.5px;font-weight:650;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
@@ -197,6 +202,7 @@ class HandyCard extends HTMLElement {
     const t = ev.target.closest('[data-act]'); if (!t) return;
     const a = t.dataset.act, e = t.dataset.e;
     if (a === 'nav') this.nav(t.dataset.p, t.dataset.f);
+    else if (a === 'bell') { this._hOpen = !this._hOpen; this._k = null; this.render(); }
     else if (a === 'menu') this.dispatchEvent(new Event('hass-toggle-menu', { bubbles: true, composed: true }));
     else if (a === 'lock') { const sv = t.dataset.sv; if (sv !== 'lock' && !window.confirm(sv === 'open' ? 'Haustür wirklich öffnen?' : 'Haustür wirklich aufschließen?')) return; this.call('lock', sv, { entity_id: e }); }
     else if (a === 'quick') this.runQuick(+t.dataset.i);
@@ -218,7 +224,7 @@ class HandyCard extends HTMLElement {
     // Reihenfolge der Bereiche: über `order` einstellbar, sonst Standard
     const sec = c.security && c.door && c.alarm;
     const S = {
-      hints: () => c.hints && this.hints(), quick: () => c.quick && !(sec && c.quick_in_security) && this.quick(), persons: () => c.persons.length && this.persons(),
+      hints: () => c.hints && c.hints_style !== 'bell' && this.hints(), quick: () => c.quick && !(sec && c.quick_in_security) && this.quick(), persons: () => c.persons.length && this.persons(),
       security: () => sec ? this.security() : [c.live_cam && this.liveCam(), c.door && this.door(), c.alarm && this.alarm()].filter(Boolean).join(''),
       weather: () => c.weather && this.weather(), energy: () => c.energy && this.energy(), camera: () => c.camera && this.camera(),
       car: () => (c.car || c.garden_status || c.wallbox) && this.carGarden(), waste: () => c.waste.length && this.waste(),
@@ -251,7 +257,15 @@ class HandyCard extends HTMLElement {
     const u = this._hass.user && this._hass.user.name ? `, ${this._hass.user.name.split(' ')[0]}` : '';
     const d = new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
     // Menü-Knopf öffnet die HA-Seitenleiste (die obere Kopfleiste ist im iPhone-Dashboard ausgeblendet)
-    return `<div class="full hello"><div><div class="g">${g}${P_esc(u)}</div><div class="d">${d}</div></div><button class="mn" data-act="menu" aria-label="Menü">${P_icon('mdi:menu', 20)}</button></div>`;
+    // Hinweise als Glocke mit Zahl neben dem Menü (hints_style: bell); Antippen klappt die Liste auf
+    let bell = '', list = '';
+    if (this.c.hints && this.c.hints_style === 'bell') {
+      const l = this.hintList(), lv = l.some(x => x[2] === 'bad') ? 'bad' : l.some(x => x[2] === 'warn') ? 'warn' : 'info';
+      if (!l.length) this._hOpen = false;
+      if (l.length) bell = `<button class="mn bl ${lv} ${this._hOpen ? 'op' : ''}" data-act="bell" aria-label="Hinweise">${P_icon(this._hOpen ? 'mdi:bell-ring' : 'mdi:bell-outline', 20)}<b>${l.length}</b></button>`;
+      if (this._hOpen && l.length) list = `<div class="hn hdd">${l.map(([ic, t, v, e]) => `<div class="hi ${v}" data-act="more" data-e="${e}">${P_icon(ic, 17)}<span>${P_esc(t)}</span></div>`).join('')}</div>`;
+    }
+    return `<div class="full hello"><div><div class="g">${g}${P_esc(u)}</div><div class="d">${d}</div></div><div class="hb">${bell}<button class="mn" data-act="menu" aria-label="Menü">${P_icon('mdi:menu', 20)}</button></div>${list}</div>`;
   }
   persons() {
     const pic = (s) => { const p = s && s.attributes.entity_picture; return p ? (this._hass.hassUrl ? this._hass.hassUrl(p) : p) : null; };

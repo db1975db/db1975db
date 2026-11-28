@@ -47,6 +47,7 @@ views:
     - light.wohnzimmer_aqara_sofa_1
     - light.wohnzimmer_aqara_sofa_2
     - light.wohnzimmer_aqara_sofa_3
+    hints_style: bell   # Hinweise als Glocke mit Zahl neben dem Menü
     hints:
       battery_limit: 15
       battery_exclude: [cupra, formentor, iphone, ipad, evcc, varta, _soc, ss_batterie]
