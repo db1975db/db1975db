@@ -9,6 +9,8 @@ views:
   cards:
   - type: custom:handy-card
     base_path: /dashboard-handy
+    # Reihenfolge der Bereiche (Wetter ganz oben)
+    order: [hints, quick, weather, persons, security, energy, camera, car, waste]
     persons_style: compact
     security: true
     # Haustür-Klingel (Aqara G410, Kabel) live per WebRTC-Karte, klein oben links in der Sicherheits-Kachel, Schloss daneben; Auffahrt (Reolink, Akku) entfernt

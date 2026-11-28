@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.24)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.25)
 // Bereiche: Begrüßung, Personen, Wetter, Haustür, Alarmanlage, Energie, Müllkalender. Alle Bereiche sind optional.
 // Dazu: custom:handy-floor (Etagen-Seite mit kleinen Raumkacheln) und die Leiste unten (`nav: [{name, icon, path}]` an beiden Karten).
 // Müll: je Tonne optional `image` (z. B. /local/muell/blau.png), sonst wird die Tonne gezeichnet.
@@ -211,17 +211,16 @@ class HandyCard extends HTMLElement {
   render() {
     const c = this.c, out = [];
     out.push(this.hello());
-    if (c.hints) out.push(this.hints());
-    if (c.quick) out.push(this.quick());
-    if (c.persons.length) out.push(this.persons());
-    if (c.live_cam && !(c.security && c.door && c.alarm)) out.push(this.liveCam());
-    if (c.security && c.door && c.alarm) out.push(this.security());
-    if (c.weather) out.push(this.weather());
-    if (c.energy) out.push(this.energy());
-    if (!(c.security && c.door && c.alarm)) { if (c.door) out.push(this.door()); if (c.alarm) out.push(this.alarm()); }
-    if (c.camera) out.push(this.camera());
-    if (c.car || c.garden_status) out.push(this.carGarden());
-    if (c.waste.length) out.push(this.waste());
+    // Reihenfolge der Bereiche: über `order` einstellbar, sonst Standard
+    const sec = c.security && c.door && c.alarm;
+    const S = {
+      hints: () => c.hints && this.hints(), quick: () => c.quick && this.quick(), persons: () => c.persons.length && this.persons(),
+      security: () => sec ? this.security() : [c.live_cam && this.liveCam(), c.door && this.door(), c.alarm && this.alarm()].filter(Boolean).join(''),
+      weather: () => c.weather && this.weather(), energy: () => c.energy && this.energy(), camera: () => c.camera && this.camera(),
+      car: () => (c.car || c.garden_status) && this.carGarden(), waste: () => c.waste.length && this.waste(),
+    };
+    const order = c.order || ['hints', 'quick', 'persons', ...(sec ? ['security', 'weather', 'energy'] : ['weather', 'energy', 'security']), 'camera', 'car', 'waste'];
+    order.forEach(k => { const h = S[k] && S[k](); if (h) out.push(h); });
     if (c.nav) out.push(P_nav(c.nav, c.base_path));
     // Nur geänderte Bereiche ersetzen, damit laufende Animationen nicht neu starten
     const w = this.root.getElementById('w'); w.classList.toggle('hasnav', !!c.nav);
