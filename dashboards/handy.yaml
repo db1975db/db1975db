@@ -12,6 +12,7 @@ views:
     # Reihenfolge der Bereiche (Wetter direkt unter den Personen)
     order: [hints, quick, persons, weather, security, energy, camera, car, waste]
     persons_style: compact
+    waste_style: compact
     security: true
     # Haustür-Klingel (Aqara G410, Kabel) live per WebRTC-Karte, klein oben links in der Sicherheits-Kachel, Schloss daneben; Auffahrt (Reolink, Akku) entfernt
     live_cam:
