@@ -13,6 +13,16 @@ views:
     order: [hints, quick, persons, weather, security, energy, camera, car, waste]
     persons_style: compact
     waste_style: compact
+    car:
+      name: Cupra
+      soc: sensor.carport_cupra_formentor_akkustand
+      range_electric: sensor.carport_cupra_formentor_elektrische_reichweite
+      range: sensor.carport_cupra_formentor_reichweite
+      charging: [binary_sensor.carport_cupra_formentor_laden, binary_sensor.evcc_carport_charging_2]
+    garden_status:
+    - {name: Pool, entity: sensor.pooltemperatur, icon: mdi:pool-thermometer}
+    - {name: Wärmepumpe, entity: climate.pool_warmepumpe, icon: mdi:heat-pump-outline}
+    garden_path: garten
     # Innenlichter für „Alles aus“, „Gute Nacht“, „Verlassen“ und den Licht-Hinweis.
     # NIE light/switch.hwr_steckdose (FRITZ!Box) – die Karte sperrt sie zusätzlich fest.
     lights:
