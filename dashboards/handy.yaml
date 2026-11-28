@@ -19,6 +19,19 @@ views:
       range_electric: sensor.carport_cupra_formentor_elektrische_reichweite
       range: sensor.carport_cupra_formentor_reichweite
       charging: [binary_sensor.carport_cupra_formentor_laden, binary_sensor.evcc_carport_charging_2]
+    # Wallbox (evcc) neben dem Auto: Status, Ladeplan, Ladevorgang, Modus Aus/Smart/Sofort
+    wallbox:
+      name: Wallbox
+      mode: select.evcc_carport_mode_2
+      charging: binary_sensor.evcc_carport_charging_2
+      connected: binary_sensor.evcc_carport_connected_2
+      power: sensor.evcc_carport_charge_power_2
+      plan_start: sensor.evcc_carport_plan_projected_start_2
+      plan_end: sensor.evcc_carport_plan_projected_end_2
+      plan_soc: sensor.evcc_carport_effective_plan_soc_2
+      session_energy: sensor.evcc_carport_session_energy_2
+      session_price: sensor.evcc_carport_session_price_2
+      solar_pct: sensor.evcc_carport_session_solar_percentage_2
     # Innenlichter für „Alles aus“, „Gute Nacht“, „Verlassen“ und den Licht-Hinweis.
     # NIE light/switch.hwr_steckdose (FRITZ!Box) – die Karte sperrt sie zusätzlich fest.
     lights:
