@@ -24,6 +24,7 @@ views:
     - light.tisch_2
     - light.tisch
     - light.laterne
+    - switch.wohnzimmer_stern   # Stern (Wohnzimmer, Steckdose)
     - light.aqara_led_deckenspots
     - light.aqara_kuchentisch
     - light.aqara_led_decke
