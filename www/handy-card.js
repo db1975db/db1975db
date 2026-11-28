@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.26)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.27)
 // Bereiche: Begrüßung, Personen, Wetter, Haustür, Alarmanlage, Energie, Müllkalender. Alle Bereiche sind optional.
 // Dazu: custom:handy-floor (Etagen-Seite mit kleinen Raumkacheln) und die Leiste unten (`nav: [{name, icon, path}]` an beiden Karten).
 // Müll: je Tonne optional `image` (z. B. /local/muell/blau.png), sonst wird die Tonne gezeichnet.
@@ -179,7 +179,7 @@ class HandyCard extends HTMLElement {
   keys() {
     const c = this.c, W = c.weather || {}, D = c.door || {}, E = c.energy || {};
     const ents = [W.entity, W.temperature, W.max, W.min, W.wind, W.wind_gust, W.wind_bearing, W.rain_rate, W.rain_day, W.humidity, W.warning, W.prewarning, W.sun || 'sun.sun', D.lock, D.battery, D.contact, W.pressure, W.pressure_trend, W.dew_point, W.uv, ...Object.values(E), ...c.persons.map(p => p.entity), ...c.waste.map(w => w.entity)];
-    const xs = [c.car && Object.values(c.car), c.garden_status && c.garden_status.map(g => g.entity), c.camera && c.camera.entity, c.door && c.door.bell, (c.security_cams || []).map(x => [x.entity, x.battery])].flat(3).filter(e => typeof e === 'string' && e.includes('.'));
+    const xs = [E.windows && Object.values(E.windows), E.eave_led, c.car && Object.values(c.car), c.garden_status && c.garden_status.map(g => g.entity), c.camera && c.camera.entity, c.door && c.door.bell, (c.security_cams || []).map(x => [x.entity, x.battery])].flat(3).filter(e => typeof e === 'string' && e.includes('.'));
     const xk = xs.map(e => { const s = this.s(e); return s ? s.state + (s.attributes.entity_picture || '') : '-'; }).join('|') + (c.hints ? JSON.stringify(this.hintList()) : '');
     const al = this.s((c.alarm || {}).entity), ak = al ? al.state + JSON.stringify([al.attributes.open_sensors, al.attributes.delay, al.attributes.changed_by, al.last_changed]) : '-';
     return ents.map(e => { const s = this.s(e); return s ? s.state + (s.attributes.entity_picture || '') : '-'; }).join('|') + ak + xk + new Date().toDateString() + new Date().getHours();
@@ -490,10 +490,12 @@ class HandyCard extends HTMLElement {
     const D = isDay, lit = home > 150 ? 1 : 0, soc0 = Math.max(0, Math.min(100, soc || 0)), batCol = soc0 < 15 ? '#e34948' : soc0 < 40 ? '#e2b400' : '#3ddc97', batAct = chg > 15 || dis > 15;
     const C = D ? { red: ['#cf5c45', '#b44a36'], grey: ['#b6bcc8', '#a2a8b5'], edge: ['#c4c9d3', '#aeb3bf'], frame: '#8b919e', roof: ['#8a8d93', '#73767d'], fascia: '#e6e8ec', sill: '#e2e0dc' }
                 : { red: ['#6c3428', '#57291f'], grey: ['#575b69', '#4a4e5b'], edge: ['#5f6372', '#50545f'], frame: '#424652', roof: ['#3c3e44', '#303237'], fascia: '#4a4d55', sill: '#6a6966' };
-    const glass = (id) => lit ? `url(#${id}l)` : `url(#${id}g)`;
-    const win = (x, y, w, h, dbl) => `<rect x="${x - 1}" y="${y - 1}" width="${w + 2}" height="${h + 2}" fill="${C.frame}" opacity=".55"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${C.frame}"/>
-      <rect x="${x + 1.8}" y="${y + 1.8}" width="${w - 3.6}" height="${h - 3.6}" fill="${glass('ewin')}"/>${!lit && D ? `<path d="M${x + 2.5},${y + h - 4} L${x + w * .55},${y + 2.5} L${x + w * .75},${y + 2.5} L${x + 2.5},${y + h * .9}Z" fill="#fff" opacity=".22"/>` : ''}
-      ${dbl ? `<rect x="${x + w / 2 - .9}" y="${y}" width="1.8" height="${h}" fill="${C.frame}"/>` : ''}<rect x="${x - 2}" y="${y + h}" width="${w + 4}" height="2.2" rx=".6" fill="${C.sill}"/>`;
+    // Fenster leuchten nur, wenn im Raum dahinter Licht an ist (energy.windows: {"1": [Entitäten], …}); ohne Zuordnung wie bisher nach Hausverbrauch
+    const WL = E.windows || null, wOn = (n) => WL ? [].concat(WL[n] || []).some(e => (this.s(e) || {}).state === 'on') : !!lit;
+    const glass = (id, on = lit) => on ? `url(#${id}l)` : `url(#${id}g)`;
+    const win = (x, y, w, h, dbl, n) => { const on = n ? wOn(n) : lit; return `<rect x="${x - 1}" y="${y - 1}" width="${w + 2}" height="${h + 2}" fill="${C.frame}" opacity=".55"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${C.frame}"/>
+      ${on ? `<rect x="${x - 3}" y="${y - 3}" width="${w + 6}" height="${h + 6}" rx="3" fill="#ffc870" opacity="${D ? .12 : .3}" filter="url(#eled)"/>` : ''}<rect x="${x + 1.8}" y="${y + 1.8}" width="${w - 3.6}" height="${h - 3.6}" fill="${glass('ewin', on)}"/>${!on && D ? `<path d="M${x + 2.5},${y + h - 4} L${x + w * .55},${y + 2.5} L${x + w * .75},${y + 2.5} L${x + 2.5},${y + h * .9}Z" fill="#fff" opacity=".22"/>` : ''}
+      ${dbl ? `<rect x="${x + w / 2 - .9}" y="${y}" width="1.8" height="${h}" fill="${C.frame}"/>` : ''}<rect x="${x - 2}" y="${y + h}" width="${w + 4}" height="2.2" rx=".6" fill="${C.sill}"/>`; };
     const roofL = (y) => 36 + (80 - y) * 2.8, roofR = (y) => 324 - (80 - y) * 2.8;
     // Graue Betondachsteine: Reihen mit Schattenkante und versetzten Fugen
     const tiles = [52, 55.5, 59, 62.5, 66, 69.5, 73, 76.5].map((y, r) => { const l = roofL(y), rr = roofR(y);
@@ -514,7 +516,7 @@ class HandyCard extends HTMLElement {
       : `<g transform="translate(340 24)"><path d="M5,-12 A13,13 0 1 0 5,12 A9,9 0 1 1 5,-12Z" fill="#f2ecd2"/></g>${[...Array(12)].map((_, i) => `<circle cx="${(i * 61) % 360}" cy="${(i * 23) % 40 + 6}" r="1.2" fill="#fff" style="animation:tw ${2 + i % 3}s ease-in-out ${i * .4}s infinite"/>`).join('')}`;
     // Varta Element backup im HWR (durchs Fenster gesehen); Fenster leuchtet grün beim Laden, rot beim Entladen
     const hwrCol = chg > 15 ? '#3ddc97' : '#ff3b30';
-    const varta = `<rect x="254.8" y="159.8" width="22.4" height="31.4" fill="${D ? '#3b4250' : '#1c2029'}"/>
+    const varta = `<rect x="254.8" y="159.8" width="22.4" height="31.4" fill="${WL && wOn(7) ? 'url(#ewinl)' : D ? '#3b4250' : '#1c2029'}"/>
       ${batAct ? `<rect x="254.8" y="159.8" width="22.4" height="31.4" fill="${hwrCol}" opacity=".6" style="animation:glow 1.6s ease-in-out infinite"/>` : ''}
       <rect x="259" y="165" width="14" height="26.2" fill="#eef0f2"/><rect x="258.4" y="164" width="15.2" height="2" fill="#fafafa"/><rect x="259" y="166" width="14" height="1.2" fill="#2a2d33"/>
       <path d="M260,169.5 l5.5,0 l-1,1.6 l-4.5,0Z M260,171.6 l4.8,0 l-1,1.6 l-3.8,0Z" fill="#3fae49"/>
@@ -524,7 +526,7 @@ class HandyCard extends HTMLElement {
     const gCol = exp > imp ? '#3ddc97' : imp > 15 ? '#ff7a6b' : '#8a94a3', bIc = chg > 15 ? 'mdi:battery-charging' : soc0 >= 95 ? 'mdi:battery' : `mdi:battery-${Math.max(10, Math.round(soc0 / 10) * 10)}`.replace('battery-100', 'battery');
     const bSub = chg > 15 ? `lädt ${kw(chg)}` : dis > 15 ? `entlädt ${kw(dis)}` : `ruht · ${P_fmt(E.battery_capacity || 6.5, 1)} kWh`;
     const scene = `<svg viewBox="0 0 360 ${LY === 'scene' ? 236 : 214}"><defs>
-      <filter id="ehwr" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter><linearGradient id="esk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient>
+      <filter id="ehwr" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter><filter id="eled" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="2.2"/></filter><linearGradient id="eledg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe2a0" stop-opacity=".28"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/></linearGradient><linearGradient id="esk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient>
       <linearGradient id="ered" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.red[0]}"/><stop offset="1" stop-color="${C.red[1]}"/></linearGradient>
       <linearGradient id="egry" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.grey[0]}"/><stop offset="1" stop-color="${C.grey[1]}"/></linearGradient>
       <linearGradient id="eedg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${C.edge[0]}"/><stop offset="1" stop-color="${C.edge[1]}"/></linearGradient>
@@ -550,12 +552,13 @@ class HandyCard extends HTMLElement {
       <rect x="58" y="86" width="65" height="120" fill="url(#ered)"/><rect x="237" y="86" width="65" height="120" fill="url(#ered)"/>
       <rect x="123" y="85.4" width="114" height="120.6" fill="url(#egry)"/><line x1="123" y1="86" x2="123" y2="206" stroke="#000" stroke-opacity=".12"/><line x1="237" y1="86" x2="237" y2="206" stroke="#000" stroke-opacity=".12"/>
       <rect x="50" y="86" width="260" height="9" fill="url(#eeave)"/>
+      ${(E.eave_led ? (this.s(E.eave_led) || {}).state === 'on' : !isDay) ? `<rect x="36" y="84.2" width="288" height="5" fill="#ffe7a8" opacity=".55" filter="url(#eled)"/><rect x="36" y="85.6" width="288" height="1.3" rx=".6" fill="#fff4d0"/><rect x="40" y="87" width="280" height="26" fill="url(#eledg)"/>` : ''}
       <rect x="44" y="86" width="2.6" height="118" rx="1.3" fill="${D ? '#c3c7ce' : '#3d4048'}"/>
-      ${win(131, 96, 16, 24)}${win(162, 95, 28, 32)}${win(212, 94, 16, 24)}${win(246, 95, 44, 32, true)}
-      ${win(131, 161, 16, 23)}${win(212, 161, 16, 23)}
+      ${win(131, 96, 16, 24, false, 1)}${win(162, 95, 28, 32, false, 2)}${win(212, 94, 16, 24, false, 3)}${win(246, 95, 44, 32, true, 4)}
+      ${win(131, 161, 16, 23, false, 5)}${win(212, 161, 16, 23, false, 6)}
       ${batAct ? `<rect x="247" y="152" width="38" height="47" rx="6" fill="${hwrCol}" opacity=".35" filter="url(#ehwr)" style="animation:glow 1.6s ease-in-out infinite"/>` : ''}<rect x="253.2" y="158.2" width="25.6" height="34.6" fill="${C.frame}"/>${varta}<rect x="251.4" y="192.8" width="29.2" height="2.2" rx=".6" fill="${C.sill}"/>${batAct ? `<rect x="252.4" y="157.4" width="27.2" height="36.2" fill="none" stroke="${hwrCol}" stroke-width="1.8" style="animation:glow 1.6s ease-in-out infinite"/>` : ''}
       <rect x="161" y="158" width="30" height="48" fill="${C.frame}"/><rect x="163" y="160" width="26" height="46" fill="${D ? '#b8bec9' : '#4c5160'}"/>
-      ${[0, 1, 2, 3].map(k => `<rect x="173" y="${165 + k * 9.6}" width="6.4" height="6.4" fill="${lit && !D ? '#ffd88a' : '#363b46'}"/>`).join('')}<rect x="167" y="170" width="1.4" height="28" rx=".7" fill="#e3e6eb"/>
+      ${[0, 1, 2, 3].map(k => `<rect x="173" y="${165 + k * 9.6}" width="6.4" height="6.4" fill="${(WL ? wOn(8) : lit && !D) ? '#ffd88a' : '#363b46'}"/>`).join('')}<rect x="167" y="170" width="1.4" height="28" rx=".7" fill="#e3e6eb"/>
       ${lamp(154)}${lamp(198)}
       <text x="294" y="${LY === 'pins' ? 199 : 155}" text-anchor="middle" style="font-size:7px;font-weight:600;fill:${D ? '#ece7df' : '#a39f99'}">32c</text>
       <rect x="48" y="204" width="264" height="3.5" fill="${D ? '#5d3e39' : '#3a2723'}"/><rect x="156" y="205" width="40" height="3" fill="${D ? '#c9ccd2' : '#4a4d55'}"/>
