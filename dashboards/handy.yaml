@@ -13,6 +13,39 @@ views:
     order: [hints, quick, persons, weather, security, energy, camera, car, waste]
     persons_style: compact
     waste_style: compact
+    # Innenlichter für „Alles aus“, „Gute Nacht“, „Verlassen“ und den Licht-Hinweis.
+    # NIE light/switch.hwr_steckdose (FRITZ!Box) – die Karte sperrt sie zusätzlich fest.
+    lights:
+    - light.sofa
+    - light.tisch_2
+    - light.tisch
+    - light.laterne
+    - switch.wohnzimmer_stern   # Stern (Wohnzimmer, Steckdose)
+    - light.aqara_led_deckenspots
+    - light.aqara_kuchentisch
+    - light.aqara_led_decke
+    - light.flur_unten_aqara_flur_led_1
+    - light.flur_unten_aqara_flur_led_2
+    - light.flur_unten_aqara_flur_led_3
+    - light.flur_unten_aqara_flur_led_4
+    - light.licht
+    - switch.shelly1pmmini_348518e06610
+    - light.nachtisch_links
+    - light.nachtisch_rechts
+    - light.hue_go_1
+    - switch.shellyplus1pm_90380c37bf1c_deckenlampe
+    - light.kinderzimmer_licht
+    - light.buro
+    - light.badezimmer
+    - light.hue_sauna
+    - light.badezimmer_aqara_taster_badezimmer   # Bad-Spiegel (am Aqara-Taster)
+    - light.wohnzimmer_aqara_sofa_1
+    - light.wohnzimmer_aqara_sofa_2
+    - light.wohnzimmer_aqara_sofa_3
+    quick:
+    - {name: Alles aus, icon: mdi:lightbulb-group-off-outline, color: '#ffc23d', lights: all}
+    - {name: Gute Nacht, icon: mdi:weather-night, color: '#8a7cf0', lights: all, lock: true, alarm: night}
+    - {name: Verlassen, icon: mdi:exit-run, color: '#1baf7a', lights: all, lock: true, alarm: away}
     security: true
     # Haustür-Klingel (Aqara G410, Kabel) live per WebRTC-Karte, klein oben links in der Sicherheits-Kachel, Schloss daneben; Auffahrt (Reolink, Akku) entfernt
     live_cam:
