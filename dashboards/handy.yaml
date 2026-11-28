@@ -27,6 +27,8 @@ views:
       rain_rate: sensor.garden_wetterstation_niederschlag_pro_stunde
       rain_day: sensor.garten_wetterstation_niederschlag_heute
       humidity: sensor.garden_wetterstation_luftfeuchtigkeit
+      compact: true
+      merge_rows: true
       pressure: sensor.garden_wetterstation_druck
       pressure_trend: sensor.garten_wetterstation_luftdruck_tendenz_3h
       dew_point: sensor.garden_wetterstation_taupunkt
