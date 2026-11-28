@@ -13,6 +13,7 @@ views:
     base_path: /dashboard-handy
     # Neu (Umbau 28.11.): kompakte Personen/Müll, Sicherheit zusammengelegt, Hinweise, Schnellaktionen, Kamera, Auto, Garten
     security: true
+    quick_in_security: true   # Schnellaktionen unten in der Sicherheits-Kachel
     # Reihenfolge der Bereiche (Wetter direkt unter den Personen)
     order: [hints, quick, persons, weather, security, energy, camera, car, waste]
     persons_style: compact
