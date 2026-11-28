@@ -13,8 +13,8 @@ views:
     base_path: /dashboard-handy
     # Neu (Umbau 28.11.): kompakte Personen/Müll, Sicherheit zusammengelegt, Hinweise, Schnellaktionen, Kamera, Auto, Garten
     security: true
-    # Reihenfolge der Bereiche (Wetter ganz oben)
-    order: [hints, quick, weather, persons, security, energy, camera, car, waste]
+    # Reihenfolge der Bereiche (Wetter direkt unter den Personen)
+    order: [hints, quick, persons, weather, security, energy, camera, car, waste]
     persons_style: compact
     waste_style: compact
     # Innenlichter für „Alles aus“, „Gute Nacht“, „Verlassen“ und den Licht-Hinweis.
