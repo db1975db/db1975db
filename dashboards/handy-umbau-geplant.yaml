@@ -41,6 +41,7 @@ views:
     - light.buro
     - light.badezimmer
     - light.hue_sauna
+    - light.badezimmer_aqara_taster_badezimmer   # Bad-Spiegel (am Aqara-Taster)
     - light.wohnzimmer_aqara_sofa_1
     - light.wohnzimmer_aqara_sofa_2
     - light.wohnzimmer_aqara_sofa_3
