@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.23)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.24)
 // Bereiche: Begrüßung, Personen, Wetter, Haustür, Alarmanlage, Energie, Müllkalender. Alle Bereiche sind optional.
 // Dazu: custom:handy-floor (Etagen-Seite mit kleinen Raumkacheln) und die Leiste unten (`nav: [{name, icon, path}]` an beiden Karten).
 // Müll: je Tonne optional `image` (z. B. /local/muell/blau.png), sonst wird die Tonne gezeichnet.
@@ -49,6 +49,9 @@ const P_CSS = `
 .wx .bars i{display:block;border-radius:3px 3px 1px 1px;background:#7cc4ff;min-height:2px}
 .wx .bars i.z{background:rgba(255,255,255,.18)}
 .wx .tk{display:grid;grid-template-columns:repeat(12,1fr);font-size:9.5px;opacity:.7;margin-top:2px}.wx .tk span{text-align:center}
+.wx.cp{padding:9px 10px 9px}.wx.cp .row1{grid-template-columns:46px 1fr 82px;gap:6px}.wx.cp .wic svg{width:46px;height:46px}.wx.cp .tp2{font-size:32px}.wx.cp .tp2 small{font-size:13px}.wx.cp .cd2{font-size:12.5px;margin-top:1px}.wx.cp .mm2{font-size:11px}
+.wx.cp .wl{font-size:10.5px;margin-top:2px}.wx.cp .cmp,.wx.cp .cmp svg{width:82px;height:82px}.wx.cp .ms{gap:5px;margin-top:7px}.wx.cp .m{padding:4px 7px 5px;border-radius:10px}.wx.cp .m .mi{font-size:9.5px;margin-bottom:1px}.wx.cp .m b{font-size:14.5px}.wx.cp .m b small{font-size:9.5px}
+.wx.cp .rain{margin-top:6px;padding:5px 9px 4px;border-radius:10px}.wx.cp .rain.dry{padding:5px 9px}.wx.cp .rt2{font-size:11.5px}.wx.cp .bars{height:20px;margin-top:4px}.wx.cp .tk{font-size:9px}.wx.cp .r2{margin-top:6px}.wx.cp .warn{margin-top:6px;font-size:11.5px;padding:3px 9px}
 .wx .warn{margin-top:7px;border-radius:20px;padding:4px 10px;display:flex;gap:6px;align-items:center;font-size:12px;font-weight:650;color:#1d1a10;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:fit-content;max-width:100%}
 @keyframes wob2{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
@@ -345,7 +348,7 @@ class HandyCard extends HTMLElement {
     const rain = !fc.length ? '' : dry ? `<div class="rain dry"><div class="rt2">${P_icon(ric, 15)}${warn && W.merge_rows ? `${fc.length} h kein Regen` : rtxt}</div></div>` : `<div class="rain"><div class="rt2">${P_icon(ric, 15)}${rtxt}</div>
       <div class="bars">${fc.map(f => { const v = Math.max((f.precipitation_probability || 0) / 100, Math.min(1, (f.precipitation || 0) / 2)); return `<i class="${v < .05 ? 'z' : ''}" style="height:${Math.max(8, v * 100)}%;${snowy(f) && v >= .05 ? 'background:#e8f1ff' : ''}"></i>`; }).join('')}</div>
       <div class="tk">${fc.map((f, i) => `<span>${i % 3 === 0 ? new Date(f.datetime).getHours() : ''}</span>`).join('')}</div></div>`;
-    return `<div class="t full wx" style="background:linear-gradient(160deg,${bg[0]},${bg[1]})">
+    return `<div class="t full wx ${W.compact ? 'cp' : ''}" style="background:linear-gradient(160deg,${bg[0]},${bg[1]})">
       <div class="row1"><div class="wic ${W.path ? 'lnk' : ''}" ${W.path ? `data-act="nav" data-f="1" data-p="${P_esc(W.path)}"` : ''}>${this.wicon(key, day)}</div>
         <div class="${W.path ? 'lnk' : ''}" ${W.path ? `data-act="nav" data-f="1" data-p="${P_esc(W.path)}"` : ''}><div class="tp2">${P_fmt(t)}<small>°C</small></div><div class="cd2">${P_esc(txt)}</div><div class="mm2">${P_icon('mdi:arrow-up', 13)}${P_fmt(mx)}° ${P_icon('mdi:arrow-down', 13)}${P_fmt(mn)}°</div><div class="wl">${this.windText(ws, gust, deg)}</div></div>
         <div class="cmp" data-act="more" data-e="${W.wind || W.entity}">${this.compass(ws, gust, deg)}</div></div>
