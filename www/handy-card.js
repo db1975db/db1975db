@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.28)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.29)
 // Bereiche: Begrüßung, Personen, Wetter, Haustür, Alarmanlage, Energie, Müllkalender. Alle Bereiche sind optional.
 // Dazu: custom:handy-floor (Etagen-Seite mit kleinen Raumkacheln) und die Leiste unten (`nav: [{name, icon, path}]` an beiden Karten).
 // Müll: je Tonne optional `image` (z. B. /local/muell/blau.png), sonst wird die Tonne gezeichnet.
@@ -103,6 +103,8 @@ const P_CSS = `
 .cam{padding:0;overflow:hidden;cursor:pointer}.cam img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#0b0d12}.cam .cl{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:650;background:rgba(10,14,24,.6);backdrop-filter:blur(6px);border-radius:999px;padding:3px 10px;color:#fff}.cam .cl i{width:7px;height:7px;border-radius:50%;background:#ff5a5a;animation:cvpl 1.4s infinite}
 @keyframes cvpl{50%{opacity:.35}}
 .cg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cg .t{cursor:pointer}.cg .k{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--p-fg2);margin-bottom:6px}.cg .v{font-size:18px;font-weight:750}.cg .v small{font-size:12px;font-weight:500;color:var(--p-fg2)}.cg .s{font-size:12px;color:var(--p-fg2);margin-top:2px}.cg .ring{height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:7px;overflow:hidden}.cg .ring i{display:block;height:100%}
+.cg .wb .s{display:flex;align-items:center;gap:3px;font-size:11.5px}.cg .wb .v{display:flex;align-items:center;gap:6px}.cg .wb .pls{width:8px;height:8px;border-radius:50%;background:var(--wc);animation:cvpl 1.2s infinite}
+.cg .wbm{display:flex;gap:4px;margin-top:8px}.cg .wbm button{flex:1;font:inherit;font-size:11px;font-weight:650;border:none;border-radius:8px;padding:6px 2px;background:rgba(255,255,255,.07);color:var(--p-fg);cursor:pointer}.cg .wbm button.on{background:var(--wc);color:#0c1a10}
 .cg .bdg{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:#3ddc97;margin-left:4px}
 .wc .soon{display:flex;align-items:center;gap:12px;padding:4px 2px 10px}.wc .soon img,.wc .soon svg{width:46px;height:54px;object-fit:contain;animation:wob 2.4s ease-in-out infinite;transform-origin:50% 100%}.wc .soon b{display:block;font-size:16px}.wc .soon span{font-size:12.5px;color:var(--p-fg2)}
 .wc .wl{display:grid;grid-template-columns:1fr 1fr;gap:6px}.wc .wl div{display:flex;align-items:center;gap:7px;border-radius:12px;padding:6px 8px;background:rgba(255,255,255,.04);cursor:pointer;min-width:0;font-size:12.5px}.wc .wl img,.wc .wl svg{width:20px;height:24px;object-fit:contain;flex:none}.wc .wl b{margin-left:auto;font-size:12px;color:var(--p-fg2);font-weight:650;white-space:nowrap}.wc .wl em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -179,7 +181,7 @@ class HandyCard extends HTMLElement {
   keys() {
     const c = this.c, W = c.weather || {}, D = c.door || {}, E = c.energy || {};
     const ents = [W.entity, W.temperature, W.max, W.min, W.wind, W.wind_gust, W.wind_bearing, W.rain_rate, W.rain_day, W.humidity, W.warning, W.prewarning, W.sun || 'sun.sun', D.lock, D.battery, D.contact, W.pressure, W.pressure_trend, W.dew_point, W.uv, ...Object.values(E), ...c.persons.map(p => p.entity), ...c.waste.map(w => w.entity)];
-    const xs = [E.windows && Object.values(E.windows), E.eave_led, c.car && Object.values(c.car), c.garden_status && c.garden_status.map(g => g.entity), c.camera && c.camera.entity, c.door && c.door.bell, (c.security_cams || []).map(x => [x.entity, x.battery])].flat(3).filter(e => typeof e === 'string' && e.includes('.'));
+    const xs = [E.windows && Object.values(E.windows), E.eave_led, c.wallbox && Object.values(c.wallbox), c.car && Object.values(c.car), c.garden_status && c.garden_status.map(g => g.entity), c.camera && c.camera.entity, c.door && c.door.bell, (c.security_cams || []).map(x => [x.entity, x.battery])].flat(3).filter(e => typeof e === 'string' && e.includes('.'));
     const xk = xs.map(e => { const s = this.s(e); return s ? s.state + (s.attributes.entity_picture || '') : '-'; }).join('|') + (c.hints ? JSON.stringify(this.hintList()) : '');
     const al = this.s((c.alarm || {}).entity), ak = al ? al.state + JSON.stringify([al.attributes.open_sensors, al.attributes.delay, al.attributes.changed_by, al.last_changed]) : '-';
     return ents.map(e => { const s = this.s(e); return s ? s.state + (s.attributes.entity_picture || '') : '-'; }).join('|') + ak + xk + new Date().toDateString() + new Date().getHours();
@@ -198,6 +200,7 @@ class HandyCard extends HTMLElement {
     else if (a === 'menu') this.dispatchEvent(new Event('hass-toggle-menu', { bubbles: true, composed: true }));
     else if (a === 'lock') { const sv = t.dataset.sv; if (sv !== 'lock' && !window.confirm(sv === 'open' ? 'Haustür wirklich öffnen?' : 'Haustür wirklich aufschließen?')) return; this.call('lock', sv, { entity_id: e }); }
     else if (a === 'quick') this.runQuick(+t.dataset.i);
+    else if (a === 'sel') this.call('select', 'select_option', { entity_id: e, option: t.dataset.v });
     else if (a === 'live') this.openLive((this.c.security_cams || [])[+t.dataset.i]);
     else if (a === 'lvx') this.closeLive();
     else if (a === 'alarm') {
@@ -218,7 +221,7 @@ class HandyCard extends HTMLElement {
       hints: () => c.hints && this.hints(), quick: () => c.quick && !(sec && c.quick_in_security) && this.quick(), persons: () => c.persons.length && this.persons(),
       security: () => sec ? this.security() : [c.live_cam && this.liveCam(), c.door && this.door(), c.alarm && this.alarm()].filter(Boolean).join(''),
       weather: () => c.weather && this.weather(), energy: () => c.energy && this.energy(), camera: () => c.camera && this.camera(),
-      car: () => (c.car || c.garden_status) && this.carGarden(), waste: () => c.waste.length && this.waste(),
+      car: () => (c.car || c.garden_status || c.wallbox) && this.carGarden(), waste: () => c.waste.length && this.waste(),
     };
     const order = c.order || ['hints', 'quick', 'persons', ...(sec ? ['security', 'weather', 'energy'] : ['weather', 'energy', 'security']), 'camera', 'car', 'waste'];
     order.forEach(k => { const h = S[k] && S[k](); if (h) out.push(h); });
@@ -450,6 +453,19 @@ class HandyCard extends HTMLElement {
     const out = [], C = this.c.car;
     if (C) { const soc = this.n(C.soc), re = this.n(C.range_electric), rt = this.n(C.range), chg = [].concat(C.charging || []).some(e => (this.s(e) || {}).state === 'on'), col = soc == null ? '#8a94a3' : soc < 20 ? '#e34948' : soc < 50 ? '#e2b400' : '#3ddc97';
       out.push(`<div class="t" data-act="more" data-e="${C.soc}"><div class="k">${P_icon('mdi:car-electric-outline', 15)}${P_esc(C.name || 'Auto')}${chg ? `<span class="bdg">${P_icon('mdi:lightning-bolt', 12)}lädt</span>` : ''}</div><div class="v">${soc != null ? P_fmt(soc, 0) + ' %' : '–'}${re != null ? ` <small>${P_fmt(re, 0)} km elektr.</small>` : ''}</div>${rt != null ? `<div class="s">Reichweite ${P_fmt(rt, 0)} km</div>` : ''}${(() => { const st = this.s(C.soc), d = st && new Date(st.last_changed); if (!d || isNaN(d)) return ''; const today = d.toDateString() === new Date().toDateString(); return `<div class="s" style="font-size:10.5px;opacity:.75">Stand ${today ? '' : d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + ' '}${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</div>`; })()}<div class="ring"><i style="width:${soc || 0}%;background:${col}"></i></div></div>`); }
+    const WB = this.c.wallbox;
+    if (WB) {
+      const on = (e) => (this.s(e) || {}).state === 'on', chg = on(WB.charging), con = on(WB.connected), pw = this.n(WB.power), mode = (this.s(WB.mode) || {}).state;
+      const t = (e) => { const st = this.s(e), d = st && new Date(st.state); if (!d || isNaN(d)) return null; const td = d.toDateString() === new Date().toDateString(); return (td ? '' : d.toLocaleDateString('de-DE', { weekday: 'short' }) + ' ') + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); };
+      const ps = t(WB.plan_start), pe = t(WB.plan_end), soc = this.n(WB.plan_soc), en = this.n(WB.session_energy), pr = this.n(WB.session_price), sol = this.n(WB.solar_pct);
+      const col = chg ? '#3ddc97' : con ? '#5aa9ff' : '#8a94a3';
+      const st = chg ? `lädt ${pw != null ? P_fmt(pw, 1) + ' kW' : ''}` : con ? (ps ? 'wartet auf Plan' : 'verbunden') : 'kein Auto';
+      const plan = ps && pe && con && !chg ? `<div class="s">${P_icon('mdi:calendar-clock', 12)} ${ps}–${pe}${soc != null ? ` → ${P_fmt(soc, 0)} %` : ''}</div>` : chg && pe ? `<div class="s">fertig ca. ${pe}${soc != null ? ` · ${P_fmt(soc, 0)} %` : ''}</div>` : '';
+      const ses = en != null && en > 0 ? `<div class="s">${P_fmt(en, 1)} kWh${pr != null ? ` · ${P_fmt(pr, 2)} €` : ''}${sol ? ` · ${P_fmt(sol, 0)} % ☀` : ''}</div>` : '';
+      const M = [['off', 'Aus'], ['smart', 'Smart'], ['now', 'Sofort']];
+      out.push(`<div class="t wb" style="--wc:${col}"><div class="k" data-act="more" data-e="${WB.power || WB.charging}">${P_icon('mdi:ev-station', 15)}${P_esc(WB.name || 'Wallbox')}</div><div class="v" style="color:var(--wc);font-size:16px">${chg ? `<span class="pls"></span>` : ''}${st}</div>${plan}${ses}
+        ${WB.mode ? `<div class="wbm">${M.map(([v, l]) => `<button class="${mode === v ? 'on' : ''}" data-act="sel" data-e="${WB.mode}" data-v="${v}">${l}</button>`).join('')}</div>` : ''}</div>`);
+    }
     const G = (this.c.garden_status || []).map(g => ({ ...g, st: this.s(g.entity) })).filter(g => g.st && !['unavailable', 'unknown'].includes(g.st.state));
     if (G.length) out.push(`<div class="t" data-act="${this.c.garden_path ? 'nav' : 'more'}" ${this.c.garden_path ? `data-p="${P_esc(this.c.garden_path)}"` : `data-e="${G[0].entity}"`}><div class="k">${P_icon('mdi:flower', 15)}Garten</div>${G.map(g => `<div class="s" style="display:flex;align-items:center;gap:5px;color:var(--p-fg);font-size:13px;margin-top:3px">${P_icon(g.icon || 'mdi:circle-small', 15)}${P_esc(g.name)} <b style="margin-left:auto">${isNaN(parseFloat(g.st.state)) ? P_esc(g.st.state) : P_fmt(parseFloat(g.st.state), g.digits ?? 0)}${g.unit || g.st.attributes.unit_of_measurement ? ' ' + P_esc(g.unit || g.st.attributes.unit_of_measurement) : ''}</b></div>`).join('')}</div>`);
     return out.length ? `<div class="full cg" ${out.length === 1 ? 'style="grid-template-columns:1fr"' : ''}>${out.join('')}</div>` : '';
