@@ -61,6 +61,22 @@ views:
     - light.wohnzimmer_aqara_sofa_1
     - light.wohnzimmer_aqara_sofa_2
     - light.wohnzimmer_aqara_sofa_3
+    hints_style: bell   # Hinweise als Glocke mit Zahl neben dem Menü
+    hints:
+      battery_limit: 15
+      battery_exclude: [cupra, formentor, iphone, ipad, evcc, varta, _soc, ss_batterie]
+      windows:
+      - {entity: binary_sensor.multi_state_sensor_p100_tur_3, name: Terrassentür}
+      - {entity: binary_sensor.kuche_fensterkontakt_tur, name: Küchenfenster}
+      - {entity: binary_sensor.shelly_blu_door_window_45b9_window, name: WC-Fenster}
+      - {entity: binary_sensor.bthome_sensor_cc6a_window, name: HWR-Fenster}
+      - {entity: binary_sensor.hwr_aqara_door_and_window_sensor_p2_tur, name: HWR-Tür}
+      - {entity: binary_sensor.shelly_blu_door_window_3729_window, name: Schlafzimmer-Fenster}
+      - {entity: binary_sensor.bthome_sensor_bdbb_window, name: Schlafzimmer-Fenster 2}
+      - {entity: binary_sensor.shelly_blu_door_window_c931_window, name: Kinderzimmer-Fenster}
+      - {entity: binary_sensor.bthome_sensor_907e_window, name: Kinderzimmer-Fenster 2}
+      - {entity: binary_sensor.shelly_blu_door_window_ab1a_window, name: Büro-Fenster}
+      - {entity: binary_sensor.bthome_sensor_1ada_window, name: Bad-Fenster}
     quick:
     - {name: Alles aus, icon: mdi:lightbulb-group-off-outline, color: '#ffc23d', lights: all}
     - {name: Gute Nacht, icon: mdi:weather-night, color: '#8a7cf0', lights: all, lock: true, alarm: night}
