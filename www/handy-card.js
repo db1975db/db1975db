@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.31)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.32)
 // Bereiche: Begrüßung, Personen, Wetter, Haustür, Alarmanlage, Energie, Müllkalender. Alle Bereiche sind optional.
 // Dazu: custom:handy-floor (Etagen-Seite mit kleinen Raumkacheln) und die Leiste unten (`nav: [{name, icon, path}]` an beiden Karten).
 // Müll: je Tonne optional `image` (z. B. /local/muell/blau.png), sonst wird die Tonne gezeichnet.
@@ -186,7 +186,7 @@ class HandyCard extends HTMLElement {
   keys() {
     const c = this.c, W = c.weather || {}, D = c.door || {}, E = c.energy || {};
     const ents = [W.entity, W.temperature, W.max, W.min, W.wind, W.wind_gust, W.wind_bearing, W.rain_rate, W.rain_day, W.humidity, W.warning, W.prewarning, W.sun || 'sun.sun', D.lock, D.battery, D.contact, W.pressure, W.pressure_trend, W.dew_point, W.uv, ...Object.values(E), ...c.persons.map(p => p.entity), ...c.waste.map(w => w.entity)];
-    const xs = [E.windows && Object.values(E.windows), E.eave_led, c.wallbox && Object.values(c.wallbox), c.car && Object.values(c.car), c.garden_status && c.garden_status.map(g => g.entity), c.camera && c.camera.entity, c.door && c.door.bell, (c.security_cams || []).map(x => [x.entity, x.battery])].flat(3).filter(e => typeof e === 'string' && e.includes('.'));
+    const xs = [E.windows && Object.values(E.windows), E.eave_led, E.corner && c.wallbox && [c.wallbox.charging, c.wallbox.connected], c.wallbox && Object.values(c.wallbox), c.car && Object.values(c.car), c.garden_status && c.garden_status.map(g => g.entity), c.camera && c.camera.entity, c.door && c.door.bell, (c.security_cams || []).map(x => [x.entity, x.battery])].flat(3).filter(e => typeof e === 'string' && e.includes('.'));
     const xk = xs.map(e => { const s = this.s(e); return s ? s.state + (s.attributes.entity_picture || '') : '-'; }).join('|') + (c.hints ? JSON.stringify(this.hintList()) : '');
     const al = this.s((c.alarm || {}).entity), ak = al ? al.state + JSON.stringify([al.attributes.open_sensors, al.attributes.delay, al.attributes.changed_by, al.last_changed]) : '-';
     return ents.map(e => { const s = this.s(e); return s ? s.state + (s.attributes.entity_picture || '') : '-'; }).join('|') + ak + xk + new Date().toDateString() + new Date().getHours();
@@ -557,7 +557,28 @@ class HandyCard extends HTMLElement {
     // Netz, Haus, Akku unter dem Bild – als Kacheln (layout: tiles) oder als Herkunfts-Balken (layout: flow)
     const gCol = exp > imp ? '#3ddc97' : imp > 15 ? '#ff7a6b' : '#8a94a3', bIc = chg > 15 ? 'mdi:battery-charging' : soc0 >= 95 ? 'mdi:battery' : `mdi:battery-${Math.max(10, Math.round(soc0 / 10) * 10)}`.replace('battery-100', 'battery');
     const bSub = chg > 15 ? `lädt ${kw(chg)}` : dis > 15 ? `entlädt ${kw(dis)}` : `ruht · ${P_fmt(E.battery_capacity || 6.5, 1)} kWh`;
-    const scene = `<svg viewBox="0 0 360 ${LY === 'scene' ? 236 : 214}"><defs>
+    // Hausecke rechts: Cupra, Zaptec Go und Kamera (energy.corner: {car, wallbox, camera, wide})
+    const K = E.corner || null, VW = K && K.wide ? 412 : 360;
+    let corner = '';
+    if (K) {
+      const WB = this.c.wallbox || {}, on = (e) => (this.s(e) || {}).state === 'on', chgC = on(WB.charging), conC = on(WB.connected) || chgC;
+      const CX = K.wide ? 340 : 330;
+      const drive = `<path d="M304,206 L${VW},203 L${VW},214 L298,214Z" fill="${D ? '#77716f' : '#2f2d2f'}"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `<line x1="${306 + i * 13}" y1="206" x2="${302 + i * 13}" y2="214" stroke="#000" stroke-opacity=".15" stroke-width=".6"/>`).join('')}`;
+      const cam = K.camera !== false ? `<g transform="translate(296 92)"><rect x="-3.5" y="-5" width="7" height="6" rx="1" fill="#eef0f2"/><rect x="-1" y="0" width="2" height="3" fill="#d8dbe0"/><rect x="-4" y="2.5" width="8" height="4" rx="1.5" fill="#f4f5f7"/><circle cx="0" cy="8" r="3.6" fill="#16181d"/><circle cx="0.8" cy="8.6" r="1.1" fill="#3d4a66"/>${!D ? `<circle cx="-2.6" cy="5.2" r=".7" fill="#ff4040" style="animation:tw 2s ease-in-out infinite"/>` : ''}</g>` : '';
+      const wb = K.wallbox !== false ? `<g transform="translate(318 0)"><rect x="-1.3" y="170" width="2.6" height="36" fill="#22252b"/><rect x="-1.8" y="205" width="3.6" height="1.6" fill="#16181d"/><rect x="-3.4" y="168" width="6.8" height="9.5" rx="1.6" fill="#2b2e35"/><rect x="-2.4" y="169" width="4.8" height="7.5" rx="1.2" fill="#3a3e47"/>
+        <circle cx="0" cy="172.8" r="1.5" fill="none" stroke="${chgC ? '#3ddc97' : conC ? '#5aa9ff' : '#9aa3b2'}" stroke-width=".9" ${chgC ? 'style="animation:glow 1.4s ease-in-out infinite"' : ''}/></g>` : '';
+      const cable = conC && K.car !== false && K.wallbox !== false ? `<path d="M320,176 Q326,196 ${CX + 4},188" fill="none" stroke="#e8c21c" stroke-width="1.3"/>${chgC ? `<path d="M320,176 Q326,196 ${CX + 4},188" fill="none" stroke="#3ddc97" stroke-width="1.3" stroke-dasharray="2 4" style="animation:dash 1.2s linear infinite"/>` : ''}` : '';
+      // Cupra Formentor von hinten (wie auf dem Foto): dunkel, graues Heck unten, durchgehendes rotes Lichtband, kupferne Endrohre
+      const car = K.car !== false ? `<g transform="translate(${CX} 172)"><ellipse cx="23" cy="34" rx="25" ry="2.4" fill="#000" opacity=".25"/>
+        <path d="M7,11 Q9,3 23,2 Q37,3 39,11Z" fill="#1c1e23"/><path d="M10,10 Q12,4.5 23,4 Q34,4.5 36,10Z" fill="${D ? '#3a4352' : '#141821'}"/>
+        <path d="M2,11 L44,11 L45,25 Q45,28 42,28 L4,28 Q1,28 1,25Z" fill="#2c2f35"/><path d="M3,21 L43,21 L44,26 Q44,28 41,28 L5,28 Q2,28 2,26Z" fill="#8f939b"/>
+        <rect x="3" y="13.4" width="40" height="2.2" rx="1" fill="#b3141f"/><rect x="3" y="13.4" width="40" height="2.2" rx="1" fill="#ff3340" opacity="${D ? .35 : .8}"/>
+        <path d="M21,16.6 L23,18.6 L25,16.6" fill="none" stroke="#c87a4a" stroke-width=".9"/><rect x="16" y="22" width="14" height="4" rx=".6" fill="#f4f5f7" stroke="#24324a" stroke-width=".4"/><rect x="16.3" y="22.3" width="1.6" height="3.4" fill="#1f4aa8"/>
+        <rect x="5" y="25.6" width="3" height="1.6" rx=".6" fill="#c07a4e"/><rect x="9" y="25.6" width="3" height="1.6" rx=".6" fill="#c07a4e"/>
+        <rect x="2" y="27" width="6" height="7" rx="1.5" fill="#111"/><rect x="38" y="27" width="6" height="7" rx="1.5" fill="#111"/></g>` : '';
+      corner = drive + cable + wb + car + cam;
+    }
+    const scene = `<svg viewBox="0 0 ${VW} ${LY === 'scene' ? 236 : 214}"><defs>
       <filter id="ehwr" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter><filter id="eled" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="2.2"/></filter><linearGradient id="eledg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe2a0" stop-opacity=".28"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/></linearGradient><linearGradient id="esk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient>
       <linearGradient id="ered" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.red[0]}"/><stop offset="1" stop-color="${C.red[1]}"/></linearGradient>
       <linearGradient id="egry" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.grey[0]}"/><stop offset="1" stop-color="${C.grey[1]}"/></linearGradient>
@@ -570,8 +591,8 @@ class HandyCard extends HTMLElement {
       <pattern id="ecell" width="2.4" height="2.05" patternUnits="userSpaceOnUse"><rect width="2.4" height="2.05" fill="none" stroke="#3a4a66" stroke-width=".22"/></pattern>
       <linearGradient id="eglr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${D ? .22 : .06}"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#9ec3ff" stop-opacity="${D ? .12 : .03}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
       <linearGradient id="eshn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>${pvClip}</defs>
-      <rect width="360" height="236" fill="url(#esk)"/>${sunG}
-      <path d="M0,205 Q120,199 200,204 T360,201 L360,236 L0,236Z" fill="${grass}"/><path d="M168,206 L186,206 L194,236 L160,236Z" fill="${D ? '#8d9099' : '#3b3e46'}"/>
+      <rect width="${VW}" height="236" fill="url(#esk)"/>${sunG}
+      <path d="M0,205 Q120,199 200,204 T360,201 L${VW},202 L${VW},236 L0,236Z" fill="${grass}"/><path d="M168,206 L186,206 L194,236 L160,236Z" fill="${D ? '#8d9099' : '#3b3e46'}"/>
       ${LY === 'scene' || LY === 'pins' ? `<g stroke="#3a3530" stroke-width="3" stroke-linecap="round"><line x1="14" y1="106" x2="14" y2="214"/><line x1="4" y1="114" x2="24" y2="114"/><line x1="6" y1="124" x2="22" y2="124"/></g>
       <path d="${wire}" fill="none" stroke="#2a2622" stroke-width="1.5"/>${gridFlow}` : ''}
       <rect x="181" y="38" width="12" height="14" fill="${D ? '#7a7e88' : '#3a3c44'}"/><rect x="179.5" y="36" width="15" height="3" fill="${D ? '#5f636c' : '#2e3036'}"/><rect x="266" y="42" width="3.4" height="12" fill="#26282e"/>
@@ -594,6 +615,7 @@ class HandyCard extends HTMLElement {
       ${lamp(154)}${lamp(198)}
       <text x="294" y="${LY === 'pins' ? 199 : 155}" text-anchor="middle" style="font-size:7px;font-weight:600;fill:${D ? '#ece7df' : '#a39f99'}">32c</text>
       <rect x="48" y="204" width="264" height="3.5" fill="${D ? '#5d3e39' : '#3a2723'}"/><rect x="156" y="205" width="40" height="3" fill="${D ? '#c9ccd2' : '#4a4d55'}"/>
+      ${corner}
       ${rays}
       ${lbl(268, 20, kw(pv), 'Solar', '#ffd65a', E.pv)}
       ${LY === 'scene' ? `${lbl(8, 217, exp > imp ? kw(exp) : kw(imp), exp > imp ? 'Einspeisung' : 'Netzbezug', exp > imp ? '#3ddc97' : '#ff7a6b', exp > imp ? E.grid_export : E.grid_import, 'start')}
