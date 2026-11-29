@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.33)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.34)
 // Bereiche: Begrüßung, Personen, Wetter, Haustür, Alarmanlage, Energie, Müllkalender. Alle Bereiche sind optional.
 // Dazu: custom:handy-floor (Etagen-Seite mit kleinen Raumkacheln) und die Leiste unten (`nav: [{name, icon, path}]` an beiden Karten).
 // Müll: je Tonne optional `image` (z. B. /local/muell/blau.png), sonst wird die Tonne gezeichnet.
@@ -83,6 +83,10 @@ const P_CSS = `
 .al.trig{background:linear-gradient(150deg,#7a1d22,#c3333a);border-color:transparent;animation:alt 1.2s ease-in-out infinite}.al.trig .st,.al.trig .sh{color:#fff}.al.trig .sub,.al.trig .tl{color:rgba(255,255,255,.85)}
 @keyframes alt{50%{filter:brightness(1.25)}}
 .al .stop{margin-top:10px;width:100%;background:#fff;color:#a3202a;padding:12px;font-size:15px}
+.hello .alm{grid-column:1/-1;margin-top:8px;border-radius:16px;padding:12px;background:linear-gradient(150deg,#8a1c23,#d1343c);color:#fff;animation:alt 1.2s ease-in-out infinite;display:flex;flex-direction:column;gap:8px}
+.hello .alm .ai{display:flex;align-items:center;gap:10px;cursor:pointer}.hello .alm .ai b{font-size:17px;font-weight:800}
+.hello .alm button{font:inherit;font-size:15px;font-weight:750;border:none;border-radius:12px;padding:11px;background:#fff;color:#a3202a;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.hn .hi.alarm{background:rgba(227,73,72,.3);border-color:#e34948;color:#fff}
 .hello .hb{display:flex;gap:8px;align-items:center}.hello .hdd{grid-column:1/-1;margin-top:6px}
 .hello .bl{position:relative;color:var(--p-fg2)}.hello .bl b{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;padding:0 5px;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;background:#5b6375;color:#fff;border:2px solid var(--p-bg)}
 .hello .bl.warn{color:#ffb27a}.hello .bl.warn b{background:#ef8a3c}.hello .bl.bad{color:#ff8f8e}.hello .bl.bad b{background:#e34948}.hello .bl.op{background:rgba(255,255,255,.12)}
@@ -206,6 +210,7 @@ class HandyCard extends HTMLElement {
     const t = ev.target.closest('[data-act]'); if (!t) return;
     const a = t.dataset.act, e = t.dataset.e;
     if (a === 'nav') this.nav(t.dataset.p, t.dataset.f);
+    else if (a === 'alstop') { if (window.confirm('Alarm quittieren?\n\nAlarmanlage wird ausgeschaltet und der Rauchalarm gestoppt.')) this.call('script', 'turn_on', { entity_id: e }); }
     else if (a === 'bell') { this._hOpen = !this._hOpen; this._k = null; this.render(); }
     else if (a === 'menu') this.dispatchEvent(new Event('hass-toggle-menu', { bubbles: true, composed: true }));
     else if (a === 'lock') { const sv = t.dataset.sv; if (sv !== 'lock' && !window.confirm(sv === 'open' ? 'Haustür wirklich öffnen?' : 'Haustür wirklich aufschließen?')) return; this.call('lock', sv, { entity_id: e }); }
@@ -265,10 +270,12 @@ class HandyCard extends HTMLElement {
     // Hinweise als Glocke mit Zahl neben dem Menü (hints_style: bell); Antippen klappt die Liste auf
     let bell = '', list = '';
     if (this.c.hints && this.c.hints_style === 'bell') {
-      const l = this.hintList(), lv = l.some(x => x[2] === 'bad') ? 'bad' : l.some(x => x[2] === 'warn') ? 'warn' : 'info';
+      const l = this.hintList(), lv = l.some(x => x[2] === 'bad' || x[2] === 'alarm') ? 'bad' : l.some(x => x[2] === 'warn') ? 'warn' : 'info';
       if (!l.length) this._hOpen = false;
       if (l.length) bell = `<button class="mn bl ${lv} ${this._hOpen ? 'op' : ''}" data-act="bell" aria-label="Hinweise">${P_icon(this._hOpen ? 'mdi:bell-ring' : 'mdi:bell-outline', 20)}<b>${l.length}</b></button>`;
-      if (this._hOpen && l.length) list = `<div class="hn hdd">${l.map(([ic, t, v, e]) => `<div class="hi ${v}" data-act="more" data-e="${e}">${P_icon(ic, 17)}<span>${P_esc(t)}</span></div>`).join('')}</div>`;
+      const em = l.filter(x => x[2] === 'alarm'), H = this.c.hints || {};
+      if (em.length) list += `<div class="alm">${em.map(([ic, t, v, e]) => `<div class="ai" data-act="more" data-e="${e}">${P_icon(ic, 22)}<b>${P_esc(t)}</b></div>`).join('')}${H.alarm_stop ? `<button data-act="alstop" data-e="${H.alarm_stop}">${P_icon('mdi:alarm-light-off', 18)}Alarm quittieren</button>` : ''}</div>`;
+      if (this._hOpen && l.length) list += `<div class="hn hdd">${l.map(([ic, t, v, e]) => `<div class="hi ${v}" data-act="more" data-e="${e}">${P_icon(ic, 17)}<span>${P_esc(t)}</span></div>`).join('')}</div>`;
     }
     return `<div class="full hello"><div><div class="g">${g}${P_esc(u)}</div><div class="d">${d}</div></div><div class="hb">${bell}<button class="mn" data-act="menu" aria-label="Menü">${P_icon('mdi:menu', 20)}</button></div>${list}</div>`;
   }
@@ -395,6 +402,11 @@ class HandyCard extends HTMLElement {
   hintList() {
     const H = this.c.hints || {}, out = [], on = (e) => (this.s(e) || {}).state === 'on', nm = (e) => { const s = this.s(e); return s ? s.attributes.friendly_name || e : e; };
     const nobody = this.nobody(), D = this.c.door || {}, lk = this.s(D.lock), al = this.s((this.c.alarm || {}).entity);
+    // Notfälle: Rauch und Wasser (Stufe „alarm“ = roter Balken oben), Melder mit Hardwarefehler/Lebensende (orange)
+    const ent = (x) => typeof x === 'string' ? { entity: x } : x;
+    (H.smoke || []).map(ent).filter(x => on(x.entity)).forEach(x => out.push(['mdi:fire', `Rauch – ${x.name || nm(x.entity)}!`, 'alarm', x.entity]));
+    (H.water || []).map(ent).filter(x => on(x.entity)).forEach(x => out.push(['mdi:water-alert', `Wasser – ${x.name || nm(x.entity)}!`, 'alarm', x.entity]));
+    (H.smoke_faults || []).map(ent).filter(x => on(x.entity)).forEach(x => out.push(['mdi:smoke-detector-alert', `${x.name || nm(x.entity)} – bitte prüfen`, 'warn', x.entity]));
     if (nobody && on(D.contact)) out.push(['mdi:door-open', 'Niemand zu Hause – Haustür offen', 'bad', D.contact]);
     else if (nobody && lk && lk.state !== 'locked') out.push(['mdi:lock-open-variant', 'Niemand zu Hause – Haustür nicht abgeschlossen', 'warn', D.lock]);
     if (nobody && al && al.state === 'disarmed') out.push(['mdi:shield-off-outline', 'Niemand zu Hause – Alarmanlage ist aus', 'warn', this.c.alarm.entity]);
