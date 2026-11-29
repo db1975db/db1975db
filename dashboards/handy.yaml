@@ -10,7 +10,11 @@ views:
   - type: custom:handy-card
     base_path: /dashboard-handy
     # Reihenfolge der Bereiche (Wetter direkt unter den Personen)
-    order: [hints, quick, persons, weather, security, energy, camera, car, waste]
+    order: [hints, quick, persons, weather, security, energy, price, camera, car, waste]
+    # Strompreis über den Tag (Tibber outlook_hours) unter der Energie-Kachel
+    price_chart:
+      entity: sensor.stadtvilla_aktueller_strompreis
+      block: 3
     persons_style: compact
     waste_style: compact
     car:

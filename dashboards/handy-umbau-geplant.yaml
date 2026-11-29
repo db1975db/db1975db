@@ -15,7 +15,11 @@ views:
     security: true
     quick_in_security: true   # Schnellaktionen unten in der Sicherheits-Kachel
     # Reihenfolge der Bereiche (Wetter direkt unter den Personen)
-    order: [hints, quick, persons, weather, security, energy, camera, car, waste]
+    order: [hints, quick, persons, weather, security, energy, price, camera, car, waste]
+    # Strompreis über den Tag (Tibber outlook_hours) unter der Energie-Kachel
+    price_chart:
+      entity: sensor.stadtvilla_aktueller_strompreis
+      block: 3
     persons_style: compact
     waste_style: compact
     # Innenlichter für „Alles aus“, „Gute Nacht“, „Verlassen“ und den Licht-Hinweis.
