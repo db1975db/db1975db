@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.32)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.33)
 // Bereiche: Begrüßung, Personen, Wetter, Haustür, Alarmanlage, Energie, Müllkalender. Alle Bereiche sind optional.
 // Dazu: custom:handy-floor (Etagen-Seite mit kleinen Raumkacheln) und die Leiste unten (`nav: [{name, icon, path}]` an beiden Karten).
 // Müll: je Tonne optional `image` (z. B. /local/muell/blau.png), sonst wird die Tonne gezeichnet.
@@ -564,18 +564,30 @@ class HandyCard extends HTMLElement {
       const WB = this.c.wallbox || {}, on = (e) => (this.s(e) || {}).state === 'on', chgC = on(WB.charging), conC = on(WB.connected) || chgC;
       const CX = K.wide ? 340 : 330;
       const drive = `<path d="M304,206 L${VW},203 L${VW},214 L298,214Z" fill="${D ? '#77716f' : '#2f2d2f'}"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `<line x1="${306 + i * 13}" y1="206" x2="${302 + i * 13}" y2="214" stroke="#000" stroke-opacity=".15" stroke-width=".6"/>`).join('')}`;
-      const cam = K.camera !== false ? `<g transform="translate(296 92)"><rect x="-3.5" y="-5" width="7" height="6" rx="1" fill="#eef0f2"/><rect x="-1" y="0" width="2" height="3" fill="#d8dbe0"/><rect x="-4" y="2.5" width="8" height="4" rx="1.5" fill="#f4f5f7"/><circle cx="0" cy="8" r="3.6" fill="#16181d"/><circle cx="0.8" cy="8.6" r="1.1" fill="#3d4a66"/>${!D ? `<circle cx="-2.6" cy="5.2" r=".7" fill="#ff4040" style="animation:tw 2s ease-in-out infinite"/>` : ''}</g>` : '';
+      // Reolink an der Hausecke (graue Kante), wie auf dem Foto: weiße Montageplatte, weißes Gehäuse, schwarze Kuppel darunter
+      const cam = K.camera !== false ? `<g transform="translate(306 121)"><rect x="-3.6" y="-4.5" width="7.2" height="7.2" rx=".8" fill="#f2f3f5" stroke="#c9ccd2" stroke-width=".3"/><rect x="-1.1" y="1.2" width="2.2" height="2.4" fill="#dfe2e6"/>
+        <rect x="-3.2" y="3.2" width="6.4" height="3.4" rx="1.2" fill="#f7f8f9" stroke="#c9ccd2" stroke-width=".3"/><circle cx="0" cy="8.6" r="3.1" fill="#121318"/><ellipse cx="-.9" cy="7.7" rx="1" ry=".7" fill="#fff" opacity=".35"/>${!D ? `<circle cx="2.3" cy="4.9" r=".55" fill="#ff4040" style="animation:tw 2s ease-in-out infinite"/>` : ''}</g>` : '';
       const wb = K.wallbox !== false ? `<g transform="translate(318 0)"><rect x="-1.3" y="170" width="2.6" height="36" fill="#22252b"/><rect x="-1.8" y="205" width="3.6" height="1.6" fill="#16181d"/><rect x="-3.4" y="168" width="6.8" height="9.5" rx="1.6" fill="#2b2e35"/><rect x="-2.4" y="169" width="4.8" height="7.5" rx="1.2" fill="#3a3e47"/>
         <circle cx="0" cy="172.8" r="1.5" fill="none" stroke="${chgC ? '#3ddc97' : conC ? '#5aa9ff' : '#9aa3b2'}" stroke-width=".9" ${chgC ? 'style="animation:glow 1.4s ease-in-out infinite"' : ''}/></g>` : '';
       const cable = conC && K.car !== false && K.wallbox !== false ? `<path d="M320,176 Q326,196 ${CX + 4},188" fill="none" stroke="#e8c21c" stroke-width="1.3"/>${chgC ? `<path d="M320,176 Q326,196 ${CX + 4},188" fill="none" stroke="#3ddc97" stroke-width="1.3" stroke-dasharray="2 4" style="animation:dash 1.2s linear infinite"/>` : ''}` : '';
-      // Cupra Formentor von hinten (wie auf dem Foto): dunkel, graues Heck unten, durchgehendes rotes Lichtband, kupferne Endrohre
-      const car = K.car !== false ? `<g transform="translate(${CX} 172)"><ellipse cx="23" cy="34" rx="25" ry="2.4" fill="#000" opacity=".25"/>
-        <path d="M7,11 Q9,3 23,2 Q37,3 39,11Z" fill="#1c1e23"/><path d="M10,10 Q12,4.5 23,4 Q34,4.5 36,10Z" fill="${D ? '#3a4352' : '#141821'}"/>
-        <path d="M2,11 L44,11 L45,25 Q45,28 42,28 L4,28 Q1,28 1,25Z" fill="#2c2f35"/><path d="M3,21 L43,21 L44,26 Q44,28 41,28 L5,28 Q2,28 2,26Z" fill="#8f939b"/>
-        <rect x="3" y="13.4" width="40" height="2.2" rx="1" fill="#b3141f"/><rect x="3" y="13.4" width="40" height="2.2" rx="1" fill="#ff3340" opacity="${D ? .35 : .8}"/>
-        <path d="M21,16.6 L23,18.6 L25,16.6" fill="none" stroke="#c87a4a" stroke-width=".9"/><rect x="16" y="22" width="14" height="4" rx=".6" fill="#f4f5f7" stroke="#24324a" stroke-width=".4"/><rect x="16.3" y="22.3" width="1.6" height="3.4" fill="#1f4aa8"/>
-        <rect x="5" y="25.6" width="3" height="1.6" rx=".6" fill="#c07a4e"/><rect x="9" y="25.6" width="3" height="1.6" rx=".6" fill="#c07a4e"/>
-        <rect x="2" y="27" width="6" height="7" rx="1.5" fill="#111"/><rect x="38" y="27" width="6" height="7" rx="1.5" fill="#111"/></g>` : '';
+      // Cupra Formentor von hinten (wie auf dem Foto): dunkles Heck, flache Heckscheibe mit Spoiler, durchgehendes Lichtband mit CUPRA-Schriftzug, silbergraue Schürze, kupferne Endrohre
+      const car = K.car !== false ? `<g transform="translate(${CX - 2} 167) scale(1.02)"><defs><linearGradient id="cbd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3d44"/><stop offset="1" stop-color="#1d1f24"/></linearGradient>
+          <linearGradient id="cgl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${D ? '#56637a' : '#20283a'}"/><stop offset=".55" stop-color="${D ? '#2b3445' : '#121722'}"/><stop offset="1" stop-color="${D ? '#3d4a60' : '#182030'}"/></linearGradient>
+          <linearGradient id="cbp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a7acb4"/><stop offset="1" stop-color="#6f747c"/></linearGradient></defs>
+        <ellipse cx="26" cy="39.5" rx="27" ry="2.6" fill="#000" opacity=".28"/>
+        <rect x="4.5" y="31" width="8" height="8.6" rx="2" fill="#0c0d10"/><rect x="39.5" y="31" width="8" height="8.6" rx="2" fill="#0c0d10"/>
+        <ellipse cx="1.6" cy="13.5" rx="2.2" ry="1.4" fill="#25272c"/><ellipse cx="50.4" cy="13.5" rx="2.2" ry="1.4" fill="#25272c"/>
+        <path d="M2.5,25 L4.2,14.6 Q5.2,11.4 9.5,11.2 L42.5,11.2 Q46.8,11.4 47.8,14.6 L49.5,25 Z" fill="url(#cbd)"/>
+        <path d="M9.6,11.4 L13.2,3.4 Q14.2,1.9 16.8,1.9 L35.2,1.9 Q37.8,1.9 38.8,3.4 L42.4,11.4 Z" fill="url(#cgl)"/><path d="M16,3.2 L20,3.2 L15,10.4 L11.6,10.4Z" fill="#fff" opacity="${D ? .14 : .06}"/>
+        <path d="M12.6,2.6 Q13.6,.6 16.6,.6 L35.4,.6 Q38.4,.6 39.4,2.6 Z" fill="#141519"/>
+        <rect x="3.6" y="15.4" width="44.8" height="2" rx="1" fill="#9e0f19"/><rect x="3.6" y="15.4" width="44.8" height="2" rx="1" fill="#ff2d3b" opacity="${D ? .55 : .95}"/>${!D ? `<rect x="2" y="13.8" width="48" height="5.2" rx="2.5" fill="#ff2d3b" opacity=".18" filter="url(#eled)"/>` : ''}
+        <path d="M3.2,14.6 L10.5,14.6 L10.5,18.2 L4,18.2Z" fill="#c4121f"/><path d="M48.8,14.6 L41.5,14.6 L41.5,18.2 L48,18.2Z" fill="#c4121f"/>
+        <text x="26" y="21.6" text-anchor="middle" style="font-size:2.5px;letter-spacing:.7px;font-weight:700;fill:#cfd2d6">CUPRA</text>
+        <path d="M24.2,12.4 L26,14.4 L27.8,12.4" fill="none" stroke="#c98557" stroke-width=".8" stroke-linejoin="round"/>
+        <path d="M2.5,25 L49.5,25 L50.2,30.6 Q50.2,33.4 47.4,33.6 L4.6,33.6 Q1.8,33.4 1.8,30.6Z" fill="url(#cbp)"/>
+        <rect x="19" y="23.2" width="14" height="4.2" rx=".6" fill="#f6f7f8" stroke="#1d2c48" stroke-width=".35"/><rect x="19.3" y="23.5" width="1.7" height="3.6" fill="#1f4aa8"/>
+        <path d="M9,30.2 L43,30.2 L41.6,34.4 L10.4,34.4Z" fill="#17181c"/>
+        <ellipse cx="12.6" cy="32.4" rx="1.5" ry="1" fill="#c07a4e"/><ellipse cx="16.2" cy="32.4" rx="1.5" ry="1" fill="#c07a4e"/><ellipse cx="12.6" cy="32.4" rx=".8" ry=".5" fill="#3a2416"/><ellipse cx="16.2" cy="32.4" rx=".8" ry=".5" fill="#3a2416"/></g>` : '';
       corner = drive + cable + wb + car + cam;
     }
     const scene = `<svg viewBox="0 0 ${VW} ${LY === 'scene' ? 236 : 214}"><defs>
