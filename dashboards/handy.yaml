@@ -68,6 +68,24 @@ views:
     hints_style: bell   # Hinweise als Glocke mit Zahl neben dem Menü
     hints:
       battery_limit: 15
+      # Notfälle: roter Balken oben + rote Glocke; Knopf startet das vorhandene Notfall-Skript
+      alarm_stop: script.rauchalarm_und_alarm_stop
+      smoke:
+      - {entity: binary_sensor.hwr_rauchmelder_rauch, name: HWR}
+      - {entity: binary_sensor.kuche_rauchmelder_kuche_rauch, name: Küche}
+      - {entity: binary_sensor.kinderzimmer_rauchmelder_rauch, name: Kinderzimmer}
+      - {entity: binary_sensor.schlafzimmer_rauchmelder_rauch, name: Schlafzimmer}
+      water:
+      - {entity: binary_sensor.wassersensor_hwr_water_leak, name: HWR}
+      smoke_faults:
+      - {entity: binary_sensor.hwr_rauchmelder_hardwarefehler, name: 'Rauchmelder HWR: Hardwarefehler'}
+      - {entity: binary_sensor.hwr_rauchmelder_end_of_service, name: 'Rauchmelder HWR: Lebensende erreicht'}
+      - {entity: binary_sensor.kuche_rauchmelder_kuche_hardwarefehler, name: 'Rauchmelder Küche: Hardwarefehler'}
+      - {entity: binary_sensor.kuche_rauchmelder_kuche_end_of_service, name: 'Rauchmelder Küche: Lebensende erreicht'}
+      - {entity: binary_sensor.kinderzimmer_rauchmelder_hardwarefehler, name: 'Rauchmelder Kinderzimmer: Hardwarefehler'}
+      - {entity: binary_sensor.kinderzimmer_rauchmelder_end_of_service, name: 'Rauchmelder Kinderzimmer: Lebensende erreicht'}
+      - {entity: binary_sensor.schlafzimmer_rauchmelder_hardwarefehler, name: 'Rauchmelder Schlafzimmer: Hardwarefehler'}
+      - {entity: binary_sensor.schlafzimmer_rauchmelder_end_of_service, name: 'Rauchmelder Schlafzimmer: Lebensende erreicht'}
       battery_names:
         sensor.taster_badezimmer_batterie: Hue-Dimmer Bad
         sensor.shelly_blu_h_t_c34d_battery: Klimasensor HWR
