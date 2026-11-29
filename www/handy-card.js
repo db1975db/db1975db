@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.31)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.32)
 // Bereiche: Begrüßung, Personen, Wetter, Haustür, Alarmanlage, Energie, Müllkalender. Alle Bereiche sind optional.
 // Dazu: custom:handy-floor (Etagen-Seite mit kleinen Raumkacheln) und die Leiste unten (`nav: [{name, icon, path}]` an beiden Karten).
 // Müll: je Tonne optional `image` (z. B. /local/muell/blau.png), sonst wird die Tonne gezeichnet.
@@ -107,6 +107,10 @@ const P_CSS = `
 .sec .sep{height:1px;background:var(--p-line);margin:10px -12px}.sec .al2{display:flex;align-items:center;gap:10px;cursor:pointer}.sec .al2 .sh{width:42px;height:42px}
 .cam{padding:0;overflow:hidden;cursor:pointer}.cam img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#0b0d12}.cam .cl{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:650;background:rgba(10,14,24,.6);backdrop-filter:blur(6px);border-radius:999px;padding:3px 10px;color:#fff}.cam .cl i{width:7px;height:7px;border-radius:50%;background:#ff5a5a;animation:cvpl 1.4s infinite}
 @keyframes cvpl{50%{opacity:.35}}
+.pc .ph{display:flex;align-items:center;justify-content:space-between}.pc .k{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:650;color:var(--p-fg2);text-transform:uppercase;letter-spacing:.02em}
+.pc .pt{display:flex;gap:3px;background:rgba(255,255,255,.06);border-radius:9px;padding:2px}.pc .pt button{font:inherit;font-size:11.5px;font-weight:650;border:none;border-radius:7px;padding:4px 10px;background:none;color:var(--p-fg2);cursor:pointer}.pc .pt button.on{background:rgba(255,255,255,.14);color:var(--p-fg)}
+.pc .pn{display:flex;align-items:baseline;gap:6px;margin:6px 0 2px;cursor:pointer}.pc .pn b{font-size:22px;font-weight:750}.pc .pn span{font-size:12px;color:var(--p-fg2)}
+.pc svg{width:100%;height:auto;display:block;margin-top:6px}.pc .pl2{display:flex;flex-direction:column;gap:4px;margin-top:8px}.pc .pl2 div{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--p-fg2)}.pc .pl2 div ha-icon{color:#3ddc97;flex:none}.pc .pl2 .pk ha-icon{color:#ef8a3c}.pc .pl2 b{margin-left:auto;color:var(--p-fg);font-weight:650;white-space:nowrap}
 .cg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cg .t{cursor:pointer}.cg .k{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--p-fg2);margin-bottom:6px}.cg .v{font-size:18px;font-weight:750}.cg .v small{font-size:12px;font-weight:500;color:var(--p-fg2)}.cg .s{font-size:12px;color:var(--p-fg2);margin-top:2px}.cg .ring{height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:7px;overflow:hidden}.cg .ring i{display:block;height:100%}
 .cg .wb .s{display:flex;align-items:center;gap:3px;font-size:11.5px}.cg .wb .v{display:flex;align-items:center;gap:6px}.cg .wb .pls{width:8px;height:8px;border-radius:50%;background:var(--wc);animation:cvpl 1.2s infinite}
 .cg .wbm{display:flex;gap:4px;margin-top:8px}.cg .wbm button{flex:1;font:inherit;font-size:11px;font-weight:650;border:none;border-radius:8px;padding:6px 2px;background:rgba(255,255,255,.07);color:var(--p-fg);cursor:pointer}.cg .wbm button.on{background:var(--wc);color:#0c1a10}
@@ -186,7 +190,7 @@ class HandyCard extends HTMLElement {
   keys() {
     const c = this.c, W = c.weather || {}, D = c.door || {}, E = c.energy || {};
     const ents = [W.entity, W.temperature, W.max, W.min, W.wind, W.wind_gust, W.wind_bearing, W.rain_rate, W.rain_day, W.humidity, W.warning, W.prewarning, W.sun || 'sun.sun', D.lock, D.battery, D.contact, W.pressure, W.pressure_trend, W.dew_point, W.uv, ...Object.values(E), ...c.persons.map(p => p.entity), ...c.waste.map(w => w.entity)];
-    const xs = [E.windows && Object.values(E.windows), E.eave_led, c.wallbox && Object.values(c.wallbox), c.car && Object.values(c.car), c.garden_status && c.garden_status.map(g => g.entity), c.camera && c.camera.entity, c.door && c.door.bell, (c.security_cams || []).map(x => [x.entity, x.battery])].flat(3).filter(e => typeof e === 'string' && e.includes('.'));
+    const xs = [c.price_chart && c.price_chart.entity, E.windows && Object.values(E.windows), E.eave_led, c.wallbox && Object.values(c.wallbox), c.car && Object.values(c.car), c.garden_status && c.garden_status.map(g => g.entity), c.camera && c.camera.entity, c.door && c.door.bell, (c.security_cams || []).map(x => [x.entity, x.battery])].flat(3).filter(e => typeof e === 'string' && e.includes('.'));
     const xk = xs.map(e => { const s = this.s(e); return s ? s.state + (s.attributes.entity_picture || '') : '-'; }).join('|') + (c.hints ? JSON.stringify(this.hintList()) : '');
     const al = this.s((c.alarm || {}).entity), ak = al ? al.state + JSON.stringify([al.attributes.open_sensors, al.attributes.delay, al.attributes.changed_by, al.last_changed]) : '-';
     return ents.map(e => { const s = this.s(e); return s ? s.state + (s.attributes.entity_picture || '') : '-'; }).join('|') + ak + xk + new Date().toDateString() + new Date().getHours();
@@ -206,6 +210,7 @@ class HandyCard extends HTMLElement {
     else if (a === 'menu') this.dispatchEvent(new Event('hass-toggle-menu', { bubbles: true, composed: true }));
     else if (a === 'lock') { const sv = t.dataset.sv; if (sv !== 'lock' && !window.confirm(sv === 'open' ? 'Haustür wirklich öffnen?' : 'Haustür wirklich aufschließen?')) return; this.call('lock', sv, { entity_id: e }); }
     else if (a === 'quick') this.runQuick(+t.dataset.i);
+    else if (a === 'pday') { this._pd = +t.dataset.d; this._k = null; this.render(); }
     else if (a === 'sel') this.call('select', 'select_option', { entity_id: e, option: t.dataset.v });
     else if (a === 'live') this.openLive((this.c.security_cams || [])[+t.dataset.i]);
     else if (a === 'lvx') this.closeLive();
@@ -227,7 +232,7 @@ class HandyCard extends HTMLElement {
       hints: () => c.hints && c.hints_style !== 'bell' && this.hints(), quick: () => c.quick && !(sec && c.quick_in_security) && this.quick(), persons: () => c.persons.length && this.persons(),
       security: () => sec ? this.security() : [c.live_cam && this.liveCam(), c.door && this.door(), c.alarm && this.alarm()].filter(Boolean).join(''),
       weather: () => c.weather && this.weather(), energy: () => c.energy && this.energy(), camera: () => c.camera && this.camera(),
-      car: () => (c.car || c.garden_status || c.wallbox) && this.carGarden(), waste: () => c.waste.length && this.waste(),
+      car: () => (c.car || c.garden_status || c.wallbox) && this.carGarden(), price: () => c.price_chart && this.priceChart(), waste: () => c.waste.length && this.waste(),
     };
     const order = c.order || ['hints', 'quick', 'persons', ...(sec ? ['security', 'weather', 'energy'] : ['weather', 'energy', 'security']), 'camera', 'car', 'waste'];
     order.forEach(k => { const h = S[k] && S[k](); if (h) out.push(h); });
@@ -463,6 +468,33 @@ class HandyCard extends HTMLElement {
     this.camTimer();
     const src = u ? (this._hass.hassUrl ? this._hass.hassUrl(u) : u) : '';
     return `<div class="t full cam" data-act="more" data-e="${C.entity}">${src ? `<img data-cam="${P_esc(src)}" src="${P_esc(src)}" alt="">` : '<div style="aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:var(--p-fg2)">Kamera nicht erreichbar</div>'}<div class="cl"><i></i>${P_esc(C.name || 'Kamera')}</div></div>`;
+  }
+  // Strompreis über den Tag (Tibber outlook_hours): Balken je Stunde, günstigste Stunde und günstigster Block
+  priceChart() {
+    const P = this.c.price_chart, st = this.s(P.entity), A = st ? st.attributes : {}, hrs = A.outlook_hours || [];
+    const day = (o) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + o); return d.toDateString(); };
+    const list = (o) => hrs.filter(h => new Date(h.start).toDateString() === day(o)).map(h => ({ t: new Date(h.start), v: h.price_mean ?? h.price_median, lv: h.level }));
+    const today = list(0), tom = list(1), hasTom = tom.length >= 20, sel = this._pd === 1 && hasTom ? 1 : 0, L = sel ? tom : today;
+    if (!L.length) return '';
+    const now = new Date(), cur = this.n(P.entity), blk = P.block || 3, fmt = (d) => String(d.getHours()).padStart(2, '0');
+    const fut = sel ? L : L.filter(h => h.t.getHours() >= now.getHours()), vals = L.map(h => h.v), mn = Math.min(...vals), mx = Math.max(...vals);
+    const cheap = fut.reduce((a, h) => !a || h.v < a.v ? h : a, null), peak = fut.reduce((a, h) => !a || h.v > a.v ? h : a, null);
+    let best = null; for (let i = 0; i + blk <= fut.length; i++) { const w = fut.slice(i, i + blk); if (w.every((h, k) => !k || h.t - w[k - 1].t === 36e5)) { const m = w.reduce((s2, h) => s2 + h.v, 0) / blk; if (!best || m < best.m) best = { i, m, a: w[0].t, b: new Date(+w[blk - 1].t + 36e5) }; } }
+    const col = (v) => { const r = (v - mn) / Math.max(.01, mx - mn); return r <= .25 ? '#3ddc97' : r <= .55 ? '#9ad65b' : r <= .8 ? '#e2b400' : '#ef8a3c'; };
+    const W = 360, H = 92, bw = W / 24, base = Math.max(0, mn - (mx - mn) * .35), y = (v) => H - 14 - (v - base) / Math.max(.01, mx - base) * (H - 22);
+    const bi = best ? L.indexOf(fut[best.i]) : -1;
+    const bars = L.map((h, i) => { const hr = h.t.getHours(), past = !sel && hr < now.getHours(), isNow = !sel && hr === now.getHours(), yy = y(h.v);
+      return `<rect x="${(hr * bw + 1).toFixed(1)}" y="${yy.toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${(H - 14 - yy).toFixed(1)}" rx="2" fill="${col(h.v)}" opacity="${past ? .28 : 1}" ${isNow ? 'stroke="#fff" stroke-width="1.6"' : ''}/>`; }).join('');
+    const band = best ? `<rect x="${(best.a.getHours() * bw).toFixed(1)}" y="0" width="${(blk * bw).toFixed(1)}" height="${H - 12}" rx="5" fill="#3ddc97" opacity=".13"/>` : '';
+    const star = cheap ? `<text x="${(cheap.t.getHours() * bw + bw / 2).toFixed(1)}" y="${(y(cheap.v) - 3).toFixed(1)}" text-anchor="middle" style="font-size:9px;fill:#3ddc97">★</text>` : '';
+    const ticks = [0, 6, 12, 18].map(h => `<text x="${(h * bw + 1).toFixed(1)}" y="${H - 2}" style="font-size:9px;fill:var(--p-fg2)">${h} Uhr</text>`).join('');
+    const fc = (v) => P_fmt(v, 1) + ' ct';
+    return `<div class="t full pc"><div class="ph"><div class="k">${P_icon('mdi:chart-bar', 14)}Strompreis</div>${hasTom ? `<div class="pt"><button class="${sel ? '' : 'on'}" data-act="pday" data-d="0">Heute</button><button class="${sel ? 'on' : ''}" data-act="pday" data-d="1">Morgen</button></div>` : ''}</div>
+      ${!sel && cur != null ? `<div class="pn" data-act="more" data-e="${P.entity}"><b style="color:${col(cur)}">${fc(cur)}</b><span>jetzt</span></div>` : ''}
+      <svg viewBox="0 0 ${W} ${H}">${band}${bars}${star}${ticks}</svg>
+      <div class="pl2">${cheap ? `<div>${P_icon('mdi:star', 13)}<span>Günstigste Stunde${sel ? '' : ' (ab jetzt)'}</span><b>${fmt(cheap.t)}–${fmt(new Date(+cheap.t + 36e5))} Uhr · ${fc(cheap.v)}</b></div>` : ''}
+        ${best ? `<div>${P_icon('mdi:washing-machine', 13)}<span>Beste ${blk} Std. am Stück</span><b>${fmt(best.a)}–${fmt(best.b)} Uhr · Ø ${fc(best.m)}</b></div>` : ''}
+        ${peak ? `<div class="pk">${P_icon('mdi:arrow-up-bold', 13)}<span>Am teuersten</span><b>${fmt(peak.t)}–${fmt(new Date(+peak.t + 36e5))} Uhr · ${fc(peak.v)}</b></div>` : ''}</div></div>`;
   }
   // Auto und Garten nebeneinander
   carGarden() {
