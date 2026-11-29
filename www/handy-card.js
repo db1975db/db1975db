@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.32)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.33)
 // Bereiche: Begrüßung, Personen, Wetter, Haustür, Alarmanlage, Energie, Müllkalender. Alle Bereiche sind optional.
 // Dazu: custom:handy-floor (Etagen-Seite mit kleinen Raumkacheln) und die Leiste unten (`nav: [{name, icon, path}]` an beiden Karten).
 // Müll: je Tonne optional `image` (z. B. /local/muell/blau.png), sonst wird die Tonne gezeichnet.
@@ -585,7 +585,7 @@ class HandyCard extends HTMLElement {
       <rect x="259" y="165" width="14" height="26.2" fill="#eef0f2"/><rect x="258.4" y="164" width="15.2" height="2" fill="#fafafa"/><rect x="259" y="166" width="14" height="1.2" fill="#2a2d33"/>
       <path d="M260,169.5 l5.5,0 l-1,1.6 l-4.5,0Z M260,171.6 l4.8,0 l-1,1.6 l-3.8,0Z" fill="#3fae49"/>
       <rect x="269.6" y="169" width="2.2" height="20" rx="1" fill="#c9ccd2"/><rect x="269.6" y="${169 + 20 - 20 * soc0 / 100}" width="2.2" height="${20 * soc0 / 100}" rx="1" fill="${batCol}"/>`;
-    const LY = E.layout || 'scene';
+    const LY = E.layout || 'scene', fT = this.n(E.forecast_today), fM = this.n(E.forecast_tomorrow);
     // Netz, Haus, Akku unter dem Bild – als Kacheln (layout: tiles) oder als Herkunfts-Balken (layout: flow)
     const gCol = exp > imp ? '#3ddc97' : imp > 15 ? '#ff7a6b' : '#8a94a3', bIc = chg > 15 ? 'mdi:battery-charging' : soc0 >= 95 ? 'mdi:battery' : `mdi:battery-${Math.max(10, Math.round(soc0 / 10) * 10)}`.replace('battery-100', 'battery');
     const bSub = chg > 15 ? `lädt ${kw(chg)}` : dis > 15 ? `entlädt ${kw(dis)}` : `ruht · ${P_fmt(E.battery_capacity || 6.5, 1)} kWh`;
@@ -666,8 +666,8 @@ class HandyCard extends HTMLElement {
         <span data-act="more" data-e="${E.battery_soc}" style="color:${batCol}">${P_icon(bIc, 15)}<b>${soc != null ? P_fmt(soc, 0) + ' %' : '–'}</b><small>${chg > 15 ? 'lädt' : dis > 15 ? 'entlädt' : 'Varta'}</small></span></div>`;
     return `<div class="t full en"><div style="position:relative">${scene}<div class="eh"><span>${P_icon('mdi:lightning-bolt', 14)}Energie</span></div></div>${mid}
       <div class="st3"><div class="sb"><div class="k">${P_icon('mdi:leaf', 13)}Autark</div><div class="v">${self} %</div><div class="ring"><i style="width:${self}%;background:#3ddc97"></i></div></div>
-        <div class="sb"><div class="k">${P_icon('mdi:solar-power-variant', 13)}Heute</div><div class="v">${day != null ? P_fmt(day, 1) + ' kWh' : '–'}</div><div class="ring"><i style="width:${Math.min(100, (day || 0) / (E.pv_day_max || 30) * 100)}%;background:#ffc23d"></i></div></div>
-        <div class="sb" ${E.price ? `data-act="more" data-e="${E.price}"` : ''}><div class="k">${P_icon('mdi:currency-eur', 13)}Strompreis</div><div class="v" style="color:${prc}">${pr != null ? P_fmt(pr, 1) + ' ct' : '–'}</div><div class="ring"><i style="width:${pr != null ? Math.min(100, pr / 70 * 100) : 0}%;background:${prc}"></i></div></div></div></div>`;
+        <div class="sb" ${E.pv_today ? `data-act="more" data-e="${E.pv_today}"` : ''}><div class="k">${P_icon('mdi:solar-power-variant', 13)}Heute</div><div class="v">${day != null ? P_fmt(day, 1) + ' kWh' : '–'}${fT != null ? `<small style="font-size:11px;font-weight:500;color:var(--p-fg2)"> / ${P_fmt(fT, 1)}</small>` : ''}</div><div class="ring"><i style="width:${Math.min(100, (day || 0) / (fT || E.pv_day_max || 30) * 100)}%;background:#ffc23d"></i></div></div>
+        ${fM != null ? `<div class="sb" data-act="more" data-e="${E.forecast_tomorrow}"><div class="k">${P_icon(fM >= (fT || 0) ? 'mdi:weather-sunny' : 'mdi:weather-partly-cloudy', 13)}Morgen</div><div class="v">${P_fmt(fM, 1)} kWh</div><div class="ring"><i style="width:${Math.min(100, fM / Math.max(fM, fT || 0, 1) * 100)}%;background:#ffd65a"></i></div></div></div></div>` : `<div class="sb" ${E.price ? `data-act="more" data-e="${E.price}"` : ''}><div class="k">${P_icon('mdi:currency-eur', 13)}Strompreis</div><div class="v" style="color:${prc}">${pr != null ? P_fmt(pr, 1) + ' ct' : '–'}</div><div class="ring"><i style="width:${pr != null ? Math.min(100, pr / 70 * 100) : 0}%;background:${prc}"></i></div></div></div></div>`}`;
   }
   // Mülltonne als Bild: Korpus und Deckel in der Tonnenfarbe
   bin(col, lid) {

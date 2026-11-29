@@ -127,6 +127,9 @@ views:
       name: Carlo
     energy:
       layout: ring
+      # PV-Prognose (Solcast): „Heute x / Prognose“ und „Morgen“ statt Strompreis-Feld
+      forecast_today: sensor.solcast_pv_forecast_prognose_heute_2
+      forecast_tomorrow: sensor.solcast_pv_forecast_prognose_morgen_2
       # Fenster im Hausbild leuchten nur, wenn dahinter Licht an ist (Nummern wie im Bild)
       windows:
         '1': [light.wohnzimmer_aqara_sofa_1, light.wohnzimmer_aqara_sofa_2, light.wohnzimmer_aqara_sofa_3]   # Flur oben
