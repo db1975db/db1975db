@@ -193,7 +193,7 @@ const P_CSS = `
 .ht .hr.on{border-color:rgba(239,138,60,.45);background:rgba(239,138,60,.1)}.ht .hr.win{border-color:rgba(90,169,240,.5);background:rgba(90,169,240,.1)}.ht .hn2{min-width:0;cursor:pointer}.ht .hn2 b{display:block;font-size:14.5px}.ht .hn2 span{display:flex;align-items:center;gap:3px;font-size:11.5px;color:var(--p-fg2)}.ht .on .hn2 span{color:#ef8a3c}.ht .win .hn2 span{color:#5aa9f0}
 .ht .hi2{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.ht .hc{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.06);border-radius:999px;padding:3px}.ht .hc button{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08)}.ht .hc button:disabled{opacity:.3}.ht .hc em{font-style:normal;font-weight:700;min-width:46px;text-align:center;font-variant-numeric:tabular-nums}
 .ht .hbt{display:flex;gap:8px;margin-top:10px}.ht .hbt button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:14px;border:1px solid var(--p-line);font-size:14px;font-weight:650}
-.ht .tb{display:flex;background:rgba(255,255,255,.06);border-radius:999px;padding:3px;gap:2px}.ht .tb button{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;font-size:13.5px;font-weight:650;color:var(--p-fg2)}.ht .tb .on{background:var(--p-card);color:var(--p-fg);box-shadow:0 1px 4px rgba(0,0,0,.3)}.ht .mh{grid-template-columns:10px 1fr 10px 40px;justify-items:center}
+.hello .cvb b{background:#e2b400;color:#1d1a10}.hb:has(.cvb){gap:5px}.hb:has(.cvb) .mn{width:34px;height:34px}
 .ht .dy{font-size:11.5px;font-weight:700;color:var(--p-fg2);text-transform:uppercase;letter-spacing:.04em;margin:10px 2px 5px}.ht .cr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.04);margin-bottom:6px}
 .ht .cn b{display:block;font-size:14.5px}.ht .cn span{font-size:11.5px;color:var(--p-fg2)}.ht .cn i{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.1);margin-top:5px;overflow:hidden}.ht .cn u{display:block;height:100%;background:#e2b400}
 .ht .cb2{display:flex;gap:4px}.ht .cb2 button{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08)}.ht .cb2 button:disabled{opacity:.3}.ht .hbt button{font-size:13px;padding:10px 6px}
@@ -250,6 +250,7 @@ class HandyCard extends HTMLElement {
     else if (a === 'caladd') this.calForm();
     else if (a === 'month') this.month();
     else if (a === 'heat') this.heat();
+    else if (a === 'cov') this.heat('c');
     else if (a === 'more') this.dispatchEvent(new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId: e } }));
   }
   render() {
@@ -296,8 +297,8 @@ class HandyCard extends HTMLElement {
       if (em.length) list += `<div class="alm">${em.map(([ic, t, v, e]) => `<div class="ai" data-act="more" data-e="${e}">${P_icon(ic, 22)}<b>${P_esc(t)}</b></div>`).join('')}${H.alarm_stop ? `<button data-act="alstop" data-e="${H.alarm_stop}">${P_icon('mdi:alarm-light-off', 18)}Alarm quittieren</button>` : ''}</div>`;
       if (this._hOpen && l.length) list += `<div class="hn hdd">${l.map(([ic, t, v, e]) => `<div class="hi ${v}" data-act="more" data-e="${e}">${P_icon(ic, 17)}<span>${P_esc(t)}</span></div>`).join('')}</div>`;
     }
-    const cn = this.c.calendar && (this._cal || []).filter(x => x.s.toDateString() === new Date().toDateString() || (x.s < new Date() && x.e > new Date())).length, hn = this.c.heating && this.c.heating.rooms.filter(r => ((this.s(r.entity) || {}).attributes || {}).hvac_action === 'heating').length, hb = this.c.heating ? `<button class="mn bl hb2" data-act="heat" aria-label="Heizung">${P_icon(hn ? 'mdi:fire' : 'mdi:radiator', 20)}${hn ? `<b>${hn}</b>` : ''}</button>` : '', cb = this.c.calendar ? `<button class="mn bl cb" data-act="month" aria-label="Kalender">${P_icon('mdi:calendar-month-outline', 20)}${cn ? `<b>${cn}</b>` : ''}</button>` : '';
-    return `<div class="full hello"><div><div class="g">${g}${P_esc(u)}</div><div class="d">${d}</div></div><div class="hb">${hb}${cb}${bell}<button class="mn" data-act="menu" aria-label="Menü">${P_icon('mdi:menu', 20)}</button></div>${list}</div>`;
+    const cn = this.c.calendar && (this._cal || []).filter(x => x.s.toDateString() === new Date().toDateString() || (x.s < new Date() && x.e > new Date())).length, hn = this.c.heating && this.c.heating.rooms.filter(r => ((this.s(r.entity) || {}).attributes || {}).hvac_action === 'heating').length, hb = this.c.heating ? `<button class="mn bl hb2" data-act="heat" aria-label="Heizung">${P_icon(hn ? 'mdi:fire' : 'mdi:radiator', 20)}${hn ? `<b>${hn}</b>` : ''}</button>` : '', co = this.c.covers && this.covAll().filter(e => { const s = this.s(e); return s && (s.attributes.current_position ?? (s.state === 'open' ? 100 : 0)) > 0; }).length, cvb = this.c.covers ? `<button class="mn bl cvb" data-act="cov" aria-label="Rollläden">${P_icon('mdi:window-shutter' + (co ? '-open' : ''), 20)}${co ? `<b>${co}</b>` : ''}</button>` : '', cb = this.c.calendar ? `<button class="mn bl cb" data-act="month" aria-label="Kalender">${P_icon('mdi:calendar-month-outline', 20)}${cn ? `<b>${cn}</b>` : ''}</button>` : '';
+    return `<div class="full hello"><div><div class="g">${g}${P_esc(u)}</div><div class="d">${d}</div></div><div class="hb">${hb}${cvb}${cb}${bell}<button class="mn" data-act="menu" aria-label="Menü">${P_icon('mdi:menu', 20)}</button></div>${list}</div>`;
   }
   persons() {
     const pic = (s) => { const p = s && s.attributes.entity_picture; return p ? (this._hass.hassUrl ? this._hass.hassUrl(p) : p) : null; };
@@ -600,14 +601,13 @@ class HandyCard extends HTMLElement {
     });
     this.root.appendChild(o); setTimeout(() => f.t.focus(), 50);
   }
-  heat() {
-    const o = document.createElement('div'); o.className = 'cfm mo ht'; o.innerHTML = '<div class="ms"></div>'; this._ho = o; this._hp = {}; this._hm = 'h';
+  heat(m) {
+    const o = document.createElement('div'); o.className = 'cfm mo ht'; o.innerHTML = '<div class="ms"></div>'; this._ho = o; this._hp = {}; this._hm = m || 'h';
     o.addEventListener('click', (ev) => {
       const t = ev.target.closest('[data-h]'); if (ev.target === o || (t && t.dataset.h === 'x')) { o.remove(); this._ho = null; return; } if (!t) return;
       const H = this.c.heating, h = t.dataset.h, e = t.dataset.e, R = H.rooms;
       if (h === 'p' || h === 'm') { const s = this.s(e); if (!s) return; const A = s.attributes, st = H.step || .5, cur = this._hp[e] ?? A.temperature, v = Math.min(A.max_temp || 30, Math.max(A.min_temp || 5, Math.round((cur + (h === 'p' ? st : -st)) * 10) / 10)); this._hp[e] = v; this.call('climate', 'set_temperature', { entity_id: e, temperature: v }); this.heatDraw(); }
       else if (h === 'r') { o.remove(); this._ho = null; this.nav(t.dataset.p, 1); }
-      else if (h === 'tab') { this._hm = t.dataset.v; this.heatDraw(); }
       else if (h === 'cv') this.call('cover', t.dataset.sv, { entity_id: e.includes(',') ? e.split(',') : e });
       else if (h === 'eco') { const d = H.eco || 1; if (!window.confirm(`Alle Räume um ${d} °C absenken?\n\n„Alle zurück“ stellt die jetzigen Werte wieder her.`)) return; const es = R.map(r => r.entity).filter(x => this.s(x));
         this._hass.callService('scene', 'create', { scene_id: 'heizung_vorher', snapshot_entities: es }).then(() => es.forEach(x => { const A = this.s(x).attributes; this.call('climate', 'set_temperature', { entity_id: x, temperature: Math.max(A.min_temp || 5, A.temperature - d) }); })); }
@@ -627,7 +627,7 @@ class HandyCard extends HTMLElement {
       <div class="hbt"><button data-h="eco">${P_icon('mdi:thermometer-minus', 18)}Alle −${H.eco || 1} °C</button>${this.s('scene.heizung_vorher') ? `<button data-h="back">${P_icon('mdi:restore', 18)}Alle zurück</button>` : ''}</div>`;
   }
   covAll() { return (this.c.covers ? this.c.covers.groups : []).flatMap(g => g.items.map(x => x.entity)); }
-  tabs(m) { return `<div class="mh"><span></span>${this.c.covers ? `<div class="tb"><button data-h="tab" data-v="h" class="${m === 'h' ? 'on' : ''}">${P_icon('mdi:radiator', 16)}Heizung</button><button data-h="tab" data-v="c" class="${m === 'c' ? 'on' : ''}">${P_icon('mdi:window-shutter', 16)}Rollläden</button></div>` : `<b>${m === 'h' ? 'Heizung' : 'Rollläden'}</b>`}<span></span><button data-h="x">${P_icon('mdi:close', 20)}</button></div>`; }
+  tabs(m) { return `<div class="mh"><span></span><b>${m === 'h' ? 'Heizung' : 'Rollläden'}</b><span></span><button data-h="x">${P_icon('mdi:close', 20)}</button></div>`; }
   covDraw(o) {
     const C = this.c.covers, all = this.covAll(), pos = (s) => s.attributes.current_position ?? (s.state === 'open' ? 100 : 0), open = all.filter(e => { const s = this.s(e); return s && pos(s) > 0; }).length;
     const T = C.terrace || [], tOpen = T.some(e => { const s = this.s(e); return s && pos(s) > 0; });

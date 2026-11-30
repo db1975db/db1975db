@@ -171,8 +171,9 @@
 - Kopfzeile mit 4 Knöpfen unverändert gelassen (Gruß darf umbrechen).
 
 ### 2026-11-30 – handy-card v0.38 (VORSCHAU, noch nicht in HA): Rollläden
-- Heizungs-Blatt hat Reiter „Heizung | Rollläden“ (nur wenn `covers` gesetzt). Rollläden nach Etagen, je Zeile Status/Position mit Balken und ↑ ■ ↓; oben „Alle auf“, „Alle zu“, „Terrasse auf/zu“ (Wohnzimmer groß + Küche Terrassentür, wie Taster-Automation).
+- Nutzer wählt Variante B: eigenes Rollladen-Symbol oben (gelbe Zahl = offene Rollläden, Kopfknöpfe dann 34 px), öffnet eigenes Blatt „Rollläden“ (keine Reiter). Rollläden nach Etagen, je Zeile Status/Position mit Balken und ↑ ■ ↓; oben „Alle auf“, „Alle zu“, „Terrasse auf/zu“ (Wohnzimmer groß + Küche Terrassentür, wie Taster-Automation).
 - Shelly „Zentral“ (cover.shellyplus2pm_d48afc423e9c) auf Nutzerwunsch NICHT verwendet; „Alle“ schickt die Liste der 16 Einzel-Rollläden.
-- Schnellaktion `covers: 'close'` schließt alle offenen Rollläden (Bestätigungstext „x Rollläden schließen“). Geplant für „Gute Nacht“ (Verlassen offen).
+- Schnellaktion kann `covers: 'close'` (schließt alle offenen Rollläden), ist aber in Variante B NICHT konfiguriert.
+- Erster Einspiel-Versuch (Reiter-Variante) vom Nutzer abgelehnt – HA unverändert v0.37.
 - Hinweis: Fahren übers Dashboard zählt für die Override-Automation als manuelle Bedienung.
 - Config: `covers: {terrace: [...], groups: [{name, items: [{name, entity}]}]}`.
