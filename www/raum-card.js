@@ -251,7 +251,6 @@ class RaumCard extends HTMLElement {
     const R = this.root;
     R.addEventListener('click', (ev) => this.onClick(ev));
     R.addEventListener('pointerdown', (ev) => { const t = ev.target.closest('[data-busy]'); if (t) this._busy = t.dataset.busy; });
-    // Langes Drücken auf eine Kugel, einen Spot oder eine Pendelleuchte öffnet den Farbdialog genau dieser Lampe
     const lpEnd = () => { clearTimeout(this._lpT); this._lpT = null; };
     R.addEventListener('pointerdown', (ev) => {
       const g = ev.target.closest('.fxs [data-act=toggle]'); if (!g) return;
@@ -261,7 +260,6 @@ class RaumCard extends HTMLElement {
     R.addEventListener('pointermove', (ev) => { if (this._lpT && this._lpXY && Math.hypot(ev.clientX - this._lpXY[0], ev.clientY - this._lpXY[1]) > 10) lpEnd(); });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => R.addEventListener(n, lpEnd));
     R.addEventListener('contextmenu', (ev) => { if (ev.target.closest('.fxs')) ev.preventDefault(); });
-    // Rollladen-Bild: senkrecht ziehen setzt die Position, beim Loslassen wird sie gesendet
     R.addEventListener('pointerdown', (ev) => {
       const sv = ev.target.closest('.cvsvg'); if (!sv) return;
       ev.preventDefault(); this._busy = 'covers'; const r = sv.getBoundingClientRect(), vb = sv.viewBox.baseVal, k = r.height / vb.height, gy = +sv.dataset.gy, gh = +sv.dataset.gh;
@@ -283,7 +281,6 @@ class RaumCard extends HTMLElement {
     const t = ev.target.closest('[data-act]'); if (!t || t.tagName === 'INPUT' || t.tagName === 'SELECT') return;
     if (ev.target.closest('input,select')) return;
     const a = t.dataset.act, e = t.dataset.e;
-    // Zurück: kam man aus einem anderen Dashboard (?from=…, z. B. iPhone-Dashboard), dorthin zurück
     if (a === 'back') { let f = new URLSearchParams(location.search).get('from'); if (!f) try { const m = JSON.parse(sessionStorage.getItem('nav-from') || 'null'); if (m && m.to === location.pathname) f = m.from; } catch (e) {} const p = f && f.startsWith('/') ? f : this.c.back.startsWith('/') ? this.c.back : `${this.c.base_path || ''}/${this.c.back}`; history.pushState(null, '', p); window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } })); return; }
     if (this._lp && Date.now() - this._lp < 800) { this._lp = 0; return; }
     const ids = e && e.includes(',') ? e.split(',') : e;
@@ -324,11 +321,9 @@ class RaumCard extends HTMLElement {
     if (a.color_temp_kelvin) { const k = a.color_temp_kelvin; return k < 3000 ? [255, 180, 107] : k < 4500 ? [255, 214, 170] : [235, 240, 255]; }
     return [255, 196, 122];
   }
-  // ---------- Hero ----------
   kHero() { const c = this.c; return this.ks([c.temperature, c.humidity, c.climate, c.scene_select, ...c.windows, ...c.lights.map(x => x.entity), ...c.switches.map(x => x.entity), ...c.media.map(x => x.entity), ...c.power.map(x => x.entity)]) + (this._tgt ?? ''); }
   r_hero() {
     const c = this.c, cl0 = this.s(c.climate), cl = cl0 && !['unavailable', 'unknown'].includes(cl0.state) ? cl0 : null, t = this.n(c.temperature) ?? (cl && cl.attributes.current_temperature), hum = this.n(c.humidity) ?? (cl && cl.attributes.current_humidity);
-    // Lichtschalter (switches ohne `keep`) zählen im Kopf wie Lichter
     const LL = [...c.lights, ...c.switches.filter(x => !x.keep)];
     const cols = LL.map(x => ({ rgb: this.lightColor(this.s(x.entity)), b: (this.s(x.entity) || { attributes: {} }).attributes.brightness || 200 })).filter(x => x.rgb);
     const blobs = this.$('glow').children, pos = [[5, 0], [50, -5], [20, 45], [60, 40], [35, 15]];
@@ -346,7 +341,6 @@ class RaumCard extends HTMLElement {
     if (cl && cl.attributes.hvac_action === 'heating') ch('mdi:fire', 'heizt', 'heat');
     c.media.forEach(m => { const s = this.s(m.entity); if (s && ['on', 'playing'].includes(s.state) && m.chip !== false) ch(m.icon || 'mdi:play', `${m.name} ${s.state === 'playing' ? 'spielt' : 'an'}`); });
     const pw = c.power.reduce((a, p) => a + (this.n(p.entity) || 0), 0); if (c.power.length) ch('mdi:flash', `${R_fmt(pw, 0)} W`);
-    // Außenbereich (floor Garten oder outdoor: true): kein Lüften-Hinweis
     if (hum != null && hum >= 65 && !(c.outdoor ?? c.floor === 'Garten')) ch('mdi:water-alert', 'Lüften empfohlen', 'warn');
     let dial = '';
     if (cl) {
@@ -372,7 +366,6 @@ class RaumCard extends HTMLElement {
       <div class="sub">${hum != null ? `<span>${R_icon('mdi:water-percent', 16)}${R_fmt(hum, 0)} % Feuchte</span>` : ''}${cl ? `<span>${R_icon('mdi:thermostat', 16)}Soll ${R_fmt(cl.attributes.temperature)} °C</span>` : ''}</div>
       <div class="chips">${chips.join('')}</div></div>${dial}`;
   }
-  // ---------- Licht ----------
   kLights() { return this.ks([...this.c.fixtures.flatMap(f => [f.entity, f.up, f.down, f.socket, f.power, ...(f.bulbs || [])]), ...this.c.lights.map(x => x.entity), ...this.c.lights.map(x => x.socket), ...this.c.switches.map(x => x.entity), ...this.c.switches.map(x => x.power)]); }
   kSockets() { return this.ks([...this.c.sockets.map(x => x.entity), ...this.c.sockets.map(x => x.power)]); }
   r_sockets() { const el = this.$('sockets'); if (!el) return; el.innerHTML = this.c.sockets.map(x => this.swTile(x)).join(''); this.keyNav(el); }
@@ -399,7 +392,6 @@ class RaumCard extends HTMLElement {
     el.innerHTML = tiles.join('') + this.c.switches.filter(x => !fxE.has(x.entity)).map(x => this.swTile(x)).join('');
     this.keyNav(el);
   }
-  // Leuchten als Bild: 'globes' (Pendel mit Glaskugeln), 'bar' (Balken mit Up- und Downlight), 'spots' (Einbaustrahler in der Decke), 'pendants' (Pendelleuchten an einer Deckenschiene), 'lantern' (Laterne mit Glühbirnen, optional `socket`), 'nightstands' (zwei Rattan-Nachttischlampen am Bett), 'go' (Hue Go hinter dem Fernseher, `side: left|right`, sonst mittig), 'ceiling' (flache Rattan-Deckenleuchte, auch für switch.*, optional `power`), 'panel' (LED-Deckenpanel, `shape: square` für quadratisch), 'mirror' (Spiegelschrank mit LED-Leiste), 'door' (Haustür mit zwei Wandleuchten, `bulbs` links/rechts, optional `socket` für den Strom-Schalter); ohne `entity` wirken Schalter, Helligkeit und Farbe auf alle `bulbs`
   fixture(f) {
     const st = (e) => this.s(e), on = (e) => (st(e) || {}).state === 'on', col = (e) => this.lightColor(st(e)), al = (e) => on(e) ? 0.35 + 0.65 * ((st(e).attributes.brightness || 255) / 255) : 0;
     const rgba = (c, a) => `rgba(${c.join(',')},${a.toFixed(2)})`;
@@ -477,7 +469,6 @@ class RaumCard extends HTMLElement {
         <rect x="66" y="186" width="112" height="9" rx="1.5" fill="#0a0c12" stroke="rgba(255,255,255,.16)"/></svg>`;
       if (sOff) f = { ...f, _sOff: true };
     } else if (f.type === 'nightstands') {
-      // Zwei Nachttischlampen (Rattan-Korb auf Holzfuß) links und rechts vom Bett
       ents = f.bulbs || [];
       const X = [37, 207];
       const lamp = (e, i) => {
@@ -503,7 +494,6 @@ class RaumCard extends HTMLElement {
         <rect x="66" y="140" width="112" height="14" rx="3" fill="#3a302b"/><path d="M60,152 L184,152 L192,200 L52,200 Z" fill="#4a4540"/><path d="M60,158 L184,158 L190,200 L54,200 Z" fill="#6b665f" opacity=".55"/>
         ${stand(X[0])}${stand(X[1])}${ents.slice(0, 2).map(lamp).join('')}</svg>`;
     } else if (f.type === 'ceiling') {
-      // Flache Rattan-Deckenleuchte von unten gesehen: Geflecht leuchtet, Strahlenmuster an der Decke, Glühbirne in der Öffnung; geht auch mit einem Schalter (switch.*)
       ents = [f.entity];
       const e = f.entity, c = col(e), a = al(e), g = `${id}cl`, cx = 122, cy = 92;
       let lat = ''; for (let k = -160; k <= 160; k += 6.5) lat += `M${cx + k - 50},${cy + 50} L${cx + k + 50},${cy - 50} M${cx + k + 50},${cy + 50} L${cx + k - 50},${cy - 50} `;
@@ -522,7 +512,6 @@ class RaumCard extends HTMLElement {
         <ellipse cx="${cx}" cy="${cy + 9}" rx="21" ry="13" fill="${c ? '#ffe3a8' : '#0e0c0a'}" stroke="${c ? '#e8b878' : '#5c4a36'}" stroke-width="1.5"/>
         ${c ? `<ellipse cx="${cx}" cy="${cy + 8}" rx="9" ry="7" fill="#fff" opacity=".9"/><path d="M${cx - 2.5},${cy + 3} L${cx - 2.5},${cy + 13} M${cx + 2.5},${cy + 3} L${cx + 2.5},${cy + 13}" stroke="#ffb347" stroke-width="1.4" stroke-linecap="round"/>` : `<ellipse cx="${cx}" cy="${cy + 8}" rx="7" ry="5.5" fill="none" stroke="rgba(255,255,255,.2)"/>`}</g></svg>`;
     } else if (f.type === 'spotbar') {
-      // Deckenschiene mit schwenkbaren Strahler-Köpfen (z. B. 3er-Spotbalken); jeder Kopf = eine Lampe aus `bulbs`
       ents = f.bulbs || [];
       const n = ents.length || 1, x0 = 26, y0 = 64, x1 = 218, y1 = 40, ang = f.angles || [-38, 8, 40, -20, 25];
       const heads = ents.map((e, i) => {
@@ -540,7 +529,6 @@ class RaumCard extends HTMLElement {
         <ellipse cx="122" cy="${(y0 + y1) / 2 - 4}" rx="20" ry="7" fill="#2a2f3a"/>
         <line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#2a2f3a" stroke-width="6" stroke-linecap="round"/>${heads}</svg>`;
     } else if (f.type === 'dart') {
-      // Dartscheibe mit Wandstrahler darüber (geht mit switch.* oder light.*)
       ents = [f.entity];
       const e = f.entity, c = col(e), a = al(e), g = `${id}dt`, cx = 122, cy = 128, R = 60;
       const seg = Array.from({ length: 20 }, (_, i) => { const w0 = (i - .5) * Math.PI / 10 - Math.PI / 2, w1 = w0 + Math.PI / 10, P = (w, r) => `${(cx + Math.cos(w) * r).toFixed(1)},${(cy + Math.sin(w) * r).toFixed(1)}`;
@@ -558,7 +546,6 @@ class RaumCard extends HTMLElement {
         <path d="M${cx - 11},14 L${cx + 11},14 L${cx + 13},34 L${cx - 13},34 Z" fill="#20242d" stroke="rgba(255,255,255,.18)"/>
         <ellipse cx="${cx}" cy="34" rx="13" ry="4" fill="${c ? '#fff' : '#0d1017'}" stroke="${c ? rgba(c, 1) : 'rgba(255,255,255,.25)'}" stroke-width="2"/></g></svg>`;
     } else if (f.type === 'ledframe') {
-      // LED-Streifen um einen Türrahmen und an der Fußleiste (geht mit switch.* oder light.*); ohne Farbe bunte Pastell-LEDs
       ents = [f.entity];
       const e = f.entity, st0 = st(e), isOn = on(e), lc = st0 && st0.attributes.rgb_color, a = isOn ? al(e) : 0;
       const PAL = [[255, 196, 140], [255, 160, 170], [190, 230, 200], [200, 190, 255], [255, 230, 160]];
@@ -571,7 +558,6 @@ class RaumCard extends HTMLElement {
         <path d="M70,200 L70,22 L174,22 L174,200" fill="none" stroke="${isOn ? '#e8e4dc' : '#3c414c'}" stroke-width="7"/>
         <rect x="174" y="196" width="70" height="4" fill="${isOn ? '#d9d3c8' : '#2e333d'}"/>${dots}</g></svg>`;
     } else if (f.type === 'panel') {
-      // Rechteckiges LED-Deckenpanel (z. B. Hue Surimu), schräg von unten gesehen
       ents = [f.entity];
       const e = f.entity, c = col(e), a = al(e), g = `${id}pn`, sq = f.shape === 'square';
       const O = sq ? 'M34,46 L210,46 L190,168 L54,168 Z' : 'M44,14 L200,14 L162,188 L82,188 Z', I = sq ? 'M44,53 L200,53 L182,161 L62,161 Z' : 'M54,22 L190,22 L156,180 L88,180 Z';
@@ -584,7 +570,6 @@ class RaumCard extends HTMLElement {
         <path d="${I}" fill="${c ? `url(#${g}f)` : '#151a24'}" opacity="${c ? (0.55 + 0.45 * a).toFixed(2) : 1}"/>
         ${c ? '' : `<path d="${sq ? 'M50,59 L110,59 L98,120 L60,120 Z' : 'M60,28 L120,28 L100,120 L74,120 Z'}" fill="rgba(255,255,255,.04)"/>`}</g></svg>`;
     } else if (f.type === 'mirror') {
-      // Spiegelschrank mit drei Türen und LED-Leiste oben (Licht nach oben an die Wand und nach unten auf den Spiegel)
       ents = [f.entity];
       const e = f.entity, c = col(e), a = al(e), g = `${id}mr`;
       const door = (x, w) => `<rect x="${x}" y="64" width="${w}" height="104" fill="url(#${g}m)" stroke="rgba(255,255,255,.22)"/><path d="M${x + 8},70 L${x + w * .45},70 L${x + 8},${70 + w * .9} Z" fill="rgba(255,255,255,.06)"/>`;
@@ -600,7 +585,6 @@ class RaumCard extends HTMLElement {
         <rect x="40" y="62.5" width="164" height="2" fill="${c ? rgba(c, 1) : '#2f3542'}"/>
         <rect x="56" y="168" width="6" height="2" fill="${c ? '#fff' : '#3a4050'}"/><rect x="152" y="168" width="6" height="2" fill="${c ? '#fff' : '#3a4050'}"/><rect x="198" y="168" width="6" height="2" fill="${c ? '#fff' : '#3a4050'}"/></g></svg>`;
     } else if (f.type === 'door') {
-      // Haustür mit zwei Wandleuchten links und rechts (Lichtkegel nach oben und unten)
       ents = f.bulbs || [];
       const X = [56, 188], so = f.socket && st(f.socket), sOff = so && so.state !== 'on';
       const lamp = (e, i) => {
@@ -620,7 +604,6 @@ class RaumCard extends HTMLElement {
         <rect x="8" y="80" width="26" height="48" fill="#14171e" stroke="rgba(255,255,255,.12)"/><rect x="210" y="80" width="26" height="48" fill="#14171e" stroke="rgba(255,255,255,.12)"/>
         ${ents.slice(0, 2).map(lamp).join('')}</svg>`;
     } else if (f.type === 'go') {
-      // Hue Go (Halbkugel) hinter dem Fernseher – leuchtet die Wand an
       ents = f.bulbs || (f.entity ? [f.entity] : []);
       const e = ents[0], c = col(e), a = al(e), g = `${id}go`, gx = f.side === 'right' ? 206 : f.side === 'left' ? 38 : 127, mid = gx === 127;
       svg = `<svg viewBox="0 0 244 200" preserveAspectRatio="xMidYMid meet"><defs>
@@ -637,7 +620,6 @@ class RaumCard extends HTMLElement {
           <path d="M${gx - 22},150 A22,22 0 0 0 ${gx + 22},150 Z" fill="${c ? rgba(c, .75) : '#2b303c'}" stroke="${c ? '#fff' : 'rgba(255,255,255,.2)'}" stroke-width="1"/>
           <ellipse cx="${gx}" cy="150" rx="22" ry="5.5" fill="${c ? `url(#${g}f)` : '#3a4152'}" stroke="${c ? '#fff' : 'rgba(255,255,255,.25)'}" stroke-width="1"/></g>`}</g></svg>`;
     } else return '';
-    // Ohne Gruppen-Entität, aber mit mehreren Lampen: virtuelle Gruppe (Schalten, Helligkeit und Farbe wirken auf alle)
     const virt = !f.entity && ents.length > 1, vOn = virt ? ents.filter(on) : [];
     const g = f.entity ? st(f.entity) : virt && st(ents[0]) ? { state: vOn.length ? 'on' : 'off', attributes: { ...st(ents[0]).attributes, brightness: vOn.length ? Math.max(...vOn.map(x => st(x).attributes.brightness || 0)) : null } } : null;
     const gE = f.entity || ents.join(','), nOn = ents.filter(on).length, gOn = f._sOff ? false : g ? g.state === 'on' : nOn > 0;
@@ -650,7 +632,6 @@ class RaumCard extends HTMLElement {
       ${g && !f._sOff && gE.startsWith('light.') && (g.attributes.supported_color_modes || []).some(m => m !== 'onoff') ? `<input type="range" min="1" max="100" value="${pct || 1}" data-act="bri" data-e="${gE}" data-busy="lights" aria-label="Helligkeit ${R_esc(f.name || '')}">` : '<span></span>'}
       <button class="fxp" ${tA} aria-label="${R_esc(f.name || '')} schalten">${R_icon('mdi:power', 20)}</button></div>${f._sOff ? '' : this.swatches(gE, g)}</div>`;
   }
-  // Farbtupfer für eine Lampengruppe: Weißtöne (Farbtemperatur) und Farben, je nachdem was die Lampe kann
   swatches(e, s) {
     if (!e || !s) return '';
     const m = s.attributes.supported_color_modes || [], ct = m.includes('color_temp'), col = m.some(x => ['hs', 'xy', 'rgb', 'rgbw', 'rgbww'].includes(x));
@@ -669,7 +650,6 @@ class RaumCard extends HTMLElement {
         <div class="ic">${R_icon(x.icon || 'mdi:power-socket-de', 22)}</div>
         <div><div class="n">${R_esc(x.name)}</div><div class="s">${on ? 'an' : s.state === 'unavailable' ? 'nicht erreichbar' : 'aus'}${w != null ? ` · ${R_fmt(w, w < 10 ? 1 : 0)} W` : ''}</div></div></div>`;
   }
-  // ---------- Szenen ----------
   kScenes() { return this.ks([this.c.scene_select]) + this._scAll; }
   r_scenes() {
     const el = this.$('scenes'), s = this.s(this.c.scene_select); if (!el || !s) return;
@@ -680,7 +660,6 @@ class RaumCard extends HTMLElement {
     this.$('scmore').hidden = !more; this.$('scmore').textContent = this._scAll ? 'Weniger' : `Alle ${opts.length} anzeigen`;
     el.innerHTML = list.map(o => { const h = R_hue(o); return `<button class="sc ${o === s.state ? 'on' : ''}" data-act="scene" data-o="${R_esc(o)}"><i style="background:conic-gradient(from 40deg,hsl(${h} 75% 62%),hsl(${(h + 70) % 360} 80% 60%),hsl(${(h + 150) % 360} 70% 55%),hsl(${h} 75% 62%))"></i>${R_esc(o)}</button>`; }).join('');
   }
-  // ---------- Rollläden ----------
   kLocks() { return this.ks([...this.c.locks.map(x => x.entity), ...this.c.locks.map(x => x.battery)]); }
   r_locks() {
     const el = this.$('locks'); if (!el) return;
@@ -694,7 +673,6 @@ class RaumCard extends HTMLElement {
     }).join('');
   }
   kCovers() { return this.ks([...this.c.covers.map(x => x.entity), this.c.cover_style === 'scene' ? 'sun.sun' : null]); }
-  // Rollladen als Bild: Fenster/Tür mit Blick nach draußen (Tag/Nacht), Panzer mit Lamellen; auf dem Fenster ziehen setzt die Position
   coverScene(x, s, p) {
     const door = x.kind ? x.kind === 'door' : /tür/i.test(x.name || ''), day = (this.s('sun.sun') || {}).state !== 'below_horizon';
     const canPos = ((s.attributes.supported_features || 0) & 4) > 0;
@@ -730,7 +708,6 @@ class RaumCard extends HTMLElement {
         <div class="row"><button class="ib" data-act="cov" data-sv="open_cover" data-e="${x.entity}" aria-label="Öffnen">${R_icon('mdi:arrow-up')}</button><button class="ib" data-act="cov" data-sv="stop_cover" data-e="${x.entity}" aria-label="Stopp">${R_icon('mdi:stop')}</button><button class="ib" data-act="cov" data-sv="close_cover" data-e="${x.entity}" aria-label="Schließen">${R_icon('mdi:arrow-down')}</button></div></div></div>`;
     }).join('');
   }
-  // ---------- Luftreiniger ----------
   kPurifier() { const p = this.c.purifier; return p ? this.ks([p.entity, p.air_quality, p.pm25, p.filter, p.light, p.child_lock, p.charging]) : ''; }
   r_purifier() {
     const el = this.$('purifier'), P = this.c.purifier; if (!el || !P) return;
@@ -768,7 +745,6 @@ class RaumCard extends HTMLElement {
       <div class="aqx">${tog(P.light, lt, 'mdi:led-strip-variant', 'Licht')}${tog(P.child_lock, cl, 'mdi:lock', 'Kindersicherung')}${tog(P.charging, ch, 'mdi:battery-charging-wireless', 'Laden')}</div>
       ${fh != null ? `<div class="aqf"><div><span>${R_icon('mdi:air-filter', 16)}Filter</span><span>${R_fmt(fh, 0)} h · noch etwa ${Math.max(0, Math.round(100 - fh / fmax * 100))} %</span></div><div class="mb"><i style="width:${Math.max(0, Math.min(100, 100 - fh / fmax * 100))}%"></i></div>${P.filter_reset ? `<button class="btn aqr" data-act="freset" data-e="${P.filter_reset}">Filter gewechselt</button>` : ''}</div>` : ''}</div>`;
   }
-  // ---------- Mähroboter ----------
   kMower() { const M = this.c.mower; if (!M) return ''; return this.ks([M.entity, M.battery, M.progress, M.status, M.task, M.charging, M.blade, M.brush, M.maintenance, M.rain_resume, M.automatik, M.incomplete, M.threshold, M.rain_prob, M.nowcast, M.station_rain, ...(M.days || []), ...(M.seasons || []).map(x => x.start), ...(M.settings || []).map(x => x.entity)]) + (this.s('sun.sun') || { attributes: {} }).attributes.next_setting + Math.floor(Date.now() / 300e3); }
   r_mower() {
     const M = this.c.mower, el = this.$('mowmain'), pl = this.$('mowplan'), ca = this.$('mowcare'), au = this.$('mowauto'); if (!el) return;
@@ -808,7 +784,6 @@ class RaumCard extends HTMLElement {
         <div class="mwbar"><div><span>${R_icon('mdi:texture-box', 16)}Fortschritt${(this.s(M.incomplete) || {}).state === 'on' && !mow ? ' · Fläche noch offen' : ''}</span><b>${p != null ? R_fmt(p, 0) + ' %' : '–'}</b></div><div class="mb"><i style="width:${p || 0}%;background:#2fd27a"></i></div></div></div></div>
       <div class="mwbs">${btn('start_mowing', 'lawn_mower', 'mdi:play', 'Start', mow)}${btn('pause', 'lawn_mower', 'mdi:pause', 'Pause', st === 'paused')}${btn('dock', 'lawn_mower', 'mdi:home-import-outline', 'Zur Station', st === 'returning' || st === 'docked')}${M.recharge !== false ? btn('recharge', 'dreame_mower', 'mdi:home-clock-outline', 'Laden & später weiter', false) : ''}</div>
       ${wx ? `<div class="mwx ${wx[0]}">${R_icon(wx[1], 20)}<span>${R_esc(wx[2])}</span></div>` : ''}`;
-    // Zeitplan
     const auto = this.s(M.automatik), aOn = auto && auto.state === 'on';
     if (au) au.innerHTML = auto ? `<button class="pill ${aOn ? 'on' : ''}" data-act="toggle" data-e="${M.automatik}">${R_icon(aOn ? 'mdi:robot' : 'mdi:robot-off-outline', 16)}Automatik ${aOn ? 'an' : 'aus'}</button>` : '';
     const now = new Date(), mon = now.getMonth() + 1, wd = (now.getDay() + 6) % 7, DN = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
@@ -828,14 +803,12 @@ class RaumCard extends HTMLElement {
     if (pl) pl.innerHTML = `<div class="mwx ${plan[0]}">${R_icon(plan[1], 20)}<span>${R_esc(plan[2])}</span></div>
       <div class="mwds">${days}</div><div class="mwsl">${seas}</div>
       ${thr != null ? `<div class="mwrow" data-act="more" data-e="${M.threshold}">${R_icon('mdi:weather-rainy', 18)}<span>Start nur unter ${R_fmt(thr, 0)} % Regenwahrscheinlichkeit</span>${R_icon('mdi:chevron-right', 18)}</div>` : ''}`;
-    // Wartung
     const wear = (e, ic, t, item) => { const v = this.n(e); if (v == null && off) return ''; const c2 = v == null ? '#8a94a3' : v >= 40 ? '#2fd27a' : v >= 15 ? '#f2b53b' : '#ef5a4c';
       return `<div class="mwbar mwc"><div><span>${R_icon(ic, 16)}${t}</span><b style="color:${c2}">${v != null ? 'noch ' + R_fmt(v, 0) + ' %' : '–'}</b></div><div class="mb"><i style="width:${v || 0}%;background:${c2}"></i></div>${item && !off ? `<button class="btn" data-act="msv" data-d="dreame_mower" data-sv="reset_consumable" data-e="${M.entity}" data-x='{"item":"${item}"}' data-q="${t} wirklich als neu zurücksetzen?">gewechselt</button>` : ''}</div>`; };
     const sets = (M.settings || []).map(x => { const s2 = this.s(x.entity); if (!s2 || s2.state === 'unavailable') return ''; const o = s2.state === 'on'; return `<button class="aqt ${o ? 'on' : ''}" data-act="toggle" data-e="${x.entity}">${R_icon(x.icon || 'mdi:cog', 18)}<span>${R_esc(x.name)}</span><b>${o ? 'an' : 'aus'}</b></button>`; }).join('');
     if (ca) ca.innerHTML = off ? `<div class="mwx mut">${R_icon('mdi:power-sleep', 20)}<span>Robi ist in der Winterpause. Verschleiß und Einstellungen erscheinen wieder, sobald die Integration aktiviert ist.</span></div>`
       : `${wear(M.blade, 'mdi:fan', 'Klingen', 'blade')}${wear(M.brush, 'mdi:brush-variant', 'Bürste', 'brush')}${wear(M.maintenance, 'mdi:wrench-check', 'Wartung', 'robot')}${sets ? `<div class="mwset">${sets}</div>` : ''}`;
   }
-  // ---------- Medien ----------
   kMedia() { return this.ks(this.c.media.map(x => x.entity)); }
   r_media() {
     const el = this.$('media'); if (!el) return;
@@ -854,7 +827,6 @@ class RaumCard extends HTMLElement {
           ${x.sources && A.source_list ? `<select data-act="src" data-e="${x.entity}" data-busy="media" aria-label="Quelle">${['', ...(x.sources === true ? A.source_list : x.sources)].map(o => `<option ${o === A.source ? 'selected' : ''} value="${R_esc(o)}">${o ? R_esc(o) : 'Quelle …'}</option>`).join('')}</select>` : ''}</div>` : ''}</div>`;
     }).join('');
   }
-  // Musik-Player im Stil "Jetzt läuft": Cover, Titel, Fortschritt, Steuerung, Lautstärke, Favoriten
   player(x, s) {
     const A = s.attributes, F = A.supported_features || 0, on = !['off', 'standby', 'unavailable', 'unknown'].includes(s.state), pl = s.state === 'playing';
     const st = { playing: 'spielt', paused: 'pausiert', idle: 'bereit', off: 'aus', standby: 'Standby', unavailable: 'nicht erreichbar' }[s.state] || s.state;
@@ -877,7 +849,6 @@ class RaumCard extends HTMLElement {
       ${x.stations && x.stations.length ? `<div class="pfv">${x.stations.map(st => { const act = (A.media_content_id || '').includes(st.url) || (A.media_album_name === st.name && /radio/.test(A.media_content_id || '')); return `<button class="pfc ${act ? 'on' : ''}" data-act="stn" data-e="${e}" data-u="${R_esc(st.url)}">${act && pl ? '<i class="eq sm"><b></b><b></b><b></b></i>' : R_icon('mdi:radio', 14)}${R_esc(st.name)}</button>`; }).join('')}</div>` : ''}
       ${favs.length && !x.stations ? `<div class="pfv">${favs.map(o => `<button class="pfc ${o === A.source ? 'on' : ''}" data-act="srcb" data-e="${e}" data-o="${R_esc(o)}">${o === A.source && pl ? '<i class="eq sm"><b></b><b></b><b></b></i>' : R_icon('mdi:radio', 14)}${R_esc(o)}</button>`).join('')}</div>` : ''}</div>`;
   }
-  // Fernseher mit Receiver: großes Sendungsbild (16:9) vom Receiver, Sender, Titel, Steuerung, Lautstärke, Apps
   tv(x, s) {
     const A = s.attributes, on = !['off', 'standby', 'unavailable', 'unknown'].includes(s.state), e = x.entity;
     const k = x.sky && this.s(x.sky), K = k ? k.attributes : {}, kon = k && !['off', 'standby', 'unavailable', 'unknown'].includes(k.state), kpl = k && k.state === 'playing';
@@ -889,9 +860,7 @@ class RaumCard extends HTMLElement {
     const dur = own && A.media_duration, pos = dur && A.media_position != null ? Math.min(dur, A.media_position + (A.media_position_updated_at ? (Date.now() - new Date(A.media_position_updated_at)) / 1000 : 0)) : null;
     const hue = [...(A.media_channel || x.name || 'TV')].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
     const F = A.supported_features || 0, srm = !x.remote && kon ? x.sky_remote : null, rm = x.remote || srm;
-    // Sky-Q-Fernbedienung (remote über sky_remote) nutzt eigene Befehlsnamen
     const SKY = { Up: 'up', Down: 'down', Left: 'left', Right: 'right', Confirm: 'select', Return: 'backup', Home: 'home', EPG: 'tvguide', Options: 'i', ChannelUp: 'channelup', ChannelDown: 'channeldown' };
-    // Samsung-Fernbedienung (remote_type: samsung) nutzt KEY_-Codes
     const SAM = { Up: 'KEY_UP', Down: 'KEY_DOWN', Left: 'KEY_LEFT', Right: 'KEY_RIGHT', Confirm: 'KEY_ENTER', Return: 'KEY_RETURN', Home: 'KEY_HOME', EPG: 'KEY_GUIDE', Options: 'KEY_TOOLS', VolumeUp: 'KEY_VOLUP', VolumeDown: 'KEY_VOLDOWN', ChannelUp: 'KEY_CHUP', ChannelDown: 'KEY_CHDOWN', Tv: 'KEY_TV' };
     const kc = (cmd) => srm ? SKY[cmd] || cmd : x.remote_type === 'samsung' ? SAM[cmd] || cmd : cmd;
     const rb = (cmd, ic, lb, cls = '') => srm && /^Volume/.test(cmd) ? `<button class="rk ${cls}" data-act="mp" data-sv="${cmd === 'VolumeUp' ? 'volume_up' : 'volume_down'}" data-e="${e}" aria-label="${lb}">${R_icon(ic, 20)}</button>` : `<button class="rk ${cls}" data-act="rc" data-e="${rm}" data-c="${kc(cmd)}" aria-label="${lb}">${ic.startsWith('mdi:') ? R_icon(ic, 20) : ic}</button>`;
@@ -908,7 +877,6 @@ class RaumCard extends HTMLElement {
       ${on && vol != null ? `<div class="pvo"><button class="pb sm" data-act="mp" data-sv="volume_mute" data-e="${e}" aria-label="Stumm">${R_icon(A.is_volume_muted ? 'mdi:volume-off' : vol < 30 ? 'mdi:volume-low' : vol < 70 ? 'mdi:volume-medium' : 'mdi:volume-high', 18)}</button><input type="range" min="0" max="100" value="${vol}" data-act="vol" data-e="${e}" data-busy="media" data-live="${id}" data-unit=" %" aria-label="Lautstärke ${R_esc(x.name)}"><span id="${id}">${vol} %</span></div>` : ''}
       ${on && (apps.length || rm || (x.apps || []).length) ? `<div class="pfv">${x.remote && !apps.includes('TV') ? `<button class="pfc" data-act="rc" data-e="${x.remote}" data-c="${kc('Tv')}">${R_icon('mdi:television-classic', 14)}TV</button>` : ''}${apps.map(o => `<button class="pfc ${o === A.source ? 'on' : ''}" data-act="srcb" data-e="${e}" data-o="${R_esc(o)}">${R_esc(String(o).split(' – ')[0])}</button>`).join('')}${(x.apps || []).map(ap => `<button class="pfc" data-act="app" data-e="${e}" data-id="${R_esc(ap.id)}">${R_icon(ap.icon || 'mdi:apps', 14)}${R_esc(ap.name)}</button>`).join('')}</div>` : ''}</div></div>`;
   }
-  // ---------- Strom ----------
   kPower() { return this.ks(this.c.power.map(x => x.entity)); }
   r_power() {
     const el = this.$('power'); if (!el) return;
@@ -918,7 +886,6 @@ class RaumCard extends HTMLElement {
       <div class="bar">${tot > 0 ? rows.filter(r => r.w > 0).map(r => `<i style="width:${r.w / tot * 100}%;background:${r.col}" title="${R_esc(r.name)}"></i>`).join('') : ''}</div>
       ${rows.map(r => `<div class="pl"><i style="background:${r.col}"></i><span>${R_esc(r.name)}</span><span>${R_fmt(r.w, r.w < 10 ? 1 : 0)} W</span></div>`).join('')}`;
   }
-  // ---------- Status ----------
   kStatus() { return this.ks([...this.c.windows.map(x => x.entity), ...this.c.batteries.map(x => x.entity)]); }
   r_status() {
     const el = this.$('status'); if (!el) return;
@@ -926,7 +893,6 @@ class RaumCard extends HTMLElement {
     const b = this.c.batteries.map(x => { const v = this.n(x.entity), low = v != null && v <= 20; return `<span class="pill ${low ? 'bad' : 'ok'}">${R_icon(v == null ? 'mdi:battery-unknown' : low ? 'mdi:battery-alert' : v > 80 ? 'mdi:battery' : 'mdi:battery-50', 16)}${R_esc(x.name)} ${R_fmt(v, 0)} %</span>`; });
     el.innerHTML = [...w, ...b].join('');
   }
-  // ---------- Klimaverlauf ----------
   async loadHist() {
     this._histAt = Date.now(); const c = this.c; if (!c.temperature || !this.$('spark')) return;
     try {

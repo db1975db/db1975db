@@ -752,6 +752,22 @@ views:
     temperature: sensor.shelly_blu_h_t_7675_temperature
     humidity: sensor.shelly_blu_h_t_7675_humidity
     climate: climate.shellywalldisplay_000822f97f83
+    fixtures:
+    - type: spotbar
+      name: Decke
+      entity: light.kinderzimmer_licht
+      bulbs:
+      - light.kinderzimmer_kinderzimmer_led_1
+      - light.kinderzimmer_kinderzimmer_led_2
+      - light.kinderzimmer_kinderzimmer_led_3
+    - type: dart
+      name: Dartscheibe
+      entity: switch.dartscheibe
+      power: sensor.dartscheibe_leistung
+    - type: ledframe
+      name: LED
+      entity: switch.shellyplusplugs_80646fd676ec_led
+      power: sensor.shellyplusplugs_80646fd676ec_led_power
     lights:
     - entity: light.kinderzimmer_licht
       name: Decke
