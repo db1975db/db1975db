@@ -1,8 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.35)
-// Bereiche: Begrüßung, Personen, Wetter, Haustür, Alarmanlage, Energie, Müllkalender. Alle Bereiche sind optional.
-// Dazu: custom:handy-floor (Etagen-Seite mit kleinen Raumkacheln) und die Leiste unten (`nav: [{name, icon, path}]` an beiden Karten).
-// Müll: je Tonne optional `image` (z. B. /local/muell/blau.png), sonst wird die Tonne gezeichnet.
-// Diese Entitäten schaltet die Karte NIE (FRITZ!Box hängt an der HWR-Steckdose)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.36)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -186,8 +182,13 @@ const P_CSS = `
 .cfm h3{margin:0 0 2px;font-size:17px}.cfm label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:650;color:var(--p-fg2)}.cfm input,.cfm select{font:inherit;font-size:16px;color:var(--p-fg);background:rgba(255,255,255,.06);border:1px solid var(--p-line);border-radius:12px;padding:10px 12px;width:100%;box-sizing:border-box;min-height:44px}
 .cfm .r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cfm .ck{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--p-fg)}.cfm .ck input{width:22px;min-height:22px;height:22px}
 .cfm .bt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}.cfm .bt button{font:inherit;font-size:15px;font-weight:700;border-radius:14px;padding:12px;border:1px solid var(--p-line);background:transparent;color:var(--p-fg);cursor:pointer}.cfm .bt .ok{background:#3987e5;border-color:#3987e5;color:#fff}
+.hello .cb b{background:#3987e5}
+.mo{align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 40px)}.mo .ms{width:calc(100% - 20px);max-width:520px;max-height:calc(100% - 60px);overflow:auto;background:var(--p-card);color:var(--p-fg);border:1px solid var(--p-line);border-radius:22px;padding:12px 12px 14px}
+.mo .mh{display:grid;grid-template-columns:40px 1fr 40px 40px;align-items:center;text-align:center;margin-bottom:6px}.mo .mh b{font-size:17px;text-transform:capitalize}.mo button{font:inherit;color:var(--p-fg);background:none;border:none;cursor:pointer;padding:0}
+.mo .mg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:10px}.mo .mg em{font-style:normal;font-size:11px;font-weight:700;color:var(--p-fg2);text-align:center;padding:2px 0}
+.mo .mg button{height:46px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:15px;font-weight:600}.mo .mg .ot{opacity:.35}.mo .mg .td{color:#3987e5;font-weight:800}.mo .mg .sl{background:#3987e5;color:#fff}
+.mo .mg i{display:flex;gap:2px;height:5px}.mo .mg u{width:5px;height:5px;border-radius:50%}.mo .mg .sl u{box-shadow:0 0 0 1px #fff}.mo .cal .hd{margin-top:4px}.mo .cal .h{text-transform:none;font-size:14px;color:var(--p-fg)}
 `;
-// Leiste unten (gemeinsam für Start- und Etagen-Seiten)
 const P_nav = (items, base) => items && items.length ? `<nav class="nav">${items.map(n => { const p = n.path.startsWith('/') ? n.path : `${base || ''}/${n.path}`, on = location.pathname === p || location.pathname.startsWith(p + '/');
   return `<a class="${on ? 'on' : ''}" data-act="nav" data-p="${P_esc(p)}">${P_icon(n.icon || 'mdi:circle', 22)}${P_esc(n.name)}</a>`; }).join('')}</nav>` : '';
 class HandyCard extends HTMLElement {
@@ -213,7 +214,6 @@ class HandyCard extends HTMLElement {
     this.root.innerHTML = `<style>${P_CSS}</style><div class="wrap" id="w"></div>`;
     this.root.addEventListener('click', (ev) => this.onClick(ev));
   }
-  // Ziele in anderen Dashboards bekommen ?from=<aktuelle Seite>, damit deren Zurück-Knopf hierher zurückführt
   nav(p, from) { if (!p) return; let path = p.startsWith('/') ? p : `${this.c.base_path || ''}/${p}`; if (from) { try { sessionStorage.setItem('nav-from', JSON.stringify({ to: path.split('?')[0], from: location.pathname })); } catch (e) {} path += (path.includes('?') ? '&' : '?') + 'from=' + encodeURIComponent(location.pathname); } history.pushState(null, '', path); window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } })); }
   call(d, s, data) { this._hass.callService(d, s, data); }
   onClick(ev) {
@@ -237,12 +237,12 @@ class HandyCard extends HTMLElement {
       this.call('alarm_control_panel', sv, data);
     }
     else if (a === 'caladd') this.calForm();
+    else if (a === 'month') this.month();
     else if (a === 'more') this.dispatchEvent(new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId: e } }));
   }
   render() {
     const c = this.c, out = [];
     out.push(this.hello());
-    // Reihenfolge der Bereiche: über `order` einstellbar, sonst Standard
     const sec = c.security && c.door && c.alarm;
     const S = {
       hints: () => c.hints && c.hints_style !== 'bell' && this.hints(), quick: () => c.quick && !(sec && c.quick_in_security) && this.quick(), persons: () => c.persons.length && this.persons(),
@@ -253,7 +253,6 @@ class HandyCard extends HTMLElement {
     const order = c.order || ['hints', 'quick', 'persons', ...(sec ? ['security', 'weather', 'energy'] : ['weather', 'energy', 'security']), 'camera', 'car', 'waste'];
     order.forEach(k => { const h = S[k] && S[k](); if (h) out.push(h); });
     if (c.nav) out.push(P_nav(c.nav, c.base_path));
-    // Nur geänderte Bereiche ersetzen, damit laufende Animationen nicht neu starten
     const w = this.root.getElementById('w'); w.classList.toggle('hasnav', !!c.nav);
     while (w.children.length > out.length) w.lastChild.remove();
     out.forEach((html, i) => {
@@ -263,7 +262,6 @@ class HandyCard extends HTMLElement {
     });
     this.mountLive();
   }
-  // Dauer-Livebild (WebRTC-Karte) über der Sicherheits-Kachel; eigener Bereich, damit der Stream bei Änderungen nicht neu startet
   liveCam() { const L = this.c.live_cam; return `<div class="t full lvt"><div class="lvw" data-wr="1"></div><div class="cl"><i></i>${P_esc(L.name || 'Live')}</div></div>`; }
   mountLive() {
     const L = this.c.live_cam, box = L && this.root.querySelector('[data-wr]'); if (!box) return;
@@ -277,8 +275,6 @@ class HandyCard extends HTMLElement {
     const h = new Date().getHours(), g = h < 5 ? 'Gute Nacht' : h < 11 ? 'Guten Morgen' : h < 17 ? 'Guten Tag' : h < 22 ? 'Guten Abend' : 'Gute Nacht';
     const u = this._hass.user && this._hass.user.name ? `, ${this._hass.user.name.split(' ')[0]}` : '';
     const d = new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
-    // Menü-Knopf öffnet die HA-Seitenleiste (die obere Kopfleiste ist im iPhone-Dashboard ausgeblendet)
-    // Hinweise als Glocke mit Zahl neben dem Menü (hints_style: bell); Antippen klappt die Liste auf
     let bell = '', list = '';
     if (this.c.hints && this.c.hints_style === 'bell') {
       const l = this.hintList(), lv = l.some(x => x[2] === 'bad' || x[2] === 'alarm') ? 'bad' : l.some(x => x[2] === 'warn') ? 'warn' : 'info';
@@ -288,7 +284,8 @@ class HandyCard extends HTMLElement {
       if (em.length) list += `<div class="alm">${em.map(([ic, t, v, e]) => `<div class="ai" data-act="more" data-e="${e}">${P_icon(ic, 22)}<b>${P_esc(t)}</b></div>`).join('')}${H.alarm_stop ? `<button data-act="alstop" data-e="${H.alarm_stop}">${P_icon('mdi:alarm-light-off', 18)}Alarm quittieren</button>` : ''}</div>`;
       if (this._hOpen && l.length) list += `<div class="hn hdd">${l.map(([ic, t, v, e]) => `<div class="hi ${v}" data-act="more" data-e="${e}">${P_icon(ic, 17)}<span>${P_esc(t)}</span></div>`).join('')}</div>`;
     }
-    return `<div class="full hello"><div><div class="g">${g}${P_esc(u)}</div><div class="d">${d}</div></div><div class="hb">${bell}<button class="mn" data-act="menu" aria-label="Menü">${P_icon('mdi:menu', 20)}</button></div>${list}</div>`;
+    const cn = this.c.calendar && (this._cal || []).filter(x => x.s.toDateString() === new Date().toDateString() || (x.s < new Date() && x.e > new Date())).length, cb = this.c.calendar ? `<button class="mn bl cb" data-act="month" aria-label="Kalender">${P_icon('mdi:calendar-month-outline', 20)}${cn ? `<b>${cn}</b>` : ''}</button>` : '';
+    return `<div class="full hello"><div><div class="g">${g}${P_esc(u)}</div><div class="d">${d}</div></div><div class="hb">${cb}${bell}<button class="mn" data-act="menu" aria-label="Menü">${P_icon('mdi:menu', 20)}</button></div>${list}</div>`;
   }
   persons() {
     const pic = (s) => { const p = s && s.attributes.entity_picture; return p ? (this._hass.hassUrl ? this._hass.hassUrl(p) : p) : null; };
@@ -298,14 +295,12 @@ class HandyCard extends HTMLElement {
       return `<div class="pp ${home ? 'home' : ''}" data-act="more" data-e="${p.entity}"><div class="av">${u ? `<img src="${P_esc(u)}" alt="">` : P_esc(name[0] || '?')}<i>${P_icon(home ? 'mdi:home' : 'mdi:walk', 12)}</i></div><div style="min-width:0;max-width:100%"><div class="n">${P_esc(name)}</div><div class="s">${P_esc(where)}</div></div></div>`;
     }).join('')}</div></div>`;
   }
-  // Vorhersage (z. B. DWD) stündlich abonnieren
   connectedCallback() { if (this._hass && this.c && this.c.weather) this.subFc(); }
   disconnectedCallback() { this.closeLive(); if (this._camT) { clearInterval(this._camT); this._camT = null; } if (this._unsub) { this._unsub.then(u => u && u()).catch(() => {}); this._unsub = null; } }
   subFc() {
     const W = this.c.weather || {}, e = W.forecast || W.entity; if (this._unsub || !e || !this._hass || !this._hass.connection) return;
     this._unsub = this._hass.connection.subscribeMessage((m) => { this._fc = (m && m.forecast) || []; this._k = null; this.render(); }, { type: 'weather/subscribe_forecast', forecast_type: 'hourly', entity_id: e }).catch(() => null);
   }
-  // Animiertes Wettersymbol (64×64)
   wicon(key, day) {
     const cloud = (x, y, k, f = '#fff', o = 1) => `<g transform="translate(${x} ${y}) scale(${k})" opacity="${o}"><ellipse cx="0" cy="6" rx="17" ry="8" fill="${f}"/><ellipse cx="-8" cy="1" rx="9" ry="8" fill="${f}"/><ellipse cx="5" cy="-3" rx="11" ry="10" fill="${f}"/></g>`;
     const sun = (x, y, r) => `<g transform="translate(${x} ${y})"><g style="animation:spin 14s linear infinite">${[...Array(8)].map((_, i) => `<rect x="-1.6" y="${-r - 9}" width="3.2" height="6" rx="1.6" fill="#ffe28a" transform="rotate(${i * 45})"/>`).join('')}</g><circle r="${r}" fill="#ffd34d"/></g>`;
@@ -325,14 +320,12 @@ class HandyCard extends HTMLElement {
     else g = bobC(cloud(32, 30, 1.1));
     return `<svg viewBox="0 0 64 64">${g}</svg>`;
   }
-  // Windkompass: Pfeil zeigt die Herkunft, Windlinien ziehen in Windrichtung, in der Mitte die Geschwindigkeit
   compass(ws, gust, deg) {
     const dirs = ['N', 'NNO', 'NO', 'ONO', 'O', 'OSO', 'SO', 'SSO', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'], d = deg == null ? null : ((deg % 360) + 360) % 360;
     const spd = ws == null || ws < 1 ? 0 : Math.max(.35, 3 - Math.log10(ws + 1) * 1.6);
     const streaks = spd ? [-14, -4, 6, 16].map((o, i) => `<line x1="${o}" y1="-30" x2="${o}" y2="30" stroke="#fff" stroke-opacity=".25" stroke-width="1.3" stroke-dasharray="6 14" style="animation:streak ${(spd * (1 + i * .15)).toFixed(2)}s linear infinite"/>`).join('') : '';
     const ticks = [...Array(16)].map((_, i) => `<line x1="0" y1="-46" x2="0" y2="${i % 4 ? -43 : -40}" stroke="#fff" stroke-opacity="${i % 4 ? .35 : .8}" stroke-width="${i % 4 ? 1 : 1.6}" transform="rotate(${i * 22.5})"/>`).join('');
     const lbls = [['N', 0, -32], ['O', 32, 0], ['S', 0, 32], ['W', -32, 0]].map(([t, x, y]) => `<text x="${x}" y="${y + 3.5}" text-anchor="middle" style="font-size:9px;font-weight:700;opacity:.75">${t}</text>`).join('');
-    // Pfeil: sitzt auf der Herkunftsrichtung und zeigt zur Mitte (in Windrichtung)
     const arrow = d == null ? '' : `<g transform="rotate(${d})"><g style="animation:wob2 ${spd ? Math.max(1, spd * 1.4).toFixed(2) : 4}s ease-in-out infinite;transform-origin:0 0">
       <path d="M0,-23 L7,-34 L2.2,-33 L2.2,-47 L-2.2,-47 L-2.2,-33 L-7,-34Z" fill="#ffd34d" stroke="#3a2a00" stroke-opacity=".25" stroke-width=".6"/></g></g>`;
     return `<svg viewBox="-52 -52 104 104"><circle r="47" fill="rgba(0,0,0,.18)" stroke="rgba(255,255,255,.35)"/>${ticks}
@@ -340,7 +333,6 @@ class HandyCard extends HTMLElement {
       <circle r="21" fill="rgba(10,16,30,.55)"/><text y="1" text-anchor="middle" style="font-size:15px;font-weight:750">${ws == null ? '–' : P_fmt(ws, ws < 10 ? 1 : 0)}</text><text y="11" text-anchor="middle" style="font-size:7.5px;opacity:.8">km/h</text></svg>
 `;
   }
-  // Windbeschreibung als Text: Herkunft, Böen, Stärke in Worten
   windText(ws, gust, deg) {
     const dirs = ['N', 'NNO', 'NO', 'ONO', 'O', 'OSO', 'SO', 'SSO', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'], name = deg == null ? '' : dirs[Math.round((((deg % 360) + 360) % 360) / 22.5) % 16];
     const bf = ws == null ? '' : ws < 2 ? 'windstill' : ws < 6 ? 'leiser Zug' : ws < 12 ? 'leichte Brise' : ws < 20 ? 'schwache Brise' : ws < 29 ? 'mäßiger Wind' : ws < 39 ? 'frischer Wind' : ws < 50 ? 'starker Wind' : ws < 62 ? 'steifer Wind' : 'Sturm';
@@ -353,20 +345,17 @@ class HandyCard extends HTMLElement {
     const t = this.n(W.temperature) ?? A.temperature, mx = this.n(W.max), mn = this.n(W.min);
     const ws = this.n(W.wind) ?? A.wind_speed, gust = this.n(W.wind_gust) ?? A.wind_gust_speed, deg = this.n(W.wind_bearing) ?? A.wind_bearing;
     const tm = (iso) => iso ? new Date(iso).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '–';
-    // DWD-Warnung als kurze Zeile
     const wsn = this.s(W.warning), wa = wsn ? wsn.attributes : {}, wc = +(wa.warning_count || 0), pre = this.s(W.prewarning), pc = pre ? +(pre.attributes.warning_count || 0) : 0;
     let warn = '';
     if (wc || pc) {
       const src = wc ? wa : pre.attributes, n = wc || pc, col = src.warning_1_color || '#ffeb3b';
       const ev = String(src.warning_1_name || (src.warning_1_headline || '').replace(/^.*vor\s+/i, '') || 'Wetterwarnung'), evt = ev.charAt(0) + ev.slice(1).toLowerCase();
-      // Gleiche Warnungen (z. B. zweimal Frost) zusammenfassen: spätestes Ende zeigen, „(+n)“ nur für andere Warnungen
       const all = [...Array(n)].map((_, i) => ({ nm: src[`warning_${i + 1}_name`], end: src[`warning_${i + 1}_end`] })), same = all.filter(w => w.end && w.nm === src.warning_1_name);
       const end = same.reduce((m, w) => !m || new Date(w.end) > new Date(m) ? w.end : m, src.warning_1_end), others = n - Math.max(1, same.length);
       const dd = end ? Math.round((new Date(new Date(end).toDateString()) - new Date(new Date().toDateString())) / 864e5) : 0;
       const bis = !end ? '' : ` bis ${dd === 1 ? 'morgen ' : dd > 1 ? new Date(end).toLocaleDateString('de-DE', { weekday: 'short' }) + ' ' : ''}${tm(end)}`;
       warn = `<div class="warn" style="background:${col}" data-act="more" data-e="${wc ? W.warning : W.prewarning}">${P_icon('mdi:alert', 15)}${wc ? '' : 'Vorwarnung: '}${P_esc(evt)}${bis}${others > 0 ? ` (+${others})` : ''}</div>`;
     }
-    // Regen: wann beginnt/endet er (stündliche Vorhersage, 12 Stunden)
     const fc = (this._fc || []).filter(f => new Date(f.datetime) > Date.now() - 36e5).slice(0, 12);
     const wet = (f) => (f.precipitation || 0) >= .1 || (f.precipitation_probability || 0) >= 50 || ['rainy', 'pouring', 'snowy', 'snowy-rainy', 'hail', 'lightning-rainy'].includes(f.condition);
     const snowy = (f) => ['snowy', 'snowy-rainy', 'hail'].includes(f.condition) || (f.temperature != null && f.temperature <= 0.5);
@@ -376,7 +365,6 @@ class HandyCard extends HTMLElement {
       if (nowRain || wet(fc[0])) { const e = fc.findIndex(f => !wet(f)), what = snowy(fc[0]) ? 'Schnee' : 'Regen'; ric = snowy(fc[0]) ? 'mdi:weather-snowy' : 'mdi:weather-pouring'; rtxt = e > 0 ? `${what} hört gegen ${hr(fc[e])} auf` : e === 0 ? `${what} hört bald auf` : `${what} in den nächsten ${fc.length} Std.`; }
       else { const b = fc.findIndex(wet); if (b > 0) { const f = fc[b], what = snowy(f) ? 'Schnee' : 'Regen'; ric = snowy(f) ? 'mdi:weather-snowy' : 'mdi:umbrella'; rtxt = `${what} ab ca. ${hr(f)}${f.precipitation_probability ? ` (${f.precipitation_probability} %)` : ''}`; } else { dry = true; ric = 'mdi:umbrella-closed-outline'; rtxt = `Kein Regen in den nächsten ${fc.length} Stunden`; } }
     }
-    // Messwerte der Wetterstation als kleine Kacheln (nur konfigurierte)
     const pt = this.n(W.pressure_trend), ms = [
       [W.humidity, 'mdi:water-percent', 'Feuchte', (v) => `${P_fmt(v, 0)}<small>%</small>`],
       [W.pressure, 'mdi:gauge', pt == null ? 'Luftdruck' : `Druck ${P_icon(pt > .5 ? 'mdi:trending-up' : pt < -.5 ? 'mdi:trending-down' : 'mdi:trending-neutral', 12)}`, (v) => `${P_fmt(v, 0)}<small>hPa</small>`],
@@ -398,7 +386,6 @@ class HandyCard extends HTMLElement {
     const D = this.c.door, l = this.s(D.lock), st = l ? l.state : 'unavailable', b = this.n(D.battery), ct = this.s(D.contact), open = ct && ct.state === 'on';
     const M = { locked: ['verriegelt', 'mdi:lock', '#1baf7a'], unlocked: ['entriegelt', 'mdi:lock-open-variant', '#ef8a3c'], open: ['offen', 'mdi:door-open', '#ef8a3c'], jammed: ['klemmt!', 'mdi:lock-alert', '#e34948'], locking: ['verriegelt …', 'mdi:lock-clock', '#3987e5'], unlocking: ['entriegelt …', 'mdi:lock-clock', '#3987e5'], opening: ['öffnet …', 'mdi:door-open', '#ef8a3c'] };
     let [txt, ic, col] = M[st] || ['nicht erreichbar', 'mdi:lock-off-outline', '#8a94a3']; const canOpen = l && (l.attributes.supported_features || 0) & 1;
-    // Entriegelt tagsüber mit jemandem zu Hause ist normal → neutral; orange nur, wenn niemand da ist oder es Nacht ist
     if (st === 'unlocked' && this.c.security && !this.nobody() && !this.night()) col = '#9aa3b2';
     const sub = [ct ? (open ? 'Tür offen' : 'Tür zu') : '', b != null ? `${P_fmt(b, 0)} % Akku` : ''].filter(Boolean).join(' · ');
     if (inner === 'panel') return `<div class="lkp" style="--lc:${col}"><div class="lkh" data-act="more" data-e="${D.lock}"><div class="lk" style="background:${col}26;color:${col}">${P_icon(ic, 22)}</div><div style="min-width:0"><div class="sub">${P_esc(D.name || 'Haustür')}</div><div class="st" style="color:${col}">${txt}</div></div></div><div class="sub">${P_esc(sub)}</div>
@@ -409,11 +396,9 @@ class HandyCard extends HTMLElement {
   }
   nobody() { const ps = this.c.persons.map(p => this.s(p.entity)).filter(Boolean); return ps.length > 0 && ps.every(s => s.state !== 'home'); }
   night() { const sun = this.s('sun.sun'); return sun ? sun.state === 'below_horizon' && (new Date().getHours() >= 22 || new Date().getHours() < 6) : false; }
-  // Hinweise: erscheinen nur, wenn etwas zu tun ist – [Symbol, Text, Stufe, Entität]
   hintList() {
     const H = this.c.hints || {}, out = [], on = (e) => (this.s(e) || {}).state === 'on', nm = (e) => { const s = this.s(e); return s ? s.attributes.friendly_name || e : e; };
     const nobody = this.nobody(), D = this.c.door || {}, lk = this.s(D.lock), al = this.s((this.c.alarm || {}).entity);
-    // Notfälle: Rauch und Wasser (Stufe „alarm“ = roter Balken oben), Melder mit Hardwarefehler/Lebensende (orange)
     const ent = (x) => typeof x === 'string' ? { entity: x } : x;
     (H.smoke || []).map(ent).filter(x => on(x.entity)).forEach(x => out.push(['mdi:fire', `Rauch – ${x.name || nm(x.entity)}!`, 'alarm', x.entity]));
     (H.water || []).map(ent).filter(x => on(x.entity)).forEach(x => out.push(['mdi:water-alert', `Wasser – ${x.name || nm(x.entity)}!`, 'alarm', x.entity]));
@@ -421,25 +406,20 @@ class HandyCard extends HTMLElement {
     if (nobody && on(D.contact)) out.push(['mdi:door-open', 'Niemand zu Hause – Haustür offen', 'bad', D.contact]);
     else if (nobody && lk && lk.state !== 'locked') out.push(['mdi:lock-open-variant', 'Niemand zu Hause – Haustür nicht abgeschlossen', 'warn', D.lock]);
     if (nobody && al && al.state === 'disarmed') out.push(['mdi:shield-off-outline', 'Niemand zu Hause – Alarmanlage ist aus', 'warn', this.c.alarm.entity]);
-    // offene Fenster, bei Regen in den nächsten 3 Stunden als Warnung
     const wins = (H.windows || []).map(w => typeof w === 'string' ? { entity: w } : w).filter(w => on(w.entity));
     const wet = (f) => (f.precipitation || 0) >= .1 || (f.precipitation_probability || 0) >= 50;
     const rain = (this._fc || []).filter(f => new Date(f.datetime) > Date.now() - 36e5 && new Date(f.datetime) < Date.now() + 3 * 36e5).find(wet);
     if (wins.length) { const what = wins.length === 1 ? `${wins[0].name || nm(wins[0].entity)} offen` : `${wins.length} Fenster/Türen offen`;
       out.push([rain ? 'mdi:weather-pouring' : 'mdi:window-open-variant', rain ? `Regen ab ${new Date(rain.datetime).getHours()} Uhr – ${what}` : what, rain || nobody ? 'warn' : 'info', wins[0].entity]); }
-    // Lichter an, wenn niemand da ist oder nachts
     const lights = (this.c.lights || []).filter(e => on(e) && !P_PROTECT.includes(e));
     if (lights.length && (nobody || this.night())) out.push(['mdi:lightbulb-on-outline', `${lights.length} ${lights.length === 1 ? 'Licht' : 'Lichter'} an${nobody ? ' – niemand zu Hause' : ''}`, 'warn', lights[0]]);
-    // schwache Batterien
     const lim = H.battery_limit || 15, ex = (H.battery_exclude || []).map(x => x.toLowerCase());
     const low = Object.entries(this._hass.states).filter(([id, s]) => id.startsWith('sensor.') && s.attributes.device_class === 'battery' && !isNaN(parseFloat(s.state)) && parseFloat(s.state) < lim && !ex.some(x => id.includes(x) || String(s.attributes.friendly_name || '').toLowerCase().includes(x)));
-    // jede schwache Batterie einzeln, schwächste zuerst; Namen aus hints.battery_names, sonst Gerätename ohne „Batterie“
     const bn = (id) => (H.battery_names || {})[id] || String(nm(id)).replace(/\s*(Batterie|Battery|Akku)\s*$/i, '');
     low.sort((a, b) => parseFloat(a[1].state) - parseFloat(b[1].state)).slice(0, 8).forEach(([id, st]) => out.push([parseFloat(st.state) < 10 ? 'mdi:battery-alert-variant-outline' : 'mdi:battery-10', `Batterie ${P_fmt(parseFloat(st.state), 0)} % – ${bn(id)}`, 'info', id]));
     return out;
   }
   hints() { const l = this.hintList(); return l.length ? `<div class="full hn">${l.map(([ic, t, lv, e]) => `<div class="hi ${lv}" data-act="more" data-e="${e}">${P_icon(ic, 17)}<span>${P_esc(t)}</span></div>`).join('')}</div>` : ''; }
-  // Schnellaktionen: Lichter aus (nur feste Liste, nie die Schutzliste), Haustür abschließen, Alarmanlage scharf
   quick() { return `<div class="full qk">${this.c.quick.map((q, i) => `<button data-act="quick" data-i="${i}" style="--qc:${q.color || '#5aa9ff'}"><i>${P_icon(q.icon || 'mdi:gesture-tap', 21)}</i>${P_esc(q.name)}</button>`).join('')}</div>`; }
   runQuick(i) {
     const q = this.c.quick[i]; if (!q) return;
@@ -452,21 +432,17 @@ class HandyCard extends HTMLElement {
     if (q.lock && this.c.door) this.call('lock', 'lock', { entity_id: this.c.door.lock });
     if (q.alarm && this.c.alarm) this.call('alarm_control_panel', `alarm_arm_${q.alarm}`, { entity_id: this.c.alarm.entity });
   }
-  // Sicherheit: Haustür und Alarmanlage in einer Kachel
   security() {
     const a = this.alarm(), trig = /class="t full al [^"]*trig/.test(a);
     const al = a.replace(/^<div class="t full al ([^"]*)" style="([^"]*)">/, '<div class="al al2b $1" style="$2">');
     const D = this.c.door, bell = this.s(D.bell), ring = bell && bell.state === 'on';
-    // Klingel: „Es klingelt!“ solange aktiv, sonst wann zuletzt
     let bl = '';
     if (bell) { const t = new Date(bell.last_changed), today = t.toDateString() === new Date().toDateString(), y = new Date(Date.now() - 864e5).toDateString() === t.toDateString();
       bl = ring ? `<div class="ring2">${P_icon('mdi:bell-ring', 16)}Es klingelt!</div>` : `<div class="lb2">${P_icon('mdi:bell-outline', 14)}Zuletzt geklingelt: ${today ? 'heute' : y ? 'gestern' : t.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })} ${t.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</div>`; }
-    // Akku-Kameras (snapshot: false) werden nicht abgefragt – jedes Standbild weckt sie auf und kostet Akku; Antippen öffnet das Live-Bild
     const cams = (this.c.security_cams || []).map((c, i) => { const st = this.s(c.entity), u = c.snapshot !== false && st && st.attributes.entity_picture, src = u ? (this._hass.hassUrl ? this._hass.hassUrl(u) : u) : '', bat = this.n(c.battery);
       const ph = `<div class="na">${P_icon('mdi:cctv', 30)}<b>Live ansehen</b>${bat != null ? `<em style="color:${bat < 20 ? '#e34948' : bat < 40 ? '#e2b400' : '#3ddc97'}">${P_icon(bat < 20 ? 'mdi:battery-alert-variant-outline' : 'mdi:battery-50', 13)}${P_fmt(bat, 0)} %</em>` : ''}</div>`;
       return `<div class="sc2 ${i === 0 && ring ? 'rg' : ''}" ${c.live === 'webrtc' ? `data-act="live" data-i="${i}"` : `data-act="more" data-e="${c.entity}"`}>${c.live === 'webrtc' ? `<i class="lvb2">${P_icon('mdi:play', 13)}Live</i>` : ''}${src ? `<img data-cam="${P_esc(src)}" src="${P_esc(src)}" alt="">` : c.snapshot === false ? ph : '<div class="na">nicht erreichbar</div>'}<span>${P_esc(c.name || '')}</span></div>`; }).join('');
     if (/data-cam=/.test(cams)) this.camTimer();
-    // Schnellaktionen optional unten in der Sicherheits-Kachel
     const qk = this.c.quick && this.c.quick_in_security ? `<div class="sep"></div>${this.quick().replace('class="full qk"', 'class="qk qks"')}` : '';
     if (this.c.live_cam) return `<div class="t full sec ${trig ? 'al trig' : ''}"><div class="cms"><div class="sc2 lvbox ${ring ? 'rg' : ''}"><div class="lvw" data-wr="1"></div></div>${this.door('panel')}</div>${bl}<div class="sep"></div>${al}${qk}</div>`;
     return `<div class="t full sec ${trig ? 'al trig' : ''}">${cams ? `<div class="cms">${cams}</div>` : ''}${this.door(true)}${bl}<div class="sep"></div>${al}${qk}</div>`;
@@ -485,14 +461,12 @@ class HandyCard extends HTMLElement {
   }
   closeLive() { if (this._lvo) { this._lvo.remove(); this._lvo = null; this._live = null; } }
   camTimer() { if (!this._camT) this._camT = setInterval(() => { if (!this.root || document.visibilityState !== 'visible') return; this.root.querySelectorAll('img[data-cam]').forEach(i => { const b = i.dataset.cam; i.src = b + (b.includes('?') ? '&' : '?') + '_=' + Date.now(); }); }, 10000); }
-  // Kamera-Standbild (alle 10 s neu), Tippen öffnet das Live-Bild
   camera() {
     const C = this.c.camera, s = this.s(C.entity), u = s && s.attributes.entity_picture;
     this.camTimer();
     const src = u ? (this._hass.hassUrl ? this._hass.hassUrl(u) : u) : '';
     return `<div class="t full cam" data-act="more" data-e="${C.entity}">${src ? `<img data-cam="${P_esc(src)}" src="${P_esc(src)}" alt="">` : '<div style="aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:var(--p-fg2)">Kamera nicht erreichbar</div>'}<div class="cl"><i></i>${P_esc(C.name || 'Kamera')}</div></div>`;
   }
-  // Strompreis über den Tag (Tibber outlook_hours): Balken je Stunde, günstigste Stunde und günstigster Block
   priceChart() {
     const P = this.c.price_chart, st = this.s(P.entity), A = st ? st.attributes : {}, hrs = A.outlook_hours || [];
     const day = (o) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + o); return d.toDateString(); };
@@ -519,7 +493,6 @@ class HandyCard extends HTMLElement {
         ${best ? `<div>${P_icon('mdi:washing-machine', 13)}<span>Beste ${blk} Std. am Stück</span><b>${fmt(best.a)}–${fmt(best.b)} Uhr · Ø ${fc(best.m)}</b></div>` : ''}
         ${peak ? `<div class="pk">${P_icon('mdi:arrow-up-bold', 13)}<span>Am teuersten</span><b>${fmt(peak.t)}–${fmt(new Date(+peak.t + 36e5))} Uhr · ${fc(peak.v)}</b></div>` : ''}</div></div>`;
   }
-  // Auto und Garten nebeneinander
   carGarden() {
     const out = [], C = this.c.car;
     if (C) { const soc = this.n(C.soc), re = this.n(C.range_electric), rt = this.n(C.range), chg = [].concat(C.charging || []).some(e => (this.s(e) || {}).state === 'on'), col = soc == null ? '#8a94a3' : soc < 20 ? '#e34948' : soc < 50 ? '#e2b400' : '#3ddc97';
@@ -541,7 +514,6 @@ class HandyCard extends HTMLElement {
     if (G.length) out.push(`<div class="t" data-act="${this.c.garden_path ? 'nav' : 'more'}" ${this.c.garden_path ? `data-p="${P_esc(this.c.garden_path)}"` : `data-e="${G[0].entity}"`}><div class="k">${P_icon('mdi:flower', 15)}Garten</div>${G.map(g => `<div class="s" style="display:flex;align-items:center;gap:5px;color:var(--p-fg);font-size:13px;margin-top:3px">${P_icon(g.icon || 'mdi:circle-small', 15)}${P_esc(g.name)} <b style="margin-left:auto">${isNaN(parseFloat(g.st.state)) ? P_esc(g.st.state) : P_fmt(parseFloat(g.st.state), g.digits ?? 0)}${g.unit || g.st.attributes.unit_of_measurement ? ' ' + P_esc(g.unit || g.st.attributes.unit_of_measurement) : ''}</b></div>`).join('')}</div>`);
     return out.length ? `<div class="full cg" ${out.length === 1 ? 'style="grid-template-columns:1fr"' : ''}>${out.join('')}</div>` : '';
   }
-  // Alarmanlage (z. B. Alarmo): Status, Modus wählen, Verzögerung als Balken, bei Alarm rote Kachel mit Stopp-Knopf
   alarm() {
     const L = this.c.alarm, al = this.s(L.entity), st = al ? al.state : 'unavailable', A = al ? al.attributes : {}, f = A.supported_features || 0;
     const M = { disarmed: ['Aus', 'mdi:shield-off-outline', '#8a94a3'], armed_home: ['Scharf · zu Hause', 'mdi:shield-home', '#3987e5'], armed_away: ['Scharf · abwesend', 'mdi:shield-lock', '#1baf7a'], armed_night: ['Scharf · Nacht', 'mdi:shield-moon', '#8a7cf0'], armed_vacation: ['Scharf · Urlaub', 'mdi:shield-airplane', '#1baf7a'], armed_custom_bypass: ['Scharf · eigene', 'mdi:shield-star', '#1baf7a'], arming: ['Wird scharf geschaltet …', 'mdi:shield-sync', '#ef8a3c'], pending: ['Eingangsverzögerung!', 'mdi:shield-alert', '#ef8a3c'], disarming: ['Wird ausgeschaltet …', 'mdi:shield-sync', '#8a94a3'], triggered: ['ALARM!', 'mdi:alarm-light', '#ffffff'] };
@@ -550,7 +522,6 @@ class HandyCard extends HTMLElement {
     const nm = (e) => { const s = this.s(e); return s ? P_esc(s.attributes.friendly_name || e) : `Sensor fehlt (${P_esc(e.replace(/^[^.]+\./, ''))})`; };
     const open = A.open_sensors ? Object.keys(A.open_sensors) : [];
     const sub = st === 'triggered' ? (open.length ? `Ausgelöst: ${open.map(nm).join(', ')}` : 'Alarm wurde ausgelöst') : open.length ? `${st.startsWith('armed') || st === 'disarmed' ? 'Nicht umgeschaltet – offen' : 'Offen'}: ${open.map(nm).join(', ')}` : st === 'pending' ? 'Jetzt ausschalten, sonst gibt es Alarm' : tm ? `seit ${tm} Uhr${A.changed_by ? ` · ${P_esc(A.changed_by)}` : ''}` : '';
-    // Verzögerung (scharf schalten / Eingang) als ablaufender Balken
     let prg = '';
     if ((st === 'arming' || st === 'pending') && A.delay) { const gone = Math.max(0, (Date.now() - new Date(al.last_changed)) / 1000); prg = `<div class="prg"><i style="animation-duration:${A.delay}s;animation-delay:-${Math.min(gone, A.delay).toFixed(1)}s"></i></div>`; }
     const modes = [['alarm_disarm', 'disarmed', 'Aus', 'mdi:shield-off-outline', true], ['alarm_arm_home', 'armed_home', 'Zuhause', 'mdi:shield-home', f & 1], ['alarm_arm_away', 'armed_away', 'Abwesend', 'mdi:shield-lock', f & 2], ['alarm_arm_night', 'armed_night', 'Nacht', 'mdi:shield-moon', f & 4]].filter(m => m[4]);
@@ -561,7 +532,6 @@ class HandyCard extends HTMLElement {
       <div class="row" data-act="more" data-e="${L.entity}"><div class="sh">${P_icon(ic, 24)}</div><div style="min-width:0"><div class="tl">${P_esc(L.name || 'Alarmanlage')}</div><div class="st">${txt}</div><div class="sub">${sub}</div></div></div>${prg}${seg}</div>`;
   }
   energy() {
-    // Energie als lebendige Szene: Sonne/Mond, Haus mit Solardach, Hausakku und Strommast; Ströme laufen sichtbar
     const E = this.c.energy, pv = Math.max(0, this.n(E.pv) || 0), home = Math.max(0, this.n(E.home) || 0), imp = Math.max(0, this.n(E.grid_import) || 0), exp = Math.max(0, this.n(E.grid_export) || 0);
     const soc = this.n(E.battery_soc), bp = this.n(E.battery_power) || 0, chg = Math.max(0, -bp), dis = Math.max(0, bp), day = this.n(E.pv_today);
     const sun = this.s(E.sun || 'sun.sun'), isDay = sun ? sun.state === 'above_horizon' : pv > 15;
@@ -572,25 +542,19 @@ class HandyCard extends HTMLElement {
     const pvOn = pv > 15, flowW = (w) => Math.min(5, 1.6 + w / 1200);
     const lbl = (x, y, v, l, col, ent, anc = 'middle') => { const wd = Math.max(v.length, l.length) * 6.6 + 14, x0 = anc === 'start' ? x : anc === 'end' ? x - wd : x - wd / 2;
       return `<g class="lbl" data-act="more" data-e="${ent}"><rect x="${x0}" y="${y - 13}" width="${wd}" height="30" rx="9" fill="rgba(10,14,24,.55)" stroke="${col}" stroke-opacity=".7"/><text x="${x0 + wd / 2}" y="${y + 1}" text-anchor="middle">${v}</text><text class="lb" x="${x0 + wd / 2}" y="${y + 12}" text-anchor="middle">${l}</text></g>`; };
-    // Eigene Stadtvilla von vorne (nach Foto): symmetrisch – rote Flächen links (ohne Fenster) und rechts gleich breit, graue Mitte mit Haustür,
-    // Walmdach mit Ziegelreihen, Graten, Überstand, Rinne und Fallrohr; Varta-Speicher hinter dem HWR-Fenster rechts unten
     const D = isDay, lit = home > 150 ? 1 : 0, soc0 = Math.max(0, Math.min(100, soc || 0)), batCol = soc0 < 15 ? '#e34948' : soc0 < 40 ? '#e2b400' : '#3ddc97', batAct = chg > 15 || dis > 15;
     const C = D ? { red: ['#cf5c45', '#b44a36'], grey: ['#b6bcc8', '#a2a8b5'], edge: ['#c4c9d3', '#aeb3bf'], frame: '#8b919e', roof: ['#8a8d93', '#73767d'], fascia: '#e6e8ec', sill: '#e2e0dc' }
                 : { red: ['#6c3428', '#57291f'], grey: ['#575b69', '#4a4e5b'], edge: ['#5f6372', '#50545f'], frame: '#424652', roof: ['#3c3e44', '#303237'], fascia: '#4a4d55', sill: '#6a6966' };
-    // Fenster leuchten nur, wenn im Raum dahinter Licht an ist (energy.windows: {"1": [Entitäten], …}); ohne Zuordnung wie bisher nach Hausverbrauch
     const WL = E.windows || null, wOn = (n) => WL ? [].concat(WL[n] || []).some(e => (this.s(e) || {}).state === 'on') : !!lit;
     const glass = (id, on = lit) => on ? `url(#${id}l)` : `url(#${id}g)`;
     const win = (x, y, w, h, dbl, n) => { const on = n ? wOn(n) : lit; return `<rect x="${x - 1}" y="${y - 1}" width="${w + 2}" height="${h + 2}" fill="${C.frame}" opacity=".55"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${C.frame}"/>
       ${on ? `<rect x="${x - 3}" y="${y - 3}" width="${w + 6}" height="${h + 6}" rx="3" fill="#ffc870" opacity="${D ? .12 : .3}" filter="url(#eled)"/>` : ''}<rect x="${x + 1.8}" y="${y + 1.8}" width="${w - 3.6}" height="${h - 3.6}" fill="${glass('ewin', on)}"/>${!on && D ? `<path d="M${x + 2.5},${y + h - 4} L${x + w * .55},${y + 2.5} L${x + w * .75},${y + 2.5} L${x + 2.5},${y + h * .9}Z" fill="#fff" opacity=".22"/>` : ''}
       ${dbl ? `<rect x="${x + w / 2 - .9}" y="${y}" width="1.8" height="${h}" fill="${C.frame}"/>` : ''}<rect x="${x - 2}" y="${y + h}" width="${w + 4}" height="2.2" rx=".6" fill="${C.sill}"/>`; };
     const roofL = (y) => 36 + (80 - y) * 2.8, roofR = (y) => 324 - (80 - y) * 2.8;
-    // Graue Betondachsteine: Reihen mit Schattenkante und versetzten Fugen
     const tiles = [52, 55.5, 59, 62.5, 66, 69.5, 73, 76.5].map((y, r) => { const l = roofL(y), rr = roofR(y);
       let j = ''; for (let x = l + (r % 2 ? 3 : 0); x < rr - 2; x += 6) j += `M${x.toFixed(1)},${y - 3.5} L${x.toFixed(1)},${y}`;
       return `<line x1="${l}" y1="${y}" x2="${rr}" y2="${y}" stroke="#000" stroke-opacity=".28" stroke-width=".9"/><line x1="${l}" y1="${y + .8}" x2="${rr}" y2="${y + .8}" stroke="#fff" stroke-opacity=".08" stroke-width=".6"/><path d="${j}" stroke="#000" stroke-opacity=".14" stroke-width=".5"/>`; }).join('');
-    // Monokristalline Module: schwarze Zellen im Raster, silberner Alurahmen, Spiegelung; bei Ertrag wandert ein Lichtschimmer darüber
     const MW = 19.5, MH = 11, panel = (x, y) => `<rect x="${x}" y="${y}" width="${MW}" height="${MH}" rx=".4" fill="#c3c8d0"/><rect x="${x + .6}" y="${y + .6}" width="${MW - 1.2}" height="${MH - 1.2}" fill="url(#epv)"/><rect x="${x + .6}" y="${y + .6}" width="${MW - 1.2}" height="${MH - 1.2}" fill="url(#ecell)"/>`;
-    // 9 Module mittig: oben 4, unten 5
     const row = (n, y) => [...Array(n)].map((_, i) => [180 - (n * MW + (n - 1) * 1) / 2 + i * (MW + 1), y]);
     const PX = [...row(4, 54.2), ...row(5, 66.2)];
     const panels = `<g>${PX.map(([x, y]) => panel(x, y)).join('')}</g><g clip-path="url(#epvc)"><rect x="125" y="50" width="110" height="30" fill="url(#eglr)"/>${pvOn ? `<rect x="95" y="50" width="26" height="30" fill="url(#eshn)" style="animation:sheen ${Math.max(2.5, 7 - pv / 800)}s linear infinite"/>` : ''}</g>`;
@@ -601,7 +565,6 @@ class HandyCard extends HTMLElement {
     const gridFlow = imp > 15 || exp > 15 ? `<path d="${wire}" fill="none" stroke="${exp > imp ? '#3ddc97' : '#ff7a6b'}" stroke-width="${flowW(Math.max(imp, exp))}" stroke-dasharray="5 7" stroke-linecap="round" style="animation:${exp > imp ? 'dashr' : 'dash'} ${sp(Math.max(imp, exp))}s linear infinite"/>` : '';
     const sunG = D ? `<g transform="translate(340 24)"><circle r="${18 + Math.min(10, pv / 300)}" fill="#ffd65a" opacity="${pvOn ? .25 : .1}" style="animation:glow 3s ease-in-out infinite"/><g style="animation:spin ${pvOn ? Math.max(6, 40 - pv / 150) : 80}s linear infinite">${[...Array(10)].map((_, i) => `<rect x="-2" y="-${20 + Math.min(5, pv / 600)}" width="4" height="7" rx="2" fill="#ffe28a" transform="rotate(${i * 36})"/>`).join('')}</g><circle r="12" fill="${pvOn ? '#ffd34d' : '#e8d9a0'}"/></g>`
       : `<g transform="translate(340 24)"><path d="M5,-12 A13,13 0 1 0 5,12 A9,9 0 1 1 5,-12Z" fill="#f2ecd2"/></g>${[...Array(12)].map((_, i) => `<circle cx="${(i * 61) % 360}" cy="${(i * 23) % 40 + 6}" r="1.2" fill="#fff" style="animation:tw ${2 + i % 3}s ease-in-out ${i * .4}s infinite"/>`).join('')}`;
-    // Varta Element backup im HWR (durchs Fenster gesehen); Fenster leuchtet grün beim Laden, rot beim Entladen
     const hwrCol = chg > 15 ? '#3ddc97' : '#ff3b30';
     const varta = `<rect x="254.8" y="159.8" width="22.4" height="31.4" fill="${WL && wOn(7) ? 'url(#ewinl)' : D ? '#3b4250' : '#1c2029'}"/>
       ${batAct ? `<rect x="254.8" y="159.8" width="22.4" height="31.4" fill="${hwrCol}" opacity=".6" style="animation:glow 1.6s ease-in-out infinite"/>` : ''}
@@ -609,7 +572,6 @@ class HandyCard extends HTMLElement {
       <path d="M260,169.5 l5.5,0 l-1,1.6 l-4.5,0Z M260,171.6 l4.8,0 l-1,1.6 l-3.8,0Z" fill="#3fae49"/>
       <rect x="269.6" y="169" width="2.2" height="20" rx="1" fill="#c9ccd2"/><rect x="269.6" y="${169 + 20 - 20 * soc0 / 100}" width="2.2" height="${20 * soc0 / 100}" rx="1" fill="${batCol}"/>`;
     const LY = E.layout || 'scene', fT = this.n(E.forecast_today), fM = this.n(E.forecast_tomorrow);
-    // Netz, Haus, Akku unter dem Bild – als Kacheln (layout: tiles) oder als Herkunfts-Balken (layout: flow)
     const gCol = exp > imp ? '#3ddc97' : imp > 15 ? '#ff7a6b' : '#8a94a3', bIc = chg > 15 ? 'mdi:battery-charging' : soc0 >= 95 ? 'mdi:battery' : `mdi:battery-${Math.max(10, Math.round(soc0 / 10) * 10)}`.replace('battery-100', 'battery');
     const bSub = chg > 15 ? `lädt ${kw(chg)}` : dis > 15 ? `entlädt ${kw(dis)}` : `ruht · ${P_fmt(E.battery_capacity || 6.5, 1)} kWh`;
     const scene = `<svg viewBox="0 0 360 ${LY === 'scene' ? 236 : 214}"><defs>
@@ -682,7 +644,6 @@ class HandyCard extends HTMLElement {
         ${node(180, 'mdi:home-lightning-bolt-outline', kw(home), 'Haus', '#5aa9ff', E.home)}
         ${node(308, bIc, soc != null ? `${P_fmt(soc, 0)} %` : '–', chg > 15 ? `lädt ${kw(chg)}` : dis > 15 ? `entlädt ${kw(dis)}` : 'Varta · ruht', batCol, E.battery_soc, soc0)}</svg>${icons.join('')}</div></div>`;
     }
-    // F: eine schlanke Zeile mit drei Werten
     if (LY === 'line') mid = `<div class="fln">
         <span data-act="more" data-e="${exp > imp ? E.grid_export : E.grid_import}" style="color:${gCol}">${P_icon('mdi:transmission-tower', 15)}<b>${kw(Math.max(imp, exp))}</b><small>${exp > imp ? 'Einspeisung' : imp > 15 ? 'Bezug' : 'Netz'}</small></span>
         <span data-act="more" data-e="${E.home}" style="color:#5aa9ff">${P_icon('mdi:home-lightning-bolt-outline', 15)}<b>${kw(home)}</b><small>Haus</small></span>
@@ -692,7 +653,6 @@ class HandyCard extends HTMLElement {
         <div class="sb" ${E.pv_today ? `data-act="more" data-e="${E.pv_today}"` : ''}><div class="k">${P_icon('mdi:solar-power-variant', 13)}Heute</div><div class="v">${day != null ? P_fmt(day, 1) + ' kWh' : '–'}${fT != null ? `<small style="font-size:11px;font-weight:500;color:var(--p-fg2)"> / ${P_fmt(fT, 1)}</small>` : ''}</div><div class="ring"><i style="width:${Math.min(100, (day || 0) / (fT || E.pv_day_max || 30) * 100)}%;background:#ffc23d"></i></div></div>
         ${fM != null ? `<div class="sb" data-act="more" data-e="${E.forecast_tomorrow}"><div class="k">${P_icon(fM >= (fT || 0) ? 'mdi:weather-sunny' : 'mdi:weather-partly-cloudy', 13)}Morgen</div><div class="v">${P_fmt(fM, 1)} kWh</div><div class="ring"><i style="width:${Math.min(100, fM / Math.max(fM, fT || 0, 1) * 100)}%;background:#ffd65a"></i></div></div></div></div>` : `<div class="sb" ${E.price ? `data-act="more" data-e="${E.price}"` : ''}><div class="k">${P_icon('mdi:currency-eur', 13)}Strompreis</div><div class="v" style="color:${prc}">${pr != null ? P_fmt(pr, 1) + ' ct' : '–'}</div><div class="ring"><i style="width:${pr != null ? Math.min(100, pr / 70 * 100) : 0}%;background:${prc}"></i></div></div></div></div>`}`;
   }
-  // Mülltonne als Bild: Korpus und Deckel in der Tonnenfarbe
   bin(col, lid) {
     const dk = (h, f) => '#' + h.replace('#', '').match(/../g).map(x => Math.round(parseInt(x, 16) * f).toString(16).padStart(2, '0')).join('');
     return `<svg viewBox="0 0 46 58"><path d="M8,14 L38,14 L35,50 L11,50 Z" fill="${col}"/><path d="M8,14 L38,14 L37.6,19 L8.4,19 Z" fill="${dk(col, .8)}"/>
@@ -719,8 +679,8 @@ class HandyCard extends HTMLElement {
       body += `<div class="ev" style="--cc:${col(x.cal)}" data-act="more" data-e="${x.cal.entity}"><i></i><div class="tm">${tm}</div><div class="tx"><b>${P_esc(x.t)}</b><span>${P_esc(x.cal.name || (this.s(x.cal.entity) || { attributes: {} }).attributes.friendly_name || '')}</span></div></div>`; });
     return `<div class="t full cal"><div class="hd"><div class="h">${P_icon('mdi:calendar-clock', 14)}Termine</div><button class="add" data-act="caladd">${P_icon('mdi:plus', 16)}Termin</button></div>${body || `<div class="em">${this._cal ? `Keine Termine in den nächsten ${K.days} Tagen` : 'Lade Termine …'}</div>`}</div>`;
   }
-  calForm() {
-    const K = this.calCfg(), wr = K.list.filter(x => x.write !== false), p = (n) => String(n).padStart(2, '0'), d = new Date(), ds = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, h = Math.min(22, d.getHours() + 1);
+  calForm(pre) {
+    const K = this.calCfg(), wr = K.list.filter(x => x.write !== false), p = (n) => String(n).padStart(2, '0'), d = new Date(), ds = pre || `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, h = Math.min(22, d.getHours() + 1);
     const o = document.createElement('div'); o.className = 'cfm';
     o.innerHTML = `<form><h3>Neuer Termin</h3><label>Titel<input name="t" required placeholder="z. B. Zahnarzt"></label>
       <label>Kalender<select name="c">${wr.map(x => `<option value="${x.entity}" ${x.entity === (K.def || wr[0].entity) ? 'selected' : ''}>${P_esc(x.name || (this.s(x.entity) || { attributes: {} }).attributes.friendly_name || x.entity)}</option>`).join('')}</select></label>
@@ -738,10 +698,39 @@ class HandyCard extends HTMLElement {
       if (f.ad.checked) { const e2 = new Date((f.d2.value || f.d.value) + 'T12:00:00'); e2.setDate(e2.getDate() + 1); Object.assign(data, { start_date: f.d.value, end_date: `${e2.getFullYear()}-${p(e2.getMonth() + 1)}-${p(e2.getDate())}` }); }
       else { if (f.e.value <= f.s.value) { alert('„Bis“ muss nach „Von“ liegen.'); return; } Object.assign(data, { start_date_time: `${f.d.value} ${f.s.value}:00`, end_date_time: `${f.d.value} ${f.e.value}:00` }); }
       const b = f.querySelector('.ok'); b.disabled = true; b.textContent = 'Speichere …';
-      try { await this._hass.callService('calendar', 'create_event', data); o.remove(); setTimeout(() => this.loadCal(), 1500); }
+      try { await this._hass.callService('calendar', 'create_event', data); o.remove(); setTimeout(() => { this.loadCal(); if (this._mo) { this._mc = {}; this.monthDraw(); } }, 1500); }
       catch (e) { b.disabled = false; b.textContent = 'Speichern'; alert('Termin konnte nicht gespeichert werden: ' + (e && e.message || e)); }
     });
     this.root.appendChild(o); setTimeout(() => f.t.focus(), 50);
+  }
+  month() {
+    const n = new Date(); this._mv = [n.getFullYear(), n.getMonth()]; this._msel = n.toDateString(); this._mc = {};
+    const o = document.createElement('div'); o.className = 'cfm mo'; o.innerHTML = '<div class="ms"></div>'; this._mo = o;
+    o.addEventListener('click', (ev) => {
+      const t = ev.target.closest('[data-m]'); if (ev.target === o || (t && t.dataset.m === 'x')) { o.remove(); this._mo = null; return; } if (!t) return;
+      const m = t.dataset.m; if (m === 'p' || m === 'n') { const [y, mo] = this._mv, d = new Date(y, mo + (m === 'n' ? 1 : -1), 1); this._mv = [d.getFullYear(), d.getMonth()]; }
+      else if (m === 'd') this._msel = t.dataset.d; else if (m === 'a') { const d = new Date(this._msel), p = (v) => String(v).padStart(2, '0'); this.calForm(`${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`); return; }
+      this.monthDraw();
+    });
+    this.root.appendChild(o); this.monthDraw();
+  }
+  async monthDraw() {
+    const o = this._mo; if (!o) return; const [y, m] = this._mv, key = y + '-' + m, K = this.calCfg();
+    if (!this._mc[key]) {
+      this._mc[key] = 'l'; const st = new Date(y, m, 1), en = new Date(y, m + 1, 1), d = (v) => v.dateTime ? new Date(v.dateTime) : new Date(v.date + 'T00:00:00');
+      const res = await Promise.all(K.list.map(x => this._hass.callApi('GET', `calendars/${x.entity}?start=${encodeURIComponent(st.toISOString())}&end=${encodeURIComponent(en.toISOString())}`).then(l => l.map(ev => ({ t: ev.summary || '(ohne Titel)', s: d(ev.start), e: d(ev.end), ad: !ev.start.dateTime, cal: x }))).catch(() => [])));
+      this._mc[key] = res.flat().sort((a, b) => a.s - b.s); if (this._mv.join('-') !== key) return;
+    }
+    const evs = Array.isArray(this._mc[key]) ? this._mc[key] : [], COL = ['#3987e5', '#e5484d', '#2fd27a', '#f2a93b'], col = (x) => x.color || COL[K.list.indexOf(x) % 4];
+    const on = (ds) => { const a = new Date(ds), b = new Date(a.getTime() + 864e5); return evs.filter(x => x.s < b && x.e > a && !(x.ad && x.e <= a)); };
+    const f1 = new Date(y, m, 1), off = (f1.getDay() + 6) % 7, today = new Date().toDateString(), nd = new Date(y, m + 1, 0).getDate();
+    let cells = ''; for (let i = 0; i < 42; i++) { const dd = new Date(y, m, 1 - off + i); if (i >= 35 && dd.getMonth() !== m) break; const ds = dd.toDateString(), es = on(dd.setHours(0, 0, 0, 0) && ds);
+      cells += `<button data-m="d" data-d="${ds}" class="${dd.getMonth() !== m ? 'ot' : ''} ${ds === today ? 'td' : ''} ${ds === this._msel ? 'sl' : ''}">${dd.getDate()}<i>${[...new Set(es.map(x => col(x.cal)))].slice(0, 3).map(c => `<u style="background:${c}"></u>`).join('')}</i></button>`; }
+    const sel = new Date(this._msel), se = on(this._msel), hm = (d) => d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    const list = se.map(x => `<div class="ev" style="--cc:${col(x.cal)}"><i></i><div class="tm">${x.ad ? 'ganztägig' : hm(x.s)}${x.ad ? '' : `<small>${hm(x.e)}</small>`}</div><div class="tx"><b>${P_esc(x.t)}</b><span>${P_esc(x.cal.name || '')}</span></div></div>`).join('') || `<div class="em">${this._mc[key] === 'l' ? 'Lade …' : 'Keine Termine'}</div>`;
+    o.querySelector('.ms').innerHTML = `<div class="mh"><button data-m="p">${P_icon('mdi:chevron-left', 22)}</button><b>${f1.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })}</b><button data-m="n">${P_icon('mdi:chevron-right', 22)}</button><button data-m="x">${P_icon('mdi:close', 20)}</button></div>
+      <div class="mg">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(w => `<em>${w}</em>`).join('')}${cells}</div>
+      <div class="cal"><div class="hd"><div class="h">${sel.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</div><button class="add" data-m="a">${P_icon('mdi:plus', 16)}Termin</button></div>${list}</div>`;
   }
   waste() {
     const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -763,7 +752,6 @@ class HandyCard extends HTMLElement {
     }).join('')}</div></div>`;
   }
 }
-// Etagen-Seite fürs iPhone: Kopf mit Zusammenfassung, kleine Raumkacheln (Licht direkt schaltbar), optional Garten-Kacheln
 class HandyFloor extends HandyCard {
   setConfig(c) { this.c = { rooms: [], garden: [], ...c }; this._k = null; if (this.root) this.build(); }
   set hass(h) { this._hass = h; if (!this.root) { this.root = this.attachShadow({ mode: 'open' }); this.build(); } const k = this.keys(); if (k === this._k) return; this._k = k; this.render(); }

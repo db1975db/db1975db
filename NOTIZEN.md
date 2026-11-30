@@ -151,3 +151,8 @@
 - „+ Termin“: Formular (Titel, Kalender, ganztägig, Datum/bis Datum, von/bis) → `calendar.create_event`, danach neu laden.
 - Eingespielt (Nutzerwunsch): nur Privat (blau, Standard für neue Termine), Arbeit (rot), Familie (grün); 14 Tage, max. 6 Termine; Platz direkt unter Wetter.
 - HA-Hash handy-card: 8c4baf4e… (120,3 KB – noch 7,7 KB bis zur 128-KB-Grenze!)
+
+### 2026-11-30 – handy-card v0.36 (VORSCHAU, noch nicht in HA): Monatskalender
+- Kalender-Symbol oben neben der Glocke (nur wenn `calendar` gesetzt), blaue Zahl = Termine heute.
+- Antippen öffnet Monatsansicht: ‹ Monat ›, Raster Mo–So, farbige Punkte je Kalender, heute blau, gewählter Tag gefüllt; darunter Termine des Tages und „+ Termin“ (Datum vorbelegt).
+- Platz: Zeilenkommentare aus handy-card entfernt (−4,5 KB) → 121,3 KB.
