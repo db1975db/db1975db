@@ -132,3 +132,7 @@
 - raum-card Kinderzimmer: `switch.shellyplus1pm_d4d4da097f98` (Taster-Beleuchtung) aus „Licht“ entfernt.
 - LED (`switch.shellyplusplugs_80646fd676ec_led`) und Dartscheibe (`switch.dartscheibe`) von Steckdosen nach `switches` (Licht) verschoben – zählen jetzt als Licht und gehen bei „Alle aus“ der Raumkarte mit aus.
 - Nachtrag: LED und Dartscheibe zählen jetzt auch in den Etagen-Raumlisten (haus-card Start/EG/OG/Garten, handy-floor Obergeschoss) als Licht des Kinderzimmers; der Licht-Knopf der Raumkachel schaltet sie mit.
+
+### 2026-11-30 – raum-card v1.24.0 (VORSCHAU, noch nicht in HA)
+- Neue Leuchten-Typen: `spotbar` (Deckenschiene mit schwenkbaren Köpfen, `bulbs`, optional `angles`), `dart` (Dartscheibe mit Wandstrahler, switch/light), `ledframe` (LED-Streifen um Türrahmen + Fußleiste, switch/light).
+- Geplant für Kinderzimmer: fixtures Decke (spotbar, light.kinderzimmer_licht + LED 1–3), Dartscheibe (dart), LED (ledframe). In HA läuft v1.23.0 (Hash b9d5dd38…).

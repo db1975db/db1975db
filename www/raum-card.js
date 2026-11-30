@@ -1,4 +1,4 @@
-// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v1.23.0)
+// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v1.24.0)
 const R_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const R_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
 const R_esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -521,6 +521,55 @@ class RaumCard extends HTMLElement {
         <ellipse cx="${cx}" cy="${cy + 8}" rx="30" ry="19" fill="${c ? '#7a4f26' : '#2a2119'}" stroke="${c ? '#c99555' : '#4a3c2d'}" stroke-width="2.5" stroke-dasharray="4 2"/>
         <ellipse cx="${cx}" cy="${cy + 9}" rx="21" ry="13" fill="${c ? '#ffe3a8' : '#0e0c0a'}" stroke="${c ? '#e8b878' : '#5c4a36'}" stroke-width="1.5"/>
         ${c ? `<ellipse cx="${cx}" cy="${cy + 8}" rx="9" ry="7" fill="#fff" opacity=".9"/><path d="M${cx - 2.5},${cy + 3} L${cx - 2.5},${cy + 13} M${cx + 2.5},${cy + 3} L${cx + 2.5},${cy + 13}" stroke="#ffb347" stroke-width="1.4" stroke-linecap="round"/>` : `<ellipse cx="${cx}" cy="${cy + 8}" rx="7" ry="5.5" fill="none" stroke="rgba(255,255,255,.2)"/>`}</g></svg>`;
+    } else if (f.type === 'spotbar') {
+      // Deckenschiene mit schwenkbaren Strahler-Köpfen (z. B. 3er-Spotbalken); jeder Kopf = eine Lampe aus `bulbs`
+      ents = f.bulbs || [];
+      const n = ents.length || 1, x0 = 26, y0 = 64, x1 = 218, y1 = 40, ang = f.angles || [-38, 8, 40, -20, 25];
+      const heads = ents.map((e, i) => {
+        const t = n === 1 ? .5 : .12 + .76 * i / (n - 1), hx = x0 + (x1 - x0) * t, hy = y0 + (y1 - y0) * t + 10, c = col(e), a = al(e), g = `${id}b${i}`, r = ang[i % ang.length];
+        return `<g data-act="toggle" data-e="${e}" style="cursor:pointer"><rect x="${hx - 40}" y="0" width="80" height="200" fill="transparent"/>
+          <line x1="${hx}" y1="${hy - 10}" x2="${hx}" y2="${hy}" stroke="#2a2f3a" stroke-width="5"/>
+          <g transform="rotate(${r} ${hx} ${hy})">
+          ${c ? `<defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${rgba(c, .7)}"/><stop offset="1" stop-color="${rgba(c, 0)}"/></linearGradient></defs>
+          <path d="M${hx - 13},${hy + 30} L${hx + 13},${hy + 30} L${hx + 58},${hy + 210} L${hx - 58},${hy + 210} Z" fill="url(#${g})" opacity="${a.toFixed(2)}"/>` : ''}
+          <path d="M${hx - 7},${hy} L${hx + 7},${hy} L${hx + 15},${hy + 30} L${hx - 15},${hy + 30} Z" fill="#20242d" stroke="rgba(255,255,255,.18)"/>
+          <ellipse cx="${hx}" cy="${hy + 30}" rx="15" ry="5" fill="${c ? '#fff' : '#0d1017'}" stroke="${c ? rgba(c, 1) : 'rgba(255,255,255,.25)'}" stroke-width="2.5"/></g></g>`;
+      }).join('');
+      const glow = ents.map((e, i) => { const c = col(e); if (!c) return ''; const t = n === 1 ? .5 : .12 + .76 * i / (n - 1); return `<ellipse cx="${x0 + (x1 - x0) * t}" cy="${y0 + (y1 - y0) * t}" rx="70" ry="40" fill="${rgba(c, .28 * al(e))}"/>`; }).join('');
+      svg = `<svg viewBox="0 0 244 200" preserveAspectRatio="xMidYMid meet"><g style="filter:blur(14px)">${glow}</g>
+        <ellipse cx="122" cy="${(y0 + y1) / 2 - 4}" rx="20" ry="7" fill="#2a2f3a"/>
+        <line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#2a2f3a" stroke-width="6" stroke-linecap="round"/>${heads}</svg>`;
+    } else if (f.type === 'dart') {
+      // Dartscheibe mit Wandstrahler darüber (geht mit switch.* oder light.*)
+      ents = [f.entity];
+      const e = f.entity, c = col(e), a = al(e), g = `${id}dt`, cx = 122, cy = 128, R = 60;
+      const seg = Array.from({ length: 20 }, (_, i) => { const w0 = (i - .5) * Math.PI / 10 - Math.PI / 2, w1 = w0 + Math.PI / 10, P = (w, r) => `${(cx + Math.cos(w) * r).toFixed(1)},${(cy + Math.sin(w) * r).toFixed(1)}`;
+        const ring = (r0, r1, fill) => `<path d="M${P(w0, r0)} L${P(w0, r1)} A${r1},${r1} 0 0 1 ${P(w1, r1)} L${P(w1, r0)} A${r0},${r0} 0 0 0 ${P(w0, r0)} Z" fill="${fill}"/>`;
+        const dk = i % 2 === 0, base = dk ? '#15161a' : '#e9dfc6', rg = dk ? '#d6332b' : '#1f9a55';
+        return ring(6, R * .84, base) + ring(R * .84, R * .92, rg) + ring(R * .5, R * .56, rg); }).join('');
+      svg = `<svg viewBox="0 0 244 200" preserveAspectRatio="xMidYMid meet"><defs>
+        ${c ? `<linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${rgba(c, .8)}"/><stop offset="1" stop-color="${rgba(c, 0)}"/></linearGradient><radialGradient id="${g}r"><stop offset="0" stop-color="${rgba(c, .5)}"/><stop offset="1" stop-color="${rgba(c, 0)}"/></radialGradient>` : ''}</defs>
+        <g data-act="toggle" data-e="${e}" style="cursor:pointer"><rect x="0" y="0" width="244" height="200" fill="transparent"/>
+        ${c ? `<ellipse cx="${cx}" cy="${cy - 6}" rx="${R + 34}" ry="${R + 26}" fill="url(#${g}r)" opacity="${a.toFixed(2)}"/>` : ''}
+        <circle cx="${cx}" cy="${cy}" r="${R + 8}" fill="#101114" stroke="rgba(255,255,255,.12)"/>
+        <g opacity="${c ? 1 : .45}">${seg}<circle cx="${cx}" cy="${cy}" r="6" fill="#1f9a55"/><circle cx="${cx}" cy="${cy}" r="2.6" fill="#d6332b"/></g>
+        ${c ? `<path d="M${cx - 9},34 L${cx + 9},34 L${cx + 74},${cy + 40} L${cx - 74},${cy + 40} Z" fill="url(#${g})" opacity="${(.55 * a).toFixed(2)}"/>` : ''}
+        <rect x="${cx - 4}" y="6" width="8" height="10" rx="2" fill="#20242d"/>
+        <path d="M${cx - 11},14 L${cx + 11},14 L${cx + 13},34 L${cx - 13},34 Z" fill="#20242d" stroke="rgba(255,255,255,.18)"/>
+        <ellipse cx="${cx}" cy="34" rx="13" ry="4" fill="${c ? '#fff' : '#0d1017'}" stroke="${c ? rgba(c, 1) : 'rgba(255,255,255,.25)'}" stroke-width="2"/></g></svg>`;
+    } else if (f.type === 'ledframe') {
+      // LED-Streifen um einen Türrahmen und an der Fußleiste (geht mit switch.* oder light.*); ohne Farbe bunte Pastell-LEDs
+      ents = [f.entity];
+      const e = f.entity, st0 = st(e), isOn = on(e), lc = st0 && st0.attributes.rgb_color, a = isOn ? al(e) : 0;
+      const PAL = [[255, 196, 140], [255, 160, 170], [190, 230, 200], [200, 190, 255], [255, 230, 160]];
+      const pts = []; for (let y = 188; y >= 22; y -= 8) pts.push([62, y]); for (let x = 70; x <= 174; x += 8) pts.push([x, 14]); for (let y = 22; y <= 188; y += 8) pts.push([182, y]); for (let x = 190; x <= 236; x += 8) pts.push([x, 194]);
+      const dots = pts.map(([x, y], i) => { const c = lc || PAL[i % PAL.length]; return `<circle cx="${x}" cy="${y}" r="2.3" fill="${isOn ? rgba(c, 1) : '#3a3f4b'}"/>`; }).join('');
+      const halo = isOn ? `<g style="filter:blur(8px)" opacity="${a.toFixed(2)}"><path d="M62,194 L62,14 L182,14 L182,194 L240,194" fill="none" stroke="${rgba(lc || [255, 190, 150], .9)}" stroke-width="14"/></g>` : '';
+      svg = `<svg viewBox="0 0 244 200" preserveAspectRatio="xMidYMid meet">
+        <g data-act="toggle" data-e="${e}" style="cursor:pointer"><rect x="0" y="0" width="244" height="200" fill="transparent"/>
+        ${halo}<rect x="70" y="22" width="104" height="178" fill="#0b0d12"/>
+        <path d="M70,200 L70,22 L174,22 L174,200" fill="none" stroke="${isOn ? '#e8e4dc' : '#3c414c'}" stroke-width="7"/>
+        <rect x="174" y="196" width="70" height="4" fill="${isOn ? '#d9d3c8' : '#2e333d'}"/>${dots}</g></svg>`;
     } else if (f.type === 'panel') {
       // Rechteckiges LED-Deckenpanel (z. B. Hue Surimu), schräg von unten gesehen
       ents = [f.entity];
