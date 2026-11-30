@@ -111,3 +111,7 @@
 - `switch.shellyplus1_a8032ab921fc` (Shelly Plus 1) als „Lichterkette“ eingebaut; in HA umbenannt: Anzeigename „Lichterkette“ (Gerätename), Icon mdi:string-lights, Alias „Lichterkette“ (vorher „Fritz-Repeater“): raum-card unter `switches`, Raumlisten unter `lights`.
 - Geprüft: Der Shelly versorgt den Fritz!Repeater 1600 Outdoor NICHT – Schalter war 10 Tage aus, Repeater lief durchgehend (Betriebszeit seit 10.11.).
 - tablet-zuhause (alt) unverändert.
+
+### 2026-11-30 – Bewässerung: Brunnenpumpe
+- raum-card Bewässerung: `switch.shelly_1pm_gen4` „Brunnenpumpe“ als erste Kachel bei den Zonen (Titel jetzt „Brunnenpumpe & Zonen – von Hand starten“), mit Leistung; zusätzlich Leistungsblock Brunnenpumpe und Batterie „Taster Brunnenpumpe“.
+- Bleibt auch im HWR. Steckdosen-Kacheln werden von „Alles aus“ nicht geschaltet.

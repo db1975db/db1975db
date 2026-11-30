@@ -1122,9 +1122,13 @@ views:
     inset: ipad
     temperature: sensor.garden_wetterstation_temperatur
     humidity: sensor.garden_wetterstation_luftfeuchtigkeit
-    sockets_title: Zonen – von Hand starten
+    sockets_title: Brunnenpumpe & Zonen – von Hand starten
     sockets_icon: mdi:sprinkler-variant
     sockets:
+    - entity: switch.shelly_1pm_gen4
+      name: Brunnenpumpe
+      icon: mdi:water-pump
+      power: sensor.shelly_1pm_gen4_leistung
     - entity: switch.vorgarten_manuelle_bewasserung
       name: Vorgarten
       icon: mdi:sprinkler-variant
@@ -1159,11 +1163,16 @@ views:
       name: Nebeneingang
       icon: mdi:sprinkler-variant
     switches: []
+    power:
+    - entity: sensor.shelly_1pm_gen4_leistung
+      name: Brunnenpumpe
     batteries:
     - entity: sensor.garden_wetterstation_batterie
       name: Wetterstation
     - entity: sensor.bthome_sensor_4d05_battery
       name: Sensor Holzregal
+    - entity: sensor.shelly_blu_button1_f719_battery
+      name: Taster Brunnenpumpe
 - title: Wohnzimmer
   path: wohnzimmer
   icon: mdi:sofa
