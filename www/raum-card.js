@@ -1,4 +1,4 @@
-// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v1.22.1)
+// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v1.22.2)
 const R_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const R_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
 const R_esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -317,7 +317,8 @@ class RaumCard extends HTMLElement {
     if (cl && cl.attributes.hvac_action === 'heating') ch('mdi:fire', 'heizt', 'heat');
     c.media.forEach(m => { const s = this.s(m.entity); if (s && ['on', 'playing'].includes(s.state) && m.chip !== false) ch(m.icon || 'mdi:play', `${m.name} ${s.state === 'playing' ? 'spielt' : 'an'}`); });
     const pw = c.power.reduce((a, p) => a + (this.n(p.entity) || 0), 0); if (c.power.length) ch('mdi:flash', `${R_fmt(pw, 0)} W`);
-    if (hum != null && hum >= 65) ch('mdi:water-alert', 'Lüften empfohlen', 'warn');
+    // Außenbereich (floor Garten oder outdoor: true): kein Lüften-Hinweis
+    if (hum != null && hum >= 65 && !(c.outdoor ?? c.floor === 'Garten')) ch('mdi:water-alert', 'Lüften empfohlen', 'warn');
     let dial = '';
     if (cl) {
       const A = cl.attributes, tgt = this._tgt ?? A.temperature, lo = Math.max(A.min_temp, 12), hi = Math.min(A.max_temp, 28);
