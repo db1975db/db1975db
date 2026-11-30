@@ -127,3 +127,7 @@
 - HA-Hash: b9d5dd38…
 - dashboard-haus: neue Subview `mahroboter` (nach Bewässerung) mit raum-card `mower:`; Mäher-Kachel auf Start/Garten → `mahroboter`, dashboard-handy Garten → `/dashboard-haus/mahroboter`. Altes Dashboard `dashboard-mahroboter` (Dreame Mover) unverändert, aber nicht mehr verlinkt (außer ipad-mini).
 - Integration dreame_mower ist z. Z. vom Nutzer deaktiviert (Winterpause) → Ansicht zeigt „Nicht verbunden“.
+
+### 2026-11-30 – Kinderzimmer: Beleuchtung aufgeräumt
+- raum-card Kinderzimmer: `switch.shellyplus1pm_d4d4da097f98` (Taster-Beleuchtung) aus „Licht“ entfernt.
+- LED (`switch.shellyplusplugs_80646fd676ec_led`) und Dartscheibe (`switch.dartscheibe`) von Steckdosen nach `switches` (Licht) verschoben – zählen jetzt als Licht und gehen bei „Alle aus“ der Raumkarte mit aus.

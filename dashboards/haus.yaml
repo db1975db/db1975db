@@ -755,10 +755,14 @@ views:
       name: Decke
       icon: mdi:ceiling-light
     switches:
-    - entity: switch.shellyplus1pm_d4d4da097f98
-      name: Taster-Beleuchtung
-      icon: mdi:light-switch
-      power: sensor.shellyplus1pm_d4d4da097f98_power
+    - entity: switch.shellyplusplugs_80646fd676ec_led
+      name: LED
+      icon: mdi:led-strip-variant
+      power: sensor.shellyplusplugs_80646fd676ec_led_power
+    - entity: switch.dartscheibe
+      name: Dartscheibe
+      icon: mdi:bullseye-arrow
+      power: sensor.dartscheibe_leistung
     covers:
     - entity: cover.shellyplus2pm_b48a0a2223ec_grosser_rollladen
       name: Großes Fenster
@@ -778,14 +782,6 @@ views:
       name: Schreibtisch
       icon: mdi:desk
       power: sensor.shellyplusplugs_80646fd0eecc_schreibtisch_power
-    - entity: switch.shellyplusplugs_80646fd676ec_led
-      name: LED
-      icon: mdi:led-strip-variant
-      power: sensor.shellyplusplugs_80646fd676ec_led_power
-    - entity: switch.dartscheibe
-      name: Dartscheibe
-      icon: mdi:bullseye-arrow
-      power: sensor.dartscheibe_leistung
     power:
     - entity: sensor.shellyplusplugs_3ce90e30a134_computer_power
       name: Computer
