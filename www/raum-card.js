@@ -1,4 +1,4 @@
-// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v1.22.2)
+// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v1.23.0)
 const R_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const R_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
 const R_esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -178,6 +178,33 @@ const R_CSS = `
 .md{grid-template-columns:36px minmax(0,1fr) auto;gap:8px;padding:8px 10px;border-radius:16px}.md .ic{width:36px;height:36px;border-radius:12px}.ib{width:34px;height:34px}
 .lk .lki{width:56px;height:56px;border-radius:18px}.lk .v{font-size:18px}
 .pw .tot b{font-size:26px}.pl{font-size:12.5px}.pill{font-size:12px;padding:4px 10px}.st{gap:6px}}
+.mwg{display:grid;grid-template-columns:minmax(120px,200px) 1fr;gap:18px;align-items:center}
+.mwvis svg{width:100%;height:auto;display:block}
+.mwv.run .gr{animation:mwgr 1.2s ease-in-out infinite}.mwv .g1{animation-delay:.4s!important}.mwv .g2{animation-delay:.8s!important}
+@keyframes mwgr{0%,100%{opacity:.35}50%{opacity:1}}
+.mwv .bl{transform-origin:86px 94px;animation:mwsp .6s linear infinite}@keyframes mwsp{to{transform:rotate(360deg)}}
+.mwl{font-size:13px;color:var(--r-fg2);font-weight:600}.mws{font-size:26px;font-weight:700;letter-spacing:-.01em;margin:2px 0}.mwsub{font-size:13px;color:var(--r-fg2);margin-bottom:10px}
+.mwbar{display:grid;grid-template-columns:1fr;gap:5px;margin-top:8px}.mwbar>div:first-child{display:flex;justify-content:space-between;align-items:center;font-size:13px}.mwbar span{display:inline-flex;align-items:center;gap:6px;color:var(--r-fg2)}.mwbar b{font-variant-numeric:tabular-nums}
+.mwbar .mb{height:7px;border-radius:4px;background:var(--r-line);overflow:hidden}.mwbar .mb i{display:block;height:100%;border-radius:4px;transition:width .6s}.mwbar .mb i.chg{animation:mwch 1.4s ease-in-out infinite}@keyframes mwch{50%{opacity:.5}}
+.mwc{grid-template-columns:1fr auto;column-gap:10px}.mwc>div:first-child,.mwc .mb{grid-column:1}.mwc .btn{grid-column:2;grid-row:1/span 2;align-self:center}
+.mwbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.mwb{font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;border-radius:16px;border:1px solid var(--r-line);background:transparent;color:var(--r-fg);font-size:12.5px;font-weight:600;cursor:pointer;text-align:center;padding:8px 4px}
+.mwb.on{background:#2fd27a22;border-color:#2fd27a88;color:#2fd27a}.mwb:disabled{opacity:.4;cursor:default}
+.mwx ha-icon{flex-shrink:0}
+.mwx{display:flex;align-items:center;gap:10px;border-radius:14px;padding:10px 12px;margin-top:14px;font-size:13px;font-weight:600;border:1px solid}
+.mwx.ok{background:#2fd27a1a;border-color:#2fd27a55;color:#2fd27a}.mwx.warn{background:#f2b53b1a;border-color:#f2b53b66;color:#e0a32a}.mwx.bad{background:#5aa9f01f;border-color:#5aa9f066;color:#5aa9f0}.mwx.blue{background:#5aa9f01a;border-color:#5aa9f055;color:#5aa9f0}.mwx.mut{background:transparent;border-color:var(--r-line);color:var(--r-fg2)}
+#mowplan .mwx,#mowcare>.mwx{margin-top:0}
+.mwds{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.mwd{font:inherit;font-size:13px;font-weight:700;height:40px;border-radius:12px;border:1px solid var(--r-line);background:transparent;color:var(--r-fg2);cursor:pointer}
+.mwd.on{background:#2fd27a26;border-color:#2fd27a88;color:#2fd27a}.mwd.today{box-shadow:inset 0 -3px 0 var(--r-fg2)}
+.mwsl{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.mwse{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;border:1px solid var(--r-line);cursor:pointer}.mwse>div{flex:1;display:flex;flex-direction:column}.mwse b{font-size:13.5px}.mwse span{font-size:12px;color:var(--r-fg2)}.mwse em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.mwse.act{border-color:#2fd27a88;background:#2fd27a12}
+.mwrow{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--r-fg2);cursor:pointer}.mwrow span{flex:1}
+.mwset{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+#mowcare .aqt{color:var(--r-fg);border-color:var(--r-line);background:transparent;justify-content:flex-start}#mowcare .aqt span{flex:1;text-align:left}#mowcare .aqt.on{border-color:#2fd27a88;background:#2fd27a1a}#mowcare .aqt.on b{color:#2fd27a}
+#mowauto .pill{font:inherit;font-size:13px;font-weight:600;background:transparent;color:var(--r-fg2);cursor:pointer}#mowauto .pill.on{color:#2fd27a;border-color:#2fd27a88;background:#2fd27a1a}
+@media (max-width:500px){.mwg{grid-template-columns:110px 1fr;gap:12px}.mws{font-size:21px}.mwbs{gap:6px}.mwb{font-size:11px;min-height:58px}.mwset{grid-template-columns:1fr}}
 `;
 
 class RaumCard extends HTMLElement {
@@ -193,13 +220,13 @@ class RaumCard extends HTMLElement {
   set hass(h) {
     this._hass = h;
     if (!this.root) this.build();
-    const parts = { hero: this.kHero(), locks: this.kLocks(), lights: this.kLights(), sockets: this.kSockets(), scenes: this.kScenes(), covers: this.kCovers(), purifier: this.kPurifier(), media: this.kMedia(), power: this.kPower(), status: this.kStatus() };
+    const parts = { hero: this.kHero(), locks: this.kLocks(), lights: this.kLights(), sockets: this.kSockets(), scenes: this.kScenes(), covers: this.kCovers(), purifier: this.kPurifier(), mower: this.kMower(), media: this.kMedia(), power: this.kPower(), status: this.kStatus() };
     for (const [k, v] of Object.entries(parts)) {
       if (this._k[k] === v) continue;
       if (this._busy === k) { this._dirty = true; continue; }
       this._k[k] = v; this['r_' + k]();
     }
-    if (!this._histAt || Date.now() - this._histAt > 10 * 60e3) this.loadHist();
+    if (this.c.history !== false && (!this._histAt || Date.now() - this._histAt > 10 * 60e3)) this.loadHist();
   }
   ks(list) { return list.map(e => { const s = this.s(e); return s ? s.state + JSON.stringify(s.attributes) : '-'; }).join('|'); }
   build() {
@@ -208,6 +235,7 @@ class RaumCard extends HTMLElement {
     const c = this.c;
     this.root.innerHTML = `<style>${R_CSS}</style><div class="wrap ${c.inset === 'ipad' && /iPad/.test(navigator.userAgent) ? 'pad' : ''}">
       <div class="hero full" id="hero"><div class="glow" id="glow"><i></i><i></i><i></i><i></i><i></i></div><div class="shade"></div><div class="hin" id="hin"></div></div>
+      ${c.mower ? `<div class="blk full mw" id="mowmain"></div><div class="blk half"><div class="bh"><h2>${R_icon('mdi:calendar-clock', 20)}Zeitplan</h2><div id="mowauto"></div></div><div id="mowplan"></div></div><div class="blk half"><div class="bh"><h2>${R_icon('mdi:wrench-cog', 20)}Wartung & Einstellungen</h2></div><div id="mowcare"></div></div>` : ''}
       ${c.lights.length || c.switches.length ? `<div class="blk full"><div class="bh"><h2>${R_icon('mdi:lightbulb-group', 20)}Licht</h2><div id="lact"></div></div><div class="fx" id="fixtures"></div><div class="lights" id="lights"></div></div>` : ''}
       ${c.sockets.length ? `<div class="blk full"><div class="bh"><h2>${R_icon(c.sockets_icon || 'mdi:power-socket-de', 20)}${R_esc(c.sockets_title || 'Steckdosen')}</h2></div><div class="lights" id="sockets"></div></div>` : ''}
       ${c.scene_select ? `<div class="blk full"><div class="bh"><h2>${R_icon('mdi:palette', 20)}Lichtszenen</h2><button class="btn" data-act="scmore" id="scmore"></button></div><div class="scenes" id="scenes"></div></div>` : ''}
@@ -216,7 +244,7 @@ class RaumCard extends HTMLElement {
       ${c.purifier ? `<div class="blk half"><div class="bh"><h2>${R_icon('mdi:air-purifier', 20)}${R_esc(c.purifier.name || 'Luftreiniger')}</h2></div><div id="purifier"></div></div>` : ''}
       ${c.media.length ? `<div class="blk half"><div class="bh"><h2>${R_icon('mdi:television-play', 20)}Medien</h2></div><div class="media" id="media"></div></div>` : ''}
       ${c.power.length ? `<div class="blk half"><div class="bh"><h2>${R_icon('mdi:lightning-bolt', 20)}Strom jetzt</h2><p>Leistung der Messsteckdosen</p></div><div class="pw" id="power"></div></div>` : ''}
-      ${c.temperature ? `<div class="blk half"><div class="bh"><h2>${R_icon('mdi:chart-bell-curve', 20)}Raumklima · 24 h</h2><p id="histsub"></p></div><div class="spark" id="spark"><div class="msg">Lade Verlauf …</div></div></div>` : ''}
+      ${c.temperature && c.history !== false ? `<div class="blk half"><div class="bh"><h2>${R_icon('mdi:chart-bell-curve', 20)}Raumklima · 24 h</h2><p id="histsub"></p></div><div class="spark" id="spark"><div class="msg">Lade Verlauf …</div></div></div>` : ''}
       ${c.windows.length || c.batteries.length ? `<div class="blk full"><div class="bh"><h2>${R_icon('mdi:shield-check-outline', 20)}Status</h2></div><div class="st" id="status"></div></div>` : ''}
     </div>`;
     this.$ = (id) => this.root.getElementById(id);
@@ -272,6 +300,7 @@ class RaumCard extends HTMLElement {
     else if (a === 'temp') { const s = this.s(this.c.climate), st = s.attributes.target_temp_step || 0.5; const v = Math.round(((this._tgt ?? s.attributes.temperature) + st * +t.dataset.d) * 2) / 2; this._tgt = Math.min(s.attributes.max_temp, Math.max(s.attributes.min_temp, v)); this.r_hero(); clearTimeout(this._tt); this._tt = setTimeout(() => { this.call('climate', 'set_temperature', { entity_id: this.c.climate, temperature: this._tgt }); setTimeout(() => { this._tgt = null; }, 4000); }, 900); }
     else if (a === 'hvac') { const s = this.s(this.c.climate); this.call('climate', 'set_hvac_mode', { entity_id: this.c.climate, hvac_mode: s.state === 'off' ? (s.attributes.hvac_modes.find(m => m !== 'off') || 'heat') : 'off' }); }
     else if (a === 'mp') { const sv = t.dataset.sv, A = (this.s(e) || { attributes: {} }).attributes; this.call('media_player', sv, sv === 'shuffle_set' ? { entity_id: e, shuffle: !A.shuffle } : sv === 'repeat_set' ? { entity_id: e, repeat: A.repeat === 'off' ? 'all' : A.repeat === 'all' ? 'one' : 'off' } : sv === 'volume_mute' ? { entity_id: e, is_volume_muted: !A.is_volume_muted } : { entity_id: e }); }
+    else if (a === 'msv') { if (t.dataset.q && !window.confirm(t.dataset.q)) return; this.call(t.dataset.d, t.dataset.sv, { entity_id: e, ...(t.dataset.x ? JSON.parse(t.dataset.x) : {}) }); }
     else if (a === 'pmode') this.call('fan', 'set_preset_mode', { entity_id: e, preset_mode: t.dataset.m });
     else if (a === 'freset') { if (window.confirm('Filter wirklich als neu gewechselt zurücksetzen?')) this.call('button', 'press', { entity_id: e }); }
     else if (a === 'rc') this.call('remote', 'send_command', { entity_id: e, command: t.dataset.c });
@@ -689,6 +718,73 @@ class RaumCard extends HTMLElement {
       <div class="aqm">${modes.map(m => `<button class="aqb ${on && m === pm ? 'on' : ''}" data-act="pmode" data-e="${P.entity}" data-m="${R_esc(m)}">${R_icon((PM[m] || [, 'mdi:fan'])[1], 18)}${R_esc(pmL(m))}</button>`).join('')}</div>
       <div class="aqx">${tog(P.light, lt, 'mdi:led-strip-variant', 'Licht')}${tog(P.child_lock, cl, 'mdi:lock', 'Kindersicherung')}${tog(P.charging, ch, 'mdi:battery-charging-wireless', 'Laden')}</div>
       ${fh != null ? `<div class="aqf"><div><span>${R_icon('mdi:air-filter', 16)}Filter</span><span>${R_fmt(fh, 0)} h · noch etwa ${Math.max(0, Math.round(100 - fh / fmax * 100))} %</span></div><div class="mb"><i style="width:${Math.max(0, Math.min(100, 100 - fh / fmax * 100))}%"></i></div>${P.filter_reset ? `<button class="btn aqr" data-act="freset" data-e="${P.filter_reset}">Filter gewechselt</button>` : ''}</div>` : ''}</div>`;
+  }
+  // ---------- Mähroboter ----------
+  kMower() { const M = this.c.mower; if (!M) return ''; return this.ks([M.entity, M.battery, M.progress, M.status, M.task, M.charging, M.blade, M.brush, M.maintenance, M.rain_resume, M.automatik, M.incomplete, M.threshold, M.rain_prob, M.nowcast, M.station_rain, ...(M.days || []), ...(M.seasons || []).map(x => x.start), ...(M.settings || []).map(x => x.entity)]) + (this.s('sun.sun') || { attributes: {} }).attributes.next_setting + Math.floor(Date.now() / 300e3); }
+  r_mower() {
+    const M = this.c.mower, el = this.$('mowmain'), pl = this.$('mowplan'), ca = this.$('mowcare'), au = this.$('mowauto'); if (!el) return;
+    const s = this.s(M.entity), off = !s || ['unavailable', 'unknown'].includes(s.state), st = off ? 'off' : s.state;
+    const L = { mowing: ['Mäht', '#2fd27a', 'mdi:robot-mower'], docked: ['In der Station', '#5aa9f0', 'mdi:home-lightning-bolt-outline'], paused: ['Pausiert', '#f2b53b', 'mdi:pause-circle-outline'], returning: ['Fährt zur Station', '#5aa9f0', 'mdi:home-import-outline'], error: ['Fehler', '#ef5a4c', 'mdi:alert-circle-outline'], idle: ['Bereit', '#2fd27a', 'mdi:check-circle-outline'], off: ['Nicht verbunden', '#8a94a3', 'mdi:sleep'] };
+    const [lab, col] = L[st] || [st, '#8a94a3'];
+    const SM = { charging_complete: 'Akku voll', charging: 'Lädt', mowing: 'Mäht', paused: 'Pausiert', docked: 'Angedockt', idle: 'Bereit', standby: 'Standby', sleeping: 'Ruhemodus', returning: 'Kehrt zurück', returning_to_dock: 'Kehrt zur Station zurück', error: 'Fehler', off: 'Aus' };
+    const raw = (this.s(M.status) || {}).state; let sub = off ? 'Integration ist deaktiviert – Winterpause' : raw && !['unknown', 'unavailable'].includes(raw) ? (SM[raw] || raw.replace(/_/g, ' ')) : '';
+    if (sub === lab) sub = '';
+    const b = off ? null : this.n(M.battery), p = off ? null : this.n(M.progress), chg = /charg/.test(raw || '') && !/complete/.test(raw || '');
+    const bc = b == null ? '#8a94a3' : b >= 50 ? '#2fd27a' : b >= 20 ? '#f2b53b' : '#ef5a4c';
+    const mow = st === 'mowing';
+    const svg = `<svg viewBox="0 0 160 110" class="mwv ${mow ? 'run' : ''}" style="--mc:${col}">
+      <ellipse cx="80" cy="100" rx="62" ry="6" fill="#000" opacity=".3"/>
+      ${mow ? [0, 1, 2, 3, 4, 5, 6].map(i => `<path class="gr g${i % 3}" d="M${12 + i * 22},104 l3,-10 l3,10 M${20 + i * 22},104 l2,-7 l2,7" stroke="#3fae5a" stroke-width="2" fill="none" stroke-linecap="round"/>`).join('') : ''}
+      <circle cx="40" cy="84" r="17" fill="#1d2129"/><circle cx="40" cy="84" r="8" fill="#444b58"/>
+      <circle cx="124" cy="88" r="12" fill="#1d2129"/><circle cx="124" cy="88" r="5" fill="#444b58"/>
+      <path d="M18,78 C18,52 38,34 76,32 L116,32 C138,34 148,52 148,74 L148,82 C148,88 144,90 138,90 L24,90 C20,90 18,86 18,82 Z" fill="#e9ecf1"/>
+      <path d="M24,70 C26,52 44,40 76,39 L114,39 C134,40 142,54 142,70 Z" fill="#2a2f3a"/>
+      <path d="M60,39 C66,30 90,28 100,39" fill="#1d2129"/>
+      <rect x="70" y="52" width="34" height="6" rx="3" fill="var(--mc)" opacity=".95"/>
+      <circle cx="132" cy="60" r="3" fill="var(--mc)"/>
+      ${mow ? `<g class="bl"><circle cx="86" cy="94" r="9" fill="none" stroke="#9aa3b2" stroke-width="2" stroke-dasharray="6 4"/></g>` : ''}
+      ${chg ? `<path d="M86,10 l-8,14 h7 l-3,12 l10,-16 h-7 l3,-10 z" fill="#ffd23f"/>` : ''}</svg>`;
+    const dis = off ? 'disabled' : '';
+    const btn = (sv, d, ic, t, on) => `<button class="mwb ${on ? 'on' : ''}" data-act="msv" data-d="${d}" data-sv="${sv}" data-e="${M.entity}" ${dis}>${R_icon(ic, 22)}<span>${t}</span></button>`;
+    const prob = this.n(M.rain_prob), thr = this.n(M.threshold), nc = this.n(M.nowcast), rr = this.n(M.station_rain);
+    let wx = null;
+    if (rr != null && rr >= 0.2) wx = ['bad', 'mdi:weather-pouring', `Es regnet gerade (${R_fmt(rr)} mm/h) – kein Mähwetter`];
+    else if (nc != null && nc >= 0.1) wx = ['warn', 'mdi:weather-rainy', `Regen in der nächsten Stunde erwartet (${R_fmt(nc)} l/m²)`];
+    else if (prob != null && thr != null && prob >= thr) wx = ['warn', 'mdi:weather-partly-rainy', `Regenwahrscheinlichkeit ${R_fmt(prob, 0)} % – über der Schwelle von ${R_fmt(thr, 0)} %`];
+    else if (prob != null) wx = ['ok', 'mdi:weather-sunny', `Gutes Mähwetter · Regenwahrscheinlichkeit ${R_fmt(prob, 0)} %`];
+    const rz = this.s(M.rain_resume), rzT = rz && !['unknown', 'unavailable', ''].includes(rz.state) ? new Date(rz.state) : null;
+    el.innerHTML = `<div class="mwg"><div class="mwvis">${svg}</div>
+      <div class="mwi"><div class="mwl">${R_esc(M.name || 'Mähroboter')}</div><div class="mws" style="color:${col}">${R_esc(lab)}</div><div class="mwsub">${R_esc(sub)}${rzT && !isNaN(rzT) ? ` · setzt nach Regen um ${rzT.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr fort` : ''}</div>
+        <div class="mwbar"><div><span>${R_icon(chg ? 'mdi:battery-charging' : 'mdi:battery', 16)}Akku${chg ? ' · lädt' : ''}</span><b>${b != null ? R_fmt(b, 0) + ' %' : '–'}</b></div><div class="mb"><i class="${chg ? 'chg' : ''}" style="width:${b || 0}%;background:${bc}"></i></div></div>
+        <div class="mwbar"><div><span>${R_icon('mdi:texture-box', 16)}Fortschritt${(this.s(M.incomplete) || {}).state === 'on' && !mow ? ' · Fläche noch offen' : ''}</span><b>${p != null ? R_fmt(p, 0) + ' %' : '–'}</b></div><div class="mb"><i style="width:${p || 0}%;background:#2fd27a"></i></div></div></div></div>
+      <div class="mwbs">${btn('start_mowing', 'lawn_mower', 'mdi:play', 'Start', mow)}${btn('pause', 'lawn_mower', 'mdi:pause', 'Pause', st === 'paused')}${btn('dock', 'lawn_mower', 'mdi:home-import-outline', 'Zur Station', st === 'returning' || st === 'docked')}${M.recharge !== false ? btn('recharge', 'dreame_mower', 'mdi:home-clock-outline', 'Laden & später weiter', false) : ''}</div>
+      ${wx ? `<div class="mwx ${wx[0]}">${R_icon(wx[1], 20)}<span>${R_esc(wx[2])}</span></div>` : ''}`;
+    // Zeitplan
+    const auto = this.s(M.automatik), aOn = auto && auto.state === 'on';
+    if (au) au.innerHTML = auto ? `<button class="pill ${aOn ? 'on' : ''}" data-act="toggle" data-e="${M.automatik}">${R_icon(aOn ? 'mdi:robot' : 'mdi:robot-off-outline', 16)}Automatik ${aOn ? 'an' : 'aus'}</button>` : '';
+    const now = new Date(), mon = now.getMonth() + 1, wd = (now.getDay() + 6) % 7, DN = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+    const days = (M.days || []).map((d, i) => { const o = (this.s(d) || {}).state === 'on'; return `<button class="mwd ${o ? 'on' : ''} ${i === wd ? 'today' : ''}" data-act="toggle" data-e="${d}">${DN[i]}</button>`; }).join('');
+    const ns = (this.s('sun.sun') || { attributes: {} }).attributes.next_setting, ssD = ns ? new Date(ns) : null;
+    const hm = (d) => d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    const MN = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+    const seas = (M.seasons || []).map(x => { const v = (this.s(x.start) || {}).state, act = (x.months || []).includes(mon); const mr = x.months && x.months.length ? MN[x.months[0] - 1] + (x.months.length > 1 ? '–' + MN[x.months[x.months.length - 1] - 1] : '') : '';
+      return `<div class="mwse ${act ? 'act' : ''}" data-act="more" data-e="${x.start}">${R_icon(x.icon || 'mdi:calendar', 18)}<div><b>${R_esc(x.name)}</b><span>${mr}</span></div><em>${v ? v.slice(0, 5) : '–'} Uhr</em></div>`; }).join('');
+    const cur = (M.seasons || []).find(x => (x.months || []).includes(mon)), dayOn = (this.s((M.days || [])[wd]) || {}).state === 'on';
+    const stT = cur ? ((this.s(cur.start) || {}).state || '').slice(0, 5) : '';
+    let plan;
+    if (!aOn) plan = ['mut', 'mdi:pause-circle-outline', 'Automatik ist aus – Robi startet nur von Hand'];
+    else if (!cur) plan = ['blue', 'mdi:snowflake', 'Winterpause (November–März)'];
+    else if (!dayOn) plan = ['mut', 'mdi:calendar-remove', `Heute kein Mähtag · ${cur.name}: Start ${stT} Uhr`];
+    else plan = ['ok', 'mdi:calendar-check', `Heute Mähtag · Start ${stT} Uhr${ssD ? ` · zurück zur Station bei Sonnenuntergang (${hm(ssD)} Uhr)` : ''}`];
+    if (pl) pl.innerHTML = `<div class="mwx ${plan[0]}">${R_icon(plan[1], 20)}<span>${R_esc(plan[2])}</span></div>
+      <div class="mwds">${days}</div><div class="mwsl">${seas}</div>
+      ${thr != null ? `<div class="mwrow" data-act="more" data-e="${M.threshold}">${R_icon('mdi:weather-rainy', 18)}<span>Start nur unter ${R_fmt(thr, 0)} % Regenwahrscheinlichkeit</span>${R_icon('mdi:chevron-right', 18)}</div>` : ''}`;
+    // Wartung
+    const wear = (e, ic, t, item) => { const v = this.n(e); if (v == null && off) return ''; const c2 = v == null ? '#8a94a3' : v >= 40 ? '#2fd27a' : v >= 15 ? '#f2b53b' : '#ef5a4c';
+      return `<div class="mwbar mwc"><div><span>${R_icon(ic, 16)}${t}</span><b style="color:${c2}">${v != null ? 'noch ' + R_fmt(v, 0) + ' %' : '–'}</b></div><div class="mb"><i style="width:${v || 0}%;background:${c2}"></i></div>${item && !off ? `<button class="btn" data-act="msv" data-d="dreame_mower" data-sv="reset_consumable" data-e="${M.entity}" data-x='{"item":"${item}"}' data-q="${t} wirklich als neu zurücksetzen?">gewechselt</button>` : ''}</div>`; };
+    const sets = (M.settings || []).map(x => { const s2 = this.s(x.entity); if (!s2 || s2.state === 'unavailable') return ''; const o = s2.state === 'on'; return `<button class="aqt ${o ? 'on' : ''}" data-act="toggle" data-e="${x.entity}">${R_icon(x.icon || 'mdi:cog', 18)}<span>${R_esc(x.name)}</span><b>${o ? 'an' : 'aus'}</b></button>`; }).join('');
+    if (ca) ca.innerHTML = off ? `<div class="mwx mut">${R_icon('mdi:power-sleep', 20)}<span>Robi ist in der Winterpause. Verschleiß und Einstellungen erscheinen wieder, sobald die Integration aktiviert ist.</span></div>`
+      : `${wear(M.blade, 'mdi:fan', 'Klingen', 'blade')}${wear(M.brush, 'mdi:brush-variant', 'Bürste', 'brush')}${wear(M.maintenance, 'mdi:wrench-check', 'Wartung', 'robot')}${sets ? `<div class="mwset">${sets}</div>` : ''}`;
   }
   // ---------- Medien ----------
   kMedia() { return this.ks(this.c.media.map(x => x.entity)); }
