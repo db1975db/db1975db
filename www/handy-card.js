@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.34)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.35)
 // Bereiche: Begrüßung, Personen, Wetter, Haustür, Alarmanlage, Energie, Müllkalender. Alle Bereiche sind optional.
 // Dazu: custom:handy-floor (Etagen-Seite mit kleinen Raumkacheln) und die Leiste unten (`nav: [{name, icon, path}]` an beiden Karten).
 // Müll: je Tonne optional `image` (z. B. /local/muell/blau.png), sonst wird die Tonne gezeichnet.
@@ -177,6 +177,15 @@ const P_CSS = `
 .rm.lit{background:linear-gradient(160deg,rgba(var(--lc),.28),var(--p-card) 75%)}.rm.lit .lb2{background:rgb(var(--lc));color:#2a1a05;border-color:transparent;box-shadow:0 0 16px rgba(var(--lc),.6)}
 .gi{display:flex;flex-direction:column;gap:3px;cursor:pointer;min-height:92px;padding:10px 11px}
 .gi .v{font-size:19px;font-weight:650}.gi .s{font-size:12px;color:var(--p-fg2)}
+.cal .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.cal .hd .h{margin:0}.cal .add{font:inherit;font-size:12.5px;font-weight:700;border:none;border-radius:999px;padding:6px 12px;background:#3987e5;color:#fff;display:flex;align-items:center;gap:4px;cursor:pointer}
+.cal .dy{font-size:11.5px;font-weight:700;color:var(--p-fg2);text-transform:uppercase;letter-spacing:.04em;margin:8px 2px 4px}.cal .dy:first-of-type{margin-top:0}
+.cal .ev{display:grid;grid-template-columns:4px 66px minmax(0,1fr);gap:9px;align-items:center;padding:7px 8px;border-radius:12px;background:rgba(255,255,255,.04);margin-bottom:5px}.cal .ev i{width:4px;align-self:stretch;border-radius:2px;background:var(--cc)}
+.cal .ev .tm{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}.cal .ev .tm small{display:block;font-weight:500;color:var(--p-fg2);font-size:11px}.cal .ev .tx{min-width:0}.cal .ev b{display:block;font-size:14px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cal .ev span{font-size:11.5px;color:var(--p-fg2)}
+.cal .em{font-size:13px;color:var(--p-fg2);padding:6px 2px}
+.cfm{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}.cfm form{width:100%;max-width:520px;background:var(--p-card);color:var(--p-fg);border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;border:1px solid var(--p-line)}
+.cfm h3{margin:0 0 2px;font-size:17px}.cfm label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:650;color:var(--p-fg2)}.cfm input,.cfm select{font:inherit;font-size:16px;color:var(--p-fg);background:rgba(255,255,255,.06);border:1px solid var(--p-line);border-radius:12px;padding:10px 12px;width:100%;box-sizing:border-box;min-height:44px}
+.cfm .r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cfm .ck{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--p-fg)}.cfm .ck input{width:22px;min-height:22px;height:22px}
+.cfm .bt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}.cfm .bt button{font:inherit;font-size:15px;font-weight:700;border-radius:14px;padding:12px;border:1px solid var(--p-line);background:transparent;color:var(--p-fg);cursor:pointer}.cfm .bt .ok{background:#3987e5;border-color:#3987e5;color:#fff}
 `;
 // Leiste unten (gemeinsam für Start- und Etagen-Seiten)
 const P_nav = (items, base) => items && items.length ? `<nav class="nav">${items.map(n => { const p = n.path.startsWith('/') ? n.path : `${base || ''}/${n.path}`, on = location.pathname === p || location.pathname.startsWith(p + '/');
@@ -197,7 +206,8 @@ class HandyCard extends HTMLElement {
     const xs = [c.price_chart && c.price_chart.entity, E.windows && Object.values(E.windows), E.eave_led, c.wallbox && Object.values(c.wallbox), c.car && Object.values(c.car), c.garden_status && c.garden_status.map(g => g.entity), c.camera && c.camera.entity, c.door && c.door.bell, (c.security_cams || []).map(x => [x.entity, x.battery])].flat(3).filter(e => typeof e === 'string' && e.includes('.'));
     const xk = xs.map(e => { const s = this.s(e); return s ? s.state + (s.attributes.entity_picture || '') : '-'; }).join('|') + (c.hints ? JSON.stringify(this.hintList()) : '');
     const al = this.s((c.alarm || {}).entity), ak = al ? al.state + JSON.stringify([al.attributes.open_sensors, al.attributes.delay, al.attributes.changed_by, al.last_changed]) : '-';
-    return ents.map(e => { const s = this.s(e); return s ? s.state + (s.attributes.entity_picture || '') : '-'; }).join('|') + ak + xk + new Date().toDateString() + new Date().getHours();
+    if (c.calendar && (!this._calAt || Date.now() - this._calAt > 6e5)) this.loadCal();
+    return ents.map(e => { const s = this.s(e); return s ? s.state + (s.attributes.entity_picture || '') : '-'; }).join('|') + ak + xk + (this._calK || '') + new Date().toDateString() + new Date().getHours();
   }
   build() {
     this.root.innerHTML = `<style>${P_CSS}</style><div class="wrap" id="w"></div>`;
@@ -226,6 +236,7 @@ class HandyCard extends HTMLElement {
       if (A.code_format && (sv === 'alarm_disarm' || A.code_arm_required)) { const code = window.prompt('Code eingeben'); if (!code) return; data.code = code; }
       this.call('alarm_control_panel', sv, data);
     }
+    else if (a === 'caladd') this.calForm();
     else if (a === 'more') this.dispatchEvent(new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId: e } }));
   }
   render() {
@@ -237,7 +248,7 @@ class HandyCard extends HTMLElement {
       hints: () => c.hints && c.hints_style !== 'bell' && this.hints(), quick: () => c.quick && !(sec && c.quick_in_security) && this.quick(), persons: () => c.persons.length && this.persons(),
       security: () => sec ? this.security() : [c.live_cam && this.liveCam(), c.door && this.door(), c.alarm && this.alarm()].filter(Boolean).join(''),
       weather: () => c.weather && this.weather(), energy: () => c.energy && this.energy(), camera: () => c.camera && this.camera(),
-      car: () => (c.car || c.garden_status || c.wallbox) && this.carGarden(), price: () => c.price_chart && this.priceChart(), waste: () => c.waste.length && this.waste(),
+      car: () => (c.car || c.garden_status || c.wallbox) && this.carGarden(), price: () => c.price_chart && this.priceChart(), calendar: () => c.calendar && this.calendar(), waste: () => c.waste.length && this.waste(),
     };
     const order = c.order || ['hints', 'quick', 'persons', ...(sec ? ['security', 'weather', 'energy'] : ['weather', 'energy', 'security']), 'camera', 'car', 'waste'];
     order.forEach(k => { const h = S[k] && S[k](); if (h) out.push(h); });
@@ -687,6 +698,50 @@ class HandyCard extends HTMLElement {
     return `<svg viewBox="0 0 46 58"><path d="M8,14 L38,14 L35,50 L11,50 Z" fill="${col}"/><path d="M8,14 L38,14 L37.6,19 L8.4,19 Z" fill="${dk(col, .8)}"/>
       <path d="M21,20 L21,46 M27,20 L27,46" stroke="${dk(col, .75)}" stroke-width="1.6"/><path d="M5,9 Q23,4 41,9 L41,14 L5,14 Z" fill="${lid}"/><rect x="18" y="6" width="10" height="3" rx="1.5" fill="${dk(lid, .7)}"/>
       <circle cx="14" cy="52" r="4.5" fill="#1b1e25" stroke="#3a3f4a" stroke-width="1.5"/><circle cx="32" cy="52" r="4.5" fill="#1b1e25" stroke="#3a3f4a" stroke-width="1.5"/></svg>`;
+  }
+  calCfg() { const C = this.c.calendar || {}; return { days: C.days || 14, max: C.max || 8, list: (C.entities || []).map(x => typeof x === 'string' ? { entity: x } : x), def: C.default }; }
+  async loadCal() {
+    this._calAt = Date.now(); const K = this.calCfg(), st = new Date(); st.setHours(0, 0, 0, 0); const en = new Date(st.getTime() + K.days * 864e5);
+    const res = await Promise.all(K.list.map(x => this._hass.callApi('GET', `calendars/${x.entity}?start=${encodeURIComponent(st.toISOString())}&end=${encodeURIComponent(en.toISOString())}`).then(l => l.map(ev => ({ ...ev, cal: x }))).catch(() => [])));
+    const d = (v) => v.dateTime ? new Date(v.dateTime) : new Date(v.date + 'T00:00:00');
+    this._cal = res.flat().map(ev => ({ t: ev.summary || '(ohne Titel)', s: d(ev.start), e: d(ev.end), ad: !ev.start.dateTime, cal: ev.cal })).sort((a, b) => a.s - b.s);
+    this._calK = JSON.stringify(this._cal.map(x => [x.t, +x.s, +x.e])); this._k = null; if (this.root) this.render();
+  }
+  calendar() {
+    const K = this.calCfg(), now = new Date(), t0 = new Date(now); t0.setHours(0, 0, 0, 0);
+    const COL = ['#3987e5', '#e5484d', '#2fd27a', '#f2a93b', '#a970ff', '#14b8c4'], col = (x) => x.color || COL[K.list.indexOf(x) % COL.length];
+    const evs = (this._cal || []).filter(x => x.e > now).slice(0, K.max), hm = (d) => d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    const dl = (d) => { const n = Math.round((new Date(d).setHours(0, 0, 0, 0) - t0) / 864e5); return n <= 0 ? 'Heute' : n === 1 ? 'Morgen' : d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'numeric' }); };
+    let last = '', body = '';
+    evs.forEach(x => { const ds = x.s < t0 ? t0 : x.s, lab = dl(ds); if (lab !== last) { body += `<div class="dy">${lab}</div>`; last = lab; }
+      const eD = new Date(x.e.getTime() - (x.ad ? 1 : 0)), multi = eD.toDateString() !== x.s.toDateString();
+      const tm = x.ad ? `ganztägig${multi ? `<small>bis ${eD.getDate()}.${eD.getMonth() + 1}.</small>` : ''}` : `${hm(x.s)}<small>${multi ? `bis ${eD.getDate()}.${eD.getMonth() + 1}.` : hm(x.e)}</small>`;
+      body += `<div class="ev" style="--cc:${col(x.cal)}" data-act="more" data-e="${x.cal.entity}"><i></i><div class="tm">${tm}</div><div class="tx"><b>${P_esc(x.t)}</b><span>${P_esc(x.cal.name || (this.s(x.cal.entity) || { attributes: {} }).attributes.friendly_name || '')}</span></div></div>`; });
+    return `<div class="t full cal"><div class="hd"><div class="h">${P_icon('mdi:calendar-clock', 14)}Termine</div><button class="add" data-act="caladd">${P_icon('mdi:plus', 16)}Termin</button></div>${body || `<div class="em">${this._cal ? `Keine Termine in den nächsten ${K.days} Tagen` : 'Lade Termine …'}</div>`}</div>`;
+  }
+  calForm() {
+    const K = this.calCfg(), wr = K.list.filter(x => x.write !== false), p = (n) => String(n).padStart(2, '0'), d = new Date(), ds = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, h = Math.min(22, d.getHours() + 1);
+    const o = document.createElement('div'); o.className = 'cfm';
+    o.innerHTML = `<form><h3>Neuer Termin</h3><label>Titel<input name="t" required placeholder="z. B. Zahnarzt"></label>
+      <label>Kalender<select name="c">${wr.map(x => `<option value="${x.entity}" ${x.entity === (K.def || wr[0].entity) ? 'selected' : ''}>${P_esc(x.name || (this.s(x.entity) || { attributes: {} }).attributes.friendly_name || x.entity)}</option>`).join('')}</select></label>
+      <label class="ck"><input type="checkbox" name="ad">Ganztägig</label>
+      <div class="r2"><label>Datum<input type="date" name="d" value="${ds}" required></label><label class="tz">Bis Datum<input type="date" name="d2" value="${ds}"></label></div>
+      <div class="r2 tt"><label>Von<input type="time" name="s" value="${p(h)}:00"></label><label>Bis<input type="time" name="e" value="${p(h + 1)}:00"></label></div>
+      <div class="bt"><button type="button" data-x="1">Abbrechen</button><button type="submit" class="ok">Speichern</button></div></form>`;
+    const f = o.querySelector('form'), sync = () => { const ad = f.ad.checked; o.querySelector('.tt').style.display = ad ? 'none' : ''; o.querySelector('.tz').style.visibility = ad ? 'visible' : 'hidden'; };
+    sync(); f.ad.addEventListener('change', sync);
+    f.s.addEventListener('change', () => { const [a, b] = f.s.value.split(':').map(Number); if (f.e.value <= f.s.value) f.e.value = `${p(Math.min(23, a + 1))}:${p(b)}`; });
+    f.d.addEventListener('change', () => { if (f.d2.value < f.d.value) f.d2.value = f.d.value; });
+    o.addEventListener('click', (ev) => { if (ev.target === o || ev.target.dataset.x) o.remove(); });
+    f.addEventListener('submit', async (ev) => {
+      ev.preventDefault(); const data = { entity_id: f.c.value, summary: f.t.value.trim() };
+      if (f.ad.checked) { const e2 = new Date((f.d2.value || f.d.value) + 'T12:00:00'); e2.setDate(e2.getDate() + 1); Object.assign(data, { start_date: f.d.value, end_date: `${e2.getFullYear()}-${p(e2.getMonth() + 1)}-${p(e2.getDate())}` }); }
+      else { if (f.e.value <= f.s.value) { alert('„Bis“ muss nach „Von“ liegen.'); return; } Object.assign(data, { start_date_time: `${f.d.value} ${f.s.value}:00`, end_date_time: `${f.d.value} ${f.e.value}:00` }); }
+      const b = f.querySelector('.ok'); b.disabled = true; b.textContent = 'Speichere …';
+      try { await this._hass.callService('calendar', 'create_event', data); o.remove(); setTimeout(() => this.loadCal(), 1500); }
+      catch (e) { b.disabled = false; b.textContent = 'Speichern'; alert('Termin konnte nicht gespeichert werden: ' + (e && e.message || e)); }
+    });
+    this.root.appendChild(o); setTimeout(() => f.t.focus(), 50);
   }
   waste() {
     const today = new Date(); today.setHours(0, 0, 0, 0);
