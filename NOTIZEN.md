@@ -145,8 +145,9 @@
 - 128-KB-Grenze gelöst (Nutzer-OK „1“): Leuchten-Zeichnungen in neue Inline-Ressource `www/raum-leuchten.js` ausgelagert (HA-Ressource 6cc2a86c2a644329b1f9edcab52deead, 33,2 KB, Hash c8808e74…). raum-card v2.0.0 jetzt 98,6 KB (Hash dc08a795…), ruft `window.RaumLeuchten.draw()` auf und zeichnet bei spätem Laden nach Event `raum-leuchten` neu.
 - Neue Leuchten künftig nur in `raum-leuchten.js` ergänzen.
 
-### 2026-11-30 – handy-card v0.35 (VORSCHAU, noch nicht in HA): Termine
+### 2026-11-30 – handy-card v0.35: Termine (eingespielt)
 - iCloud per CalDAV eingerichtet (Nutzer): calendar.privat, familie, arbeit, buro, kalender, calendar, winworker_kalender – alle supported_features 1 (= Termine anlegen möglich).
 - Neuer Abschnitt `calendar` (in `order`): `calendar: {days, max, default, entities: [{entity, name, color, write:false}]}`; lädt Termine per REST `calendars/<id>` alle 10 min, gruppiert nach Tagen, Farbstreifen je Kalender.
 - „+ Termin“: Formular (Titel, Kalender, ganztägig, Datum/bis Datum, von/bis) → `calendar.create_event`, danach neu laden.
-- Geplant: Privat (Standard), Familie, Arbeit, Büro?, WinWorker, Schulferien (nur lesen). Ohne CUPRA, Abfall, „Kalender“, „Calendar“.
+- Eingespielt (Nutzerwunsch): nur Privat (blau, Standard für neue Termine), Arbeit (rot), Familie (grün); 14 Tage, max. 6 Termine; Platz direkt unter Wetter.
+- HA-Hash handy-card: 8c4baf4e… (120,3 KB – noch 7,7 KB bis zur 128-KB-Grenze!)

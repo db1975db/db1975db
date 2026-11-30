@@ -10,7 +10,15 @@ views:
   - type: custom:handy-card
     base_path: /dashboard-handy
     # Reihenfolge der Bereiche (Wetter direkt unter den Personen)
-    order: [hints, quick, persons, weather, security, energy, price, camera, car, waste]
+    order: [hints, quick, persons, weather, calendar, security, energy, price, camera, car, waste]
+    calendar:
+      days: 14
+      max: 6
+      default: calendar.privat
+      entities:
+      - {entity: calendar.privat, name: Privat, color: '#3987e5'}
+      - {entity: calendar.arbeit, name: Arbeit, color: '#e5484d'}
+      - {entity: calendar.familie, name: Familie, color: '#2fd27a'}
     # Strompreis über den Tag (Tibber outlook_hours) unter der Energie-Kachel
     price_chart:
       entity: sensor.stadtvilla_aktueller_strompreis
