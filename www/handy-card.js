@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.37)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.38)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -193,6 +193,10 @@ const P_CSS = `
 .ht .hr.on{border-color:rgba(239,138,60,.45);background:rgba(239,138,60,.1)}.ht .hr.win{border-color:rgba(90,169,240,.5);background:rgba(90,169,240,.1)}.ht .hn2{min-width:0;cursor:pointer}.ht .hn2 b{display:block;font-size:14.5px}.ht .hn2 span{display:flex;align-items:center;gap:3px;font-size:11.5px;color:var(--p-fg2)}.ht .on .hn2 span{color:#ef8a3c}.ht .win .hn2 span{color:#5aa9f0}
 .ht .hi2{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.ht .hc{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.06);border-radius:999px;padding:3px}.ht .hc button{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08)}.ht .hc button:disabled{opacity:.3}.ht .hc em{font-style:normal;font-weight:700;min-width:46px;text-align:center;font-variant-numeric:tabular-nums}
 .ht .hbt{display:flex;gap:8px;margin-top:10px}.ht .hbt button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:14px;border:1px solid var(--p-line);font-size:14px;font-weight:650}
+.ht .tb{display:flex;background:rgba(255,255,255,.06);border-radius:999px;padding:3px;gap:2px}.ht .tb button{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;font-size:13.5px;font-weight:650;color:var(--p-fg2)}.ht .tb .on{background:var(--p-card);color:var(--p-fg);box-shadow:0 1px 4px rgba(0,0,0,.3)}.ht .mh{grid-template-columns:10px 1fr 10px 40px;justify-items:center}
+.ht .dy{font-size:11.5px;font-weight:700;color:var(--p-fg2);text-transform:uppercase;letter-spacing:.04em;margin:10px 2px 5px}.ht .cr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.04);margin-bottom:6px}
+.ht .cn b{display:block;font-size:14.5px}.ht .cn span{font-size:11.5px;color:var(--p-fg2)}.ht .cn i{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.1);margin-top:5px;overflow:hidden}.ht .cn u{display:block;height:100%;background:#e2b400}
+.ht .cb2{display:flex;gap:4px}.ht .cb2 button{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08)}.ht .cb2 button:disabled{opacity:.3}.ht .hbt button{font-size:13px;padding:10px 6px}
 `;
 const P_nav = (items, base) => items && items.length ? `<nav class="nav">${items.map(n => { const p = n.path.startsWith('/') ? n.path : `${base || ''}/${n.path}`, on = location.pathname === p || location.pathname.startsWith(p + '/');
   return `<a class="${on ? 'on' : ''}" data-act="nav" data-p="${P_esc(p)}">${P_icon(n.icon || 'mdi:circle', 22)}${P_esc(n.name)}</a>`; }).join('')}</nav>` : '';
@@ -213,8 +217,9 @@ class HandyCard extends HTMLElement {
     const xk = xs.map(e => { const s = this.s(e); return s ? s.state + (s.attributes.entity_picture || '') : '-'; }).join('|') + (c.hints ? JSON.stringify(this.hintList()) : '');
     const al = this.s((c.alarm || {}).entity), ak = al ? al.state + JSON.stringify([al.attributes.open_sensors, al.attributes.delay, al.attributes.changed_by, al.last_changed]) : '-';
     const hk = c.heating ? c.heating.rooms.map(r => { const s = this.s(r.entity), A = s ? s.attributes : {}; return [s && s.state, A.current_temperature, A.temperature, A.hvac_action, ...(r.windows || []).map(w => (this.s(w) || {}).state)].join(','); }).join('|') + (this.s('scene.heizung_vorher') ? 'S' : '') : '';
+    const ck = c.covers ? this.covAll().map(e => { const s = this.s(e); return s ? s.state + s.attributes.current_position : '-'; }).join('|') : '';
     if (c.calendar && (!this._calAt || Date.now() - this._calAt > 6e5)) this.loadCal();
-    return ents.map(e => { const s = this.s(e); return s ? s.state + (s.attributes.entity_picture || '') : '-'; }).join('|') + ak + xk + (this._calK || '') + hk + new Date().toDateString() + new Date().getHours();
+    return ents.map(e => { const s = this.s(e); return s ? s.state + (s.attributes.entity_picture || '') : '-'; }).join('|') + ak + xk + (this._calK || '') + hk + ck + new Date().toDateString() + new Date().getHours();
   }
   build() {
     this.root.innerHTML = `<style>${P_CSS}</style><div class="wrap" id="w"></div>`;
@@ -431,11 +436,13 @@ class HandyCard extends HTMLElement {
   runQuick(i) {
     const q = this.c.quick[i]; if (!q) return;
     const lights = (q.lights === 'all' ? this.c.lights || [] : q.lights || []).filter(e => !P_PROTECT.includes(e) && (this.s(e) || {}).state === 'on');
-    const steps = [lights.length ? `${lights.length} ${lights.length === 1 ? 'Licht' : 'Lichter'} ausschalten` : '', q.lock && this.c.door ? 'Haustür abschließen' : '', q.alarm && this.c.alarm ? `Alarmanlage: ${{ home: 'Zuhause', away: 'Abwesend', night: 'Nacht' }[q.alarm] || q.alarm}` : ''].filter(Boolean);
+    const cvA = this.covAll(), cvs = q.covers === 'close' ? cvA.filter(e => { const s = this.s(e); return s && s.state !== 'closed' && s.state !== 'unavailable'; }) : [];
+    const steps = [cvs.length ? `${cvs.length} Rollläden schließen` : '', lights.length ? `${lights.length} ${lights.length === 1 ? 'Licht' : 'Lichter'} ausschalten` : '', q.lock && this.c.door ? 'Haustür abschließen' : '', q.alarm && this.c.alarm ? `Alarmanlage: ${{ home: 'Zuhause', away: 'Abwesend', night: 'Nacht' }[q.alarm] || q.alarm}` : ''].filter(Boolean);
     if (!steps.length) { window.alert(`${q.name}: nichts zu tun – alles schon erledigt.`); return; }
     if (!window.confirm(`${q.name}?\n\n• ${steps.join('\n• ')}`)) return;
     const byDom = {}; lights.forEach(e => (byDom[e.split('.')[0]] = byDom[e.split('.')[0]] || []).push(e));
     Object.entries(byDom).forEach(([d, ids]) => this.call(d === 'switch' ? 'switch' : 'light', 'turn_off', { entity_id: ids }));
+    if (cvs.length) this.call('cover', 'close_cover', { entity_id: cvs });
     if (q.lock && this.c.door) this.call('lock', 'lock', { entity_id: this.c.door.lock });
     if (q.alarm && this.c.alarm) this.call('alarm_control_panel', `alarm_arm_${q.alarm}`, { entity_id: this.c.alarm.entity });
   }
@@ -594,12 +601,14 @@ class HandyCard extends HTMLElement {
     this.root.appendChild(o); setTimeout(() => f.t.focus(), 50);
   }
   heat() {
-    const o = document.createElement('div'); o.className = 'cfm mo ht'; o.innerHTML = '<div class="ms"></div>'; this._ho = o; this._hp = {};
+    const o = document.createElement('div'); o.className = 'cfm mo ht'; o.innerHTML = '<div class="ms"></div>'; this._ho = o; this._hp = {}; this._hm = 'h';
     o.addEventListener('click', (ev) => {
       const t = ev.target.closest('[data-h]'); if (ev.target === o || (t && t.dataset.h === 'x')) { o.remove(); this._ho = null; return; } if (!t) return;
       const H = this.c.heating, h = t.dataset.h, e = t.dataset.e, R = H.rooms;
       if (h === 'p' || h === 'm') { const s = this.s(e); if (!s) return; const A = s.attributes, st = H.step || .5, cur = this._hp[e] ?? A.temperature, v = Math.min(A.max_temp || 30, Math.max(A.min_temp || 5, Math.round((cur + (h === 'p' ? st : -st)) * 10) / 10)); this._hp[e] = v; this.call('climate', 'set_temperature', { entity_id: e, temperature: v }); this.heatDraw(); }
       else if (h === 'r') { o.remove(); this._ho = null; this.nav(t.dataset.p, 1); }
+      else if (h === 'tab') { this._hm = t.dataset.v; this.heatDraw(); }
+      else if (h === 'cv') this.call('cover', t.dataset.sv, { entity_id: e.includes(',') ? e.split(',') : e });
       else if (h === 'eco') { const d = H.eco || 1; if (!window.confirm(`Alle Räume um ${d} °C absenken?\n\n„Alle zurück“ stellt die jetzigen Werte wieder her.`)) return; const es = R.map(r => r.entity).filter(x => this.s(x));
         this._hass.callService('scene', 'create', { scene_id: 'heizung_vorher', snapshot_entities: es }).then(() => es.forEach(x => { const A = this.s(x).attributes; this.call('climate', 'set_temperature', { entity_id: x, temperature: Math.max(A.min_temp || 5, A.temperature - d) }); })); }
       else if (h === 'back') { this.call('scene', 'turn_on', { entity_id: 'scene.heizung_vorher' }); this._hp = {}; }
@@ -607,15 +616,27 @@ class HandyCard extends HTMLElement {
     this.root.appendChild(o); this.heatDraw();
   }
   heatDraw() {
-    const o = this._ho; if (!o) return; const H = this.c.heating, f = (v) => v == null ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const o = this._ho; if (!o) return; if (this._hm === 'c') return this.covDraw(o); const H = this.c.heating, f = (v) => v == null ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     let n = 0, sum = 0, cnt = 0;
     const rows = H.rooms.map(r => { const s = this.s(r.entity); if (!s) return ''; const A = s.attributes, off = s.state === 'off' || s.state === 'unavailable', heat = A.hvac_action === 'heating', win = (r.windows || []).some(w => (this.s(w) || {}).state === 'on'), tg = this._hp[r.entity] ?? A.temperature;
       if (this._hp[r.entity] === A.temperature) delete this._hp[r.entity]; if (heat) n++; if (A.current_temperature != null) { sum += A.current_temperature; cnt++; }
       return `<div class="hr ${heat ? 'on' : ''} ${win ? 'win' : ''}"><div class="hn2" data-h="r" data-p="${P_esc(r.path || '')}"><b>${P_esc(r.name)}</b><span>${win ? `${P_icon('mdi:window-open-variant', 13)}Fenster offen` : off ? 'aus' : heat ? `${P_icon('mdi:fire', 13)}heizt` : 'Temperatur erreicht'}</span></div><div class="hi2">${f(A.current_temperature)}°</div>
         <div class="hc"><button data-h="m" data-e="${r.entity}" ${off ? 'disabled' : ''}>${P_icon('mdi:minus', 18)}</button><em>${f(tg)}°</em><button data-h="p" data-e="${r.entity}" ${off ? 'disabled' : ''}>${P_icon('mdi:plus', 18)}</button></div></div>`; }).join('');
-    o.querySelector('.ms').innerHTML = `<div class="mh"><span></span><b>Heizung</b><span></span><button data-h="x">${P_icon('mdi:close', 20)}</button></div>
+    o.querySelector('.ms').innerHTML = `${this.tabs('h')}
       <div class="hs">${n ? `${P_icon('mdi:fire', 16)}${n} von ${H.rooms.length} Räumen heizen` : 'Kein Raum heizt gerade'}${cnt ? ` · Ø ${f(sum / cnt)} °C` : ''}</div>${rows}
       <div class="hbt"><button data-h="eco">${P_icon('mdi:thermometer-minus', 18)}Alle −${H.eco || 1} °C</button>${this.s('scene.heizung_vorher') ? `<button data-h="back">${P_icon('mdi:restore', 18)}Alle zurück</button>` : ''}</div>`;
+  }
+  covAll() { return (this.c.covers ? this.c.covers.groups : []).flatMap(g => g.items.map(x => x.entity)); }
+  tabs(m) { return `<div class="mh"><span></span>${this.c.covers ? `<div class="tb"><button data-h="tab" data-v="h" class="${m === 'h' ? 'on' : ''}">${P_icon('mdi:radiator', 16)}Heizung</button><button data-h="tab" data-v="c" class="${m === 'c' ? 'on' : ''}">${P_icon('mdi:window-shutter', 16)}Rollläden</button></div>` : `<b>${m === 'h' ? 'Heizung' : 'Rollläden'}</b>`}<span></span><button data-h="x">${P_icon('mdi:close', 20)}</button></div>`; }
+  covDraw(o) {
+    const C = this.c.covers, all = this.covAll(), pos = (s) => s.attributes.current_position ?? (s.state === 'open' ? 100 : 0), open = all.filter(e => { const s = this.s(e); return s && pos(s) > 0; }).length;
+    const T = C.terrace || [], tOpen = T.some(e => { const s = this.s(e); return s && pos(s) > 0; });
+    const row = (x) => { const s = this.s(x.entity); if (!s) return ''; const p = pos(s), mv = s.state === 'opening' || s.state === 'closing', na = s.state === 'unavailable';
+      return `<div class="cr"><div class="cn"><b>${P_esc(x.name)}</b><span>${na ? 'nicht erreichbar' : mv ? (s.state === 'opening' ? 'fährt hoch …' : 'fährt runter …') : p >= 100 ? 'offen' : p <= 0 ? 'zu' : p + ' % offen'}</span><i><u style="width:${p}%"></u></i></div>
+        <div class="cb2"><button data-h="cv" data-sv="open_cover" data-e="${x.entity}" ${na ? 'disabled' : ''}>${P_icon('mdi:arrow-up', 18)}</button><button data-h="cv" data-sv="stop_cover" data-e="${x.entity}" ${na ? 'disabled' : ''}>${P_icon('mdi:stop', 16)}</button><button data-h="cv" data-sv="close_cover" data-e="${x.entity}" ${na ? 'disabled' : ''}>${P_icon('mdi:arrow-down', 18)}</button></div></div>`; };
+    o.querySelector('.ms').innerHTML = `${this.tabs('c')}<div class="hs">${open} von ${all.length} Rollläden offen</div>
+      <div class="hbt" style="margin:0 0 10px"><button data-h="cv" data-sv="open_cover" data-e="${all.join(',')}">${P_icon('mdi:arrow-up', 18)}Alle auf</button><button data-h="cv" data-sv="close_cover" data-e="${all.join(',')}">${P_icon('mdi:arrow-down', 18)}Alle zu</button>${T.length ? `<button data-h="cv" data-sv="${tOpen ? 'close_cover' : 'open_cover'}" data-e="${T.join(',')}">${P_icon('mdi:door-sliding', 18)}Terrasse ${tOpen ? 'zu' : 'auf'}</button>` : ''}</div>
+      ${C.groups.map(g => `<div class="dy">${P_esc(g.name)}</div>${g.items.map(row).join('')}`).join('')}`;
   }
   month() {
     const n = new Date(); this._mv = [n.getFullYear(), n.getMonth()]; this._msel = n.toDateString(); this._mc = {};
