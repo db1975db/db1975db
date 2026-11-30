@@ -11,6 +11,29 @@ views:
     base_path: /dashboard-handy
     # Reihenfolge der Bereiche (Wetter direkt unter den Personen)
     order: [hints, quick, persons, weather, security, energy, price, camera, car, waste]
+    covers:
+      terrace: [cover.shellyplus2pm_30c922817678_grosser_rollladen, cover.shellyplus2pm_e86beae5aaa4_grosser_rollladen]
+      groups:
+      - name: Erdgeschoss
+        items:
+        - {name: Wohnzimmer groß, entity: cover.shellyplus2pm_30c922817678_grosser_rollladen}
+        - {name: Wohnzimmer klein, entity: cover.shellyplus2pm_30c9228035fc_kleiner_rollladen}
+        - {name: Küche Terrassentür, entity: cover.shellyplus2pm_e86beae5aaa4_grosser_rollladen}
+        - {name: Küche Fenster, entity: cover.shellyplus2pm_a0a3b3ba2688_kleiner_rollladen}
+        - {name: Eingang, entity: cover.shellyplus2pm_e86beae58e64_rollladen}
+        - {name: Flur Treppe, entity: cover.shellyplus2pm_b8d61a8abd40_rollladen_treppe}
+        - {name: WC, entity: cover.shellyplus2pm_e86beae708b0}
+        - {name: HWR, entity: cover.shellyplus2pm_e86beae5a6bc}
+        - {name: Speisekammer, entity: cover.shellyplus2pm_d48afc777a40}
+      - name: Obergeschoss
+        items:
+        - {name: Schlafzimmer groß, entity: cover.rollladen_gross_schlafzimmer_grosser_rollladen}
+        - {name: Schlafzimmer klein, entity: cover.rollladen_klein_schlafzimmer_kleiner_rollladen}
+        - {name: Kinderzimmer groß, entity: cover.shellyplus2pm_b48a0a2223ec_grosser_rollladen}
+        - {name: Kinderzimmer klein, entity: cover.shelly2pmg3_b08184e89350}
+        - {name: Büro, entity: cover.shellyplus2pm_b48a0a224fe8_rollladen}
+        - {name: Bad, entity: cover.shelly2pmg3_28372f203808}
+        - {name: Flur oben, entity: cover.shelly2pmg3_b08184e878ec}
     heating:
       eco: 1
       step: 0.5

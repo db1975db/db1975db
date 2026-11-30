@@ -170,10 +170,10 @@
 - Platz (Nutzer-OK „1.“): Energie-Szene in neue Inline-Ressource `www/handy-energie.js` ausgelagert (HA-Ressource 0a61917d12a74f9a95a1f5e64d06e94b, 22,3 KB, Hash 8a1e76e2…), `window.HandyEnergie.call(card, P_fmt, P_icon)`; Karte zeichnet bei spätem Laden nach Event `handy-energie` neu. handy-card jetzt 105,2 KB (Hash 7b13e4d2…).
 - Kopfzeile mit 4 Knöpfen unverändert gelassen (Gruß darf umbrechen).
 
-### 2026-11-30 – handy-card v0.38 (VORSCHAU, noch nicht in HA): Rollläden
+### 2026-11-30 – handy-card v0.38: Rollläden (Variante B, eingespielt)
 - Nutzer wählt Variante B: eigenes Rollladen-Symbol oben (gelbe Zahl = offene Rollläden, Kopfknöpfe dann 34 px), öffnet eigenes Blatt „Rollläden“ (keine Reiter). Rollläden nach Etagen, je Zeile Status/Position mit Balken und ↑ ■ ↓; oben „Alle auf“, „Alle zu“, „Terrasse auf/zu“ (Wohnzimmer groß + Küche Terrassentür, wie Taster-Automation).
 - Shelly „Zentral“ (cover.shellyplus2pm_d48afc423e9c) auf Nutzerwunsch NICHT verwendet; „Alle“ schickt die Liste der 16 Einzel-Rollläden.
 - Schnellaktion kann `covers: 'close'` (schließt alle offenen Rollläden), ist aber in Variante B NICHT konfiguriert.
-- Erster Einspiel-Versuch (Reiter-Variante) vom Nutzer abgelehnt – HA unverändert v0.37.
+- Erster Einspiel-Versuch (Reiter-Variante) vom Nutzer abgelehnt; Variante B dann eingespielt. HA-Hash 1c2dbccf… (109,2 KB).
 - Hinweis: Fahren übers Dashboard zählt für die Override-Automation als manuelle Bedienung.
 - Config: `covers: {terrace: [...], groups: [{name, items: [{name, entity}]}]}`.
