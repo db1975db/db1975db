@@ -108,6 +108,6 @@
 
 ### 2026-11-30 – Terrasse: Govee raus, Lichterkette rein
 - `light.terrasse_links` / `light.terrasse_rechts` (Govee) aus dashboard-haus (haus-card Räume, raum-card Terrasse) und dashboard-handy (Garten → Terrasse) entfernt.
-- `switch.shellyplus1_a8032ab921fc` (Shelly Plus 1, Name in HA „Fritz-Repeater“) als „Lichterkette“ eingebaut: raum-card unter `switches`, Raumlisten unter `lights`.
+- `switch.shellyplus1_a8032ab921fc` (Shelly Plus 1) als „Lichterkette“ eingebaut; in HA umbenannt: Anzeigename „Lichterkette“ (Gerätename), Icon mdi:string-lights, Alias „Lichterkette“ (vorher „Fritz-Repeater“): raum-card unter `switches`, Raumlisten unter `lights`.
 - Geprüft: Der Shelly versorgt den Fritz!Repeater 1600 Outdoor NICHT – Schalter war 10 Tage aus, Repeater lief durchgehend (Betriebszeit seit 10.11.).
 - tablet-zuhause (alt) unverändert.
