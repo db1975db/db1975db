@@ -248,6 +248,8 @@ floors:
     climate: climate.shellywalldisplay_000822f97f83
     lights:
     - light.kinderzimmer_licht
+    - switch.shellyplusplugs_80646fd676ec_led
+    - switch.dartscheibe
     windows:
     - entity: binary_sensor.shelly_blu_door_window_c931_window
       name: Fenster

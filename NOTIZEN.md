@@ -131,3 +131,4 @@
 ### 2026-11-30 – Kinderzimmer: Beleuchtung aufgeräumt
 - raum-card Kinderzimmer: `switch.shellyplus1pm_d4d4da097f98` (Taster-Beleuchtung) aus „Licht“ entfernt.
 - LED (`switch.shellyplusplugs_80646fd676ec_led`) und Dartscheibe (`switch.dartscheibe`) von Steckdosen nach `switches` (Licht) verschoben – zählen jetzt als Licht und gehen bei „Alle aus“ der Raumkarte mit aus.
+- Nachtrag: LED und Dartscheibe zählen jetzt auch in den Etagen-Raumlisten (haus-card Start/EG/OG/Garten, handy-floor Obergeschoss) als Licht des Kinderzimmers; der Licht-Knopf der Raumkachel schaltet sie mit.
