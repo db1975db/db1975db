@@ -11,6 +11,18 @@ views:
     base_path: /dashboard-handy
     # Reihenfolge der Bereiche (Wetter direkt unter den Personen)
     order: [hints, quick, persons, weather, security, energy, price, camera, car, waste]
+    heating:
+      eco: 1
+      step: 0.5
+      rooms:
+      - {name: Wohnzimmer, entity: climate.shellywalldisplay_000822196d2a, path: /dashboard-haus/wohnzimmer, windows: [binary_sensor.multi_state_sensor_p100_tur_3]}
+      - {name: Küche, entity: climate.shellywalldisplay_000822de33c9, path: /dashboard-haus/kueche, windows: [binary_sensor.kuche_fensterkontakt_tur]}
+      - {name: Eingang, entity: climate.shellywalldisplay_000822e3235e, path: /dashboard-haus/eingang, windows: [binary_sensor.multi_state_sensor_p100_tur]}
+      - {name: WC, entity: climate.shellywalldisplay_000822b4ef43, path: /dashboard-haus/wc, windows: [binary_sensor.shelly_blu_door_window_45b9_window]}
+      - {name: Schlafzimmer, entity: climate.shellywalldisplay_000822ffbd78, path: /dashboard-haus/schlafzimmer, windows: [binary_sensor.shelly_blu_door_window_3729_window, binary_sensor.bthome_sensor_bdbb_window]}
+      - {name: Kinderzimmer, entity: climate.shellywalldisplay_000822f97f83, path: /dashboard-haus/kinderzimmer, windows: [binary_sensor.shelly_blu_door_window_c931_window, binary_sensor.bthome_sensor_907e_window]}
+      - {name: Büro, entity: climate.shellywalldisplay_000822d8f919, path: /dashboard-haus/buero, windows: [binary_sensor.shelly_blu_door_window_ab1a_window]}
+      - {name: Bad, entity: climate.shellywalldisplay_000822acf8f5, path: /dashboard-haus/badezimmer, windows: [binary_sensor.bthome_sensor_1ada_window]}
     calendar:
       days: 14
       max: 6

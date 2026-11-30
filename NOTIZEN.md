@@ -162,9 +162,10 @@
 - NICHT gewünscht (nicht mehr vorschlagen): Einkaufsliste, zusätzliche Hinweise in der Glocke (Poolthermometer-Batterie, Zigbee2MQTT-Update), CUPRA-Kalender, WinWorker-/Schulferien-Kalender.
 - Offen: Heizung (Vorschläge gemacht), Medien, Rollläden in Schnellaktionen, Aufräumen (Dreame-Mover-Link ipad-mini, Govee in tablet-zuhause).
 
-### 2026-11-30 – handy-card v0.37 (VORSCHAU, noch nicht in HA): Heizung (Variante C)
+### 2026-11-30 – handy-card v0.37 + handy-energie.js v1.0.0: Heizung (Variante C, eingespielt)
 - Flammen-Symbol oben links neben Kalender (orange Zahl = Räume, die gerade heizen; ohne Heizen Heizkörper-Symbol).
 - Antippen: Übersicht aller 8 Shelly-Wanddisplays (Ist, Soll mit −/+ in 0,5er-Schritten, „heizt“ orange / „Fenster offen“ blau / „Temperatur erreicht“), Raumname führt in die Raumansicht.
 - „Alle −1 °C“: speichert vorher per `scene.create` (scene.heizung_vorher, snapshot_entities) und senkt dann ab; „Alle zurück“ = `scene.turn_on scene.heizung_vorher`.
 - Config: `heating: {eco: 1, step: 0.5, rooms: [{name, entity, path, windows: [...]}]}`.
-- GRÖSSE: 127,0 KB von 128 KB – vor dem Einspielen Platz schaffen (Vorschlag: Energie-Szene ~22 KB in eigene Ressource `handy-energie.js` auslagern).
+- Platz (Nutzer-OK „1.“): Energie-Szene in neue Inline-Ressource `www/handy-energie.js` ausgelagert (HA-Ressource 0a61917d12a74f9a95a1f5e64d06e94b, 22,3 KB, Hash 8a1e76e2…), `window.HandyEnergie.call(card, P_fmt, P_icon)`; Karte zeichnet bei spätem Laden nach Event `handy-energie` neu. handy-card jetzt 105,2 KB (Hash 7b13e4d2…).
+- Kopfzeile mit 4 Knöpfen unverändert gelassen (Gruß darf umbrechen).
