@@ -120,8 +120,10 @@
 - Chip „Lüften empfohlen“ (Feuchte ≥ 65 %) erscheint nicht mehr bei `floor: Garten` (Terrasse, Carport, Pool, Bewässerung). Per `outdoor: true/false` übersteuerbar.
 - HA-Hash: dc7c5e95…
 
-### 2026-11-30 – raum-card v1.23.0 (VORSCHAU, noch nicht in HA)
+### 2026-11-30 – raum-card v1.23.0: Mähroboter-Ansicht (eingespielt)
 - Neuer Block `mower:` (Mähroboter): Status/Akku/Fortschritt mit Grafik, Start/Pause/Zur Station/Laden & später weiter, Mähwetter (DWD-Wahrscheinlichkeit vs. Schwelle, Nowcast, Wetterstation), Zeitplan (Automatik, Mähtage, Saison-Startzeiten, Ende = Sonnenuntergang wie Automation), Wartung als Restlebensdauer „noch xx %“ mit Reset (dreame_mower.reset_consumable), Einstellungs-Schalter.
 - Neue Option `history: false` blendet den 24-h-Verlauf aus.
 - Wartungswerte sind Restlebensdauer (Statistik: fallen von 100, springen nach Reset auf 100) – alte Ansicht hatte das umgedreht.
-- In HA läuft weiter v1.22.2 (Hash dc7c5e95…). Einspielen erst nach OK.
+- HA-Hash: b9d5dd38…
+- dashboard-haus: neue Subview `mahroboter` (nach Bewässerung) mit raum-card `mower:`; Mäher-Kachel auf Start/Garten → `mahroboter`, dashboard-handy Garten → `/dashboard-haus/mahroboter`. Altes Dashboard `dashboard-mahroboter` (Dreame Mover) unverändert, aber nicht mehr verlinkt (außer ipad-mini).
+- Integration dreame_mower ist z. Z. vom Nutzer deaktiviert (Winterpause) → Ansicht zeigt „Nicht verbunden“.

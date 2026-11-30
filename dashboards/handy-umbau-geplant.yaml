@@ -405,7 +405,7 @@ views:
       entity: lawn_mower.robi
       battery: sensor.robi_batterie
       progress: sensor.robi_mah_fortschritt
-      path: /dashboard-mahroboter/robi
+      path: /dashboard-haus/mahroboter
     - type: irrigation
       name: Bewässerung
       icon: mdi:sprinkler-variant

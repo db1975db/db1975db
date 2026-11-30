@@ -126,7 +126,7 @@ views:
       entity: lawn_mower.robi
       battery: sensor.robi_batterie
       progress: sensor.robi_mah_fortschritt
-      path: /dashboard-mahroboter/robi
+      path: mahroboter
     - type: irrigation
       name: Bewässerung
       icon: mdi:sprinkler-variant
@@ -1173,6 +1173,90 @@ views:
       name: Sensor Holzregal
     - entity: sensor.shelly_blu_button1_f719_battery
       name: Taster Brunnenpumpe
+- title: Mähroboter
+  path: mahroboter
+  icon: mdi:robot-mower
+  type: panel
+  subview: true
+  back_path: /dashboard-haus/garten
+  cards:
+  - type: custom:raum-card
+    name: Mähroboter
+    floor: Garten
+    icon: mdi:robot-mower
+    back: garten
+    back_label: Garten
+    base_path: /dashboard-haus
+    inset: ipad
+    history: false
+    temperature: sensor.garden_wetterstation_temperatur
+    humidity: sensor.garden_wetterstation_luftfeuchtigkeit
+    mower:
+      entity: lawn_mower.robi
+      name: Robi
+      battery: sensor.robi_batterie
+      progress: sensor.robi_mah_fortschritt
+      status: sensor.robi_status
+      blade: sensor.robi_klingenverschleiss
+      brush: sensor.robi_burstenverschleiss
+      maintenance: sensor.robi_wartungszustand
+      rain_resume: sensor.garten_robi_mahen_wird_nach_regenschutz_fortgesetzt
+      automatik: input_boolean.robi_zeitplan_automatik
+      incomplete: input_boolean.robi_flache_unvollstandig
+      threshold: input_number.robi_regenschwelle
+      rain_prob: input_number.regenwahrscheinlichkeit_lebus
+      nowcast: input_number.regen_nachste_60_minuten
+      station_rain: sensor.garden_wetterstation_niederschlag_pro_stunde
+      days:
+      - input_boolean.robi_mahtag_montag
+      - input_boolean.robi_mahtag_dienstag
+      - input_boolean.robi_mahtag_mittwoch
+      - input_boolean.robi_mahtag_donnerstag
+      - input_boolean.robi_mahtag_freitag
+      - input_boolean.robi_mahtag_samstag
+      - input_boolean.robi_mahtag_sonntag
+      seasons:
+      - name: Frühling
+        icon: mdi:flower
+        start: input_datetime.robi_fruhling_start
+        months:
+        - 4
+      - name: Sommer
+        icon: mdi:white-balance-sunny
+        start: input_datetime.robi_sommer_start
+        months:
+        - 5
+        - 6
+        - 7
+        - 8
+      - name: Herbst
+        icon: mdi:leaf
+        start: input_datetime.robi_herbst_start
+        months:
+        - 9
+        - 10
+      settings:
+      - entity: switch.garten_robi_regenschutz
+        name: Regenschutz
+        icon: mdi:weather-pouring
+      - entity: switch.garten_robi_frostschutz
+        name: Frostschutz
+        icon: mdi:snowflake-thermometer
+      - entity: switch.garten_robi_hebealarm
+        name: Hebealarm
+        icon: mdi:alarm-light-outline
+      - entity: switch.garten_robi_kindersicherung
+        name: Kindersicherung
+        icon: mdi:lock
+      - entity: switch.garten_robi_hindernisvermeidung_auf_wegen
+        name: Hindernisse auf Wegen
+        icon: mdi:sign-direction
+      - entity: switch.garten_robi_alarm_bei_verlassen_der_karte
+        name: Alarm außerhalb Karte
+        icon: mdi:map-marker-alert-outline
+    batteries:
+    - entity: sensor.garden_wetterstation_batterie
+      name: Wetterstation
 - title: Wohnzimmer
   path: wohnzimmer
   icon: mdi:sofa
