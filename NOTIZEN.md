@@ -157,3 +157,7 @@
 - Antippen öffnet Monatsansicht: ‹ Monat ›, Raster Mo–So, farbige Punkte je Kalender, heute blau, gewählter Tag gefüllt; darunter Termine des Tages und „+ Termin“ (Datum vorbelegt).
 - Platz: Zeilenkommentare aus handy-card entfernt (−4,5 KB) → 121,3 KB. HA-Hash a944c7f0….
 - Termine-Kachel auf Wunsch entfernt (`calendar` aus `order` raus); `calendar:`-Konfiguration bleibt, weil Symbol und Monatsansicht sie nutzen.
+
+### 2026-11-30 – Ideenliste bereinigt
+- NICHT gewünscht (nicht mehr vorschlagen): Einkaufsliste, zusätzliche Hinweise in der Glocke (Poolthermometer-Batterie, Zigbee2MQTT-Update), CUPRA-Kalender, WinWorker-/Schulferien-Kalender.
+- Offen: Heizung (Vorschläge gemacht), Medien, Rollläden in Schnellaktionen, Aufräumen (Dreame-Mover-Link ipad-mini, Govee in tablet-zuhause).
