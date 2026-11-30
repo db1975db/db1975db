@@ -390,8 +390,7 @@ views:
       humidity: sensor.bthome_sensor_5dca_luftfeuchtigkeit
       lights:
       - light.wandlampen_terrasse
-      - light.terrasse_links
-      - light.terrasse_rechts
+      - switch.shellyplus1_a8032ab921fc
       path: terrasse
     - name: Carport
       icon: mdi:car

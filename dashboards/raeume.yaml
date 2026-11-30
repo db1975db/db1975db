@@ -559,17 +559,14 @@ terrasse:
   - entity: light.wandlampen_terrasse
     name: Wandlampen
     icon: mdi:wall-sconce
-  - entity: light.terrasse_links
-    name: Govee links
-    icon: mdi:led-strip-variant
-  - entity: light.terrasse_rechts
-    name: Govee rechts
-    icon: mdi:led-strip-variant
   switches:
   - entity: switch.terrassenlicht_2
     name: Terrassenlicht
     icon: mdi:outdoor-lamp
     power: sensor.terrassenlicht_leistung
+  - entity: switch.shellyplus1_a8032ab921fc
+    name: Lichterkette
+    icon: mdi:string-lights
   batteries:
   - entity: sensor.bthome_sensor_5dca_batterie
     name: Klimasensor
