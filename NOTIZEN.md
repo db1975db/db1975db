@@ -138,3 +138,8 @@
 - Kinderzimmer: fixtures Decke (spotbar, light.kinderzimmer_licht + LED 1–3, mit Farbtupfern), Dartscheibe (dart), LED (ledframe).
 - HA-Hash: 0d555695…
 - ACHTUNG Größe: Inline-Ressourcen max. 128 000 Bytes. v1.24.0 mit Kommentaren wäre 129,9 KB gewesen → alle Zeilenkommentare entfernt und nach `www/raum-card-kommentare.md` ausgelagert; jetzt 126,6 KB. Für weitere Erweiterungen: Einrückung halbieren (spart ~4 KB, braucht einmal Voll-Upload per content=) oder Karte aufteilen.
+
+### 2026-11-30 – raum-card v1.25.0 (VORSCHAU, noch nicht in HA)
+- Neue Leuchten: `slats` (Holzlamellen-Pendel), `sconce` (Wandlampe mit Holzrosette, `side: right` spiegelt), `stairs` (Treppe mit Wand-Stufenlichtern, switch/light).
+- Geplant Flur oben: Deckenlampe (slats, light.wohnzimmer_aqara_sofa_1), Wandlampe 1/2 (sconce, _sofa_2/_sofa_3), Treppenlicht (stairs, switch.shelly1pmg3_dcda0ce02460).
+- Problem: Karte jetzt 131,2 KB > 128 KB Inline-Grenze. Vorschlag: Leuchten-Zeichnungen (~35 KB) in eigene Ressource `raum-leuchten.js` auslagern (braucht OK für neue Ressource). In HA läuft v1.24.0 (Hash 0d555695…).

@@ -1,4 +1,4 @@
-// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v1.24.0)
+// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v1.25.0)
 const R_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const R_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
 const R_esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -557,6 +557,37 @@ class RaumCard extends HTMLElement {
         ${halo}<rect x="70" y="22" width="104" height="178" fill="#0b0d12"/>
         <path d="M70,200 L70,22 L174,22 L174,200" fill="none" stroke="${isOn ? '#e8e4dc' : '#3c414c'}" stroke-width="7"/>
         <rect x="174" y="196" width="70" height="4" fill="${isOn ? '#d9d3c8' : '#2e333d'}"/>${dots}</g></svg>`;
+    } else if (f.type === 'slats') {
+      ents = [f.entity];
+      const e = f.entity, c = col(e), a = al(e), g = `${id}sl`, cx = 122, cy = 112, RX = 92, RY = 52;
+      let rib = ''; for (let k = -9; k <= 9; k++) { const rx = Math.abs(RX * Math.sin(k * Math.PI / 20)); rib += `<ellipse cx="${cx}" cy="${cy}" rx="${rx.toFixed(1)}" ry="${RY}" fill="none" stroke="${c ? '#4a2c1c' : '#2b211b'}" stroke-width="${k % 2 ? 4.5 : 6}"/>`; }
+      svg = `<svg viewBox="0 0 244 200" preserveAspectRatio="xMidYMid meet"><defs>${c ? `<radialGradient id="${g}"><stop offset="0" stop-color="${rgba(c, .9)}"/><stop offset=".5" stop-color="${rgba(c, .35)}"/><stop offset="1" stop-color="${rgba(c, 0)}"/></radialGradient>` : ''}<clipPath id="${g}c"><ellipse cx="${cx}" cy="${cy}" rx="${RX}" ry="${RY}"/></clipPath></defs>
+        <g data-act="toggle" data-e="${e}" style="cursor:pointer"><rect x="0" y="0" width="244" height="200" fill="transparent"/>
+        ${c ? `<ellipse cx="${cx}" cy="${cy}" rx="130" ry="96" fill="url(#${g})" opacity="${a.toFixed(2)}"/>` : ''}
+        <ellipse cx="${cx}" cy="8" rx="16" ry="4" fill="#8a8d93"/><line x1="${cx}" y1="8" x2="${cx}" y2="${cy - RY}" stroke="#8a8d93" stroke-width="1.2"/>
+        <ellipse cx="${cx}" cy="${cy}" rx="${RX}" ry="${RY}" fill="${c ? rgba(c, .18 + .25 * a) : '#14110f'}"/>
+        <g clip-path="url(#${g}c)">${rib}</g>
+        <rect x="${cx - 4}" y="${cy - 22}" width="8" height="14" rx="2" fill="#2a2f3a"/>
+        <ellipse cx="${cx}" cy="${cy - 2}" rx="7" ry="8" fill="${c ? '#fff' : '#1c2029'}" stroke="${c ? rgba(c, 1) : 'rgba(255,255,255,.2)'}" stroke-width="1.5"/></g></svg>`;
+    } else if (f.type === 'sconce') {
+      ents = [f.entity];
+      const e = f.entity, c = col(e), a = al(e), g = `${id}sc`, m = f.side === 'right' ? -1 : 1, dx = 122 - m * 22, bx = 122 + m * 14;
+      svg = `<svg viewBox="0 0 244 200" preserveAspectRatio="xMidYMid meet"><defs>${c ? `<radialGradient id="${g}"><stop offset="0" stop-color="${rgba(c, .85)}"/><stop offset=".45" stop-color="${rgba(c, .3)}"/><stop offset="1" stop-color="${rgba(c, 0)}"/></radialGradient>` : ''}</defs>
+        <g data-act="toggle" data-e="${e}" style="cursor:pointer"><rect x="0" y="0" width="244" height="200" fill="transparent"/>
+        ${c ? `<ellipse cx="${bx}" cy="128" rx="120" ry="98" fill="url(#${g})" opacity="${a.toFixed(2)}"/>` : ''}
+        <circle cx="${dx}" cy="62" r="24" fill="#1d1f24"/><circle cx="${dx + m * 3}" cy="60" r="22" fill="${c ? '#d6a874' : '#5a4632'}"/>
+        <path d="M${dx},62 L${bx - m * 6},62 Q${bx},62 ${bx},70 L${bx},84" fill="none" stroke="#1d1f24" stroke-width="5" stroke-linecap="round"/>
+        <rect x="${bx - 9}" y="82" width="18" height="24" rx="3" fill="#1d1f24"/>
+        <path d="M${bx - 9},106 L${bx + 9},106 L${bx + 15},128 Q${bx + 16},144 ${bx},145 Q${bx - 16},144 ${bx - 15},128 Z" fill="${c ? '#f4f1ec' : '#2c303a'}"/>
+        <path d="M${bx - 15},130 Q${bx - 16},144 ${bx},145 Q${bx + 16},144 ${bx + 15},130 Z" fill="${c ? '#fff' : '#3a3f4b'}" ${c ? `style="filter:drop-shadow(0 0 8px ${rgba(c, 1)})"` : ''}/></g></svg>`;
+    } else if (f.type === 'stairs') {
+      ents = [f.entity];
+      const e = f.entity, c = col(e) && [235, 240, 255], isOn = on(e), g = `${id}st`;
+      let steps = ''; for (let i = 0; i < 7; i++) { const y = 196 - i * 24, w = 200 - i * 16, x = 18 + i * 4; steps += `<path d="M${x},${y} L${x + w},${y} L${x + w - 6},${y - 20} L${x + 6},${y - 20} Z" fill="${['#3b2416', '#46291a'][i % 2]}"/><rect x="${x + 4}" y="${y - 22}" width="${w - 8}" height="3" fill="#2a170d"/>`; }
+      const L = [[206, 150], [182, 102], [160, 54]].map(([x, y], i) => `${isOn ? `<path d="M${x},${y} L${x - 90},${y + 14} L${x - 70},${y + 40} Z" fill="url(#${g})" opacity=".75"/><ellipse cx="${x - 46}" cy="${y + 30}" rx="44" ry="10" fill="${rgba(c, .25)}"/>` : ''}<rect x="${x - 5}" y="${y - 7}" width="10" height="14" rx="2" fill="${isOn ? '#fff' : '#2c303a'}" stroke="rgba(255,255,255,.3)" ${isOn ? `style="filter:drop-shadow(0 0 6px #fff)"` : ''}/>`).join('');
+      svg = `<svg viewBox="0 0 244 200" preserveAspectRatio="xMidYMid meet"><defs>${isOn ? `<linearGradient id="${g}" x1="1" y1="0" x2="0" y2=".3"><stop offset="0" stop-color="${rgba(c, .9)}"/><stop offset="1" stop-color="${rgba(c, 0)}"/></linearGradient>` : ''}</defs>
+        <g data-act="toggle" data-e="${e}" style="cursor:pointer"><rect x="0" y="0" width="244" height="200" fill="transparent"/>
+        <path d="M150,0 L244,0 L244,200 L218,200 Z" fill="${isOn ? '#3a3d44' : '#1c1f26'}"/>${steps}${L}</g></svg>`;
     } else if (f.type === 'panel') {
       ents = [f.entity];
       const e = f.entity, c = col(e), a = al(e), g = `${id}pn`, sq = f.shape === 'square';
