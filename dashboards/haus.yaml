@@ -300,22 +300,7 @@ views:
         icon: mdi:balcony
         temperature: sensor.bthome_sensor_5dca_temperatur
         humidity: sensor.bthome_sensor_5dca_luftfeuchtigkeit
-        fixtures:
-    - type: slats
-      name: Deckenlampe
-      entity: light.wohnzimmer_aqara_sofa_1
-    - type: sconce
-      name: Wandlampe 1
-      entity: light.wohnzimmer_aqara_sofa_2
-    - type: sconce
-      name: Wandlampe 2
-      entity: light.wohnzimmer_aqara_sofa_3
-      side: right
-    - type: stairs
-      name: Treppenlicht
-      entity: switch.shelly1pmg3_dcda0ce02460
-      power: sensor.shelly1pmg3_dcda0ce02460_power
-    lights:
+        lights:
         - light.wandlampen_terrasse
         - switch.shellyplus1_a8032ab921fc
         path: terrasse
@@ -988,6 +973,21 @@ views:
     back_label: Obergeschoss
     base_path: /dashboard-haus
     inset: ipad
+    fixtures:
+    - type: slats
+      name: Deckenlampe
+      entity: light.wohnzimmer_aqara_sofa_1
+    - type: sconce
+      name: Wandlampe 1
+      entity: light.wohnzimmer_aqara_sofa_2
+    - type: sconce
+      name: Wandlampe 2
+      entity: light.wohnzimmer_aqara_sofa_3
+      side: right
+    - type: stairs
+      name: Treppenlicht
+      entity: switch.shelly1pmg3_dcda0ce02460
+      power: sensor.shelly1pmg3_dcda0ce02460_power
     lights:
     - entity: light.wohnzimmer_aqara_sofa_1
       name: Deckenlampe
