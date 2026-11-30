@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.36)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.37)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -188,6 +188,11 @@ const P_CSS = `
 .mo .mg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:10px}.mo .mg em{font-style:normal;font-size:11px;font-weight:700;color:var(--p-fg2);text-align:center;padding:2px 0}
 .mo .mg button{height:46px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:15px;font-weight:600}.mo .mg .ot{opacity:.35}.mo .mg .td{color:#3987e5;font-weight:800}.mo .mg .sl{background:#3987e5;color:#fff}
 .mo .mg i{display:flex;gap:2px;height:5px}.mo .mg u{width:5px;height:5px;border-radius:50%}.mo .mg .sl u{box-shadow:0 0 0 1px #fff}.mo .cal .hd{margin-top:4px}.mo .cal .h{text-transform:none;font-size:14px;color:var(--p-fg)}
+.hello .hb2 b{background:#ef8a3c}
+.ht .hs{display:flex;align-items:center;justify-content:center;gap:5px;font-size:13px;color:var(--p-fg2);margin:-2px 0 10px}.ht .hr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.04);margin-bottom:6px;border:1px solid transparent}
+.ht .hr.on{border-color:rgba(239,138,60,.45);background:rgba(239,138,60,.1)}.ht .hr.win{border-color:rgba(90,169,240,.5);background:rgba(90,169,240,.1)}.ht .hn2{min-width:0;cursor:pointer}.ht .hn2 b{display:block;font-size:14.5px}.ht .hn2 span{display:flex;align-items:center;gap:3px;font-size:11.5px;color:var(--p-fg2)}.ht .on .hn2 span{color:#ef8a3c}.ht .win .hn2 span{color:#5aa9f0}
+.ht .hi2{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.ht .hc{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.06);border-radius:999px;padding:3px}.ht .hc button{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08)}.ht .hc button:disabled{opacity:.3}.ht .hc em{font-style:normal;font-weight:700;min-width:46px;text-align:center;font-variant-numeric:tabular-nums}
+.ht .hbt{display:flex;gap:8px;margin-top:10px}.ht .hbt button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:14px;border:1px solid var(--p-line);font-size:14px;font-weight:650}
 `;
 const P_nav = (items, base) => items && items.length ? `<nav class="nav">${items.map(n => { const p = n.path.startsWith('/') ? n.path : `${base || ''}/${n.path}`, on = location.pathname === p || location.pathname.startsWith(p + '/');
   return `<a class="${on ? 'on' : ''}" data-act="nav" data-p="${P_esc(p)}">${P_icon(n.icon || 'mdi:circle', 22)}${P_esc(n.name)}</a>`; }).join('')}</nav>` : '';
@@ -207,8 +212,9 @@ class HandyCard extends HTMLElement {
     const xs = [c.price_chart && c.price_chart.entity, E.windows && Object.values(E.windows), E.eave_led, c.wallbox && Object.values(c.wallbox), c.car && Object.values(c.car), c.garden_status && c.garden_status.map(g => g.entity), c.camera && c.camera.entity, c.door && c.door.bell, (c.security_cams || []).map(x => [x.entity, x.battery])].flat(3).filter(e => typeof e === 'string' && e.includes('.'));
     const xk = xs.map(e => { const s = this.s(e); return s ? s.state + (s.attributes.entity_picture || '') : '-'; }).join('|') + (c.hints ? JSON.stringify(this.hintList()) : '');
     const al = this.s((c.alarm || {}).entity), ak = al ? al.state + JSON.stringify([al.attributes.open_sensors, al.attributes.delay, al.attributes.changed_by, al.last_changed]) : '-';
+    const hk = c.heating ? c.heating.rooms.map(r => { const s = this.s(r.entity), A = s ? s.attributes : {}; return [s && s.state, A.current_temperature, A.temperature, A.hvac_action, ...(r.windows || []).map(w => (this.s(w) || {}).state)].join(','); }).join('|') + (this.s('scene.heizung_vorher') ? 'S' : '') : '';
     if (c.calendar && (!this._calAt || Date.now() - this._calAt > 6e5)) this.loadCal();
-    return ents.map(e => { const s = this.s(e); return s ? s.state + (s.attributes.entity_picture || '') : '-'; }).join('|') + ak + xk + (this._calK || '') + new Date().toDateString() + new Date().getHours();
+    return ents.map(e => { const s = this.s(e); return s ? s.state + (s.attributes.entity_picture || '') : '-'; }).join('|') + ak + xk + (this._calK || '') + hk + new Date().toDateString() + new Date().getHours();
   }
   build() {
     this.root.innerHTML = `<style>${P_CSS}</style><div class="wrap" id="w"></div>`;
@@ -238,6 +244,7 @@ class HandyCard extends HTMLElement {
     }
     else if (a === 'caladd') this.calForm();
     else if (a === 'month') this.month();
+    else if (a === 'heat') this.heat();
     else if (a === 'more') this.dispatchEvent(new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId: e } }));
   }
   render() {
@@ -260,7 +267,7 @@ class HandyCard extends HTMLElement {
       if (!el) { el = document.createElement('div'); el.style.display = 'contents'; w.appendChild(el); }
       if (el._h !== html) { el._h = html; el.innerHTML = html; }
     });
-    this.mountLive();
+    this.mountLive(); if (this._ho) this.heatDraw();
   }
   liveCam() { const L = this.c.live_cam; return `<div class="t full lvt"><div class="lvw" data-wr="1"></div><div class="cl"><i></i>${P_esc(L.name || 'Live')}</div></div>`; }
   mountLive() {
@@ -284,8 +291,8 @@ class HandyCard extends HTMLElement {
       if (em.length) list += `<div class="alm">${em.map(([ic, t, v, e]) => `<div class="ai" data-act="more" data-e="${e}">${P_icon(ic, 22)}<b>${P_esc(t)}</b></div>`).join('')}${H.alarm_stop ? `<button data-act="alstop" data-e="${H.alarm_stop}">${P_icon('mdi:alarm-light-off', 18)}Alarm quittieren</button>` : ''}</div>`;
       if (this._hOpen && l.length) list += `<div class="hn hdd">${l.map(([ic, t, v, e]) => `<div class="hi ${v}" data-act="more" data-e="${e}">${P_icon(ic, 17)}<span>${P_esc(t)}</span></div>`).join('')}</div>`;
     }
-    const cn = this.c.calendar && (this._cal || []).filter(x => x.s.toDateString() === new Date().toDateString() || (x.s < new Date() && x.e > new Date())).length, cb = this.c.calendar ? `<button class="mn bl cb" data-act="month" aria-label="Kalender">${P_icon('mdi:calendar-month-outline', 20)}${cn ? `<b>${cn}</b>` : ''}</button>` : '';
-    return `<div class="full hello"><div><div class="g">${g}${P_esc(u)}</div><div class="d">${d}</div></div><div class="hb">${cb}${bell}<button class="mn" data-act="menu" aria-label="Menü">${P_icon('mdi:menu', 20)}</button></div>${list}</div>`;
+    const cn = this.c.calendar && (this._cal || []).filter(x => x.s.toDateString() === new Date().toDateString() || (x.s < new Date() && x.e > new Date())).length, hn = this.c.heating && this.c.heating.rooms.filter(r => ((this.s(r.entity) || {}).attributes || {}).hvac_action === 'heating').length, hb = this.c.heating ? `<button class="mn bl hb2" data-act="heat" aria-label="Heizung">${P_icon(hn ? 'mdi:fire' : 'mdi:radiator', 20)}${hn ? `<b>${hn}</b>` : ''}</button>` : '', cb = this.c.calendar ? `<button class="mn bl cb" data-act="month" aria-label="Kalender">${P_icon('mdi:calendar-month-outline', 20)}${cn ? `<b>${cn}</b>` : ''}</button>` : '';
+    return `<div class="full hello"><div><div class="g">${g}${P_esc(u)}</div><div class="d">${d}</div></div><div class="hb">${hb}${cb}${bell}<button class="mn" data-act="menu" aria-label="Menü">${P_icon('mdi:menu', 20)}</button></div>${list}</div>`;
   }
   persons() {
     const pic = (s) => { const p = s && s.attributes.entity_picture; return p ? (this._hass.hassUrl ? this._hass.hassUrl(p) : p) : null; };
@@ -702,6 +709,30 @@ class HandyCard extends HTMLElement {
       catch (e) { b.disabled = false; b.textContent = 'Speichern'; alert('Termin konnte nicht gespeichert werden: ' + (e && e.message || e)); }
     });
     this.root.appendChild(o); setTimeout(() => f.t.focus(), 50);
+  }
+  heat() {
+    const o = document.createElement('div'); o.className = 'cfm mo ht'; o.innerHTML = '<div class="ms"></div>'; this._ho = o; this._hp = {};
+    o.addEventListener('click', (ev) => {
+      const t = ev.target.closest('[data-h]'); if (ev.target === o || (t && t.dataset.h === 'x')) { o.remove(); this._ho = null; return; } if (!t) return;
+      const H = this.c.heating, h = t.dataset.h, e = t.dataset.e, R = H.rooms;
+      if (h === 'p' || h === 'm') { const s = this.s(e); if (!s) return; const A = s.attributes, st = H.step || .5, cur = this._hp[e] ?? A.temperature, v = Math.min(A.max_temp || 30, Math.max(A.min_temp || 5, Math.round((cur + (h === 'p' ? st : -st)) * 10) / 10)); this._hp[e] = v; this.call('climate', 'set_temperature', { entity_id: e, temperature: v }); this.heatDraw(); }
+      else if (h === 'r') { o.remove(); this._ho = null; this.nav(t.dataset.p, 1); }
+      else if (h === 'eco') { const d = H.eco || 1; if (!window.confirm(`Alle Räume um ${d} °C absenken?\n\n„Alle zurück“ stellt die jetzigen Werte wieder her.`)) return; const es = R.map(r => r.entity).filter(x => this.s(x));
+        this._hass.callService('scene', 'create', { scene_id: 'heizung_vorher', snapshot_entities: es }).then(() => es.forEach(x => { const A = this.s(x).attributes; this.call('climate', 'set_temperature', { entity_id: x, temperature: Math.max(A.min_temp || 5, A.temperature - d) }); })); }
+      else if (h === 'back') { this.call('scene', 'turn_on', { entity_id: 'scene.heizung_vorher' }); this._hp = {}; }
+    });
+    this.root.appendChild(o); this.heatDraw();
+  }
+  heatDraw() {
+    const o = this._ho; if (!o) return; const H = this.c.heating, f = (v) => v == null ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    let n = 0, sum = 0, cnt = 0;
+    const rows = H.rooms.map(r => { const s = this.s(r.entity); if (!s) return ''; const A = s.attributes, off = s.state === 'off' || s.state === 'unavailable', heat = A.hvac_action === 'heating', win = (r.windows || []).some(w => (this.s(w) || {}).state === 'on'), tg = this._hp[r.entity] ?? A.temperature;
+      if (this._hp[r.entity] === A.temperature) delete this._hp[r.entity]; if (heat) n++; if (A.current_temperature != null) { sum += A.current_temperature; cnt++; }
+      return `<div class="hr ${heat ? 'on' : ''} ${win ? 'win' : ''}"><div class="hn2" data-h="r" data-p="${P_esc(r.path || '')}"><b>${P_esc(r.name)}</b><span>${win ? `${P_icon('mdi:window-open-variant', 13)}Fenster offen` : off ? 'aus' : heat ? `${P_icon('mdi:fire', 13)}heizt` : 'Temperatur erreicht'}</span></div><div class="hi2">${f(A.current_temperature)}°</div>
+        <div class="hc"><button data-h="m" data-e="${r.entity}" ${off ? 'disabled' : ''}>${P_icon('mdi:minus', 18)}</button><em>${f(tg)}°</em><button data-h="p" data-e="${r.entity}" ${off ? 'disabled' : ''}>${P_icon('mdi:plus', 18)}</button></div></div>`; }).join('');
+    o.querySelector('.ms').innerHTML = `<div class="mh"><span></span><b>Heizung</b><span></span><button data-h="x">${P_icon('mdi:close', 20)}</button></div>
+      <div class="hs">${n ? `${P_icon('mdi:fire', 16)}${n} von ${H.rooms.length} Räumen heizen` : 'Kein Raum heizt gerade'}${cnt ? ` · Ø ${f(sum / cnt)} °C` : ''}</div>${rows}
+      <div class="hbt"><button data-h="eco">${P_icon('mdi:thermometer-minus', 18)}Alle −${H.eco || 1} °C</button>${this.s('scene.heizung_vorher') ? `<button data-h="back">${P_icon('mdi:restore', 18)}Alle zurück</button>` : ''}</div>`;
   }
   month() {
     const n = new Date(); this._mv = [n.getFullYear(), n.getMonth()]; this._msel = n.toDateString(); this._mc = {};
