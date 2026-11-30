@@ -37,3 +37,5 @@ Die Karte liegt als Inline-Ressource in HA (Grenze 128 KB). Deshalb sind die Zei
 - ---------- Status ----------
 - ---------- Klimaverlauf ----------
 - Neue Leuchten v1.24.0: 'spotbar' (Deckenschiene mit schwenkbaren Strahler-Köpfen, `bulbs`, optional `angles`), 'dart' (Dartscheibe mit Wandstrahler, switch/light), 'ledframe' (LED-Streifen um Türrahmen und Fußleiste, switch/light; ohne Farbe bunte Pastell-LEDs)
+- v2.0.0: Alle Leuchten-Zeichnungen liegen in `www/raum-leuchten.js` (eigene Inline-Ressource `window.RaumLeuchten.draw(f, st, on, col, al, rgba, id)` → `{svg, ents, f}`). Lädt die Datei nach der Karte, zeichnet die Karte die Leuchten nach dem Event `raum-leuchten` neu.
+- Neue Leuchten v1.25: 'slats' (Holzlamellen-Pendel), 'sconce' (Wandlampe mit Holzrosette, `side: right` spiegelt), 'stairs' (Treppe mit drei Wand-Stufenlichtern, switch/light)

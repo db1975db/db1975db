@@ -139,7 +139,8 @@
 - HA-Hash: 0d555695…
 - ACHTUNG Größe: Inline-Ressourcen max. 128 000 Bytes. v1.24.0 mit Kommentaren wäre 129,9 KB gewesen → alle Zeilenkommentare entfernt und nach `www/raum-card-kommentare.md` ausgelagert; jetzt 126,6 KB. Für weitere Erweiterungen: Einrückung halbieren (spart ~4 KB, braucht einmal Voll-Upload per content=) oder Karte aufteilen.
 
-### 2026-11-30 – raum-card v1.25.0 (VORSCHAU, noch nicht in HA)
+### 2026-11-30 – raum-card v2.0.0 + raum-leuchten.js v1.0.0: Flur oben (eingespielt)
 - Neue Leuchten: `slats` (Holzlamellen-Pendel), `sconce` (Wandlampe mit Holzrosette, `side: right` spiegelt), `stairs` (Treppe mit Wand-Stufenlichtern, switch/light).
 - Geplant Flur oben: Deckenlampe (slats, light.wohnzimmer_aqara_sofa_1), Wandlampe 1/2 (sconce, _sofa_2/_sofa_3), Treppenlicht (stairs, switch.shelly1pmg3_dcda0ce02460).
-- Problem: Karte jetzt 131,2 KB > 128 KB Inline-Grenze. Vorschlag: Leuchten-Zeichnungen (~35 KB) in eigene Ressource `raum-leuchten.js` auslagern (braucht OK für neue Ressource). In HA läuft v1.24.0 (Hash 0d555695…).
+- 128-KB-Grenze gelöst (Nutzer-OK „1“): Leuchten-Zeichnungen in neue Inline-Ressource `www/raum-leuchten.js` ausgelagert (HA-Ressource 6cc2a86c2a644329b1f9edcab52deead, 33,2 KB, Hash c8808e74…). raum-card v2.0.0 jetzt 98,6 KB (Hash dc08a795…), ruft `window.RaumLeuchten.draw()` auf und zeichnet bei spätem Laden nach Event `raum-leuchten` neu.
+- Neue Leuchten künftig nur in `raum-leuchten.js` ergänzen.
