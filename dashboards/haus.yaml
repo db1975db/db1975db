@@ -8,6 +8,7 @@ views:
   cards:
   - type: custom:handy-card
     base_path: /dashboard-haus
+    greeting_name: Familie
     order:
     - hints
     - persons

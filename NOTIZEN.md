@@ -205,3 +205,6 @@
 ### 2026-12-01 – handy-card v0.43 (EINGESPIELT): große Mülltonnen auf dem iPad
 - Wunsch: Tonnen größer; nur wenn eine dran ist (heute/morgen) dürfen sie klein sein. Kompakt-Müll bekommt Klasse `big`, wenn nichts fällig ist; nur ≥1000 px: 2×2-Kacheln füllen die Kachel, Tonne 36×44, Name 15 px, Datum darunter.
 - Datum der Tonnen jetzt mit Monat („Do 3.12.“), auch auf dem iPhone. EINGESPIELT (2026-12-01), HA-Hash 08f4441c…
+
+### 2026-12-01 – handy-card v0.44 (VORSCHAU, noch nicht in HA): Begrüßung „Familie“
+- Neue Option `greeting_name` (statt Vorname des HA-Benutzers). dashboard-haus: `greeting_name: Familie` (im Repo schon gesetzt, in HA noch nicht); iPhone bleibt persönlich.
