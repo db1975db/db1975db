@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.41)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.42)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -150,7 +150,7 @@ const P_CSS = `
 .wi .n{font-size:12.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.wi .s{font-size:12px;color:var(--p-fg2)}.wi .s2{font-size:11px;color:var(--p-fg2);opacity:.75}
 .wi.soon{background:rgba(239,138,60,.16);box-shadow:inset 0 0 0 1px rgba(239,138,60,.5)}.wi.soon .s{color:#ffb27a;font-weight:650}.wi.soon .s2{color:#ffb27a}
 .wrap.hasnav{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-@media (min-width:1000px){.nav{left:calc(50% - 280px);right:calc(50% - 280px)}.wrap{max-width:1240px;margin:0 auto;padding:16px 16px 20px}.wrap.wide{display:flex;flex-direction:column;max-width:none;height:100vh;box-sizing:border-box;padding:6px 14px 58px}.wc3{flex:1;min-height:0;display:grid;gap:12px;align-items:stretch;margin-top:4px}.wcol{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-width:0}.wcol>div:last-child>.t,.wcol>div:last-child>.cg>.t{display:flex;flex-direction:column;justify-content:space-between}.wcol>div:last-child>.cg .v{font-size:30px}.wrap.wide .nav{bottom:6px;padding:4px}.wrap.wide .nav a{flex-direction:row;justify-content:center;gap:6px;padding:7px 4px;font-size:12.5px}.wrap:not(.st){grid-template-columns:repeat(4,1fr);gap:12px}}
+@media (min-width:1000px){.nav{left:calc(50% - 280px);right:calc(50% - 280px)}.wrap{max-width:1240px;margin:0 auto;padding:16px 16px 20px}.wrap.wide{display:flex;flex-direction:column;max-width:none;height:100vh;box-sizing:border-box;padding:6px 14px 58px}.wc3{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);gap:12px;align-items:stretch;margin-top:4px}.wcol{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-width:0;min-height:0}.wcol>div:last-child>.t,.wcol>div:last-child>.cg>.t{display:flex;flex-direction:column;justify-content:space-between}.wcol>div:last-child>.cg .v{font-size:30px}.wrap.wide .nav{bottom:6px;padding:4px}.wrap.wide .nav a{flex-direction:row;justify-content:center;gap:6px;padding:7px 4px;font-size:12.5px}.wrap:not(.st){grid-template-columns:repeat(4,1fr);gap:12px}}
 .nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;display:flex;justify-content:space-around;gap:4px;padding:6px;border-radius:22px;background:rgba(24,28,38,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.1);box-shadow:0 8px 28px rgba(0,0,0,.45)}
 .nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:16px;color:var(--p-fg2);font-size:10.5px;font-weight:650;cursor:pointer;text-decoration:none}
 .nav a.on{color:#fff;background:rgba(255,255,255,.1)}.nav a.on ha-icon{color:#ffd34d}
@@ -283,7 +283,7 @@ class HandyCard extends HTMLElement {
         const box = w.querySelector(`[data-c="${ci}"]`); let el = box.querySelector(`:scope>[data-k="${k}"]`); if (!el) { el = document.createElement('div'); el.dataset.k = k; el.style.display = 'contents'; box.appendChild(el); } if (el._h !== h) { el._h = h; el.innerHTML = h; } });
       w.querySelectorAll('[data-k]').forEach(el => { if (!keep.has(el.dataset.k)) el.remove(); });
       cols.forEach((x, i) => { const box = w.querySelector(`[data-c="${i}"]`), want = (x.items || x).filter(k => box.querySelector(`:scope>[data-k="${k}"]`)); if ([...box.children].map(e => e.dataset.k).join() !== want.join()) want.forEach(k => box.appendChild(box.querySelector(`:scope>[data-k="${k}"]`))); box.style.gridTemplateRows = want.length > 1 ? `repeat(${want.length - 1},auto) 1fr` : '1fr'; });
-      this.mountLive(); if (this._ho) this.heatDraw(); return;
+      this.mountLive(); if (this._ho) this.heatDraw(); this.wideFit(); return;
     }
     while (w.children.length > out.length) w.lastChild.remove();
     out.forEach((html, i) => {
@@ -548,6 +548,9 @@ class HandyCard extends HTMLElement {
     if (G.length) out.push(`<div class="t" data-act="${this.c.garden_path ? 'nav' : 'more'}" ${this.c.garden_path ? `data-p="${P_esc(this.c.garden_path)}"` : `data-e="${G[0].entity}"`}><div class="k">${P_icon('mdi:flower', 15)}Garten</div>${G.map(g => `<div class="s" style="display:flex;align-items:center;gap:5px;color:var(--p-fg);font-size:13px;margin-top:3px">${P_icon(g.icon || 'mdi:circle-small', 15)}${P_esc(g.name)} <b style="margin-left:auto">${isNaN(parseFloat(g.st.state)) ? P_esc(g.st.state) : P_fmt(parseFloat(g.st.state), g.digits ?? 0)}${g.unit || g.st.attributes.unit_of_measurement ? ' ' + P_esc(g.unit || g.st.attributes.unit_of_measurement) : ''}</b></div>`).join('')}</div>`);
     return out.length ? `<div class="full cg" ${out.length === 1 ? 'style="grid-template-columns:1fr"' : ''}>${out.join('')}</div>` : '';
   }
+  // iPad: Spalte passt nicht in die Höhe → ganze Spalte leicht verkleinern (min. 75 %), damit nichts abgeschnitten wird
+  wideFit() { cancelAnimationFrame(this._wf); clearTimeout(this._wt); const fit = () => this.root.querySelectorAll('.wcol').forEach(b => { b.style.zoom = ''; b.style.height = ''; b.style.alignSelf = ''; const H = b.clientHeight; b.style.alignSelf = 'start'; const N = b.offsetHeight; b.style.alignSelf = ''; if (N > H + 2) { const z = Math.max(0.75, H / N); b.style.zoom = z; b.style.height = (H / z) + 'px'; } });
+    this._wf = requestAnimationFrame(fit); this._wt = setTimeout(fit, 1200); }
   carCard() {
     const C = this.c.car, WB = this.c.wallbox || {}, on = (e) => (this.s(e) || {}).state === 'on', n = (e) => this.n(e);
     const soc = n(C.soc), re = n(C.range_electric), fl = n(C.fuel_level), fr = n(C.fuel_range), rt = n(C.range), km = n(C.odometer), sv = n(C.service_days);
