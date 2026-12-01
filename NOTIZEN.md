@@ -202,5 +202,6 @@
 - Neue Aufteilung für dashboard-haus: [persons, weather, car] w1.08 | [security, waste] w1 | [energy, price] w0.85.
 - EINGESPIELT (2026-12-01): handy-card v0.42 (HA-Hash df811f19…), dashboard-haus wide_columns neu.
 
-### 2026-12-01 – handy-card v0.43 (VORSCHAU, noch nicht in HA): große Mülltonnen auf dem iPad
+### 2026-12-01 – handy-card v0.43 (EINGESPIELT): große Mülltonnen auf dem iPad
 - Wunsch: Tonnen größer; nur wenn eine dran ist (heute/morgen) dürfen sie klein sein. Kompakt-Müll bekommt Klasse `big`, wenn nichts fällig ist; nur ≥1000 px: 2×2-Kacheln füllen die Kachel, Tonne 36×44, Name 15 px, Datum darunter.
+- Datum der Tonnen jetzt mit Monat („Do 3.12.“), auch auf dem iPhone. EINGESPIELT (2026-12-01), HA-Hash 08f4441c…
