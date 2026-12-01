@@ -1,4 +1,4 @@
-// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.0.0)
+// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.1.0)
 const R_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const R_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
 const R_esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -9,7 +9,7 @@ const R_CSS = `
 *{box-sizing:border-box}
 .wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;padding:4px 0 24px}
 .wrap.pad{padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
-.full{grid-column:1/-1}.half{grid-column:span 6}
+.full{grid-column:1/-1}.hc3,.hcol{display:contents}.half{grid-column:span 6}
 .hero{position:relative;border-radius:28px;overflow:hidden;color:#fff;min-height:300px;background:#0d1328;box-shadow:0 18px 40px rgba(0,0,0,.22)}
 .glow{position:absolute;inset:-20%;filter:blur(60px);opacity:.95;transition:opacity 1.5s}
 .glow i{position:absolute;width:45%;height:60%;border-radius:50%;animation:drift 22s ease-in-out infinite alternate;transition:background 1.5s}
@@ -205,6 +205,29 @@ const R_CSS = `
 #mowcare .aqt{color:var(--r-fg);border-color:var(--r-line);background:transparent;justify-content:flex-start}#mowcare .aqt span{flex:1;text-align:left}#mowcare .aqt.on{border-color:#2fd27a88;background:#2fd27a1a}#mowcare .aqt.on b{color:#2fd27a}
 #mowauto .pill{font:inherit;font-size:13px;font-weight:600;background:transparent;color:var(--r-fg2);cursor:pointer}#mowauto .pill.on{color:#2fd27a;border-color:#2fd27a88;background:#2fd27a1a}
 @media (max-width:500px){.mwg{grid-template-columns:110px 1fr;gap:12px}.mws{font-size:21px}.mwbs{gap:6px}.mwb{font-size:11px;min-height:58px}.mwset{grid-template-columns:1fr}}
+@media (min-width:1000px) and (max-height:900px){.wrap{gap:10px;padding-bottom:16px}.wrap.pad{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+.hero{min-height:0;border-radius:22px}.hin{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:14px 14px 14px}.back{margin-bottom:6px;font-size:12.5px;padding:3px 10px 3px 4px}.loc{font-size:12.5px}
+.title{font-size:24px;margin:2px 0 0}.big{font-size:46px}.sub{font-size:13px;gap:2px 10px;margin-top:4px}.chips{gap:4px;margin-top:8px}.chip{font-size:11px;padding:3px 8px}
+.dial{align-self:center;gap:4px}.dial svg{width:118px;height:118px}.dial .row{gap:4px}.dial .rb{min-width:32px;height:32px;padding:0 10px;font-size:13px}
+.blk{padding:12px;border-radius:20px}.bh{margin-bottom:10px;gap:8px}.bh h2{font-size:16px}.bh p{font-size:12px}.btn{font-size:12px;padding:5px 11px}
+.lights{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.lt{min-height:94px;padding:10px;border-radius:16px;gap:4px}.lt .ic{width:30px;height:30px}.lt .n{font-size:13px}.lt .s{font-size:11px}
+.fx{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}.fxi{border-radius:18px}.fxs{height:96px;padding:0 4px}
+.fxb{grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;padding:6px 10px 8px}.fxb input[type=range]{grid-column:1/-1;grid-row:2}.fxt .n{font-size:13px}.fxt .s{font-size:11px;white-space:normal}.fxp{width:32px;height:32px}
+.sw{gap:4px;padding:0 10px 10px}.swb{width:19px;height:19px}.swd{display:none}
+.scenes{gap:6px}.sc{font-size:12px;padding:4px 10px 4px 4px;gap:6px}.sc i{width:18px;height:18px}
+.covers.scene,.covers{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cvs{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px;border-radius:18px}.cvw{grid-column:1/-1}.cvw svg{max-height:104px;margin:0 auto}.cvi .n{font-size:13px}.cvi .s{font-size:11px;margin-bottom:6px}.cvq{gap:4px}.chq{font-size:11px;padding:4px 7px}.cvb{flex-direction:row;grid-column:1/-1;justify-content:space-between}.ib2{width:34px;height:34px}
+.media{gap:8px}.tvc,.ply{border-radius:18px}.tvi{max-height:170px}.tvb .pti{font-size:18px}.pti{font-size:17px}.par{font-size:12.5px}
+.pin{grid-template-columns:76px minmax(0,1fr);gap:12px;padding:12px 12px 6px}.pcv{width:76px;height:76px;border-radius:14px}.pst b{font-size:13px}.pct{gap:6px;margin-top:8px}.pb{width:34px;height:34px}.pb.big{width:46px;height:46px}
+.rmt{gap:8px;padding:4px 8px 2px}.rpad{grid-template-columns:repeat(3,34px);grid-template-rows:repeat(3,34px);gap:2px;padding:6px}.rk{width:34px;height:34px}.rcol{grid-template-columns:repeat(2,34px);gap:6px}
+.pvo{padding:2px 12px 6px}.pfv{padding:2px 12px 12px;gap:6px}.pfc{font-size:12px;padding:5px 10px}
+.aq{grid-template-columns:84px minmax(0,1fr);padding:12px;gap:6px 10px;border-radius:18px}.aqs{width:84px}.aqb{font-size:12px;padding:5px 9px}
+.md{grid-template-columns:36px minmax(0,1fr) auto;gap:8px;padding:8px 10px;border-radius:16px}.md .ic{width:36px;height:36px;border-radius:12px}.ib{width:34px;height:34px}
+.lk .lki{width:56px;height:56px;border-radius:18px}.lk .v{font-size:18px}
+.pw .tot b{font-size:26px}.pl{font-size:12.5px}.pill{font-size:12px;padding:4px 10px}.st{gap:6px}
+.wrap.pad{padding-top:max(10px,env(safe-area-inset-top));padding-left:14px;padding-right:14px}.hin{padding:12px 18px}.big{font-size:52px}.dial svg{width:112px;height:112px}
+.hc3{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}.hcol{display:flex;flex-direction:column;gap:10px;min-width:0}
+.lights{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.fx{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}.fxs{height:112px}.tvi{max-height:110px}}
+@media (min-width:1000px) and (max-height:900px){.mwg{grid-template-columns:110px 1fr;gap:12px}.mws{font-size:21px}.mwbs{gap:6px}.mwb{font-size:11px;min-height:58px}.mwset{grid-template-columns:1fr}}
 `;
 
 class RaumCard extends HTMLElement {
@@ -220,6 +243,7 @@ class RaumCard extends HTMLElement {
   set hass(h) {
     this._hass = h;
     if (!this.root) this.build();
+    if (this._hs && !this._hlT) this._hlT = setTimeout(() => { this._hlT = null; this.hLay(); }, 400);
     const parts = { hero: this.kHero(), locks: this.kLocks(), lights: this.kLights(), sockets: this.kSockets(), scenes: this.kScenes(), covers: this.kCovers(), purifier: this.kPurifier(), mower: this.kMower(), media: this.kMedia(), power: this.kPower(), status: this.kStatus() };
     for (const [k, v] of Object.entries(parts)) {
       if (this._k[k] === v) continue;
@@ -245,8 +269,9 @@ class RaumCard extends HTMLElement {
       ${c.media.length ? `<div class="blk half"><div class="bh"><h2>${R_icon('mdi:television-play', 20)}Medien</h2></div><div class="media" id="media"></div></div>` : ''}
       ${c.power.length ? `<div class="blk half"><div class="bh"><h2>${R_icon('mdi:lightning-bolt', 20)}Strom jetzt</h2><p>Leistung der Messsteckdosen</p></div><div class="pw" id="power"></div></div>` : ''}
       ${c.temperature && c.history !== false ? `<div class="blk half"><div class="bh"><h2>${R_icon('mdi:chart-bell-curve', 20)}Raumklima · 24 h</h2><p id="histsub"></p></div><div class="spark" id="spark"><div class="msg">Lade Verlauf …</div></div></div>` : ''}
-      ${c.windows.length || c.batteries.length ? `<div class="blk full"><div class="bh"><h2>${R_icon('mdi:shield-check-outline', 20)}Status</h2></div><div class="st" id="status"></div></div>` : ''}
+      ${c.windows.length || c.batteries.length ? `<div class="blk half"><div class="bh"><h2>${R_icon('mdi:shield-check-outline', 20)}Status</h2></div><div class="st" id="status"></div></div>` : ''}
     </div>`;
+    { const hs = [...this.root.querySelectorAll('.wrap>.half')]; if (hs.length > 1) { const b = document.createElement('div'); b.className = 'hc3'; b.innerHTML = '<div class="hcol"></div><div class="hcol"></div><div class="hcol"></div>'; hs[0].before(b); hs.forEach(h => b.firstChild.appendChild(h)); this._hs = hs; window.addEventListener('resize', () => this.hLay()); } }
     this.$ = (id) => this.root.getElementById(id);
     const R = this.root;
     R.addEventListener('click', (ev) => this.onClick(ev));
@@ -275,6 +300,12 @@ class RaumCard extends HTMLElement {
     R.addEventListener('change', (ev) => this.onChange(ev));
     const ro = new ResizeObserver(() => { const el = this.$('spark'); if (el && this._hist && Math.abs(el.clientWidth - (this._sw || 0)) > 8) this.r_hist(); });
     if (this.$('spark')) ro.observe(this.$('spark'));
+  }
+  // iPad quer: halbe Kacheln auf 3 Spalten verteilen (jeweils in die kürzeste), sonst normal im Raster
+  hLay() {
+    const b = this.root.querySelector('.hc3'); if (!b) return; const cols = [...b.children], grid = getComputedStyle(b).display === 'grid';
+    let asg; if (grid) { const H = [0, 0, 0]; asg = this._hs.map(h => { const i = H.indexOf(Math.min(...H)); H[i] += h.offsetHeight + 10; return i; }); } else asg = this._hs.map(() => 0);
+    const key = asg.join(); if (key === this._asg) return; this._asg = key; this._hs.forEach((h, k) => cols[asg[k]].appendChild(h));
   }
   release() { const was = this._busy; this._busy = null; if (this._dirty && was) { this._dirty = false; this._k[was] = null; this.hass = this._hass; } }
   onClick(ev) {

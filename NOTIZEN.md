@@ -216,3 +216,8 @@
 - Tippen beendet ihn (der Tipp löst nichts dahinter aus). Klingel (door.bell), Rauch/Wasser (hints.smoke/water) oder Alarm ausgelöst → sofort Startseite. Startet nicht, solange ein Fenster/Sheet offen ist; nur auf der Startseite (Karte muss sichtbar sein).
 - Größe ~125 KB (Limit 128 KB) – künftige Erweiterungen auslagern.
 - EINGESPIELT (2026-12-01): HA-Hash 87c8e44a…, dashboard-haus `screensaver: {timeout: 120}`.
+
+### 2026-12-01 – raum-card v2.1.0 (VORSCHAU, noch nicht in HA): Räume auf dem iPad kompakter
+- Wunsch: Räume auf dem iPad zu groß, zu viel Scrollen. Neu nur bei `(min-width:1000px) and (max-height:900px)` (iPad quer): die kompakten iPhone-Regeln (Hero, Kacheln, Rollläden, Medien, Status) gelten auch dort; Leuchten-Kacheln bis 4 pro Reihe (Bild 112 px), TV-Bild 110 px.
+- Halbe Blöcke (Rollläden, Medien, Strom, Raumklima, Status, …) liegen in `.hc3` mit 3 Spalten; `hLay()` verteilt sie jeweils in die kürzeste Spalte (sonst `display:contents` → normales Raster). Status ist jetzt ein halber Block.
+- Gemessen 1133 px breit (Mock): Wohnzimmer 2543 → 1533 px, Küche 2419 → 1170, Schlafzimmer 2278 → 1425, Kinderzimmer 1930 → 1166, Büro 1845 → 1264, Eingang 1635 → 965.
