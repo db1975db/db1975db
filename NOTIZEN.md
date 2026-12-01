@@ -178,7 +178,9 @@
 - Hinweis: Fahren übers Dashboard zählt für die Override-Automation als manuelle Bedienung.
 - Config: `covers: {terrace: [...], groups: [{name, items: [{name, entity}]}]}`.
 
-### 2026-12-01 – handy-card v0.39 (VORSCHAU, noch nicht in HA): iPad-Querformat
+### 2026-12-01 – handy-card v0.39: iPad-Querformat, „Zuhause (neu)“ umgebaut
 - Wunsch: „Zuhause (neu)“ (dashboard-haus) soll genauso aussehen/funktionieren wie das iPhone-Dashboard, nur fürs iPad mini quer angepasst.
 - Ab 1000 px Breite: Startseite als 3 Spalten (Kopfzeile über alle), Etagenseiten mit 4 Raumkacheln je Reihe, max. 1240 px breit. iPhone unverändert.
 - Plan: in dashboard-haus Start/Erdgeschoss/Obergeschoss/Garten durch handy-card/handy-floor (Konfig wie dashboard-handy, base_path /dashboard-haus) ersetzen; Raumansichten (raum-card), Wetter, Bewässerung, Mähroboter bleiben. Reihenfolge iPad: hints, persons, weather, waste, security, camera, energy, car, price.
+- EINGESPIELT (2026-12-01): handy-card v0.39 (HA-Hash 4ac4b52d…). dashboard-haus: Start = handy-card, Erdgeschoss/Obergeschoss/Garten = handy-floor (Konfig wie dashboard-handy, base_path /dashboard-haus, iPad-Reihenfolge). Alte Haus-Startseite/Etagen (haus-card) gesichert in `sicherung/haus-dashboard-2026-12-01.yaml` (Rückweg: Views start/erdgeschoss/obergeschoss/garten daraus zurückspielen). haus.yaml ohne YAML-Anker neu geschrieben.
+- Hinweis: Änderungen an der iPhone-Startseite (dashboard-handy) künftig auch in dashboard-haus nachziehen.
