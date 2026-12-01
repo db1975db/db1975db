@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.38)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.39)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -150,6 +150,7 @@ const P_CSS = `
 .wi .n{font-size:12.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.wi .s{font-size:12px;color:var(--p-fg2)}.wi .s2{font-size:11px;color:var(--p-fg2);opacity:.75}
 .wi.soon{background:rgba(239,138,60,.16);box-shadow:inset 0 0 0 1px rgba(239,138,60,.5)}.wi.soon .s{color:#ffb27a;font-weight:650}.wi.soon .s2{color:#ffb27a}
 .wrap.hasnav{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+@media (min-width:1000px){.nav{left:calc(50% - 280px);right:calc(50% - 280px)}.wrap{max-width:1240px;margin:0 auto;padding:16px 16px 20px}.wrap.st{display:block;column-count:3;column-gap:14px}.wrap.st>div>*{break-inside:avoid;margin-bottom:14px}.wrap.st .hello{column-span:all;margin-bottom:6px}.wrap.st .nav{column-span:all}.wrap:not(.st){grid-template-columns:repeat(4,1fr);gap:12px}}
 .nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;display:flex;justify-content:space-around;gap:4px;padding:6px;border-radius:22px;background:rgba(24,28,38,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.1);box-shadow:0 8px 28px rgba(0,0,0,.45)}
 .nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:16px;color:var(--p-fg2);font-size:10.5px;font-weight:650;cursor:pointer;text-decoration:none}
 .nav a.on{color:#fff;background:rgba(255,255,255,.1)}.nav a.on ha-icon{color:#ffd34d}
@@ -266,7 +267,7 @@ class HandyCard extends HTMLElement {
     const order = c.order || ['hints', 'quick', 'persons', ...(sec ? ['security', 'weather', 'energy'] : ['weather', 'energy', 'security']), 'camera', 'car', 'waste'];
     order.forEach(k => { const h = S[k] && S[k](); if (h) out.push(h); });
     if (c.nav) out.push(P_nav(c.nav, c.base_path));
-    const w = this.root.getElementById('w'); w.classList.toggle('hasnav', !!c.nav);
+    const w = this.root.getElementById('w'); w.classList.toggle('hasnav', !!c.nav); w.classList.add('st');
     while (w.children.length > out.length) w.lastChild.remove();
     out.forEach((html, i) => {
       let el = w.children[i];

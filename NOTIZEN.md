@@ -177,3 +177,8 @@
 - Erster Einspiel-Versuch (Reiter-Variante) vom Nutzer abgelehnt; Variante B dann eingespielt. HA-Hash 1c2dbccf… (109,2 KB).
 - Hinweis: Fahren übers Dashboard zählt für die Override-Automation als manuelle Bedienung.
 - Config: `covers: {terrace: [...], groups: [{name, items: [{name, entity}]}]}`.
+
+### 2026-12-01 – handy-card v0.39 (VORSCHAU, noch nicht in HA): iPad-Querformat
+- Wunsch: „Zuhause (neu)“ (dashboard-haus) soll genauso aussehen/funktionieren wie das iPhone-Dashboard, nur fürs iPad mini quer angepasst.
+- Ab 1000 px Breite: Startseite als 3 Spalten (Kopfzeile über alle), Etagenseiten mit 4 Raumkacheln je Reihe, max. 1240 px breit. iPhone unverändert.
+- Plan: in dashboard-haus Start/Erdgeschoss/Obergeschoss/Garten durch handy-card/handy-floor (Konfig wie dashboard-handy, base_path /dashboard-haus) ersetzen; Raumansichten (raum-card), Wetter, Bewässerung, Mähroboter bleiben. Reihenfolge iPad: hints, persons, weather, waste, security, camera, energy, car, price.
