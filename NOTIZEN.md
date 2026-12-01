@@ -233,8 +233,9 @@
 - Wohnzimmer : fixture `star` für `switch.wohnzimmer_stern` (+ power), Stern unter `switches` (zählt bei „x von y Lichtern an“ und „Alles aus“), aus `sockets` entfernt.
 - EINGESPIELT (2026-12-01): raum-card v2.2.0 (HA-Hash 1691c1c2…), raum-leuchten v1.1.0 (0385adc6…); dashboard-haus Wohnzimmer (Stern als Leuchte, aus Steckdosen raus) und Erdgeschoss-Übersicht; dashboard-handy Erdgeschoss-Übersicht: Stern zählt bei den Wohnzimmer-Lichtern. Die Raumseite selbst ist auf iPhone und iPad dieselbe (room_base /dashboard-haus).
 
-### 2026-12-01 – raum-card v2.3.0 (VORSCHAU, noch nicht in HA): Wall Display statt Thermostat-Ring
+### 2026-12-01 – raum-card v2.3.0 (EINGESPIELT): Wall Display statt Thermostat-Ring
 - Im Kopf jedes Raums mit `climate.shellywalldisplay_*` wird statt des Rings das Shelly Wall Display gezeichnet (weißer Rahmen, Kamera-Punkt, dunkler Bildschirm): Uhrzeit (läuft mit), Datum, „heizt · Soll x°“ bzw. „Heizung aus“, unten Ist-Temperatur und Feuchte. Tipp aufs Display = Thermostat-Details; −/Heizen/+ bleiben darunter.
 - Abschaltbar je Raum mit `climate_style: dial` (oder erzwingen mit `climate_style: walldisplay`).
 - Nachbesserung: Mit Wall Display entfällt links die Zeile „Feuchte · Soll“ (steht ja im Display); Rahmen rundum gleich breit (Bildschirm 154×154 mittig, Kamera-Punkt im linken Rand).
 - Auch der Chip „heizt“ entfällt bei Wall Display (steht orange im Display).
+- EINGESPIELT (2026-12-01): raum-card v2.3.0, HA-Hash d40aa9ca…
