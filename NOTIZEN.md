@@ -239,3 +239,7 @@
 - Nachbesserung: Mit Wall Display entfällt links die Zeile „Feuchte · Soll“ (steht ja im Display); Rahmen rundum gleich breit (Bildschirm 154×154 mittig, Kamera-Punkt im linken Rand).
 - Auch der Chip „heizt“ entfällt bei Wall Display (steht orange im Display).
 - EINGESPIELT (2026-12-01): raum-card v2.3.0, HA-Hash d40aa9ca…
+
+### 2026-12-01 – raum-card v2.3.1 (Fehlerbehebung, direkt eingespielt): Wall Display aus HTML
+- Rückmeldung: Plus/Minus regeln zwar (HA-Verlauf: Soll 22 → 22,5 → 23 → 23,5), aber die Soll-Zahl im gezeichneten Display änderte sich auf dem Gerät nicht. Im Chromium-Test ok → vermutlich Safari/WebKit zeichnet SVG-Text nicht neu.
+- Display jetzt aus HTML (div/span, Schrift in cqw per container-type), Größen über eigene `.dial .wdf`-Regeln (200/170/118/112 px). HA-Hash a6bda06d…

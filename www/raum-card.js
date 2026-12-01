@@ -1,4 +1,4 @@
-// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.3.0)
+// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.3.1)
 const R_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const R_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
 const R_esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -231,6 +231,10 @@ const R_CSS = `
 .pin{grid-template-columns:54px minmax(0,1fr);gap:10px;padding:10px 10px 4px}.pcv{width:54px;height:54px;border-radius:12px}.pcv .pst b{font-size:10px}.pti{font-size:15px}.par{font-size:11.5px}.pct{margin-top:4px}.pb{width:30px;height:30px}.pb.big{width:38px;height:38px}
 .pvo{padding:0 10px 4px}.pfv{padding:0 10px 10px}.pfc{font-size:11.5px;padding:4px 9px}.md{padding:6px 10px}.md .ic{width:30px;height:30px}}
 @media (min-width:1000px) and (max-height:900px){.mwg{grid-template-columns:110px 1fr;gap:12px}.mws{font-size:21px}.mwbs{gap:6px}.mwb{font-size:11px;min-height:58px}.mwset{grid-template-columns:1fr}}
+.wdf{position:relative;box-sizing:border-box;background:#efede8;border:1px solid rgba(0,0,0,.25);border-radius:8%;padding:7.5%;container-type:inline-size;cursor:pointer}.wdc{position:absolute;left:3.6%;top:48.7%;width:2.6%;height:2.6%;border-radius:50%;background:#15171c}
+.wds{height:100%;box-sizing:border-box;background:#05070d;border-radius:2px;color:#dbe6ff;display:flex;flex-direction:column;align-items:center;padding:9cqw 5cqw 6cqw;line-height:1;font-weight:800;text-align:center}.wdt{font-size:22cqw;font-weight:800}.wdd{font-size:5.9cqw;font-weight:600;margin-top:3cqw}
+.dial .wdf{width:200px;height:200px}@media (max-width:640px){.dial .wdf{width:170px;height:170px}}@media (max-width:500px){.dial .wdf{width:118px;height:118px}}@media (min-width:1000px) and (max-height:900px){.dial .wdf{width:112px;height:112px}}
+.wdso{font-style:normal;font-size:8.6cqw;font-weight:700;margin-top:auto;white-space:nowrap}.wdso.h{color:#ffb25e}.wdso.o{color:#8a94a3}.wdb{display:flex;justify-content:space-between;width:100%;margin-top:auto;font-size:12.3cqw}
 `;
 
 class RaumCard extends HTMLElement {
@@ -385,13 +389,10 @@ class RaumCard extends HTMLElement {
       const off = cl.state === 'off', at = ang(tgt), [kx, ky] = P(at, 80), [cx, cy] = P(ang(A.current_temperature), 80);
       const wd = this.c.climate_style ? this.c.climate_style === 'walldisplay' : /shellywalldisplay/.test(this.c.climate);
       if (wd) { const hu = this.s(this.c.humidity) ? R_fmt(+this.s(this.c.humidity).state, 0) : A.current_humidity != null ? R_fmt(A.current_humidity, 0) : null, ht = !off && A.hvac_action === 'heating', n = new Date();
-        dial = `<div class="dial wdp"><svg viewBox="0 0 200 200" role="img" aria-label="Wall Display" data-act="more" data-e="${this.c.climate}" style="cursor:pointer">
-        <rect x="8" y="8" width="184" height="184" rx="16" fill="#efede8" stroke="rgba(0,0,0,.25)"/><rect x="23" y="23" width="154" height="154" rx="3" fill="#05070d"/><circle cx="15.5" cy="100" r="2.6" fill="#15171c"/>
-        <text class="wdt" x="100" y="64" text-anchor="middle" fill="#dbe6ff" font-size="38" font-weight="800">${n.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</text>
-        <text x="100" y="82" text-anchor="middle" fill="#dbe6ff" font-size="10" font-weight="600">${n.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</text>
-        <text x="100" y="116" text-anchor="middle" fill="${off ? '#8a94a3' : ht ? '#ffb25e' : '#dbe6ff'}" font-size="15" font-weight="700">${off ? 'Heizung aus' : `${ht ? 'heizt · ' : ''}Soll ${R_fmt(tgt)}°`}</text>
-        <text x="32" y="163" fill="#dbe6ff" font-size="21" font-weight="800">${R_fmt(A.current_temperature)}°</text>
-        ${hu != null ? `<text x="168" y="163" text-anchor="end" fill="#dbe6ff" font-size="21" font-weight="800">${hu}%</text>` : ''}</svg>
+        dial = `<div class="dial wdp"><div class="wdf" data-act="more" data-e="${this.c.climate}" role="img" aria-label="Wall Display"><i class="wdc"></i><div class="wds">
+        <b class="wdt">${n.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</b><span class="wdd">${n.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+        <em class="wdso ${off ? 'o' : ht ? 'h' : ''}">${off ? 'Heizung aus' : `${ht ? 'heizt · ' : ''}Soll ${R_fmt(tgt)}°`}</em>
+        <div class="wdb"><span>${R_fmt(A.current_temperature)}°</span>${hu != null ? `<span>${hu}%</span>` : ''}</div></div></div>
         <div class="row"><button class="rb" data-act="temp" data-d="-1" aria-label="Kälter">${R_icon('mdi:minus', 18)}</button><button class="rb ${off ? '' : 'on'}" data-act="hvac">${R_icon('mdi:power', 16)}${off ? 'Aus' : 'Heizen'}</button><button class="rb" data-act="temp" data-d="1" aria-label="Wärmer">${R_icon('mdi:plus', 18)}</button></div></div>`;
       } else
       dial = `<div class="dial"><svg viewBox="0 0 200 200" role="img" aria-label="Thermostat"><defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#5fb3ff"/><stop offset=".5" stop-color="#ffc25e"/><stop offset="1" stop-color="#ff5a3c"/></linearGradient></defs>
