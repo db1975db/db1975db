@@ -1630,6 +1630,15 @@ views:
       - light.wohnzimmer_shellyvintage_1
       - light.wohnzimmer_shellyvintage_2
       - light.wohnzimmer_shellyvintage_3
+    - type: star
+      name: Stern
+      entity: switch.wohnzimmer_stern
+      power: sensor.wohnzimmer_stern_leistung
+    switches:
+    - entity: switch.wohnzimmer_stern
+      name: Stern
+      icon: mdi:star-four-points
+      power: sensor.wohnzimmer_stern_leistung
     scene_select: select.wohnzimmer_wohnzimmer_scenen_szene
     scene_favorites:
     - Entspannen
@@ -1698,10 +1707,6 @@ views:
     - entity: sensor.fensterkontakt_batterie
       name: Terrassentür-Sensor
     sockets:
-    - entity: switch.wohnzimmer_stern
-      name: Stern
-      icon: mdi:star-four-points
-      power: sensor.wohnzimmer_stern_leistung
     - entity: switch.shellyplusplugs_e465b893b740
       name: Laterne
       icon: mdi:coach-lamp

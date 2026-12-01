@@ -1,4 +1,4 @@
-// Raum-Leuchten – Zeichnungen der Leuchten für die Raum-Karte (v1.0.0)
+// Raum-Leuchten – Zeichnungen der Leuchten für die Raum-Karte (v1.1.0)
 window.RaumLeuchten = {
   draw(f, st, on, col, al, rgba, id) {
     let svg = '', ents = [];
@@ -255,6 +255,27 @@ window.RaumLeuchten = {
         ${mid ? '' : `<g transform="rotate(-28 ${gx} 150)">
           <path d="M${gx - 22},150 A22,22 0 0 0 ${gx + 22},150 Z" fill="${c ? rgba(c, .75) : '#2b303c'}" stroke="${c ? '#fff' : 'rgba(255,255,255,.2)'}" stroke-width="1"/>
           <ellipse cx="${gx}" cy="150" rx="22" ry="5.5" fill="${c ? `url(#${g}f)` : '#3a4152'}" stroke="${c ? '#fff' : 'rgba(255,255,255,.25)'}" stroke-width="1"/></g>`}</g></svg>`;
+    } else if (f.type === 'star') {
+      // Papierstern mit 8 Zacken und Sternchen-Löchern, hängt an einer Schnur (Schaltsteckdose)
+      ents = [f.entity];
+      const e = f.entity, c = col(e), a = al(e), g = `${id}st`, cx = 122, cy = 108, R = 84, r = 27, N = 8;
+      const pt = (w, rr) => `${(cx + Math.cos(w) * rr).toFixed(1)},${(cy + Math.sin(w) * rr).toFixed(1)}`;
+      let arms = '', dots = '';
+      for (let i = 0; i < N; i++) {
+        const w = i * 2 * Math.PI / N - Math.PI / 2 + .25, h = Math.PI / N, L = i % 2 ? R * .92 : R;
+        arms += `<path d="M${cx},${cy} L${pt(w - h, r)} L${pt(w, L)} Z" fill="${c ? `url(#${g}a)` : '#3b404c'}"/><path d="M${cx},${cy} L${pt(w, L)} L${pt(w + h, r)} Z" fill="${c ? `url(#${g}b)` : '#2a2e38'}"/>`;
+        for (let k = 0; k < 6; k++) { const rr = 24 + k * 10, d = (1 - rr / L) * 13; if (rr > L - 8) break;
+          [-1, 0, 1].forEach(sg => { if (sg && d < 3) return; const ww = w + sg * d / rr; dots += `<circle cx="${(cx + Math.cos(ww) * rr).toFixed(1)}" cy="${(cy + Math.sin(ww) * rr).toFixed(1)}" r="${sg ? 1.3 : 1.7}"/>`; }); }
+      }
+      svg = `<svg viewBox="0 0 244 200" preserveAspectRatio="xMidYMid meet"><defs>
+        ${c ? `<radialGradient id="${g}g"><stop offset="0" stop-color="${rgba(c, .6)}"/><stop offset="1" stop-color="${rgba(c, 0)}"/></radialGradient>
+        <radialGradient id="${g}a" cx="${cx}" cy="${cy}" r="${R}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="${rgba(c, .95)}"/></radialGradient>
+        <radialGradient id="${g}b" cx="${cx}" cy="${cy}" r="${R}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f6ead0"/><stop offset="1" stop-color="${rgba(c, .55)}"/></radialGradient>` : ''}</defs>
+        <g data-act="toggle" data-e="${e}" style="cursor:pointer"><rect x="0" y="0" width="244" height="200" fill="transparent"/>
+        ${c ? `<ellipse cx="${cx}" cy="${cy}" rx="118" ry="98" fill="url(#${g}g)" opacity="${a.toFixed(2)}"/>` : ''}
+        <line x1="${cx}" y1="0" x2="${cx}" y2="${cy - r}" stroke="rgba(255,255,255,${c ? .5 : .22})" stroke-width="1.5"/>
+        <g transform="rotate(-6 ${cx} ${cy})">${arms}<g fill="${c ? 'rgba(255,255,255,.95)' : '#1a1d24'}" ${c ? 'style="filter:drop-shadow(0 0 1.5px #fff)"' : ''}>${dots}</g>
+        <circle cx="${cx}" cy="${cy}" r="5" fill="${c ? '#fffdf6' : '#2a2e38'}"/></g></g></svg>`;
     } else return null;
     return { svg, ents, f };
   }

@@ -227,3 +227,7 @@
 - iPad quer: Steckdosen-Block (Klasse `sk`) kommt mit in die 3 Spalten (nur wenn beim Aufbau die iPad-Abfrage greift, sonst bleibt die Reihenfolge am iPhone gleich); Steckdosen dort 3 pro Reihe.
 - Player (HomePod) kompakter: Cover 54 px, kleinere Tasten/Titel, engere Lautstärke- und Senderzeile; Soundbar-Zeile flacher.
 - Wohnzimmer (Mock) 1533 → 1319 px.
+
+### 2026-12-01 – raum-leuchten v1.1.0 (VORSCHAU, noch nicht in HA): Stern im Wohnzimmer
+- Neuer Leuchten-Typ `star` (Papierstern, 8 Zacken mit Sternchen-Löchern, an einer Schnur; an = warm leuchtend, aus = grau).
+- Wohnzimmer (Repo-YAML schon angepasst, HA noch nicht): fixture `star` für `switch.wohnzimmer_stern` (+ power), Stern unter `switches` (zählt bei „x von y Lichtern an“ und „Alles aus“), aus `sockets` entfernt.
