@@ -209,3 +209,9 @@
 ### 2026-12-01 – handy-card v0.44 (EINGESPIELT): Begrüßung „Familie“
 - Neue Option `greeting_name` (statt Vorname des HA-Benutzers). dashboard-haus: `greeting_name: Familie` ; iPhone bleibt persönlich.
 - EINGESPIELT (2026-12-01): HA-Hash 936ece5c…, dashboard-haus greeting_name gesetzt.
+
+### 2026-12-01 – handy-card v0.45 (VORSCHAU, noch nicht in HA): Bildschirmschoner (Variante A)
+- Option `screensaver: {timeout: 120}` (Sekunden ohne Berührung). Vollbild: große Uhr, Datum, Wetter (Symbol, Temperatur, Zustand), darunter nur Wichtiges: Tonne heute/morgen, Alarmanlage scharf, Fenster/Tür/Schloss- und Rauch/Wasser-Hinweise (max. 3).
+- Nach Sonnenuntergang schwarz und stark gedimmt; Inhalt verschiebt sich bei jedem Neuzeichnen leicht.
+- Tippen beendet ihn (der Tipp löst nichts dahinter aus). Klingel (door.bell), Rauch/Wasser (hints.smoke/water) oder Alarm ausgelöst → sofort Startseite. Startet nicht, solange ein Fenster/Sheet offen ist; nur auf der Startseite (Karte muss sichtbar sein).
+- Größe ~125 KB (Limit 128 KB) – künftige Erweiterungen auslagern.

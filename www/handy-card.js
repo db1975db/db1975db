@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.44)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.45)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -204,6 +204,11 @@ const P_CSS = `
 .cc-r{margin-left:auto;text-align:right;cursor:pointer}.cc-r b{display:block;font-size:26px;font-weight:750;line-height:1}.cc-r b small{font-size:13px;font-weight:600;color:var(--p-fg2)}.cc-r span{font-size:11px;color:var(--p-fg2)}
 .cc-cs{display:flex;flex-wrap:wrap;gap:6px}.cc-c{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;background:rgba(255,255,255,.06);border-radius:999px;padding:4px 9px;cursor:pointer}
 .cc-w{border-top:1px solid var(--p-line);padding-top:8px;display:flex;flex-direction:column;gap:6px}.cc .wbm{margin-top:0}.cc-wh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:700}.cc-wh span{display:flex;align-items:center;gap:6px}.cc-wh em{font-style:normal;font-weight:600;font-size:12px;color:var(--p-fg2)}.cc-ws{font-size:11.5px;color:var(--p-fg2);margin-top:-4px}
+.ss{position:fixed;inset:0;z-index:50;background:radial-gradient(ellipse at 50% 30%,#141a26,#05070b 70%);color:#e9edf3;display:none;align-items:center;justify-content:center;cursor:pointer;-webkit-user-select:none;user-select:none}.ss.on{display:flex;animation:ssIn .8s ease}@keyframes ssIn{from{opacity:0}}
+.ss .sb{display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform 2s ease,opacity 2s ease}.ss .tm{font-size:min(30vw,190px);font-weight:250;letter-spacing:-.04em;line-height:.95;font-variant-numeric:tabular-nums}.ss .dt{font-size:26px;font-weight:500;color:#aeb6c4}
+.ss .wx2{display:flex;align-items:center;gap:14px;margin-top:16px;font-size:38px;font-weight:600}.ss .wx2 span{font-size:22px;font-weight:500;color:#aeb6c4}.ss .wx2 ha-icon{--mdc-icon-size:46px;color:#ffd36b}
+.ss .ln{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:26px;max-width:90vw}.ss .ln div{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:600;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.07)}.ss .ln .warn{color:#ffb27a}.ss .ln .bad{color:#ff8f8e}.ss .ln .ok{color:#7fd6a8}
+.ss.nt{background:#000}.ss.nt .sb{opacity:.38}.ss.nt .wx2 ha-icon{color:#aeb6c4}
 `;
 const P_nav = (items, base) => items && items.length ? `<nav class="nav">${items.map(n => { const p = n.path.startsWith('/') ? n.path : `${base || ''}/${n.path}`, on = location.pathname === p || location.pathname.startsWith(p + '/');
   return `<a class="${on ? 'on' : ''}" data-act="nav" data-p="${P_esc(p)}">${P_icon(n.icon || 'mdi:circle', 22)}${P_esc(n.name)}</a>`; }).join('')}</nav>` : '';
@@ -212,6 +217,7 @@ class HandyCard extends HTMLElement {
   set hass(h) {
     this._hass = h; if (this._live) this._live.hass = h; if (this._wr) this._wr.hass = h; if (!this.root) { this.root = this.attachShadow({ mode: 'open' }); this.build(); }
     if (this.c.weather && !this._unsub) this.subFc();
+    if (this._ssOn && this.ssWake()) this.ssHide();
     const k = this.keys(); if (k === this._k) return; this._k = k; this.render();
   }
   getCardSize() { return 8; }
@@ -231,6 +237,7 @@ class HandyCard extends HTMLElement {
   build() {
     this.root.innerHTML = `<style>${P_CSS}</style><div class="wrap" id="w"></div>`;
     this.root.addEventListener('click', (ev) => this.onClick(ev));
+    if (this.c.screensaver) this.ssInit();
     if (this.c.wide_columns) window.addEventListener('resize', () => { const wd = window.innerWidth >= 1000; if (wd !== this._wd) { this._wd = wd; if (this._hass) this.render(); } });
   }
   nav(p, from) { if (!p) return; let path = p.startsWith('/') ? p : `${this.c.base_path || ''}/${p}`; if (from) { try { sessionStorage.setItem('nav-from', JSON.stringify({ to: path.split('?')[0], from: location.pathname })); } catch (e) {} path += (path.includes('?') ? '&' : '?') + 'from=' + encodeURIComponent(location.pathname); } history.pushState(null, '', path); window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } })); }
@@ -262,6 +269,7 @@ class HandyCard extends HTMLElement {
     else if (a === 'more') this.dispatchEvent(new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId: e } }));
   }
   render() {
+    if (this._ssOn) this.ssDraw();
     const c = this.c, out = [];
     out.push(this.hello());
     const sec = c.security && c.door && c.alarm;
@@ -548,6 +556,32 @@ class HandyCard extends HTMLElement {
     const G = (this.c.garden_status || []).map(g => ({ ...g, st: this.s(g.entity) })).filter(g => g.st && !['unavailable', 'unknown'].includes(g.st.state));
     if (G.length) out.push(`<div class="t" data-act="${this.c.garden_path ? 'nav' : 'more'}" ${this.c.garden_path ? `data-p="${P_esc(this.c.garden_path)}"` : `data-e="${G[0].entity}"`}><div class="k">${P_icon('mdi:flower', 15)}Garten</div>${G.map(g => `<div class="s" style="display:flex;align-items:center;gap:5px;color:var(--p-fg);font-size:13px;margin-top:3px">${P_icon(g.icon || 'mdi:circle-small', 15)}${P_esc(g.name)} <b style="margin-left:auto">${isNaN(parseFloat(g.st.state)) ? P_esc(g.st.state) : P_fmt(parseFloat(g.st.state), g.digits ?? 0)}${g.unit || g.st.attributes.unit_of_measurement ? ' ' + P_esc(g.unit || g.st.attributes.unit_of_measurement) : ''}</b></div>`).join('')}</div>`);
     return out.length ? `<div class="full cg" ${out.length === 1 ? 'style="grid-template-columns:1fr"' : ''}>${out.join('')}</div>` : '';
+  }
+  // Bildschirmschoner (nur mit screensaver: {timeout: Sek.}): Uhr, Datum, Wetter + nur Wichtiges; Tippen, Klingel, Rauch/Wasser/Alarm wecken auf
+  ssInit() {
+    const o = document.createElement('div'); o.className = 'ss'; o.innerHTML = '<div class="sb"></div>'; this.root.appendChild(o); this._ss = o;
+    o.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.ssHide(); });
+    const reset = () => { if (!this._ssOn) this.ssArm(); };['pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(ev => window.addEventListener(ev, reset, { passive: true, capture: true }));
+    this.ssArm();
+  }
+  ssArm() { clearTimeout(this._ssT); this._ssT = setTimeout(() => this.ssShow(), ((this.c.screensaver || {}).timeout || 120) * 1000); }
+  ssShow() { if (!this.isConnected || !this._hass || this.ssWake()) return this.ssArm(); if (this.root.querySelector('.cfm, .mo, .ht')) return this.ssArm(); this._ssOn = true; this._ss.classList.add('on'); this.ssDraw(); clearInterval(this._ssI); this._ssI = setInterval(() => this.ssDraw(), 20000); }
+  ssHide() { this._ssOn = false; clearInterval(this._ssI); if (this._ss) this._ss.classList.remove('on'); this.ssArm(); }
+  ssWake() { const H = this.c.hints || {}, on = (e) => (this.s(typeof e === 'string' ? e : e.entity) || {}).state === 'on', al = this.s((this.c.alarm || {}).entity);
+    return on((this.c.door || {}).bell || '') || [...(H.smoke || []), ...(H.water || [])].some(on) || (al && ['triggered', 'pending'].includes(al.state)); }
+  ssDraw() {
+    if (!this._ss) return; const n = new Date(), W = this.c.weather || {}, ws = this.s(W.entity), cond = ws && P_WX[ws.state], t = this.n(W.temperature) ?? (ws && ws.attributes.temperature);
+    const sun = this.s('sun.sun'), dark = sun ? sun.state === 'below_horizon' : n.getHours() >= 20 || n.getHours() < 7; this._ss.classList.toggle('nt', dark);
+    const L = [];
+    if (this.c.waste_style) { const today = new Date(); today.setHours(0, 0, 0, 0); this.c.waste.forEach(w => { const st = this.s(w.entity), m = st && String(st.state).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/), d = m ? new Date(+m[3], +m[2] - 1, +m[1]) : st && new Date(st.state); const dd = d && !isNaN(d) ? Math.round((d - today) / 864e5) : null; if (dd === 0 || dd === 1) L.push(['mdi:delete-variant', `${dd ? 'Morgen' : 'Heute'}: ${w.name}`, 'warn']); }); }
+    const al = this.s((this.c.alarm || {}).entity), AM = { armed_home: 'Zuhause', armed_away: 'Abwesend', armed_night: 'Nacht', armed_vacation: 'Urlaub', armed_custom_bypass: 'scharf' };
+    if (al && AM[al.state]) L.push(['mdi:shield-check', `Alarmanlage scharf · ${AM[al.state]}`, 'ok']);
+    if (this.c.hints) this.hintList().filter(([ic, , lv]) => lv === 'alarm' || lv === 'bad' || /window|door|lock/.test(ic)).slice(0, 3).forEach(([ic, tx, lv]) => L.push([ic, tx, lv === 'info' ? '' : lv === 'alarm' ? 'bad' : lv]));
+    const b = this._ss.firstChild, dx = Math.round((Math.random() - .5) * 40), dy = Math.round((Math.random() - .5) * 30);
+    b.style.transform = `translate(${dx}px,${dy}px)`;
+    b.innerHTML = `<div class="tm">${n.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</div><div class="dt">${n.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+      ${t != null ? `<div class="wx2">${P_icon(cond ? cond[1] : 'mdi:thermometer', 56)}${P_fmt(t, 1)} °C<span>${cond ? cond[0] : ''}</span></div>` : ''}
+      ${L.length ? `<div class="ln">${L.map(([ic, tx, c]) => `<div class="${c}">${P_icon(ic, 20)}${P_esc(tx)}</div>`).join('')}</div>` : ''}`;
   }
   // iPad: Spalte passt nicht in die Höhe → ganze Spalte leicht verkleinern (min. 75 %), damit nichts abgeschnitten wird
   wideFit() { cancelAnimationFrame(this._wf); clearTimeout(this._wt); const fit = () => this.root.querySelectorAll('.wcol').forEach(b => { b.style.zoom = ''; b.style.height = ''; b.style.alignSelf = ''; const H = b.clientHeight; b.style.alignSelf = 'start'; const N = b.offsetHeight; b.style.alignSelf = ''; if (N > H + 2) { const z = Math.max(0.75, H / N); b.style.zoom = z; b.style.height = (H / z) + 'px'; } });
