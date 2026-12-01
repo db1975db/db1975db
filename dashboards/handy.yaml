@@ -72,6 +72,8 @@ views:
       windows_open: binary_sensor.carport_cupra_formentor_fenster_offen
       plug: binary_sensor.carport_cupra_formentor_ladekabel_angeschlossen
       updated: sensor.carport_cupra_080037_fahrzeug_zuletzt_gemeldet
+      soc_alt: sensor.evcc_carport_vehicle_soc_2
+      range_electric_alt: sensor.evcc_carport_vehicle_range_2
       soc: sensor.carport_cupra_formentor_akkustand
       range_electric: sensor.carport_cupra_formentor_elektrische_reichweite
       range: sensor.carport_cupra_formentor_reichweite
