@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.46)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.47)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -588,7 +588,8 @@ class HandyCard extends HTMLElement {
     this._wf = requestAnimationFrame(fit); this._wt = setTimeout(fit, 1200); }
   carCard() {
     const C = this.c.car, WB = this.c.wallbox || {}, on = (e) => (this.s(e) || {}).state === 'on', n = (e) => this.n(e);
-    const chg = [].concat(C.charging || []).some(on) || on(WB.charging), plug = on(C.plug) || on(WB.connected), pw = n(WB.power), mode = (this.s(WB.mode) || {}).state;
+    // An der Wallbox zählt evcc (CUPRA meldet sich oft nur alle paar Stunden und steht dann noch auf „lädt“)
+    const atWB = on(WB.connected), chg = atWB && WB.charging ? on(WB.charging) : [].concat(C.charging || []).some(on) || on(WB.charging), plug = on(C.plug) || atWB, pw = n(WB.power), mode = (this.s(WB.mode) || {}).state;
     // An der Wallbox: Akkustand/Reichweite von evcc (CUPRA-Integration meldet zwischendurch falsche Werte, z. B. 1 %)
     const alt = plug && n(C.soc_alt) != null, socE = alt ? C.soc_alt : C.soc;
     const soc = n(socE), re = alt && C.range_electric_alt ? n(C.range_electric_alt) : n(C.range_electric), fl = n(C.fuel_level), fr = n(C.fuel_range), rt = n(C.range), km = n(C.odometer), sv = n(C.service_days);
