@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.45)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.46)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -588,8 +588,10 @@ class HandyCard extends HTMLElement {
     this._wf = requestAnimationFrame(fit); this._wt = setTimeout(fit, 1200); }
   carCard() {
     const C = this.c.car, WB = this.c.wallbox || {}, on = (e) => (this.s(e) || {}).state === 'on', n = (e) => this.n(e);
-    const soc = n(C.soc), re = n(C.range_electric), fl = n(C.fuel_level), fr = n(C.fuel_range), rt = n(C.range), km = n(C.odometer), sv = n(C.service_days);
     const chg = [].concat(C.charging || []).some(on) || on(WB.charging), plug = on(C.plug) || on(WB.connected), pw = n(WB.power), mode = (this.s(WB.mode) || {}).state;
+    // An der Wallbox: Akkustand/Reichweite von evcc (CUPRA-Integration meldet zwischendurch falsche Werte, z. B. 1 %)
+    const alt = plug && n(C.soc_alt) != null, socE = alt ? C.soc_alt : C.soc;
+    const soc = n(socE), re = alt && C.range_electric_alt ? n(C.range_electric_alt) : n(C.range_electric), fl = n(C.fuel_level), fr = n(C.fuel_range), rt = n(C.range), km = n(C.odometer), sv = n(C.service_days);
     const lk = C.locked && this.s(C.locked), unl = lk && lk.state === 'on', opn = [C.doors_open, C.windows_open].some(on);
     const up = this.s(C.updated || C.soc), ud = up && new Date(C.updated ? up.state : up.last_changed), ago = ud && !isNaN(ud) ? (ud.toDateString() === new Date().toDateString() ? 'Stand ' + ud.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : 'Stand ' + ud.toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' })) : '';
     const ring = (v, col, ic, lbl, sub, ent) => { const R = 30, L = 2 * Math.PI * R, p = Math.max(0, Math.min(100, v || 0));
@@ -603,7 +605,7 @@ class HandyCard extends HTMLElement {
     const wbTxt = chg ? `Lädt${pe ? ` · fertig ca. ${pe}` : ''}` : plug ? (ps && pe ? `Plan ${ps}–${pe}` : 'verbunden, wartet') : 'kein Auto an der Wallbox';
     const MO = ((this.s(WB.mode) || {}).attributes || {}).options, M = [['off', 'Aus'], ['smart', 'Smart'], ['pv', 'Solar'], ['minpv', 'Min+Solar'], ['now', 'Sofort']].filter(([v]) => MO ? MO.includes(v) : ['off', 'smart', 'now'].includes(v));
     return `<div class="t full cc"><div class="cc-h"><div class="k" style="margin:0" data-act="more" data-e="${C.soc}">${P_icon('mdi:car-electric-outline', 16)}${P_esc(C.name || 'Auto')}</div><span class="cc-s" style="--sc:${stt[0]}">${P_icon(stt[1], 13)}${stt[2]}</span><em>${ago}</em></div>
-      <div class="cc-m">${ring(soc, sc, 'mdi:battery-charging-medium', 'Akku', re != null ? P_fmt(re, 0) + ' km elektr.' : '', C.soc)}${C.fuel_level ? ring(fl, fc, 'mdi:gas-station', 'Tank', fr != null ? P_fmt(fr, 0) + ' km' : '', C.fuel_level) : ''}
+      <div class="cc-m">${ring(soc, sc, 'mdi:battery-charging-medium', 'Akku', re != null ? P_fmt(re, 0) + ' km elektr.' : '', socE)}${C.fuel_level ? ring(fl, fc, 'mdi:gas-station', 'Tank', fr != null ? P_fmt(fr, 0) + ' km' : '', C.fuel_level) : ''}
         <div class="cc-r" data-act="more" data-e="${C.range}"><b>${rt != null ? P_fmt(rt, 0) : '–'}<small> km</small></b><span>Reichweite gesamt</span></div></div>
       ${chips ? `<div class="cc-cs">${chips}</div>` : ''}
       ${this.c.wallbox ? `<div class="cc-w"><div class="cc-wh"><span>${P_icon('mdi:ev-station', 16)}${P_esc(WB.name || 'Wallbox')}</span><em>${wbTxt}</em></div>

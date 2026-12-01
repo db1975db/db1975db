@@ -244,3 +244,7 @@
 - Rückmeldung: Plus/Minus regeln zwar (HA-Verlauf: Soll 22 → 22,5 → 23 → 23,5), aber die Soll-Zahl im gezeichneten Display änderte sich auf dem Gerät nicht. Im Chromium-Test ok → vermutlich Safari/WebKit zeichnet SVG-Text nicht neu.
 - Display jetzt aus HTML (div/span, Schrift in cqw per container-type), Größen über eigene `.dial .wdf`-Regeln (200/170/118/112 px). HA-Hash a6bda06d…
 - 2026-12-01: Wohnzimmer → Steckdosen-Block: Ambilight (`light.neo_3`, „Ambilight TV“, Govee) als Kachel ergänzt (an/aus per Tipp). Direkt eingespielt auf Wunsch.
+
+### 2026-12-01 – handy-card v0.46 (VORSCHAU, noch nicht in HA): Akkustand an der Wallbox von evcc
+- Problem: `sensor.carport_cupra_formentor_akkustand` springt (heute 1 → 19 → 1 → 5 → 15 → 17 → 1 %), meldet oft 1 % / 0 km. evcc 11 %, Tibber 10 %, CUPRA-App 15 %.
+- Neu: car-Keys `soc_alt` / `range_electric_alt`. Ist das Auto angesteckt (car.plug oder wallbox.connected), nimmt die Karte diese Werte (geplant: `sensor.evcc_carport_vehicle_soc_2`, `sensor.evcc_carport_vehicle_range_2`), sonst die CUPRA-Werte. Tipp auf den Akku-Ring öffnet dann den evcc-Sensor.
