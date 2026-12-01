@@ -60,8 +60,18 @@ views:
       block: 3
     persons_style: compact
     waste_style: compact
+    car_style: card
     car:
-      name: Cupra
+      name: Cupra Formentor
+      fuel_level: sensor.carport_cupra_formentor_tankfullstand
+      fuel_range: sensor.carport_cupra_formentor_kraftstoff_reichweite
+      odometer: sensor.carport_cupra_formentor_kilometerstand
+      service_days: sensor.carport_cupra_formentor_inspektion_in
+      locked: binary_sensor.carport_cupra_formentor_turen_verriegelt
+      doors_open: binary_sensor.carport_cupra_formentor_turen_offen
+      windows_open: binary_sensor.carport_cupra_formentor_fenster_offen
+      plug: binary_sensor.carport_cupra_formentor_ladekabel_angeschlossen
+      updated: sensor.carport_cupra_080037_fahrzeug_zuletzt_gemeldet
       soc: sensor.carport_cupra_formentor_akkustand
       range_electric: sensor.carport_cupra_formentor_elektrische_reichweite
       range: sensor.carport_cupra_formentor_reichweite

@@ -185,12 +185,13 @@
 - EINGESPIELT (2026-12-01): handy-card v0.39 (HA-Hash 4ac4b52d…). dashboard-haus: Start = handy-card, Erdgeschoss/Obergeschoss/Garten = handy-floor (Konfig wie dashboard-handy, base_path /dashboard-haus, iPad-Reihenfolge). Alte Haus-Startseite/Etagen (haus-card) gesichert in `sicherung/haus-dashboard-2026-12-01.yaml` (Rückweg: Views start/erdgeschoss/obergeschoss/garten daraus zurückspielen). haus.yaml ohne YAML-Anker neu geschrieben.
 - Hinweis: Änderungen an der iPhone-Startseite (dashboard-handy) künftig auch in dashboard-haus nachziehen.
 
-### 2026-12-01 – handy-card v0.40 (VORSCHAU, noch nicht in HA): feste iPad-Spalten
+### 2026-12-01 – handy-card v0.40 (in v0.41 eingespielt): feste iPad-Spalten
 - Rückmeldung iPad: Spalten-Automatik schnitt Energie unten ab. Neu: Option `wide_columns` (nur ≥1000 px) mit fester Aufteilung, z. B. [{items:[persons,weather,waste],w:1.05},{items:[security,car],w:1},{items:[energy,price],w:0.85}]; Spalten sind 2er-Grids wie am iPhone; Leiste unten auf dem iPad flacher (Symbol + Text in einer Zeile).
 - Gemessen bei 1133×744: Spalten enden bei 647/630/655 px, Leiste ab 692 px → alles ohne Scrollen sichtbar.
 - Kacheln werden nur umgehängt, wenn die Reihenfolge nicht stimmt (sonst würde der Live-Stream neu starten).
 
-### 2026-12-01 – handy-card v0.41 (VORSCHAU, noch nicht in HA): Cupra-&-Wallbox-Karte, iPad-Aufteilung
+### 2026-12-01 – handy-card v0.41 (EINGESPIELT): Cupra-&-Wallbox-Karte, iPad-Aufteilung
 - `car_style: card`: gemeinsame Karte (Kopf mit Status geparkt/angesteckt/lädt + Stand), Ringe Akku (+ km elektr.) und Tank (+ km), Gesamtreichweite groß, Chips verriegelt/Tür-Fenster offen (nur wenn offen)/km-Stand/Service in x Tagen, darunter Wallbox (Status, letzte Ladung, Modus Aus/Smart/Sofort aus den select-Optionen).
 - Neue car-Keys: fuel_level, fuel_range, odometer, service_days, locked (binary_sensor …_turen_verriegelt, device_class lock: off = verriegelt), doors_open, windows_open, plug, updated.
 - iPad-Spalten: Spalten füllen die Höhe (letzte Kachel streckt sich), Aufteilung [persons, weather, waste] w1.08 | [security, car] w1 | [energy, price] w0.85. Gemessen 1133×744: natürliche Höhen 581/602/588 von 615 px.
+- EINGESPIELT (2026-12-01): handy-card v0.41 (HA-Hash 709f10e6…). dashboard-haus: wide_columns + car_style card + neue car-Keys (name „Cupra Formentor“); Kamera steht auf dem iPad in keiner Spalte und entfällt dort. dashboard-handy: ebenfalls car_style card + neue car-Keys (Wunsch: Cupra-Karte auch aufs iPhone).
