@@ -1716,6 +1716,9 @@ views:
       name: TV
       icon: mdi:television
       power: sensor.shellyplusplugs_e465b893fb00_power
+    - entity: light.neo_3
+      name: Ambilight
+      icon: mdi:television-ambient-light
     back: erdgeschoss
     back_label: Erdgeschoss
     base_path: /dashboard-haus
