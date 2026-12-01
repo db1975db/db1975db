@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.39)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.40)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -150,7 +150,7 @@ const P_CSS = `
 .wi .n{font-size:12.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.wi .s{font-size:12px;color:var(--p-fg2)}.wi .s2{font-size:11px;color:var(--p-fg2);opacity:.75}
 .wi.soon{background:rgba(239,138,60,.16);box-shadow:inset 0 0 0 1px rgba(239,138,60,.5)}.wi.soon .s{color:#ffb27a;font-weight:650}.wi.soon .s2{color:#ffb27a}
 .wrap.hasnav{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-@media (min-width:1000px){.nav{left:calc(50% - 280px);right:calc(50% - 280px)}.wrap{max-width:1240px;margin:0 auto;padding:16px 16px 20px}.wrap.st{display:block;column-count:3;column-gap:14px}.wrap.st>div>*{break-inside:avoid;margin-bottom:14px}.wrap.st .hello{column-span:all;margin-bottom:6px}.wrap.st .nav{column-span:all}.wrap:not(.st){grid-template-columns:repeat(4,1fr);gap:12px}}
+@media (min-width:1000px){.nav{left:calc(50% - 280px);right:calc(50% - 280px)}.wrap{max-width:1240px;margin:0 auto;padding:16px 16px 20px}.wrap.wide{display:block;max-width:none;padding:8px 14px 0}.wc3{display:grid;gap:12px;align-items:start;margin-top:8px}.wcol{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;min-width:0}.wrap.wide .nav{bottom:6px;padding:4px}.wrap.wide .nav a{flex-direction:row;justify-content:center;gap:6px;padding:7px 4px;font-size:12.5px}.wrap:not(.st){grid-template-columns:repeat(4,1fr);gap:12px}}
 .nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;display:flex;justify-content:space-around;gap:4px;padding:6px;border-radius:22px;background:rgba(24,28,38,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.1);box-shadow:0 8px 28px rgba(0,0,0,.45)}
 .nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:16px;color:var(--p-fg2);font-size:10.5px;font-weight:650;cursor:pointer;text-decoration:none}
 .nav a.on{color:#fff;background:rgba(255,255,255,.1)}.nav a.on ha-icon{color:#ffd34d}
@@ -225,6 +225,7 @@ class HandyCard extends HTMLElement {
   build() {
     this.root.innerHTML = `<style>${P_CSS}</style><div class="wrap" id="w"></div>`;
     this.root.addEventListener('click', (ev) => this.onClick(ev));
+    if (this.c.wide_columns) window.addEventListener('resize', () => { const wd = window.innerWidth >= 1000; if (wd !== this._wd) { this._wd = wd; if (this._hass) this.render(); } });
   }
   nav(p, from) { if (!p) return; let path = p.startsWith('/') ? p : `${this.c.base_path || ''}/${p}`; if (from) { try { sessionStorage.setItem('nav-from', JSON.stringify({ to: path.split('?')[0], from: location.pathname })); } catch (e) {} path += (path.includes('?') ? '&' : '?') + 'from=' + encodeURIComponent(location.pathname); } history.pushState(null, '', path); window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } })); }
   call(d, s, data) { this._hass.callService(d, s, data); }
@@ -265,9 +266,20 @@ class HandyCard extends HTMLElement {
       car: () => (c.car || c.garden_status || c.wallbox) && this.carGarden(), price: () => c.price_chart && this.priceChart(), calendar: () => c.calendar && this.calendar(), waste: () => c.waste.length && this.waste(),
     };
     const order = c.order || ['hints', 'quick', 'persons', ...(sec ? ['security', 'weather', 'energy'] : ['weather', 'energy', 'security']), 'camera', 'car', 'waste'];
-    order.forEach(k => { const h = S[k] && S[k](); if (h) out.push(h); });
-    if (c.nav) out.push(P_nav(c.nav, c.base_path));
-    const w = this.root.getElementById('w'); w.classList.toggle('hasnav', !!c.nav); w.classList.add('st');
+    const it = [['hello', out[0]]];
+    order.forEach(k => { const h = S[k] && S[k](); if (h) { out.push(h); it.push([k, h]); } });
+    if (c.nav) { out.push(P_nav(c.nav, c.base_path)); it.push(['nav', out[out.length - 1]]); }
+    const w = this.root.getElementById('w'); w.classList.toggle('hasnav', !!c.nav);
+    const cols = c.wide_columns, wide = !!cols && window.innerWidth >= 1000;
+    if (w._lay !== wide) { w._lay = wide; w.innerHTML = wide ? `<div data-c="top" style="display:contents"></div><div class="wc3" style="grid-template-columns:${cols.map(x => (x.w || 1) + 'fr').join(' ')}">${cols.map((x, i) => `<div class="wcol" data-c="${i}"></div>`).join('')}</div><div data-c="nav" style="display:contents"></div>` : ''; w.classList.toggle('wide', wide); }
+    if (wide) {
+      const keep = new Set();
+      it.forEach(([k, h]) => { const ci = k === 'hello' || k === 'hints' ? 'top' : k === 'nav' ? 'nav' : String(cols.findIndex(x => (x.items || x).includes(k))); if (ci === '-1') return; keep.add(k);
+        const box = w.querySelector(`[data-c="${ci}"]`); let el = box.querySelector(`:scope>[data-k="${k}"]`); if (!el) { el = document.createElement('div'); el.dataset.k = k; el.style.display = 'contents'; box.appendChild(el); } if (el._h !== h) { el._h = h; el.innerHTML = h; } });
+      w.querySelectorAll('[data-k]').forEach(el => { if (!keep.has(el.dataset.k)) el.remove(); });
+      cols.forEach((x, i) => { const box = w.querySelector(`[data-c="${i}"]`), want = (x.items || x).filter(k => box.querySelector(`:scope>[data-k="${k}"]`)); if ([...box.children].map(e => e.dataset.k).join() !== want.join()) want.forEach(k => box.appendChild(box.querySelector(`:scope>[data-k="${k}"]`))); });
+      this.mountLive(); if (this._ho) this.heatDraw(); return;
+    }
     while (w.children.length > out.length) w.lastChild.remove();
     out.forEach((html, i) => {
       let el = w.children[i];

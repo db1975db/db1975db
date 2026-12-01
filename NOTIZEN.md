@@ -184,3 +184,8 @@
 - Plan: in dashboard-haus Start/Erdgeschoss/Obergeschoss/Garten durch handy-card/handy-floor (Konfig wie dashboard-handy, base_path /dashboard-haus) ersetzen; Raumansichten (raum-card), Wetter, Bewässerung, Mähroboter bleiben. Reihenfolge iPad: hints, persons, weather, waste, security, camera, energy, car, price.
 - EINGESPIELT (2026-12-01): handy-card v0.39 (HA-Hash 4ac4b52d…). dashboard-haus: Start = handy-card, Erdgeschoss/Obergeschoss/Garten = handy-floor (Konfig wie dashboard-handy, base_path /dashboard-haus, iPad-Reihenfolge). Alte Haus-Startseite/Etagen (haus-card) gesichert in `sicherung/haus-dashboard-2026-12-01.yaml` (Rückweg: Views start/erdgeschoss/obergeschoss/garten daraus zurückspielen). haus.yaml ohne YAML-Anker neu geschrieben.
 - Hinweis: Änderungen an der iPhone-Startseite (dashboard-handy) künftig auch in dashboard-haus nachziehen.
+
+### 2026-12-01 – handy-card v0.40 (VORSCHAU, noch nicht in HA): feste iPad-Spalten
+- Rückmeldung iPad: Spalten-Automatik schnitt Energie unten ab. Neu: Option `wide_columns` (nur ≥1000 px) mit fester Aufteilung, z. B. [{items:[persons,weather,waste],w:1.05},{items:[security,car],w:1},{items:[energy,price],w:0.85}]; Spalten sind 2er-Grids wie am iPhone; Leiste unten auf dem iPad flacher (Symbol + Text in einer Zeile).
+- Gemessen bei 1133×744: Spalten enden bei 647/630/655 px, Leiste ab 692 px → alles ohne Scrollen sichtbar.
+- Kacheln werden nur umgehängt, wenn die Reihenfolge nicht stimmt (sonst würde der Live-Stream neu starten).
