@@ -196,7 +196,8 @@
 - iPad-Spalten: Spalten füllen die Höhe (letzte Kachel streckt sich), Aufteilung [persons, weather, waste] w1.08 | [security, car] w1 | [energy, price] w0.85. Gemessen 1133×744: natürliche Höhen 581/602/588 von 615 px.
 - EINGESPIELT (2026-12-01): handy-card v0.41 (HA-Hash 709f10e6…). dashboard-haus: wide_columns + car_style card + neue car-Keys (name „Cupra Formentor“); Kamera steht auf dem iPad in keiner Spalte und entfällt dort. dashboard-handy: ebenfalls car_style card + neue car-Keys (Wunsch: Cupra-Karte auch aufs iPhone).
 
-### 2026-12-01 – handy-card v0.42 (VORSCHAU, noch nicht in HA): iPad passt sich an
+### 2026-12-01 – handy-card v0.42 (EINGESPIELT): iPad passt sich an
 - Foto vom iPad: Mitte (Cupra) und rechts (Strompreis) unten abgeschnitten, Müllabfuhr links riesig/leer. Ursache: Kacheln haben overflow:hidden → Spalten wurden still gestaucht statt sichtbar zu passen; echte Höhen hängen vom Zustand ab (Regenkurve, „Morgen: Tonne“, Alarmtext).
 - Neu `wideFit()`: misst je Spalte die natürliche Höhe und verkleinert nur bei Bedarf die ganze Spalte per CSS-zoom (min. 75 %). `.wc3` mit grid-template-rows:minmax(0,1fr), `.wcol` min-height:0.
 - Neue Aufteilung für dashboard-haus: [persons, weather, car] w1.08 | [security, waste] w1 | [energy, price] w0.85.
+- EINGESPIELT (2026-12-01): handy-card v0.42 (HA-Hash df811f19…), dashboard-haus wide_columns neu.

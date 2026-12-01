@@ -125,9 +125,9 @@ views:
     persons_style: compact
     waste_style: compact
     wide_columns:
-    - items: [persons, weather, waste]
+    - items: [persons, weather, car]
       w: 1.08
-    - items: [security, car]
+    - items: [security, waste]
       w: 1
     - items: [energy, price]
       w: 0.85
