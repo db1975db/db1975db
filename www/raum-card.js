@@ -1,4 +1,4 @@
-// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.2.0)
+// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.3.0)
 const R_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const R_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
 const R_esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -276,6 +276,7 @@ class RaumCard extends HTMLElement {
     </div>`;
     { const hs = [...this.root.querySelectorAll('.wrap>.half')], sk = matchMedia('(min-width:1000px) and (max-height:900px)').matches && this.root.querySelector('.wrap>.sk'); if (hs.length > 1) { if (sk) hs.push(sk); const b = document.createElement('div'); b.className = 'hc3'; b.innerHTML = '<div class="hcol"></div><div class="hcol"></div><div class="hcol"></div>'; hs[0].before(b); hs.forEach(h => b.firstChild.appendChild(h)); this._hs = hs; window.addEventListener('resize', () => this.hLay()); } }
     this.$ = (id) => this.root.getElementById(id);
+    setInterval(() => { const t = this.root.querySelector('.wdt'); if (t) t.textContent = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); }, 20000);
     const R = this.root;
     R.addEventListener('click', (ev) => this.onClick(ev));
     R.addEventListener('pointerdown', (ev) => { const t = ev.target.closest('[data-busy]'); if (t) this._busy = t.dataset.busy; });
@@ -382,6 +383,17 @@ class RaumCard extends HTMLElement {
       const ang = (v) => -135 + 270 * (Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo), P = (a, r) => [100 + r * Math.sin(a * Math.PI / 180), 100 - r * Math.cos(a * Math.PI / 180)];
       const arc = (a0, a1, r) => { const [x0, y0] = P(a0, r), [x1, y1] = P(a1, r); return `M${x0.toFixed(1)},${y0.toFixed(1)}A${r},${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(1)},${y1.toFixed(1)}`; };
       const off = cl.state === 'off', at = ang(tgt), [kx, ky] = P(at, 80), [cx, cy] = P(ang(A.current_temperature), 80);
+      const wd = this.c.climate_style ? this.c.climate_style === 'walldisplay' : /shellywalldisplay/.test(this.c.climate);
+      if (wd) { const hu = this.s(this.c.humidity) ? R_fmt(+this.s(this.c.humidity).state, 0) : A.current_humidity != null ? R_fmt(A.current_humidity, 0) : null, ht = !off && A.hvac_action === 'heating', n = new Date();
+        dial = `<div class="dial wdp"><svg viewBox="0 0 200 200" role="img" aria-label="Wall Display" data-act="more" data-e="${this.c.climate}" style="cursor:pointer">
+        <rect x="8" y="8" width="184" height="184" rx="16" fill="#efede8" stroke="rgba(0,0,0,.25)"/><rect x="30" y="22" width="152" height="156" rx="3" fill="#05070d"/><circle cx="19" cy="100" r="3.2" fill="#15171c"/>
+        <text class="wdt" x="106" y="62" text-anchor="middle" fill="#dbe6ff" font-size="38" font-weight="800">${n.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</text>
+        <text x="106" y="80" text-anchor="middle" fill="#dbe6ff" font-size="10" font-weight="600">${n.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</text>
+        <text x="106" y="114" text-anchor="middle" fill="${off ? '#8a94a3' : ht ? '#ffb25e' : '#dbe6ff'}" font-size="15" font-weight="700">${off ? 'Heizung aus' : `${ht ? 'heizt · ' : ''}Soll ${R_fmt(tgt)}°`}</text>
+        <text x="38" y="164" fill="#dbe6ff" font-size="21" font-weight="800">${R_fmt(A.current_temperature)}°</text>
+        ${hu != null ? `<text x="174" y="164" text-anchor="end" fill="#dbe6ff" font-size="21" font-weight="800">${hu}%</text>` : ''}</svg>
+        <div class="row"><button class="rb" data-act="temp" data-d="-1" aria-label="Kälter">${R_icon('mdi:minus', 18)}</button><button class="rb ${off ? '' : 'on'}" data-act="hvac">${R_icon('mdi:power', 16)}${off ? 'Aus' : 'Heizen'}</button><button class="rb" data-act="temp" data-d="1" aria-label="Wärmer">${R_icon('mdi:plus', 18)}</button></div></div>`;
+      } else
       dial = `<div class="dial"><svg viewBox="0 0 200 200" role="img" aria-label="Thermostat"><defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#5fb3ff"/><stop offset=".5" stop-color="#ffc25e"/><stop offset="1" stop-color="#ff5a3c"/></linearGradient></defs>
         <path d="${arc(-135, 135, 80)}" stroke="rgba(255,255,255,.18)" stroke-width="14" fill="none" stroke-linecap="round"/>
         ${off ? '' : `<path d="${arc(-135, Math.max(at, -134), 80)}" stroke="url(#tg)" stroke-width="14" fill="none" stroke-linecap="round"/>`}
