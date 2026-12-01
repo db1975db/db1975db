@@ -236,3 +236,4 @@
 ### 2026-12-01 – raum-card v2.3.0 (VORSCHAU, noch nicht in HA): Wall Display statt Thermostat-Ring
 - Im Kopf jedes Raums mit `climate.shellywalldisplay_*` wird statt des Rings das Shelly Wall Display gezeichnet (weißer Rahmen, Kamera-Punkt, dunkler Bildschirm): Uhrzeit (läuft mit), Datum, „heizt · Soll x°“ bzw. „Heizung aus“, unten Ist-Temperatur und Feuchte. Tipp aufs Display = Thermostat-Details; −/Heizen/+ bleiben darunter.
 - Abschaltbar je Raum mit `climate_style: dial` (oder erzwingen mit `climate_style: walldisplay`).
+- Nachbesserung: Mit Wall Display entfällt links die Zeile „Feuchte · Soll“ (steht ja im Display); Rahmen rundum gleich breit (Bildschirm 154×154 mittig, Kamera-Punkt im linken Rand).

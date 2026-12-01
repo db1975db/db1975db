@@ -386,12 +386,12 @@ class RaumCard extends HTMLElement {
       const wd = this.c.climate_style ? this.c.climate_style === 'walldisplay' : /shellywalldisplay/.test(this.c.climate);
       if (wd) { const hu = this.s(this.c.humidity) ? R_fmt(+this.s(this.c.humidity).state, 0) : A.current_humidity != null ? R_fmt(A.current_humidity, 0) : null, ht = !off && A.hvac_action === 'heating', n = new Date();
         dial = `<div class="dial wdp"><svg viewBox="0 0 200 200" role="img" aria-label="Wall Display" data-act="more" data-e="${this.c.climate}" style="cursor:pointer">
-        <rect x="8" y="8" width="184" height="184" rx="16" fill="#efede8" stroke="rgba(0,0,0,.25)"/><rect x="30" y="22" width="152" height="156" rx="3" fill="#05070d"/><circle cx="19" cy="100" r="3.2" fill="#15171c"/>
-        <text class="wdt" x="106" y="62" text-anchor="middle" fill="#dbe6ff" font-size="38" font-weight="800">${n.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</text>
-        <text x="106" y="80" text-anchor="middle" fill="#dbe6ff" font-size="10" font-weight="600">${n.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</text>
-        <text x="106" y="114" text-anchor="middle" fill="${off ? '#8a94a3' : ht ? '#ffb25e' : '#dbe6ff'}" font-size="15" font-weight="700">${off ? 'Heizung aus' : `${ht ? 'heizt · ' : ''}Soll ${R_fmt(tgt)}°`}</text>
-        <text x="38" y="164" fill="#dbe6ff" font-size="21" font-weight="800">${R_fmt(A.current_temperature)}°</text>
-        ${hu != null ? `<text x="174" y="164" text-anchor="end" fill="#dbe6ff" font-size="21" font-weight="800">${hu}%</text>` : ''}</svg>
+        <rect x="8" y="8" width="184" height="184" rx="16" fill="#efede8" stroke="rgba(0,0,0,.25)"/><rect x="23" y="23" width="154" height="154" rx="3" fill="#05070d"/><circle cx="15.5" cy="100" r="2.6" fill="#15171c"/>
+        <text class="wdt" x="100" y="64" text-anchor="middle" fill="#dbe6ff" font-size="38" font-weight="800">${n.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</text>
+        <text x="100" y="82" text-anchor="middle" fill="#dbe6ff" font-size="10" font-weight="600">${n.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</text>
+        <text x="100" y="116" text-anchor="middle" fill="${off ? '#8a94a3' : ht ? '#ffb25e' : '#dbe6ff'}" font-size="15" font-weight="700">${off ? 'Heizung aus' : `${ht ? 'heizt · ' : ''}Soll ${R_fmt(tgt)}°`}</text>
+        <text x="32" y="163" fill="#dbe6ff" font-size="21" font-weight="800">${R_fmt(A.current_temperature)}°</text>
+        ${hu != null ? `<text x="168" y="163" text-anchor="end" fill="#dbe6ff" font-size="21" font-weight="800">${hu}%</text>` : ''}</svg>
         <div class="row"><button class="rb" data-act="temp" data-d="-1" aria-label="Kälter">${R_icon('mdi:minus', 18)}</button><button class="rb ${off ? '' : 'on'}" data-act="hvac">${R_icon('mdi:power', 16)}${off ? 'Aus' : 'Heizen'}</button><button class="rb" data-act="temp" data-d="1" aria-label="Wärmer">${R_icon('mdi:plus', 18)}</button></div></div>`;
       } else
       dial = `<div class="dial"><svg viewBox="0 0 200 200" role="img" aria-label="Thermostat"><defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#5fb3ff"/><stop offset=".5" stop-color="#ffc25e"/><stop offset="1" stop-color="#ff5a3c"/></linearGradient></defs>
@@ -409,7 +409,7 @@ class RaumCard extends HTMLElement {
       <div class="loc">${R_icon(c.icon || 'mdi:sofa', 16)}${R_esc(c.floor || 'Raum')}</div>
       <div class="title">${R_esc(c.name || 'Raum')}</div>
       <div class="big">${R_fmt(t)}<small>°C</small></div>
-      <div class="sub">${hum != null ? `<span>${R_icon('mdi:water-percent', 16)}${R_fmt(hum, 0)} % Feuchte</span>` : ''}${cl ? `<span>${R_icon('mdi:thermostat', 16)}Soll ${R_fmt(cl.attributes.temperature)} °C</span>` : ''}</div>
+      ${dial.includes('wdp') ? '' : `<div class="sub">${hum != null ? `<span>${R_icon('mdi:water-percent', 16)}${R_fmt(hum, 0)} % Feuchte</span>` : ''}${cl ? `<span>${R_icon('mdi:thermostat', 16)}Soll ${R_fmt(cl.attributes.temperature)} °C</span>` : ''}</div>`}
       <div class="chips">${chips.join('')}</div></div>${dial}`;
   }
   kLights() { return this.ks([...this.c.fixtures.flatMap(f => [f.entity, f.up, f.down, f.socket, f.power, ...(f.bulbs || [])]), ...this.c.lights.map(x => x.entity), ...this.c.lights.map(x => x.socket), ...this.c.switches.map(x => x.entity), ...this.c.switches.map(x => x.power)]); }
