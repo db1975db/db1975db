@@ -223,11 +223,12 @@
 - Gemessen 1133 px breit (Mock): Wohnzimmer 2543 → 1533 px, Küche 2419 → 1170, Schlafzimmer 2278 → 1425, Kinderzimmer 1930 → 1166, Büro 1845 → 1264, Eingang 1635 → 965.
 - EINGESPIELT (2026-12-01): HA-Hash e40c7977… (Ressource 1bc3365d…). Hinweis: lovelace-wallpanel ist als HACS-Ressource installiert, wird aber nicht genutzt (Bildschirmschoner ist eigener Teil der handy-card).
 
-### 2026-12-01 – raum-card v2.2.0 (VORSCHAU, noch nicht in HA): Steckdosen in die Spalten, Medien kompakter
+### 2026-12-01 – raum-card v2.2.0 (EINGESPIELT): Steckdosen in die Spalten, Medien kompakter
 - iPad quer: Steckdosen-Block (Klasse `sk`) kommt mit in die 3 Spalten (nur wenn beim Aufbau die iPad-Abfrage greift, sonst bleibt die Reihenfolge am iPhone gleich); Steckdosen dort 3 pro Reihe.
 - Player (HomePod) kompakter: Cover 54 px, kleinere Tasten/Titel, engere Lautstärke- und Senderzeile; Soundbar-Zeile flacher.
 - Wohnzimmer (Mock) 1533 → 1319 px.
 
-### 2026-12-01 – raum-leuchten v1.1.0 (VORSCHAU, noch nicht in HA): Stern im Wohnzimmer
+### 2026-12-01 – raum-leuchten v1.1.0 (EINGESPIELT): Stern im Wohnzimmer
 - Neuer Leuchten-Typ `star` (Papierstern, 8 Zacken mit Sternchen-Löchern, an einer Schnur; an = warm leuchtend, aus = grau).
-- Wohnzimmer (Repo-YAML schon angepasst, HA noch nicht): fixture `star` für `switch.wohnzimmer_stern` (+ power), Stern unter `switches` (zählt bei „x von y Lichtern an“ und „Alles aus“), aus `sockets` entfernt.
+- Wohnzimmer : fixture `star` für `switch.wohnzimmer_stern` (+ power), Stern unter `switches` (zählt bei „x von y Lichtern an“ und „Alles aus“), aus `sockets` entfernt.
+- EINGESPIELT (2026-12-01): raum-card v2.2.0 (HA-Hash 1691c1c2…), raum-leuchten v1.1.0 (0385adc6…); dashboard-haus Wohnzimmer (Stern als Leuchte, aus Steckdosen raus) und Erdgeschoss-Übersicht; dashboard-handy Erdgeschoss-Übersicht: Stern zählt bei den Wohnzimmer-Lichtern. Die Raumseite selbst ist auf iPhone und iPad dieselbe (room_base /dashboard-haus).

@@ -434,6 +434,7 @@ views:
       - light.tisch_2
       - light.tisch
       - light.laterne
+      - switch.wohnzimmer_stern
       windows:
       - entity: binary_sensor.multi_state_sensor_p100_tur_3
         name: Terrassentür
