@@ -373,7 +373,7 @@ class RaumCard extends HTMLElement {
     const sc = this.s(c.scene_select); if (sc && onL) ch('mdi:palette', R_esc(sc.state));
     c.locks.forEach(l => { const s = this.s(l.entity); if (s && ['unlocked', 'open', 'jammed'].includes(s.state)) ch(s.state === 'jammed' ? 'mdi:lock-alert' : 'mdi:lock-open-variant', `${l.name || 'Tür'} ${s.state === 'jammed' ? 'klemmt' : s.state === 'open' ? 'offen' : 'aufgeschlossen'}`, 'warn'); });
     const open = c.windows.filter(w => (this.s(w.entity) || {}).state === 'on'); if (open.length) ch('mdi:window-open-variant', open.map(w => w.name).join(', ') + ' offen', 'warn');
-    if (cl && cl.attributes.hvac_action === 'heating') ch('mdi:fire', 'heizt', 'heat');
+    if (cl && cl.attributes.hvac_action === 'heating' && !(this.c.climate_style ? this.c.climate_style === 'walldisplay' : /shellywalldisplay/.test(this.c.climate))) ch('mdi:fire', 'heizt', 'heat');
     c.media.forEach(m => { const s = this.s(m.entity); if (s && ['on', 'playing'].includes(s.state) && m.chip !== false) ch(m.icon || 'mdi:play', `${m.name} ${s.state === 'playing' ? 'spielt' : 'an'}`); });
     const pw = c.power.reduce((a, p) => a + (this.n(p.entity) || 0), 0); if (c.power.length) ch('mdi:flash', `${R_fmt(pw, 0)} W`);
     if (hum != null && hum >= 65 && !(c.outdoor ?? c.floor === 'Garten')) ch('mdi:water-alert', 'Lüften empfohlen', 'warn');
