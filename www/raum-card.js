@@ -1,4 +1,4 @@
-// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.1.0)
+// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.2.0)
 const R_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const R_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
 const R_esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -226,7 +226,10 @@ const R_CSS = `
 .pw .tot b{font-size:26px}.pl{font-size:12.5px}.pill{font-size:12px;padding:4px 10px}.st{gap:6px}
 .wrap.pad{padding-top:max(10px,env(safe-area-inset-top));padding-left:14px;padding-right:14px}.hin{padding:12px 18px}.big{font-size:52px}.dial svg{width:112px;height:112px}
 .hc3{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}.hcol{display:flex;flex-direction:column;gap:10px;min-width:0}
-.lights{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.fx{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}.fxs{height:112px}.tvi{max-height:110px}}
+.lights{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.fx{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}.fxs{height:112px}.tvi{max-height:110px}
+.hcol .lights{grid-template-columns:repeat(3,minmax(0,1fr))}.hcol .lt{min-height:76px;padding:8px 10px}
+.pin{grid-template-columns:54px minmax(0,1fr);gap:10px;padding:10px 10px 4px}.pcv{width:54px;height:54px;border-radius:12px}.pcv .pst b{font-size:10px}.pti{font-size:15px}.par{font-size:11.5px}.pct{margin-top:4px}.pb{width:30px;height:30px}.pb.big{width:38px;height:38px}
+.pvo{padding:0 10px 4px}.pfv{padding:0 10px 10px}.pfc{font-size:11.5px;padding:4px 9px}.md{padding:6px 10px}.md .ic{width:30px;height:30px}}
 @media (min-width:1000px) and (max-height:900px){.mwg{grid-template-columns:110px 1fr;gap:12px}.mws{font-size:21px}.mwbs{gap:6px}.mwb{font-size:11px;min-height:58px}.mwset{grid-template-columns:1fr}}
 `;
 
@@ -261,7 +264,7 @@ class RaumCard extends HTMLElement {
       <div class="hero full" id="hero"><div class="glow" id="glow"><i></i><i></i><i></i><i></i><i></i></div><div class="shade"></div><div class="hin" id="hin"></div></div>
       ${c.mower ? `<div class="blk full mw" id="mowmain"></div><div class="blk half"><div class="bh"><h2>${R_icon('mdi:calendar-clock', 20)}Zeitplan</h2><div id="mowauto"></div></div><div id="mowplan"></div></div><div class="blk half"><div class="bh"><h2>${R_icon('mdi:wrench-cog', 20)}Wartung & Einstellungen</h2></div><div id="mowcare"></div></div>` : ''}
       ${c.lights.length || c.switches.length ? `<div class="blk full"><div class="bh"><h2>${R_icon('mdi:lightbulb-group', 20)}Licht</h2><div id="lact"></div></div><div class="fx" id="fixtures"></div><div class="lights" id="lights"></div></div>` : ''}
-      ${c.sockets.length ? `<div class="blk full"><div class="bh"><h2>${R_icon(c.sockets_icon || 'mdi:power-socket-de', 20)}${R_esc(c.sockets_title || 'Steckdosen')}</h2></div><div class="lights" id="sockets"></div></div>` : ''}
+      ${c.sockets.length ? `<div class="blk full sk"><div class="bh"><h2>${R_icon(c.sockets_icon || 'mdi:power-socket-de', 20)}${R_esc(c.sockets_title || 'Steckdosen')}</h2></div><div class="lights" id="sockets"></div></div>` : ''}
       ${c.scene_select ? `<div class="blk full"><div class="bh"><h2>${R_icon('mdi:palette', 20)}Lichtszenen</h2><button class="btn" data-act="scmore" id="scmore"></button></div><div class="scenes" id="scenes"></div></div>` : ''}
       ${c.locks.length ? `<div class="blk half"><div class="bh"><h2>${R_icon('mdi:lock-smart', 20)}Türschloss</h2></div><div class="locks" id="locks"></div></div>` : ''}
       ${c.covers.length ? `<div class="blk half"><div class="bh"><h2>${R_icon('mdi:window-shutter', 20)}Rollläden</h2><div style="display:flex;gap:6px"><button class="btn" data-act="covall" data-sv="open_cover">${R_icon('mdi:arrow-up', 16)}Alle auf</button><button class="btn" data-act="covall" data-sv="close_cover">${R_icon('mdi:arrow-down', 16)}Alle zu</button></div></div><div class="covers" id="covers"></div></div>` : ''}
@@ -271,7 +274,7 @@ class RaumCard extends HTMLElement {
       ${c.temperature && c.history !== false ? `<div class="blk half"><div class="bh"><h2>${R_icon('mdi:chart-bell-curve', 20)}Raumklima · 24 h</h2><p id="histsub"></p></div><div class="spark" id="spark"><div class="msg">Lade Verlauf …</div></div></div>` : ''}
       ${c.windows.length || c.batteries.length ? `<div class="blk half"><div class="bh"><h2>${R_icon('mdi:shield-check-outline', 20)}Status</h2></div><div class="st" id="status"></div></div>` : ''}
     </div>`;
-    { const hs = [...this.root.querySelectorAll('.wrap>.half')]; if (hs.length > 1) { const b = document.createElement('div'); b.className = 'hc3'; b.innerHTML = '<div class="hcol"></div><div class="hcol"></div><div class="hcol"></div>'; hs[0].before(b); hs.forEach(h => b.firstChild.appendChild(h)); this._hs = hs; window.addEventListener('resize', () => this.hLay()); } }
+    { const hs = [...this.root.querySelectorAll('.wrap>.half')], sk = matchMedia('(min-width:1000px) and (max-height:900px)').matches && this.root.querySelector('.wrap>.sk'); if (hs.length > 1) { if (sk) hs.push(sk); const b = document.createElement('div'); b.className = 'hc3'; b.innerHTML = '<div class="hcol"></div><div class="hcol"></div><div class="hcol"></div>'; hs[0].before(b); hs.forEach(h => b.firstChild.appendChild(h)); this._hs = hs; window.addEventListener('resize', () => this.hLay()); } }
     this.$ = (id) => this.root.getElementById(id);
     const R = this.root;
     R.addEventListener('click', (ev) => this.onClick(ev));
