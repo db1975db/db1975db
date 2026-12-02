@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.48)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.49)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -209,7 +209,7 @@ const P_CSS = `
 .ss .wx2{display:flex;align-items:center;gap:14px;margin-top:16px;font-size:38px;font-weight:600}.ss .wx2 span{font-size:22px;font-weight:500;color:#aeb6c4}.ss .wx2 ha-icon{--mdc-icon-size:46px;color:#ffd36b}
 .ss .ln{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:26px;max-width:90vw}.ss .ln div{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:600;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.07)}.ss .ln .warn{color:#ffb27a}.ss .ln .bad{color:#ff8f8e}.ss .ln .ok{color:#7fd6a8}
 .ss .sbns{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:24px}.ss .sbn{display:flex;align-items:center;gap:16px;padding:12px 22px 12px 14px;border-radius:22px;background:rgba(255,178,122,.1);border:1px solid rgba(255,178,122,.28)}.ss .sbn img{height:92px;width:auto}.ss .sbn b{display:block;font-size:26px;font-weight:700;color:#ffc79a}.ss .sbn span{font-size:17px;color:#aeb6c4}
-.ss.nt{background:#000}.ss.nt .sb{opacity:.38}.ss.nt .wx2 ha-icon{color:#aeb6c4}
+.ss.nt{background:#000}.ss.nt .sb{opacity:var(--ssd,.8)}.ss.nt .wx2 ha-icon{color:#aeb6c4}
 `;
 const P_nav = (items, base) => items && items.length ? `<nav class="nav">${items.map(n => { const p = n.path.startsWith('/') ? n.path : `${base || ''}/${n.path}`, on = location.pathname === p || location.pathname.startsWith(p + '/');
   return `<a class="${on ? 'on' : ''}" data-act="nav" data-p="${P_esc(p)}">${P_icon(n.icon || 'mdi:circle', 22)}${P_esc(n.name)}</a>`; }).join('')}</nav>` : '';
@@ -560,7 +560,7 @@ class HandyCard extends HTMLElement {
   }
   // Bildschirmschoner (nur mit screensaver: {timeout: Sek.}): Uhr, Datum, Wetter + nur Wichtiges; Tippen, Klingel, Rauch/Wasser/Alarm wecken auf
   ssInit() {
-    const o = document.createElement('div'); o.className = 'ss'; o.innerHTML = '<div class="sb"></div>'; this.root.appendChild(o); this._ss = o;
+    const o = document.createElement('div'); o.className = 'ss'; if ((this.c.screensaver || {}).night != null) o.style.setProperty('--ssd', this.c.screensaver.night); o.innerHTML = '<div class="sb"></div>'; this.root.appendChild(o); this._ss = o;
     o.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.ssHide(); });
     const reset = () => { if (!this._ssOn) this.ssArm(); };['pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(ev => window.addEventListener(ev, reset, { passive: true, capture: true }));
     this.ssArm();

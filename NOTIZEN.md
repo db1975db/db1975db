@@ -258,3 +258,6 @@
 - Fällige Tonne (heute/morgen) im Bildschirmschoner nicht mehr als kleiner Chip, sondern als eigene Kachel mit Tonnenbild (92 px hoch, `waste[].image`), „Morgen: Gelbe Tonne“ groß und „heute Abend rausstellen“ darunter; mehrere Tonnen nebeneinander.
 - Größe handy-card jetzt ~126 KB (Limit 128 KB) – nächste größere Erweiterung muss in eine eigene Datei.
 - EINGESPIELT (2026-12-02): handy-card v0.48, HA-Hash c0e2a381…
+
+### 2026-12-02 – handy-card v0.49 (VORSCHAU, noch nicht in HA): Bildschirmschoner nachts heller
+- iPad hängt im kleinen Flur vor der Küche; Schoner war nachts zu dunkel (Inhalt 38 % Deckkraft). Neu Standard 80 %, einstellbar mit `screensaver: {night: 0.6}` usw. Tagsüber unverändert.
