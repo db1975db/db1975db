@@ -253,3 +253,7 @@
 ### 2026-12-01 – handy-card v0.47 (Fehlerbehebung, direkt eingespielt): Ladestatus an der Wallbox
 - Karte zeigte „lädt“, obwohl evcc seit 20:12 nicht mehr lud (Smart, Plan ab ~23:45): `binary_sensor.carport_cupra_formentor_laden` stand noch auf on (CUPRA meldet sich selten, zuletzt 19:40).
 - Jetzt: Ist `wallbox.connected` an, zählt für „lädt“ nur `wallbox.charging` (evcc); sonst wie bisher alle `car.charging`-Sensoren. HA-Hash 596d72e8…
+
+### 2026-12-02 – handy-card v0.48 (VORSCHAU, noch nicht in HA): Tonne im Bildschirmschoner mit Bild
+- Fällige Tonne (heute/morgen) im Bildschirmschoner nicht mehr als kleiner Chip, sondern als eigene Kachel mit Tonnenbild (92 px hoch, `waste[].image`), „Morgen: Gelbe Tonne“ groß und „heute Abend rausstellen“ darunter; mehrere Tonnen nebeneinander.
+- Größe handy-card jetzt ~126 KB (Limit 128 KB) – nächste größere Erweiterung muss in eine eigene Datei.

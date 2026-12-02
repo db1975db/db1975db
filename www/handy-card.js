@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.47)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.48)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -208,6 +208,7 @@ const P_CSS = `
 .ss .sb{display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform 2s ease,opacity 2s ease}.ss .tm{font-size:min(30vw,190px);font-weight:250;letter-spacing:-.04em;line-height:.95;font-variant-numeric:tabular-nums}.ss .dt{font-size:26px;font-weight:500;color:#aeb6c4}
 .ss .wx2{display:flex;align-items:center;gap:14px;margin-top:16px;font-size:38px;font-weight:600}.ss .wx2 span{font-size:22px;font-weight:500;color:#aeb6c4}.ss .wx2 ha-icon{--mdc-icon-size:46px;color:#ffd36b}
 .ss .ln{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:26px;max-width:90vw}.ss .ln div{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:600;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.07)}.ss .ln .warn{color:#ffb27a}.ss .ln .bad{color:#ff8f8e}.ss .ln .ok{color:#7fd6a8}
+.ss .sbns{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:24px}.ss .sbn{display:flex;align-items:center;gap:16px;padding:12px 22px 12px 14px;border-radius:22px;background:rgba(255,178,122,.1);border:1px solid rgba(255,178,122,.28)}.ss .sbn img{height:92px;width:auto}.ss .sbn b{display:block;font-size:26px;font-weight:700;color:#ffc79a}.ss .sbn span{font-size:17px;color:#aeb6c4}
 .ss.nt{background:#000}.ss.nt .sb{opacity:.38}.ss.nt .wx2 ha-icon{color:#aeb6c4}
 `;
 const P_nav = (items, base) => items && items.length ? `<nav class="nav">${items.map(n => { const p = n.path.startsWith('/') ? n.path : `${base || ''}/${n.path}`, on = location.pathname === p || location.pathname.startsWith(p + '/');
@@ -572,8 +573,8 @@ class HandyCard extends HTMLElement {
   ssDraw() {
     if (!this._ss) return; const n = new Date(), W = this.c.weather || {}, ws = this.s(W.entity), cond = ws && P_WX[ws.state], t = this.n(W.temperature) ?? (ws && ws.attributes.temperature);
     const sun = this.s('sun.sun'), dark = sun ? sun.state === 'below_horizon' : n.getHours() >= 20 || n.getHours() < 7; this._ss.classList.toggle('nt', dark);
-    const L = [];
-    if (this.c.waste_style) { const today = new Date(); today.setHours(0, 0, 0, 0); this.c.waste.forEach(w => { const st = this.s(w.entity), m = st && String(st.state).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/), d = m ? new Date(+m[3], +m[2] - 1, +m[1]) : st && new Date(st.state); const dd = d && !isNaN(d) ? Math.round((d - today) / 864e5) : null; if (dd === 0 || dd === 1) L.push(['mdi:delete-variant', `${dd ? 'Morgen' : 'Heute'}: ${w.name}`, 'warn']); }); }
+    const L = [], WS = [];
+    if (this.c.waste_style) { const today = new Date(); today.setHours(0, 0, 0, 0); this.c.waste.forEach(w => { const st = this.s(w.entity), m = st && String(st.state).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/), d = m ? new Date(+m[3], +m[2] - 1, +m[1]) : st && new Date(st.state); const dd = d && !isNaN(d) ? Math.round((d - today) / 864e5) : null; if (dd === 0 || dd === 1) WS.push([w, dd]); }); }
     const al = this.s((this.c.alarm || {}).entity), AM = { armed_home: 'Zuhause', armed_away: 'Abwesend', armed_night: 'Nacht', armed_vacation: 'Urlaub', armed_custom_bypass: 'scharf' };
     if (al && AM[al.state]) L.push(['mdi:shield-check', `Alarmanlage scharf · ${AM[al.state]}`, 'ok']);
     if (this.c.hints) this.hintList().filter(([ic, , lv]) => lv === 'alarm' || lv === 'bad' || /window|door|lock/.test(ic)).slice(0, 3).forEach(([ic, tx, lv]) => L.push([ic, tx, lv === 'info' ? '' : lv === 'alarm' ? 'bad' : lv]));
@@ -581,6 +582,7 @@ class HandyCard extends HTMLElement {
     b.style.transform = `translate(${dx}px,${dy}px)`;
     b.innerHTML = `<div class="tm">${n.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</div><div class="dt">${n.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
       ${t != null ? `<div class="wx2">${P_icon(cond ? cond[1] : 'mdi:thermometer', 56)}${P_fmt(t, 1)} °C<span>${cond ? cond[0] : ''}</span></div>` : ''}
+      ${WS.length ? `<div class="sbns">${WS.map(([w, dd]) => `<div class="sbn">${w.image ? `<img src="${P_esc(this._hass.hassUrl ? this._hass.hassUrl(w.image) : w.image)}" alt="">` : P_icon(w.icon || 'mdi:delete', 64)}<div><b>${dd ? 'Morgen' : 'Heute'}: ${P_esc(w.name)}</b><span>${dd ? 'heute Abend rausstellen' : 'wird heute abgeholt'}</span></div></div>`).join('')}</div>` : ''}
       ${L.length ? `<div class="ln">${L.map(([ic, tx, c]) => `<div class="${c}">${P_icon(ic, 20)}${P_esc(tx)}</div>`).join('')}</div>` : ''}`;
   }
   // iPad: Spalte passt nicht in die Höhe → ganze Spalte leicht verkleinern (min. 75 %), damit nichts abgeschnitten wird
