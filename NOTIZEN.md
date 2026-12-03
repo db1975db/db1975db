@@ -303,3 +303,7 @@
 - „Haus heute“ neu: Hero „Strom heute“ groß mit ▲/▼ zu gestern + 7-Tage-Minibalken, darunter Monat/Hochrechnung/Vormonat; „Woher kommt der Strom heute“ (Balken Sonne/Akku vs. Netz + Verbrauch/Solar); Gespart | Auto laden (heute · Monat); „Größere Verbraucher“: Empfehlung nur 7–22 Uhr (`report.hours`), heute ab jetzt sonst morgen, mit Preisbalken des Zeitfensters (bestes 2-h-Fenster farbig, jetzt umrandet); „Jetzt“ (Haus/Solar/Netz/Preis) + Sonnenprognose morgen.
 - Heizung auf Wunsch aus der Kachel-Kopfzeile entfernt (4 Kacheln: Strom heute, Rollläden, Termine, Hinweise; iPhone 2×2). Das Heizungs-Fenster ist damit von der Startseite aus nicht mehr direkt erreichbar (Räume haben ihr Wall Display/Thermostat).
 - EINGESPIELT (2026-12-03): handy-card v0.54 (HA-Hash 209268d4…), handy-blaetter v1.3.0 (9bf4f921…), `header_style: tiles` in dashboard-haus und dashboard-handy.
+
+### 2026-12-03 – Einspeisevergütung
+- Laut Nutzer 9 ct/kWh. Energie-Dashboard (Netz-Quelle, number_energy_price_export) von 0,08 auf 0,09 €/kWh geändert; evcc hatte schon 0,09.
+- Nebenbefund Energie-Dashboard: Geräteverbrauch `sensor.schlafzimmer_tv_steckdose_energie` existiert nicht (Validierungsfehler, war schon vorher so, nicht angefasst).
