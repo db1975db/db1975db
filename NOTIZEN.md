@@ -332,3 +332,8 @@
 - iPhone (Hochformat) unverändert.
 - Fix 03.12.: Strompreis-Ring im Schoner nutzt feste Grenzen statt der Tibber-Stufe (die ist nur relativ zum Tag, 60 ct zeigte „normal“). Bis 20 ct sehr günstig, 25 günstig, 30 normal, 40 teuer, darüber sehr teuer. Anpassbar per `screensaver.price_steps: [20, 25, 30, 40]`. Eingespielt, HA-Hash fc4d4b2c.
 - v0.58 (EINGESPIELT 03.12., HA-Hash e1d94251): Schoner im Querformat vergrößert sich automatisch so weit, wie Platz ist (max. 1,35×, 90 % Höhe / 95 % Breite), damit er im Flur besser lesbar ist.
+
+### Personen: Ort unterwegs (handy-card v0.59, VORSCHAU)
+- Unterwegs steht statt „unterwegs“ die Stadt aus dem Companion-App-Sensor `sensor.<gerät>_geocoded_location` (Gerät = `source` der Person, anders per `location:` an der Person). Klammerzusatz weg („Frankfurt (Oder)“ → „Frankfurt“). Fehlt der Sensor → wie bisher „unterwegs“.
+- Gefunden: `person.smattex` (Dennis) hat auch die iPhones von Ricarda und Carlo als Tracker eingetragen → Dennis kann dadurch deren Standort bekommen. Nicht geändert, wartet auf OK.
+- Aktualisierung iOS-Companion-App: bei Zonenwechsel (Zuhause) sofort, sonst bei „wesentlicher Ortsänderung“ (ca. 500 m, iOS entscheidet, meist alle paar Minuten in Bewegung), im Stillstand evtl. stundenlang nicht.

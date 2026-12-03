@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.58)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.59)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -229,7 +229,7 @@ class HandyCard extends HTMLElement {
   keys() {
     const c = this.c, W = c.weather || {}, D = c.door || {}, E = c.energy || {};
     const ents = [W.entity, W.temperature, W.max, W.min, W.wind, W.wind_gust, W.wind_bearing, W.rain_rate, W.rain_day, W.humidity, W.warning, W.prewarning, W.sun || 'sun.sun', D.lock, D.battery, D.contact, W.pressure, W.pressure_trend, W.dew_point, W.uv, ...Object.values(E), ...c.persons.map(p => p.entity), ...c.waste.map(w => w.entity)];
-    const xs = [c.price_chart && c.price_chart.entity, E.windows && Object.values(E.windows), E.eave_led, c.wallbox && Object.values(c.wallbox), c.car && Object.values(c.car), c.garden_status && c.garden_status.map(g => g.entity), c.camera && c.camera.entity, c.door && c.door.bell, c.report && c.report.cost_today, (c.security_cams || []).map(x => [x.entity, x.battery])].flat(3).filter(e => typeof e === 'string' && e.includes('.'));
+    const xs = [c.price_chart && c.price_chart.entity, E.windows && Object.values(E.windows), E.eave_led, c.wallbox && Object.values(c.wallbox), c.car && Object.values(c.car), c.garden_status && c.garden_status.map(g => g.entity), c.camera && c.camera.entity, c.door && c.door.bell, (c.persons || []).map(p => this.geoE(p, this.s(p.entity))), c.report && c.report.cost_today, (c.security_cams || []).map(x => [x.entity, x.battery])].flat(3).filter(e => typeof e === 'string' && e.includes('.'));
     const xk = xs.map(e => { const s = this.s(e); return s ? s.state + (s.attributes.entity_picture || '') : '-'; }).join('|') + (c.hints ? JSON.stringify(this.hintList()) : '');
     const al = this.s((c.alarm || {}).entity), ak = al ? al.state + JSON.stringify([al.attributes.open_sensors, al.attributes.delay, al.attributes.changed_by, al.last_changed]) : '-';
     const hk = c.heating ? c.heating.rooms.map(r => { const s = this.s(r.entity), A = s ? s.attributes : {}; return [s && s.state, A.current_temperature, A.temperature, A.hvac_action, ...(r.windows || []).map(w => (this.s(w) || {}).state)].join(','); }).join('|') + (this.s('scene.heizung_vorher') ? 'S' : '') : '';
@@ -331,11 +331,17 @@ class HandyCard extends HTMLElement {
       return `<div class="full hello hx"><div class="hgr"><div class="g">${g}${P_esc(u)}</div><div class="d">${d}</div></div><button class="mn" data-act="menu" aria-label="Menü">${P_icon('mdi:menu', 20)}</button>${T.length ? `<div class="qs">${T.join('')}</div>` : ''}${list}</div>`; }
     return `<div class="full hello"><div><div class="g">${g}${P_esc(u)}</div><div class="d">${d}</div></div><div class="hb">${this.c.report ? `<button class="mn bl rpb" data-act="report" aria-label="Haus heute">${P_icon('mdi:home-analytics', 20)}${this.n(this.c.report.cost_today) != null ? `<b>${P_fmt(this.n(this.c.report.cost_today), 0)} €</b>` : ''}</button>` : ''}${hb}${cvb}${cb}${bell}<button class="mn" data-act="menu" aria-label="Menü">${P_icon('mdi:menu', 20)}</button></div>${list}</div>`;
   }
+  // Unterwegs: Ort (Stadt) aus dem „Geocoded Location“-Sensor der Companion App, Klammerzusatz weg („Frankfurt (Oder)“ → „Frankfurt“)
+  geoE(p, s) { const src = s && s.attributes.source; return p.location || (src ? `sensor.${src.split('.')[1]}_geocoded_location` : null); }
+  place(p, s) {
+    const g = this.s(this.geoE(p, s)), a = g && g.attributes; if (!a || ['unknown', 'unavailable'].includes(g.state)) return '';
+    return (a.Locality && a.Locality !== 'N/A' ? a.Locality : (String(g.state).split('\n')[1] || '').replace(/^\d{5}\s*/, '')).replace(/\s*\(.*\)$/, '');
+  }
   persons() {
     const pic = (s) => { const p = s && s.attributes.entity_picture; return p ? (this._hass.hassUrl ? this._hass.hassUrl(p) : p) : null; };
     return `<div class="t full" ${this.c.persons_style === 'compact' ? 'style="padding:8px"' : ''}><div class="ppl ${this.c.persons_style === 'compact' ? 'cp' : ''}">${this.c.persons.map(p => {
       const s = this.s(p.entity), home = s && s.state === 'home', u = pic(s), name = p.name || (s && s.attributes.friendly_name) || '';
-      const where = !s ? '–' : home ? 'zu Hause' : s.state === 'not_home' ? 'unterwegs' : s.state;
+      const where = !s ? '–' : home ? 'zu Hause' : s.state === 'not_home' ? this.place(p, s) || 'unterwegs' : s.state;
       return `<div class="pp ${home ? 'home' : ''}" data-act="more" data-e="${p.entity}"><div class="av">${u ? `<img src="${P_esc(u)}" alt="">` : P_esc(name[0] || '?')}<i>${P_icon(home ? 'mdi:home' : 'mdi:walk', 12)}</i></div><div style="min-width:0;max-width:100%"><div class="n">${P_esc(name)}</div><div class="s">${P_esc(where)}</div></div></div>`;
     }).join('')}</div></div>`;
   }
