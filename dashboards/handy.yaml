@@ -166,6 +166,7 @@ views:
     - {name: Gute Nacht, icon: mdi:weather-night, color: '#8a7cf0', lights: all, lock: true, alarm: night}
     - {name: Verlassen, icon: mdi:exit-run, color: '#1baf7a', lights: all, lock: true, alarm: away}
     # „Haus heute“: Tagesbericht (Kosten heute/Monat, Ersparnis, Auto, 7 Tage, Waschen?)
+    header_style: tiles
     report:
       consumption_today: sensor.hausverbrauch_tag
       import_today: sensor.netzbezug_tag
