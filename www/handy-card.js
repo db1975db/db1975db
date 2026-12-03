@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.55)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.56)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -201,8 +201,14 @@ const P_CSS = `
 .ss .wx2{display:flex;align-items:center;gap:14px;margin-top:16px;font-size:38px;font-weight:600}.ss .wx2 span{font-size:22px;font-weight:500;color:#aeb6c4}.ss .wx2 ha-icon{--mdc-icon-size:46px;color:#ffd36b}
 .ss .ln{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:26px;max-width:90vw}.ss .ln div{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:600;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.07)}.ss .ln .warn{color:#ffb27a}.ss .ln .bad{color:#ff8f8e}.ss .ln .ok{color:#7fd6a8}
 .ss .sbns{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:24px}.ss .sbn{display:flex;align-items:center;gap:16px;padding:12px 22px 12px 14px;border-radius:22px;background:rgba(255,178,122,.1);border:1px solid rgba(255,178,122,.28)}.ss .sbn img{height:92px;width:auto}.ss .sbn b{display:block;font-size:26px;font-weight:700;color:#ffc79a}.ss .sbn span{font-size:17px;color:#aeb6c4}
-.ss .sb.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:center;width:min(1180px,92vw);zoom:1!important}.ss .two .sl{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.ss .two .tm{font-size:min(14vw,168px)}
-.ss .two .sr{display:flex;flex-direction:column;gap:12px}.ss .two .sr>*{margin:0!important;box-sizing:border-box;border-radius:20px;background:rgba(255,255,255,.055);padding:12px 16px;border-top:none!important}.ss .two .sr>.ln,.ss .two .sr>.sbns{background:none;padding:0}.ss .two .sr>.srv{justify-content:center}.ss .two .sbns{justify-content:stretch}.ss .two .sbns>*{flex:1}
+.ss .sb.wide{display:flex;flex-direction:column;gap:30px;width:min(1080px,92vw);text-align:left;zoom:1!important}.ss .wide>*{margin:0!important;align-self:stretch;width:100%;box-sizing:border-box}
+.ss .wt{display:flex;justify-content:space-between;align-items:flex-end;gap:30px}.ss .wl .tm{font-size:150px;line-height:.9;margin:0}.ss .wl .dt{margin:10px 0 0 4px;font-size:26px}
+.ss .wr{display:flex;flex-direction:column;align-items:flex-end;gap:8px;text-align:right}.ss .wx{display:flex;align-items:center;gap:12px}.ss .wx b{font-size:64px;font-weight:300;line-height:1}.ss .wx ha-icon{color:#ffd36b}.ss .wc{font-size:19px;color:#aeb6c4}
+.ss .wf{display:flex;gap:22px;margin-top:4px}.ss .wf div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:15px;color:#aeb6c4}.ss .wf b{font-size:17px;color:#e9edf3;font-weight:600}.ss .wn{display:flex;align-items:center;gap:8px;margin-top:4px;padding:5px 14px;border-radius:999px;font-size:16px;font-weight:600;color:#111}
+.ss .wk{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:16px}.ss .wk>div{display:flex;flex-direction:column;gap:4px;padding:18px 20px;border-radius:22px;background:rgba(255,255,255,.06)}.ss .wk span{font-size:16px;color:#aeb6c4}.ss .wk b{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}.ss .wk em{font-style:normal;font-size:15px;color:#aeb6c4;min-height:1.2em}
+.ss .wk .g b{color:#7fe3b4}.ss .wk .y b{color:#ffd36b}.ss .wk .up em{color:#ffb27a}.ss .wk .dn em{color:#7fe3b4}
+.ss .wb{display:flex;gap:16px;flex-wrap:wrap}.ss .bt{flex:1 1 0;min-width:200px;display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:20px;background:rgba(255,255,255,.06)}.ss .bt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ss .bt>div{display:flex;flex-direction:column;gap:2px;min-width:0}.ss .bt b{font-size:19px;font-weight:600}.ss .bt span{font-size:15px;color:#aeb6c4}.ss .bt ha-icon{color:#aeb6c4;flex:none}
+.ss .bt .rc,.ss .bt[style] ha-icon{color:var(--rc)}.ss .bt.ok b,.ss .bt.ok ha-icon{color:#7fe3b4}.ss .bt.bad b,.ss .bt.bad ha-icon{color:#ff8f8e}.ss .bt.big{flex-grow:1.4;background:rgba(255,178,122,.1);border:1px solid rgba(255,178,122,.35)}.ss .bt.big b{color:#ffc79e;font-size:22px}.ss .bt img{height:64px;width:auto;margin:-6px 0}
 .ss.nt{background:#000}.ss.nt .sb{opacity:var(--ssd,.8)}.ss.nt .wx2 ha-icon{color:#aeb6c4}
 `;
 const P_nav = (items, base) => items && items.length ? `<nav class="nav">${items.map(n => { const p = n.path.startsWith('/') ? n.path : `${base || ''}/${n.path}`, on = location.pathname === p || location.pathname.startsWith(p + '/');
@@ -581,9 +587,31 @@ class HandyCard extends HTMLElement {
       ${this.reportMini ? this.reportMini() : ''}
       ${WS.length ? `<div class="sbns">${WS.map(([w, dd]) => `<div class="sbn">${w.image ? `<img src="${P_esc(this._hass.hassUrl ? this._hass.hassUrl(w.image) : w.image)}" alt="">` : P_icon(w.icon || 'mdi:delete', 64)}<div><b>${dd ? 'Morgen' : 'Heute'}: ${P_esc(w.name)}</b><span>${dd ? 'heute Abend rausstellen' : 'wird heute abgeholt'}</span></div></div>`).join('')}</div>` : ''}
       ${L.length ? `<div class="ln">${L.map(([ic, tx, c]) => `<div class="${c}">${P_icon(ic, 20)}${P_esc(tx)}</div>`).join('')}</div>` : ''}`;
-    // Querformat: links Uhr & Wetter, rechts Hausinfos als Kacheln
-    if (window.innerWidth >= 900 && window.innerWidth > window.innerHeight) { const sl = document.createElement('div'), sr = document.createElement('div'); sl.className = 'sl'; sr.className = 'sr';
-      [...b.children].forEach(el => { if (el.tagName !== 'STYLE') (/^(tm|dt|wx2|sw|sfc|swn)$/.test(el.classList[0]) ? sl : sr).appendChild(el); }); b.append(sl, sr); b.classList.add('two'); } else b.classList.remove('two');
+    // Querformat (iPad): ruhiges Raster – oben Uhr & Wetter, Mitte 4 Kacheln, unten was gerade zählt
+    const wide = window.innerWidth >= 900 && window.innerWidth > window.innerHeight; b.classList.toggle('wide', wide); if (wide) b.innerHTML = this.ssWide(n, ws, cond, t, WS, L);
+  }
+  ssWide(n, ws, cond, t, WS, L) {
+    const W = this.c.weather || {}, E = this.c.energy || {}, v = (e) => e ? this.n(e) : null, F = (x, d) => P_fmt(x, d), eur = (x) => x == null ? '–' : P_fmt(x, 2) + ' €';
+    if (window.HandySchonerExtras) window.HandySchonerExtras(this, P_fmt, P_icon, P_WX); // lädt nebenbei die 3-Tage-Vorschau
+    const V = this.repCalc ? this.repCalc() : null, hi = v(W.max), lo = v(W.min), end = new Date(); end.setHours(23, 59, 59, 999);
+    const fc = (this._ssFc || []).filter(f => new Date(f.datetime) > end).slice(0, 3);
+    const wa = (this.s(W.warning) || {}).attributes || {}, pa = (this.s(W.prewarning) || {}).attributes || {}, act = +wa.warning_count > 0, src = act ? wa : pa;
+    const warn = +src.warning_count > 0 ? `<div class="wn" style="background:${P_esc(src.warning_1_color || '#ffeb3b')}">${P_icon('mdi:alert', 18)}${act ? '' : 'Vorwarnung: '}${P_esc(src.warning_1_headline || src.warning_1_name || 'Wetterwarnung')}</div>` : '';
+    const pv = v(E.pv), pvd = v(E.pv_today), kw = (w) => w == null ? '–' : w >= 1000 ? F(w / 1000, 1) + ' kW' : F(w, 0) + ' W';
+    const K = []; if (V) { K.push(['Strom heute', eur(V.cost), V.dd != null ? `${V.dd > 0 ? '▲' : '▼'} ${eur(Math.abs(V.dd))} zu gestern` : '', V.dd > 0 ? 'up' : V.dd != null ? 'dn' : ''], [`${V.mon} bisher`, eur(V.cm), V.proj != null ? `Hochrechnung ≈ ${F(V.proj, 0)} €` : '', ''], ['Gespart', eur(V.savD), V.savM != null ? `im Monat ${eur(V.savM)}` : '', 'g']); }
+    if (pv != null) K.push(['Sonne gerade', kw(pv), pvd != null ? `heute ${F(pvd, 1)} kWh` : '', pv > 50 ? 'y' : '']);
+    // Unten: Tonne (heute/morgen mit Bild, sonst nächste), Verbraucher-Tipp, Alarm & Hinweise
+    const B = []; const img = (w) => w.image ? `<img src="${P_esc(this._hass.hassUrl ? this._hass.hassUrl(w.image) : w.image)}" alt="">` : P_icon(w.icon || 'mdi:delete', 40);
+    WS.forEach(([w, dd]) => B.push(`<div class="bt big">${img(w)}<div><b>${dd ? 'Morgen' : 'Heute'}: ${P_esc(w.name)}</b><span>${dd ? 'heute Abend rausstellen' : 'wird heute abgeholt'}</span></div></div>`));
+    if (!WS.length) { const d0 = new Date(); d0.setHours(0, 0, 0, 0); const nx = (this.c.waste || []).map(w => { const m = String((this.s(w.entity) || {}).state).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/); return m ? { w, d: new Date(+m[3], +m[2] - 1, +m[1]) } : null; }).filter(x => x && x.d >= d0).sort((x, y) => x.d - y.d)[0];
+      if (nx) B.push(`<div class="bt">${P_icon(nx.w.icon || 'mdi:delete', 22)}<div><b>${P_esc(nx.w.name)}</b><span>${nx.d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'numeric' })}</span></div></div>`); }
+    if (V) B.push(`<div class="bt" style="--rc:${V.vc}">${P_icon('mdi:washing-machine', 22)}<div><b class="rc">${P_esc(V.vt.replace('Jetzt ist ein guter Zeitpunkt', 'Guter Zeitpunkt').replace(/^(Heute|Morgen) ab (\d+ Uhr) am günstigsten$/, (m, d, h) => `${d === 'Morgen' ? 'Morgen ' : ''}ab ${h} günstiger`))}</b><span>für größere Verbraucher</span></div></div>`);
+    L.forEach(([ic, tx, c]) => B.push(`<div class="bt ${c}">${P_icon(ic, 22)}<div><b>${P_esc(tx.split(' · ')[0])}</b>${tx.includes(' · ') ? `<span>${P_esc(tx.split(' · ').slice(1).join(' · '))}</span>` : ''}</div></div>`));
+    return `<div class="wt"><div class="wl"><div class="tm">${n.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</div><div class="dt">${n.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</div></div>
+      ${t != null ? `<div class="wr"><div class="wx">${P_icon(cond ? cond[1] : 'mdi:thermometer', 52)}<b>${F(t, 1)}°</b></div><div class="wc">${cond ? cond[0] : ''}${hi != null && lo != null ? ` · ↑ ${F(hi, 0)}° ↓ ${F(lo, 0)}°` : ''}</div>
+        ${fc.length ? `<div class="wf">${fc.map(f => { const c = P_WX[f.condition]; return `<div><span>${new Date(f.datetime).toLocaleDateString('de-DE', { weekday: 'short' })}</span>${P_icon(c ? c[1] : 'mdi:weather-cloudy', 22)}<b>${Math.round(f.temperature)}°</b></div>`; }).join('')}</div>` : ''}${warn}</div>` : ''}</div>
+      ${K.length ? `<div class="wk" style="--n:${K.length}">${K.map(([l, x, sub, c]) => `<div class="${c}"><span>${l}</span><b>${x}</b><em>${sub}</em></div>`).join('')}</div>` : ''}
+      ${B.length ? `<div class="wb">${B.join('')}</div>` : ''}`;
   }
   // iPad: Spalte passt nicht in die Höhe → ganze Spalte leicht verkleinern (min. 75 %), damit nichts abgeschnitten wird
   wideFit() { cancelAnimationFrame(this._wf); clearTimeout(this._wt); const fit = () => this.root.querySelectorAll('.wcol').forEach(b => { b.style.zoom = ''; b.style.height = ''; b.style.alignSelf = ''; const H = b.clientHeight; b.style.alignSelf = 'start'; const N = b.offsetHeight; b.style.alignSelf = ''; if (N > H + 2) { const z = Math.max(0.75, H / N); b.style.zoom = z; b.style.height = (H / z) + 'px'; } });
