@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.51)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.52)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -92,7 +92,7 @@ const P_CSS = `
 .hn .hi.warn{background:rgba(239,138,60,.16);border-color:rgba(239,138,60,.45);color:#ffb27a}.hn .hi.bad{background:rgba(227,73,72,.2);border-color:rgba(227,73,72,.55);color:#ff8f8e}.hn .hi.info{color:var(--p-fg)}.hn .hi ha-icon{flex:none}
 .qk{display:flex;gap:8px}.qk button{flex:1;border:1px solid var(--p-line);background:var(--p-card);color:var(--p-fg);border-radius:16px;padding:10px 4px 8px;font:inherit;font-size:11.5px;font-weight:650;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
 .qk button i{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--qc) 20%,transparent);color:var(--qc)}
-.sec .qks{gap:6px}.sec .qks button{background:rgba(255,255,255,.04);border-color:transparent;flex-direction:row;justify-content:center;padding:7px 4px;font-size:12px;gap:6px;border-radius:12px;white-space:nowrap}.sec .qks button i{width:28px;height:28px}.sec .qks button i ha-icon{--mdc-icon-size:16px!important;width:16px!important;height:16px!important}
+.sec .qks{gap:6px}.qks:has(>button:nth-child(4)){display:grid;grid-template-columns:1fr 1fr}.sec .qks button{background:rgba(255,255,255,.04);border-color:transparent;flex-direction:row;justify-content:center;padding:7px 4px;font-size:12px;gap:6px;border-radius:12px;white-space:nowrap}.sec .qks button i{width:28px;height:28px}.sec .qks button i ha-icon{--mdc-icon-size:16px!important;width:16px!important;height:16px!important}
 .ppl.cp{gap:6px}.ppl.cp .pp{flex-direction:row;text-align:left;align-items:center;gap:7px;padding:7px 6px}.ppl.cp .pp .n{font-size:12.5px}.ppl.cp .pp .s{font-size:10.5px}.ppl.cp .av{width:34px;height:34px;font-size:15px;box-shadow:0 0 0 2px #5b6375}.ppl.cp .pp.home .av{box-shadow:0 0 0 2px var(--p-ok),0 0 10px rgba(27,175,122,.45)}.ppl.cp .av i{width:16px;height:16px;right:-4px;bottom:-4px}.ppl.cp .av i ha-icon{--mdc-icon-size:10px!important;width:10px!important;height:10px!important}
 .sec .cms{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:-2px -2px 10px}.sec .sc2{position:relative;border-radius:12px;overflow:hidden;background:#0b0d12;cursor:pointer;aspect-ratio:4/3}.sec .sc2 img{width:100%;height:100%;object-fit:cover;display:block}.sec .sc2 span{position:absolute;left:6px;bottom:6px;font-size:11px;font-weight:650;color:#fff;background:rgba(10,14,24,.6);border-radius:999px;padding:2px 8px}.sec .sc2 .na{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:var(--p-fg2);background:radial-gradient(120% 100% at 50% 0%,#232a3b,#11151f)}.sec .sc2 .na b{color:var(--p-fg);font-size:12.5px}.sec .sc2 .na em{font-style:normal;display:flex;align-items:center;gap:3px;font-weight:650;position:absolute;right:6px;top:6px}
 .sec .sc2 .lvb2{position:absolute;right:6px;bottom:6px;display:flex;align-items:center;gap:2px;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:rgba(227,73,72,.85);border-radius:999px;padding:2px 8px 2px 5px}
@@ -444,7 +444,7 @@ class HandyCard extends HTMLElement {
   hints() { const l = this.hintList(); return l.length ? `<div class="full hn">${l.map(([ic, t, lv, e]) => `<div class="hi ${lv}" data-act="more" data-e="${e}">${P_icon(ic, 17)}<span>${P_esc(t)}</span></div>`).join('')}</div>` : ''; }
   quick() { return `<div class="full qk">${this.c.quick.map((q, i) => `<button data-act="quick" data-i="${i}" style="--qc:${q.color || '#5aa9ff'}"><i>${P_icon(q.icon || 'mdi:gesture-tap', 21)}</i>${P_esc(q.name)}</button>`).join('')}</div>`; }
   runQuick(i) {
-    const q = this.c.quick[i]; if (!q) return;
+    const q = this.c.quick[i]; if (!q) return; if (q.report) return this.report();
     const lights = (q.lights === 'all' ? this.c.lights || [] : q.lights || []).filter(e => !P_PROTECT.includes(e) && (this.s(e) || {}).state === 'on');
     const cvA = this.covAll(), cvs = q.covers === 'close' ? cvA.filter(e => { const s = this.s(e); return s && s.state !== 'closed' && s.state !== 'unavailable'; }) : [];
     const steps = [cvs.length ? `${cvs.length} Rollläden schließen` : '', lights.length ? `${lights.length} ${lights.length === 1 ? 'Licht' : 'Lichter'} ausschalten` : '', q.lock && this.c.door ? 'Haustür abschließen' : '', q.alarm && this.c.alarm ? `Alarmanlage: ${{ home: 'Zuhause', away: 'Abwesend', night: 'Nacht' }[q.alarm] || q.alarm}` : ''].filter(Boolean);
@@ -733,6 +733,6 @@ if (!customElements.get('handy-floor')) customElements.define('handy-floor', Han
 window.customCards = window.customCards || [];
 if (!window.customCards.some(c => c.type === 'handy-card')) window.customCards.push({ type: 'handy-card', name: 'Handy-Karte', description: 'Kompakte Startseite fürs iPhone: Wetter, Haustür, Energie, Personen, Müll' });
 // Ausgelagerte Fenster (handy-blaetter.js) einmischen; bis zum Laden tun die Knöpfe nichts
-['calForm', 'heat', 'heatDraw', 'covDraw', 'month', 'monthDraw', 'tabs'].forEach(n => { if (!HandyCard.prototype[n]) HandyCard.prototype[n] = function () { return ''; }; });
+['calForm', 'heat', 'heatDraw', 'covDraw', 'month', 'monthDraw', 'tabs', 'report', 'reportDraw'].forEach(n => { if (!HandyCard.prototype[n]) HandyCard.prototype[n] = function () { return ''; }; });
 const P_mix = () => { if (window.HandyBlaetter && !HandyCard.prototype._bl) Object.assign(HandyCard.prototype, window.HandyBlaetter({ P_esc, P_icon }), { _bl: 1 }); };
 P_mix(); window.addEventListener('handy-blaetter', P_mix);

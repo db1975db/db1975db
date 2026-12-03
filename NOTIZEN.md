@@ -276,3 +276,11 @@
 - Mechanik: `window.HandyBlaetter({ P_esc, P_icon })` liefert die Methoden, handy-card mischt sie per `Object.assign(HandyCard.prototype, …)` ein (`P_mix`, auch auf Event `handy-blaetter`). Bis dahin Platzhalter, die nichts tun.
 - handy-card jetzt 111 KB (HA-Hash 3382e4a2…) → ~17 KB Luft.
 - Getestet (Chromium, Mock): Heizung, Rollläden, Monatskalender, Termin-Formular, Startseite iPhone/iPad und Alarm-Rückfrage pixelgleich zu vorher (Abweichungen nur Animationen).
+
+### 2026-12-03 – „Haus heute“ (VORSCHAU, noch nicht in HA): handy-blaetter v1.1.0 + handy-card v0.52
+- Neuer Schnellstart-Knopf (quick-Eintrag mit `report: true`) öffnet das Fenster „Haus heute“ (Code in handy-blaetter.js: report/reportDraw, aktualisiert alle 20 s):
+  - Fazit-Text (Sonne bisher, Anteil eigene Energie, Netzkosten heute, Preisniveau, Überschuss jetzt).
+  - „Waschen?“-Empfehlung: Überschuss > 1200 W oder Einspeisung > 800 W → „Ja – jetzt“; sonst günstigstes 2-Stunden-Fenster der nächsten 26 h aus `outlook_hours` des Strompreis-Sensors (≥ 15 % billiger → „Besser ab HH:MM“, mit Kosten pro Waschgang ~1 kWh); Tipp bei sonnigem Morgen (≥ 8 kWh Prognose).
+  - Kacheln Jetzt (Haus, Solar/Überschuss, Netz, Akku, Preis, Bestpreis), Heute bisher (Verbrauch, Solar+Prognose, Kosten+Ø ct, Netzbezug, Einspeisung, Autarkie), Morgen (Sonne), Rund ums Haus (Alarm, Haustür, Fenster, Lichter, Heizung, draußen, Tonne, Auto, wer zu Hause).
+- Neue Konfig `report:` consumption_today: sensor.hausverbrauch_tag, import_today: sensor.netzbezug_tag, export_today: sensor.netzeinspeisung_tag, cost_today: sensor.tibber_pulse_stadtvilla_kumulierte_kosten (optional wash_kwh, wash_hours, surplus_w, sunny_kwh).
+- Schnellstart-Leiste: ab 4 Knöpfen 2×2-Raster (sonst zu breit).

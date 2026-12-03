@@ -1,4 +1,4 @@
-// Handy-Blätter – Fenster der Handy-Karte: Termin anlegen, Monatskalender, Heizung und Rollläden (v1.0.0)
+// Handy-Blätter – Fenster der Handy-Karte: Termin anlegen, Monatskalender, Heizung, Rollläden und „Haus heute“ (v1.1.0)
 // Wird per Object.assign in HandyCard.prototype gemischt; P = Hilfsfunktionen aus handy-card.js
 window.HandyBlaetter = function (P) {
   const { P_esc, P_icon } = P;
@@ -15,7 +15,12 @@ window.HandyBlaetter = function (P) {
 .ht .hbt{display:flex;gap:8px;margin-top:10px}.ht .hbt button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:14px;border:1px solid var(--p-line);font-size:14px;font-weight:650}
 .ht .dy{font-size:11.5px;font-weight:700;color:var(--p-fg2);text-transform:uppercase;letter-spacing:.04em;margin:10px 2px 5px}.ht .cr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.04);margin-bottom:6px}
 .ht .cn b{display:block;font-size:14.5px}.ht .cn span{font-size:11.5px;color:var(--p-fg2)}.ht .cn i{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.1);margin-top:5px;overflow:hidden}.ht .cn u{display:block;height:100%;background:#e2b400}
-.ht .cb2{display:flex;gap:4px}.ht .cb2 button{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08)}.ht .cb2 button:disabled{opacity:.3}.ht .hbt button{font-size:13px;padding:10px 6px}`;
+.ht .cb2{display:flex;gap:4px}.ht .cb2 button{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08)}.ht .cb2 button:disabled{opacity:.3}.ht .hbt button{font-size:13px;padding:10px 6px}
+.rp .ms{max-width:560px}.rp .rh{display:grid;grid-template-columns:1fr 40px;align-items:center;margin-bottom:8px}.rp .rh b{display:block;font-size:19px}.rp .rh span{font-size:12px;color:var(--p-fg2)}
+.rp .rs{font-size:14.5px;line-height:1.45;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);margin-bottom:10px}.rp .rk{font-size:11.5px;font-weight:700;color:var(--p-fg2);text-transform:uppercase;letter-spacing:.04em;margin:12px 2px 6px}
+.rp .rg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.rp .rq{padding:8px 9px;border-radius:12px;background:rgba(255,255,255,.05);cursor:pointer;min-width:0}.rp .rq span{display:block;font-size:11px;color:var(--p-fg2)}.rp .rq b{display:block;font-size:16.5px;font-variant-numeric:tabular-nums;white-space:nowrap}.rp .rq em{display:block;font-style:normal;font-size:10.5px;color:var(--p-fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rp .rw{padding:11px 12px;border-radius:14px;border:1px solid var(--rc);background:color-mix(in srgb,var(--rc) 12%,transparent)}.rp .rw b{display:flex;align-items:center;gap:6px;font-size:16px;color:var(--rc)}.rp .rw p{margin:4px 0 0;font-size:13.5px;line-height:1.4}
+.rp .rl{display:flex;align-items:center;gap:9px;padding:7px 4px;border-bottom:1px solid var(--p-line);font-size:14px;cursor:pointer}.rp .rl:last-child{border:none}.rp .rl ha-icon{color:var(--p-fg2)}.rp .rl.w ha-icon{color:#ffb27a}`;
   return {
   blCss() { if (!this.root.getElementById('blcss')) { const st = document.createElement('style'); st.id = 'blcss'; st.textContent = CSS; this.root.appendChild(st); } },
   calForm(pre) {
@@ -79,6 +84,57 @@ window.HandyBlaetter = function (P) {
     o.querySelector('.ms').innerHTML = `${this.tabs('c')}<div class="hs">${open} von ${all.length} Rollläden offen</div>
       <div class="hbt" style="margin:0 0 10px"><button data-h="cv" data-sv="open_cover" data-e="${all.join(',')}">${P_icon('mdi:arrow-up', 18)}Alle auf</button><button data-h="cv" data-sv="close_cover" data-e="${all.join(',')}">${P_icon('mdi:arrow-down', 18)}Alle zu</button>${T.length ? `<button data-h="cv" data-sv="${tOpen ? 'close_cover' : 'open_cover'}" data-e="${T.join(',')}">${P_icon('mdi:door-sliding', 18)}Terrasse ${tOpen ? 'zu' : 'auf'}</button>` : ''}</div>
       ${C.groups.map(g => `<div class="dy">${P_esc(g.name)}</div>${g.items.map(row).join('')}`).join('')}`;
+  },
+  // „Haus heute“: Tagesbericht rund ums Haus (Schnellstart-Knopf mit report: true)
+  report() {
+    this.blCss();
+    const o = document.createElement('div'); o.className = 'cfm mo rp'; o.innerHTML = '<div class="ms"></div>'; this._ro = o;
+    o.addEventListener('click', (ev) => { const t = ev.target.closest('[data-r]'); if (ev.target === o || t) { o.remove(); this._ro = null; clearInterval(this._rt); } });
+    this.root.appendChild(o); this.reportDraw(); clearInterval(this._rt); this._rt = setInterval(() => this.reportDraw(), 20000);
+  },
+  reportDraw() {
+    const o = this._ro; if (!o || !this._hass) return; const c = this.c, E = c.energy || {}, R = c.report || {}, n = (e) => this.n(e), on = (e) => (this.s(e) || {}).state === 'on';
+    const F = (v, d) => v == null ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const kw = (w) => w == null ? '–' : Math.abs(w) >= 1000 ? F(w / 1000, 1) + ' kW' : F(w, 0) + ' W', kwh = (v) => F(v, 1) + ' kWh', eur = (v) => F(v, 2) + ' €', hh = (d) => d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    const pv = Math.max(0, n(E.pv) || 0), home = Math.max(0, n(E.home) || 0), imp = n(E.grid_import) || 0, exp = n(E.grid_export) || 0, soc = n(E.battery_soc), bp = n(E.battery_power) || 0, sur = pv - home;
+    const use = n(R.consumption_today), gi = n(R.import_today), ge = n(R.export_today), pvd = n(E.pv_today), cost = n(R.cost_today), fT = n(E.forecast_today), fM = n(E.forecast_tomorrow);
+    const aut = use ? Math.max(0, Math.min(100, Math.round((1 - (gi || 0) / use) * 100))) : null;
+    const PS = this.s((c.price_chart || {}).entity || E.price), now = new Date(), lvl = (this.s(E.price_level) || {}).state;
+    const Hs = (((PS || {}).attributes || {}).outlook_hours || []).map(h => ({ t: new Date(h.start), v: h.price_mean ?? h.price_median })).filter(h => h.v != null && +h.t + 36e5 > now && h.t - now < 26 * 36e5);
+    const pNow = n(E.price) ?? (Hs[0] || {}).v, wk = R.wash_kwh || 1, wh = R.wash_hours || 2;
+    let best = null; for (let i = 0; i + wh <= Hs.length; i++) { const w = Hs.slice(i, i + wh); if (w.every((h, k) => !k || h.t - w[k - 1].t === 36e5)) { const m = w.reduce((a, h) => a + h.v, 0) / wh; if (!best || m < best.m) best = { m, a: w[0].t }; } }
+    const lvT = { very_cheap: 'sehr günstig', cheap: 'günstig', normal: 'normal', expensive: 'teuer', very_expensive: 'sehr teuer' }[lvl], lvC = { very_cheap: '#3ddc97', cheap: '#9ad65b', normal: '#e2b400', expensive: '#ef8a3c', very_expensive: '#e34948' }[lvl] || 'inherit';
+    // Fazit
+    const sum = [pvd != null ? (pvd < 2 ? `wenig Sonne heute – bisher ${kwh(pvd)} Solarstrom` : `die Sonne hat bisher ${kwh(pvd)} geliefert`) : '', aut != null ? `${aut} % des Verbrauchs kamen aus eigener Energie` : '', cost != null ? `der Strom aus dem Netz hat heute bisher ${eur(cost)} gekostet` : ''].filter(Boolean).join(', ');
+    const fz = (sum ? sum[0].toUpperCase() + sum.slice(1) + '.' : '') + (lvT && pNow != null ? ` Strom ist gerade ${lvT} (${F(pNow, 1)} ct/kWh).` : '') + (sur > 300 ? ` Gerade ${kw(sur)} Sonnenstrom übrig.` : '');
+    // Waschen?
+    let vc, vt, vs;
+    if (sur > (R.surplus_w || 1200) || exp > 800) { vc = '#3ddc97'; vt = 'Ja – jetzt waschen'; vs = `Die Sonne liefert gerade ${kw(Math.max(sur, exp))} mehr, als das Haus braucht. Der Waschgang läuft praktisch mit eigenem Strom.`; }
+    else if (best && pNow != null && best.m < pNow * .85 && best.a - now > 30 * 60e3) { vc = '#e2b400'; vt = `Besser ab ${hh(best.a)} Uhr${best.a.getDate() !== now.getDate() ? ' (morgen)' : ''}`; vs = `Dann kostet Strom ca. ${F(best.m, 1)} ct statt jetzt ${F(pNow, 1)} ct. Ein Waschgang (~${F(wk, 1)} kWh) kostet dann ca. ${eur(best.m * wk / 100)} statt ${eur(pNow * wk / 100)}.`; }
+    else { vc = /cheap/.test(lvl || '') ? '#3ddc97' : '#5aa9ff'; vt = 'Jetzt passt es'; vs = pNow != null ? `Viel günstiger wird es in den nächsten Stunden nicht (jetzt ${F(pNow, 1)} ct). Ein Waschgang kostet ca. ${eur(pNow * wk / 100)}.` : 'Kein Strompreis verfügbar.'; }
+    if (fM != null && fM >= (R.sunny_kwh || 8) && !vt.startsWith('Ja')) vs += ` Tipp: Morgen sind ${kwh(fM)} Sonne angesagt – mittags waschen spart noch mehr.`;
+    const q = (k, v, s, e, col) => `<div class="rq" ${e ? `data-act="more" data-e="${e}"` : ''}><span>${k}</span><b ${col ? `style="color:${col}"` : ''}>${v}</b>${s ? `<em>${s}</em>` : ''}</div>`;
+    const jetzt = [q('Haus', kw(home), 'Verbrauch jetzt', E.home), q('Solar', kw(pv), sur > 0 ? `${kw(sur)} übrig` : 'reicht nicht', E.pv, pv > 15 ? '#ffc23d' : ''), exp > imp ? q('Einspeisung', kw(exp), 'ins Netz', E.grid_export, '#3ddc97') : q('Netzbezug', kw(imp), 'aus dem Netz', E.grid_import, imp > 15 ? '#ff7a6b' : ''),
+      q('Akku', soc != null ? F(soc, 0) + ' %' : '–', bp < -15 ? `lädt ${kw(-bp)}` : bp > 15 ? `liefert ${kw(bp)}` : 'ruht', E.battery_soc), q('Strompreis', pNow != null ? F(pNow, 1) + ' ct' : '–', lvT || '', E.price, lvC), q('Bestpreis', best ? hh(best.a) : '–', best ? `Ø ${F(best.m, 1)} ct` : '', (c.price_chart || {}).entity)].join('');
+    const heute = [q('Verbrauch', use != null ? kwh(use) : '–', 'Haus gesamt', R.consumption_today), q('Solar', pvd != null ? kwh(pvd) : '–', fT != null ? `Prognose ${kwh(fT)}` : '', E.pv_today, '#ffc23d'), q('Kosten', cost != null ? eur(cost) : '–', gi ? `Ø ${F(cost / gi * 100, 1)} ct/kWh` : '', R.cost_today),
+      q('Netzbezug', gi != null ? kwh(gi) : '–', '', R.import_today), q('Einspeisung', ge != null ? kwh(ge) : '–', '', R.export_today), q('Autarkie', aut != null ? aut + ' %' : '–', 'eigene Energie', null, '#3ddc97')].join('');
+    // Rund ums Haus
+    const L = [], li = (ic, t, e, w) => L.push(`<div class="rl ${w ? 'w' : ''}" ${e ? `data-act="more" data-e="${e}"` : ''}>${P_icon(ic, 18)}<span>${t}</span></div>`);
+    const al = this.s((c.alarm || {}).entity); if (al) li(al.state === 'disarmed' ? 'mdi:shield-off-outline' : 'mdi:shield-check', `Alarmanlage: ${{ disarmed: 'aus', armed_home: 'scharf · Zuhause', armed_away: 'scharf · Abwesend', armed_night: 'scharf · Nacht', triggered: 'ALARM!', pending: 'Alarm gleich' }[al.state] || al.state}`, c.alarm.entity);
+    const D = c.door || {}, lk = this.s(D.lock); if (lk) li(lk.state === 'locked' ? 'mdi:lock' : 'mdi:lock-open-variant', `Haustür ${on(D.contact) ? 'offen' : lk.state === 'locked' ? 'abgeschlossen' : 'zu, nicht abgeschlossen'}`, D.lock, lk.state !== 'locked');
+    const wins = ((c.hints || {}).windows || []).map(w => typeof w === 'string' ? { entity: w } : w).filter(w => on(w.entity)); li('mdi:window-open-variant', wins.length ? `${wins.length === 1 ? (wins[0].name || 'Ein Fenster') + ' offen' : wins.length + ' Fenster/Türen offen'}` : 'Alle Fenster zu', wins[0] && wins[0].entity, wins.length);
+    const lo = (c.lights || []).filter(on).length; li(lo ? 'mdi:lightbulb-on-outline' : 'mdi:lightbulb-off-outline', lo ? `${lo} ${lo === 1 ? 'Licht' : 'Lichter'} an` : 'Alle Lichter aus');
+    if (c.heating) { const rs = c.heating.rooms.map(r => this.s(r.entity)).filter(Boolean), ht = rs.filter(s => s.attributes.hvac_action === 'heating').length, tm = rs.map(s => s.attributes.current_temperature).filter(v => v != null); li('mdi:radiator', `${ht ? `${ht} von ${rs.length} Räumen heizen` : 'Kein Raum heizt'}${tm.length ? ` · Ø ${F(tm.reduce((a, b) => a + b, 0) / tm.length, 1)} °C innen` : ''}`); }
+    const W = c.weather || {}, ws = this.s(W.entity), t = n(W.temperature) ?? (ws && ws.attributes.temperature); if (t != null) li('mdi:thermometer', `Draußen ${F(t, 1)} °C${n(W.rain_day) ? ` · heute ${F(n(W.rain_day), 1)} l/m² Regen` : ''}`, W.temperature || W.entity);
+    const td = new Date(); td.setHours(0, 0, 0, 0); (c.waste || []).forEach(w => { const m = String((this.s(w.entity) || {}).state).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/); if (!m) return; const dd = Math.round((new Date(+m[3], +m[2] - 1, +m[1]) - td) / 864e5); if (dd === 0 || dd === 1) li('mdi:delete-variant', `${dd ? 'Morgen' : 'Heute'}: ${w.name}${dd ? ' – heute Abend rausstellen' : ''}`, w.entity, 1); });
+    const C = c.car, WB = c.wallbox || {}; if (C) { const pl = on(C.plug) || on(WB.connected), sc = n(pl && C.soc_alt ? C.soc_alt : C.soc), ch = pl && WB.charging ? on(WB.charging) : false; li('mdi:car-electric', `${C.name || 'Auto'}: ${sc != null ? F(sc, 0) + ' % Akku' : '–'}${ch ? ' · lädt' : pl ? ' · an der Wallbox' : ''}`, pl && C.soc_alt ? C.soc_alt : C.soc); }
+    const ph = (c.persons || []).filter(p => (this.s(p.entity) || {}).state === 'home').map(p => p.name || (this.s(p.entity).attributes.friendly_name || '').split(' ')[0]); if ((c.persons || []).length) li('mdi:home-account', ph.length ? `Zu Hause: ${ph.join(', ')}` : 'Niemand zu Hause');
+    o.querySelector('.ms').innerHTML = `<div class="rh"><div><b>Haus heute</b><span>${now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })} · Stand ${hh(now)}</span></div><button data-r="x">${P_icon('mdi:close', 20)}</button></div>
+      <div class="rs">${fz || 'Noch keine Tageswerte.'}</div>
+      <div class="rw" style="--rc:${vc}"><b>${P_icon('mdi:washing-machine', 20)}Waschen? ${vt}</b><p>${vs}</p></div>
+      <div class="rk">Jetzt</div><div class="rg">${jetzt}</div><div class="rk">Heute bisher</div><div class="rg">${heute}</div>
+      ${fM != null ? `<div class="rk">Morgen</div><div class="rg">${q('Sonne', kwh(fM), fM >= (R.sunny_kwh || 8) ? 'sonniger Tag' : 'eher wenig', E.forecast_tomorrow, '#ffc23d')}</div>` : ''}
+      <div class="rk">Rund ums Haus</div><div>${L.join('')}</div>`;
   },
   month() {
     this.blCss();
