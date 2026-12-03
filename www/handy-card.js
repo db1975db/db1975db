@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.57)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.58)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -201,7 +201,7 @@ const P_CSS = `
 .ss .wx2{display:flex;align-items:center;gap:14px;margin-top:16px;font-size:38px;font-weight:600}.ss .wx2 span{font-size:22px;font-weight:500;color:#aeb6c4}.ss .wx2 ha-icon{--mdc-icon-size:46px;color:#ffd36b}
 .ss .ln{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:26px;max-width:90vw}.ss .ln div{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:600;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.07)}.ss .ln .warn{color:#ffb27a}.ss .ln .bad{color:#ff8f8e}.ss .ln .ok{color:#7fd6a8}
 .ss .sbns{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:24px}.ss .sbn{display:flex;align-items:center;gap:16px;padding:12px 22px 12px 14px;border-radius:22px;background:rgba(255,178,122,.1);border:1px solid rgba(255,178,122,.28)}.ss .sbn img{height:92px;width:auto}.ss .sbn b{display:block;font-size:26px;font-weight:700;color:#ffc79a}.ss .sbn span{font-size:17px;color:#aeb6c4}
-.ss .sb.wide{display:flex;flex-direction:column;align-items:center;gap:30px;width:min(1080px,94vw);zoom:1!important}.ss .wide>*{margin:0!important}
+.ss .sb.wide{display:flex;flex-direction:column;align-items:center;gap:30px;width:max-content;max-width:94vw}.ss .wide>*{margin:0!important}
 .ss .lh{display:flex;align-items:center;gap:36px}.ss .lh .tm{font-size:132px;line-height:.9;margin:0}.ss .lw{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-left:36px;border-left:1px solid rgba(255,255,255,.16);text-align:left}.ss .lw .dt{margin:0;font-size:26px;color:#e9edf3}
 .ss .lw .wx{display:flex;align-items:center;gap:10px;margin:0;font-size:inherit}.ss .lw .wx b{font-size:26px;font-weight:600}.ss .lw .wx span{font-size:18px;color:#aeb6c4}.ss .lw .wx ha-icon{color:#ffd36b}
 .ss .lw .wf{display:flex;gap:20px;font-size:16px;color:#aeb6c4}.ss .lw .wf span{display:flex;align-items:center;gap:5px}.ss .lw .wf b{color:#e9edf3;font-weight:600}.ss .wn{display:flex;align-items:center;gap:7px;padding:4px 12px;border-radius:999px;font-size:15px;font-weight:600;color:#111}
@@ -590,7 +590,9 @@ class HandyCard extends HTMLElement {
       ${WS.length ? `<div class="sbns">${WS.map(([w, dd]) => `<div class="sbn">${w.image ? `<img src="${P_esc(this._hass.hassUrl ? this._hass.hassUrl(w.image) : w.image)}" alt="">` : P_icon(w.icon || 'mdi:delete', 64)}<div><b>${dd ? 'Morgen' : 'Heute'}: ${P_esc(w.name)}</b><span>${dd ? 'heute Abend rausstellen' : 'wird heute abgeholt'}</span></div></div>`).join('')}</div>` : ''}
       ${L.length ? `<div class="ln">${L.map(([ic, tx, c]) => `<div class="${c}">${P_icon(ic, 20)}${P_esc(tx)}</div>`).join('')}</div>` : ''}`;
     // Querformat (iPad): Sperrbildschirm-Stil – Uhr & Wetter, runde Statusanzeigen, Kosten, Jetzt-Werte
-    const wide = window.innerWidth >= 900 && window.innerWidth > window.innerHeight; b.classList.toggle('wide', wide); if (wide) b.innerHTML = this.ssWide(n, ws, cond, t, WS, L);
+    const wide = window.innerWidth >= 900 && window.innerWidth > window.innerHeight; b.classList.toggle('wide', wide); if (wide) { b.innerHTML = this.ssWide(n, ws, cond, t, WS, L);
+      // Bildschirm ausnutzen: so weit vergrößern, wie Platz ist (max. 1,35×), damit man es auch aus dem Flur gut liest
+      b.style.setProperty('zoom', '1', 'important'); const h = b.offsetHeight, w = b.offsetWidth; if (h && w) b.style.setProperty('zoom', Math.max(1, Math.min(1.35, innerHeight * .9 / h, innerWidth * .95 / w)).toFixed(3), 'important'); } else b.style.removeProperty('zoom');
   }
   ssWide(n, ws, cond, t, WS, L) {
     const W = this.c.weather || {}, E = this.c.energy || {}, v = (e) => e ? this.n(e) : null, F = (x, d) => P_fmt(x, d), eur = (x) => x == null ? '–' : P_fmt(x, 2) + ' €';
