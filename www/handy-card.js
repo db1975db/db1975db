@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.52)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.53)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -183,7 +183,7 @@ const P_CSS = `
 .cfm{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}.cfm form{width:100%;max-width:520px;background:var(--p-card);color:var(--p-fg);border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;border:1px solid var(--p-line)}
 .cfm h3{margin:0 0 2px;font-size:17px}
 .cfm .bt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}.cfm .bt button{font:inherit;font-size:15px;font-weight:700;border-radius:14px;padding:12px;border:1px solid var(--p-line);background:transparent;color:var(--p-fg);cursor:pointer}.cfm .bt .ok{background:#3987e5;border-color:#3987e5;color:#fff}
-.hello .cb b{background:#3987e5}
+.hello .cb b{background:#3987e5}.hello .rpb b{background:#5aa9ff;white-space:nowrap}.hb:has(.rpb){gap:4px}.hb:has(.rpb) .mn{width:34px;height:34px}@media (max-width:500px){.hello:has(.rpb){grid-template-columns:1fr}.hello:has(.rpb) .hb{justify-content:space-between;margin-top:6px}.hb:has(.rpb) .mn{width:40px;height:40px}}
 .hello .hb2 b{background:#ef8a3c}
 .hello .cvb b{background:#e2b400;color:#1d1a10}.hb:has(.cvb){gap:5px}.hb:has(.cvb) .mn{width:34px;height:34px}
 .cc{display:flex;flex-direction:column;gap:8px;--wc:#3ddc97}.cc-h .k{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:650;color:var(--p-fg2);text-transform:uppercase;letter-spacing:.02em;cursor:pointer}.cc-g .cc-gl em{white-space:nowrap}.cc-h{display:flex;align-items:center;gap:8px}.cc-h em{margin-left:auto;font-style:normal;font-size:11px;color:var(--p-fg2)}.cc-s{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--sc);background:color-mix(in srgb,var(--sc) 16%,transparent);border-radius:999px;padding:2px 9px}
@@ -246,6 +246,7 @@ class HandyCard extends HTMLElement {
     else if (a === 'alarm') this.alarmSet(t.dataset.sv, e);
     else if (a === 'caladd') this.calForm();
     else if (a === 'month') this.month();
+    else if (a === 'report') this.report();
     else if (a === 'heat') this.heat();
     else if (a === 'cov') this.heat('c');
     else if (a === 'more') this.dispatchEvent(new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId: e } }));
@@ -307,7 +308,7 @@ class HandyCard extends HTMLElement {
       if (this._hOpen && l.length) list += `<div class="hn hdd">${l.map(([ic, t, v, e]) => `<div class="hi ${v}" data-act="more" data-e="${e}">${P_icon(ic, 17)}<span>${P_esc(t)}</span></div>`).join('')}</div>`;
     }
     const cn = this.c.calendar && (this._cal || []).filter(x => x.s.toDateString() === new Date().toDateString() || (x.s < new Date() && x.e > new Date())).length, hn = this.c.heating && this.c.heating.rooms.filter(r => ((this.s(r.entity) || {}).attributes || {}).hvac_action === 'heating').length, hb = this.c.heating ? `<button class="mn bl hb2" data-act="heat" aria-label="Heizung">${P_icon(hn ? 'mdi:fire' : 'mdi:radiator', 20)}${hn ? `<b>${hn}</b>` : ''}</button>` : '', co = this.c.covers && this.covAll().filter(e => { const s = this.s(e); return s && (s.attributes.current_position ?? (s.state === 'open' ? 100 : 0)) > 0; }).length, cvb = this.c.covers ? `<button class="mn bl cvb" data-act="cov" aria-label="Rollläden">${P_icon('mdi:window-shutter' + (co ? '-open' : ''), 20)}${co ? `<b>${co}</b>` : ''}</button>` : '', cb = this.c.calendar ? `<button class="mn bl cb" data-act="month" aria-label="Kalender">${P_icon('mdi:calendar-month-outline', 20)}${cn ? `<b>${cn}</b>` : ''}</button>` : '';
-    return `<div class="full hello"><div><div class="g">${g}${P_esc(u)}</div><div class="d">${d}</div></div><div class="hb">${hb}${cvb}${cb}${bell}<button class="mn" data-act="menu" aria-label="Menü">${P_icon('mdi:menu', 20)}</button></div>${list}</div>`;
+    return `<div class="full hello"><div><div class="g">${g}${P_esc(u)}</div><div class="d">${d}</div></div><div class="hb">${this.c.report ? `<button class="mn bl rpb" data-act="report" aria-label="Haus heute">${P_icon('mdi:home-analytics', 20)}${this.n(this.c.report.cost_today) != null ? `<b>${P_fmt(this.n(this.c.report.cost_today), 0)} €</b>` : ''}</button>` : ''}${hb}${cvb}${cb}${bell}<button class="mn" data-act="menu" aria-label="Menü">${P_icon('mdi:menu', 20)}</button></div>${list}</div>`;
   }
   persons() {
     const pic = (s) => { const p = s && s.attributes.entity_picture; return p ? (this._hass.hassUrl ? this._hass.hassUrl(p) : p) : null; };
