@@ -313,7 +313,7 @@
 - Berechnung aus reportDraw in `repCalc()` ausgelagert (gemeinsam für Fenster und Schoner). Neu `reportMini()`: Strom heute (▲/▼ zu gestern), Monat bisher (+ Hochrechnung), Gespart (+ Monat) und Zeile „Größere Verbraucher: …“. ssDraw ruft `this.reportMini()` direkt nach den Schoner-Extras auf (nur wenn `report:` konfiguriert und handy-blaetter geladen).
 - Statistik-Antwort zeichnet je nach Kontext Fenster oder Schoner neu.
 
-### Bildschirmschoner als ruhiges Raster (handy-card v0.56, VORSCHAU)
+### Bildschirmschoner als ruhiges Raster (handy-card v0.56, EINGESPIELT 03.12.)
 - Die Zwei-Spalten-Variante (v0.55) gefiel nicht, weil rechts wieder alles gestapelt war.
 - Neu im Querformat (≥ 900 px breit, also das iPad):
   - Oben: große Uhr und Datum links, Wetter rechts (Temperatur, Höchst-/Tiefstwert, 3 Tage, Warnung).
@@ -322,4 +322,4 @@
 - Nachtrag (Wunsch: alle wichtigen Infos): Live-Leiste mit Sonne, Haus, Netzbezug/Einspeisung, Batterie und Strompreis ist wieder drin, ebenso Cupra.
 - Neu: Kamerabild der Türklingel (`live_cam`, Standbild alle 20 s neu, anderes per `screensaver.camera`) mit Schloss-Status darauf: abgeschlossen (grün), nicht abgeschlossen (gelb), offen/blockiert/nicht erreichbar (rot).
 - Hochformat (iPhone) bleibt wie bisher einspaltig.
-- Noch nicht eingespielt: handy-card v0.56 und handy-blaetter v1.4.0 (repCalc).
+- Eingespielt am 03.12.: handy-card v0.56 (HA-Hash cb4d327c) und handy-blaetter v1.4.0 (HA-Hash d860e25d).
