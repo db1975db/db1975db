@@ -269,3 +269,10 @@
 - Größe handy-card jetzt 127.075 Bytes (Limit 128.000) – keine weiteren Funktionen mehr ohne Auslagern!
 - EINGESPIELT (2026-12-03): HA-Hash 242fbf47…
 - ACHTUNG Fremdänderung gefunden: Zwischen v0.49 und v0.50 hat jemand anderes (nicht diese Sitzung) in HA die Zeile `${window.HandySchonerExtras ? window.HandySchonerExtras(this, P_fmt, P_icon, P_WX) : ''}` in `ssDraw()` ergänzt und eine neue Ressource „Handy-Schoner Extras“ v1.1.0 angelegt (id 59a5a9f4…, Hash 552c2450…, 6,2 KB): Bildschirmschoner zeigt zusätzlich 24-h-Wetter, 3-Tage-Vorschau, Wetterwarnung, Energie, Cupra-Stand, nächste Tonne und rbb24-Nachrichten (`input_text.rbb_nachricht_1..3`). Beides übernommen: Zeile in www/handy-card.js, Datei als www/handy-schoner-extras.js. Vor dem nächsten Einspielen immer den HA-Hash prüfen!
+
+### 2026-12-03 – Auslagerung: handy-blaetter.js v1.0.0 + handy-card v0.51 (EINGESPIELT)
+- Grund: handy-card war bei 127 KB (Limit 128 KB).
+- Neue Ressource „Handy-Blätter“ (id cb37bfa4…, Hash 63a76587…, 17 KB): Fenster Termin anlegen (calForm), Monatskalender (month/monthDraw), Heizung (heat/heatDraw/tabs) und Rollläden (covDraw) samt CSS (.mo/.ht/.cfm-Formularfelder; CSS wird beim Öffnen per `blCss()` in den Shadow-Root gehängt).
+- Mechanik: `window.HandyBlaetter({ P_esc, P_icon })` liefert die Methoden, handy-card mischt sie per `Object.assign(HandyCard.prototype, …)` ein (`P_mix`, auch auf Event `handy-blaetter`). Bis dahin Platzhalter, die nichts tun.
+- handy-card jetzt 111 KB (HA-Hash 3382e4a2…) → ~17 KB Luft.
+- Getestet (Chromium, Mock): Heizung, Rollläden, Monatskalender, Termin-Formular, Startseite iPhone/iPad und Alarm-Rückfrage pixelgleich zu vorher (Abweichungen nur Animationen).
