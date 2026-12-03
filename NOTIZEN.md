@@ -319,6 +319,7 @@
   - Oben: große Uhr und Datum links, Wetter rechts (Temperatur, Höchst-/Tiefstwert, 3 Tage, Warnung).
   - Mitte: 4 gleich große Kacheln: Strom heute, Monat bisher, Gespart, Sonne gerade.
   - Unten: was gerade zählt: Tonne (heute/morgen mit Bild, sonst die nächste), Tipp für größere Verbraucher, Alarm und wichtige Hinweise.
-- Weggelassen: Netzbezug, Batterie, Strompreis und Cupra ohne verlässlichen Wert. Die stehen im Bericht.
+- Nachtrag (Wunsch: alle wichtigen Infos): Live-Leiste mit Sonne, Haus, Netzbezug/Einspeisung, Batterie und Strompreis ist wieder drin, ebenso Cupra.
+- Neu: Kamerabild der Türklingel (`live_cam`, Standbild alle 20 s neu, anderes per `screensaver.camera`) mit Schloss-Status darauf: abgeschlossen (grün), nicht abgeschlossen (gelb), offen/blockiert/nicht erreichbar (rot).
 - Hochformat (iPhone) bleibt wie bisher einspaltig.
 - Noch nicht eingespielt: handy-card v0.56 und handy-blaetter v1.4.0 (repCalc).
