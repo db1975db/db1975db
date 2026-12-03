@@ -20,7 +20,7 @@ window.HandyBlaetter = function (P) {
 .rp .rs{font-size:14.5px;line-height:1.45;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);margin-bottom:10px}.rp .rk{font-size:11.5px;font-weight:700;color:var(--p-fg2);text-transform:uppercase;letter-spacing:.04em;margin:12px 2px 6px}
 .rp .rg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.rp .rq{padding:8px 9px;border-radius:12px;background:rgba(255,255,255,.05);cursor:pointer;min-width:0}.rp .rq span{display:block;font-size:11px;color:var(--p-fg2)}.rp .rq b{display:block;font-size:16.5px;font-variant-numeric:tabular-nums;white-space:nowrap}.rp .rq em{display:block;font-style:normal;font-size:10.5px;color:var(--p-fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rp .rw{padding:11px 12px;border-radius:14px;border:1px solid var(--rc);background:color-mix(in srgb,var(--rc) 12%,transparent)}.rp .rw b{display:flex;align-items:center;gap:6px;font-size:16px;color:var(--rc)}.rp .rw p{margin:4px 0 0;font-size:13.5px;line-height:1.4}
-.rp .rl{display:flex;align-items:center;gap:9px;padding:7px 4px;border-bottom:1px solid var(--p-line);font-size:14px;cursor:pointer}.rp .rl:last-child{border:none}.rp .rl ha-icon{color:var(--p-fg2)}.rp .rl.w ha-icon{color:#ffb27a}`;
+`;
   return {
   blCss() { if (!this.root.getElementById('blcss')) { const st = document.createElement('style'); st.id = 'blcss'; st.textContent = CSS; this.root.appendChild(st); } },
   calForm(pre) {
@@ -116,25 +116,21 @@ window.HandyBlaetter = function (P) {
     const q = (k, v, s, e, col) => `<div class="rq" ${e ? `data-act="more" data-e="${e}"` : ''}><span>${k}</span><b ${col ? `style="color:${col}"` : ''}>${v}</b>${s ? `<em>${s}</em>` : ''}</div>`;
     const jetzt = [q('Haus', kw(home), 'Verbrauch jetzt', E.home), q('Solar', kw(pv), sur > 0 ? `${kw(sur)} übrig` : 'reicht nicht', E.pv, pv > 15 ? '#ffc23d' : ''), exp > imp ? q('Einspeisung', kw(exp), 'ins Netz', E.grid_export, '#3ddc97') : q('Netzbezug', kw(imp), 'aus dem Netz', E.grid_import, imp > 15 ? '#ff7a6b' : ''),
       q('Akku', soc != null ? F(soc, 0) + ' %' : '–', bp < -15 ? `lädt ${kw(-bp)}` : bp > 15 ? `liefert ${kw(bp)}` : 'ruht', E.battery_soc), q('Strompreis', pNow != null ? F(pNow, 1) + ' ct' : '–', lvT || '', E.price, lvC), q('Bestpreis', best ? hh(best.a) : '–', best ? `Ø ${F(best.m, 1)} ct` : '', (c.price_chart || {}).entity)].join('');
-    const heute = [q('Verbrauch', use != null ? kwh(use) : '–', 'Haus gesamt', R.consumption_today), q('Solar', pvd != null ? kwh(pvd) : '–', fT != null ? `Prognose ${kwh(fT)}` : '', E.pv_today, '#ffc23d'), q('Kosten', cost != null ? eur(cost) : '–', gi ? `Ø ${F(cost / gi * 100, 1)} ct/kWh` : '', R.cost_today),
+    const heute = [q('Verbrauch', use != null ? kwh(use) : '–', 'Haus gesamt', R.consumption_today), q('Solar', pvd != null ? kwh(pvd) : '–', fT != null ? `Prognose ${kwh(fT)}` : '', E.pv_today, '#ffc23d'), q('Ø Preis', cost != null && gi ? F(cost / gi * 100, 1) + ' ct' : '–', 'je kWh vom Netz', R.cost_today),
       q('Netzbezug', gi != null ? kwh(gi) : '–', '', R.import_today), q('Einspeisung', ge != null ? kwh(ge) : '–', '', R.export_today), q('Autarkie', aut != null ? aut + ' %' : '–', 'eigene Energie', null, '#3ddc97')].join('');
-    // Rund ums Haus
-    const L = [], li = (ic, t, e, w) => L.push(`<div class="rl ${w ? 'w' : ''}" ${e ? `data-act="more" data-e="${e}"` : ''}>${P_icon(ic, 18)}<span>${t}</span></div>`);
-    const al = this.s((c.alarm || {}).entity); if (al) li(al.state === 'disarmed' ? 'mdi:shield-off-outline' : 'mdi:shield-check', `Alarmanlage: ${{ disarmed: 'aus', armed_home: 'scharf · Zuhause', armed_away: 'scharf · Abwesend', armed_night: 'scharf · Nacht', triggered: 'ALARM!', pending: 'Alarm gleich' }[al.state] || al.state}`, c.alarm.entity);
-    const D = c.door || {}, lk = this.s(D.lock); if (lk) li(lk.state === 'locked' ? 'mdi:lock' : 'mdi:lock-open-variant', `Haustür ${on(D.contact) ? 'offen' : lk.state === 'locked' ? 'abgeschlossen' : 'zu, nicht abgeschlossen'}`, D.lock, lk.state !== 'locked');
-    const wins = ((c.hints || {}).windows || []).map(w => typeof w === 'string' ? { entity: w } : w).filter(w => on(w.entity)); li('mdi:window-open-variant', wins.length ? `${wins.length === 1 ? (wins[0].name || 'Ein Fenster') + ' offen' : wins.length + ' Fenster/Türen offen'}` : 'Alle Fenster zu', wins[0] && wins[0].entity, wins.length);
-    const lo = (c.lights || []).filter(on).length; li(lo ? 'mdi:lightbulb-on-outline' : 'mdi:lightbulb-off-outline', lo ? `${lo} ${lo === 1 ? 'Licht' : 'Lichter'} an` : 'Alle Lichter aus');
-    if (c.heating) { const rs = c.heating.rooms.map(r => this.s(r.entity)).filter(Boolean), ht = rs.filter(s => s.attributes.hvac_action === 'heating').length, tm = rs.map(s => s.attributes.current_temperature).filter(v => v != null); li('mdi:radiator', `${ht ? `${ht} von ${rs.length} Räumen heizen` : 'Kein Raum heizt'}${tm.length ? ` · Ø ${F(tm.reduce((a, b) => a + b, 0) / tm.length, 1)} °C innen` : ''}`); }
-    const W = c.weather || {}, ws = this.s(W.entity), t = n(W.temperature) ?? (ws && ws.attributes.temperature); if (t != null) li('mdi:thermometer', `Draußen ${F(t, 1)} °C${n(W.rain_day) ? ` · heute ${F(n(W.rain_day), 1)} l/m² Regen` : ''}`, W.temperature || W.entity);
-    const td = new Date(); td.setHours(0, 0, 0, 0); (c.waste || []).forEach(w => { const m = String((this.s(w.entity) || {}).state).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/); if (!m) return; const dd = Math.round((new Date(+m[3], +m[2] - 1, +m[1]) - td) / 864e5); if (dd === 0 || dd === 1) li('mdi:delete-variant', `${dd ? 'Morgen' : 'Heute'}: ${w.name}${dd ? ' – heute Abend rausstellen' : ''}`, w.entity, 1); });
-    const C = c.car, WB = c.wallbox || {}; if (C) { const pl = on(C.plug) || on(WB.connected), sc = n(pl && C.soc_alt ? C.soc_alt : C.soc), ch = pl && WB.charging ? on(WB.charging) : false; li('mdi:car-electric', `${C.name || 'Auto'}: ${sc != null ? F(sc, 0) + ' % Akku' : '–'}${ch ? ' · lädt' : pl ? ' · an der Wallbox' : ''}`, pl && C.soc_alt ? C.soc_alt : C.soc); }
-    const ph = (c.persons || []).filter(p => (this.s(p.entity) || {}).state === 'home').map(p => p.name || (this.s(p.entity).attributes.friendly_name || '').split(' ')[0]); if ((c.persons || []).length) li('mdi:home-account', ph.length ? `Zu Hause: ${ph.join(', ')}` : 'Niemand zu Hause');
+    // Kosten heute / Monat (utility_meter liefert Vortag/Vormonat in last_period)
+    const lp = (e) => { const v = parseFloat(((this.s(e) || {}).attributes || {}).last_period); return isNaN(v) ? null : v; };
+    const cm = n(R.cost_month), dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), el = (now.getDate() - 1) + (now.getHours() * 60 + now.getMinutes()) / 1440, proj = cm != null && el > .5 ? cm / el * dim : null;
+    const um = n(R.consumption_month), cy = lp(R.cost_today), cpm = lp(R.cost_month), mon = now.toLocaleDateString('de-DE', { month: 'long' });
+    const kost = [q('Heute bisher', cost != null ? eur(cost) : '–', cy != null ? `gestern ${eur(cy)}` : '', R.cost_today, '#ffc23d'), q(`${mon} bisher`, cm != null ? eur(cm) : '–', um != null ? `${kwh(um)} vom Netz` : '', R.cost_month, '#ffc23d'),
+      q('Hochrechnung', proj != null ? '≈ ' + eur(proj) : '–', cpm != null ? `Vormonat ${eur(cpm)}` : `für ganz ${mon}`, R.cost_month)].join('');
     o.querySelector('.ms').innerHTML = `<div class="rh"><div><b>Haus heute</b><span>${now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })} · Stand ${hh(now)}</span></div><button data-r="x">${P_icon('mdi:close', 20)}</button></div>
       <div class="rs">${fz || 'Noch keine Tageswerte.'}</div>
+      <div class="rk" style="margin-top:0">Stromkosten</div><div class="rg" style="margin-bottom:10px">${kost}</div>
       <div class="rw" style="--rc:${vc}"><b>${P_icon('mdi:washing-machine', 20)}Waschen? ${vt}</b><p>${vs}</p></div>
       <div class="rk">Jetzt</div><div class="rg">${jetzt}</div><div class="rk">Heute bisher</div><div class="rg">${heute}</div>
       ${fM != null ? `<div class="rk">Morgen</div><div class="rg">${q('Sonne', kwh(fM), fM >= (R.sunny_kwh || 8) ? 'sonniger Tag' : 'eher wenig', E.forecast_tomorrow, '#ffc23d')}</div>` : ''}
-      <div class="rk">Rund ums Haus</div><div>${L.join('')}</div>`;
+`;
   },
   month() {
     this.blCss();
