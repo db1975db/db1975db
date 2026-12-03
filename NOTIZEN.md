@@ -285,3 +285,10 @@
 - Neue Konfig `report:` consumption_today: sensor.hausverbrauch_tag, import_today: sensor.netzbezug_tag, export_today: sensor.netzeinspeisung_tag, cost_today: sensor.tibber_pulse_stadtvilla_kumulierte_kosten (optional wash_kwh, wash_hours, surplus_w, sunny_kwh).
 - Schnellstart-Leiste: ab 4 Knöpfen 2×2-Raster (sonst zu breit).
 - Änderung auf Wunsch: „Rund ums Haus“ entfernt. Neu ganz oben „Stromkosten“: Heute bisher (`report.cost_today` = sensor.stromkosten_haus_tag, darunter „gestern“ aus last_period), Monat bisher (`report.cost_month` = sensor.stromkosten_haus_monat, darunter kWh vom Netz aus `report.consumption_month` = sensor.stadtvilla_monatlicher_nettoverbrauch), Hochrechnung für den ganzen Monat (bisher ÷ vergangene Tage × Monatstage) mit Vormonat aus last_period. In „Heute bisher“ statt Kosten jetzt „Ø Preis“ je kWh vom Netz.
+- Erweiterung (Wunsch 1–5, nicht 6/7 = keine Top-Verbraucher, keine Push): handy-blaetter v1.2.0 / handy-card v0.52
+  1. „Gespart heute/Monat“ = eigener Strom (Verbrauch − Netzbezug) × Ø Netzpreis (Kosten ÷ Netzbezug). Monat aus Recorder-Statistik (`recorder/statistics_during_period`, period day, change) + heute.
+  2. „Letzte 7 Tage“: Balken der Tageskosten (Statistik-change von report.cost_today, heute = aktueller Wert).
+  3. Budget-Balken (`report.budget`, Vorschlag 200 €): verbraucht (kräftig) + Hochrechnung (blass), grün/orange/rot.
+  4. „Davon Auto“ (`report.car_cost` = sensor.evcc_cstotal_cupra_formentor_charging_sessions_vehicle_cost, steigt nur): heute = jetzt − Tages-max gestern, Monat = jetzt − max am Vormonatsende.
+  5. Knopf zeigt „Haus heute · 11 €“ (Kosten heute; report.cost_today ist in keys()).
+- Statistik wird alle 10 min neu geladen.
