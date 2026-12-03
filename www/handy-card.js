@@ -615,7 +615,8 @@ class HandyCard extends HTMLElement {
     const C = this.c.car; if (C) { const alt = (this.s(C.plug) || {}).state === 'on' && v(C.soc_alt) != null, cs = v(alt ? C.soc_alt : C.soc), rg = v(alt && C.range_electric_alt ? C.range_electric_alt : C.range_electric), bad = cs == null || (cs <= 1 && !(rg > 0));
       RW.push(bad ? ring(0, N, P_icon('mdi:car-electric', 30), 'Cupra', 'kein aktueller Wert') : ring(cs, cs < 20 ? Rd : cs < 50 ? Y : G, `<em>${F(cs, 0)}<small>%</small></em>`, 'Cupra', rg != null ? `${F(rg, 0)} km` : 'Akku')); }
     const soc = v(E.battery_soc); if (soc != null) RW.push(ring(soc, '#5aa9ff', `<em>${F(soc, 0)}<small>%</small></em>`, 'Hausakku', soc < 5 ? 'leer' : 'Ladestand'));
-    const pr = v(E.price), lvl = (this.s(E.price_level) || {}).state, PL = { very_cheap: [G, 'sehr günstig'], cheap: [G, 'günstig'], normal: ['#e9edf3', 'normal'], expensive: ['#ffb27a', 'teuer'], very_expensive: [Rd, 'sehr teuer'] }[lvl] || ['#e9edf3', 'ct/kWh'];
+    // Strompreis-Stufe nach festen Grenzen in ct (Tibber-Stufe ist nur relativ zum Tag): bis 20 sehr günstig, 25 günstig, 30 normal, 40 teuer, darüber sehr teuer
+    const pr = v(E.price), [p1, p2, p3, p4] = (this.c.screensaver || {}).price_steps || [20, 25, 30, 40], PL = pr == null ? null : pr <= p1 ? [G, 'sehr günstig'] : pr <= p2 ? [G, 'günstig'] : pr <= p3 ? ['#e9edf3', 'normal'] : pr <= p4 ? ['#ffb27a', 'teuer'] : [Rd, 'sehr teuer'];
     if (pr != null) RW.push(ring(100, PL[0], `<em>${F(pr, 0)}<small>ct</small></em>`, 'Strompreis', PL[1]));
     // Geld: drei große Zahlen ohne Kästen
     const M = V ? [['Strom heute', eur(V.cost), V.dd != null ? `${V.dd > 0 ? '▲' : '▼'} ${eur(Math.abs(V.dd))} zu gestern` : '', V.dd > 0 ? 'up' : 'dn'], [`${V.mon} bisher`, eur(V.cm), V.proj != null ? `Prognose ${F(V.proj, 0)} €` : '', ''], ['Gespart', eur(V.savD), V.savM != null ? `im Monat ${eur(V.savM)}` : '', 'g']] : [];
