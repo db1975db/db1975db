@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.49)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.50)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -256,13 +256,7 @@ class HandyCard extends HTMLElement {
     else if (a === 'sel') this.call('select', 'select_option', { entity_id: e, option: t.dataset.v });
     else if (a === 'live') this.openLive((this.c.security_cams || [])[+t.dataset.i]);
     else if (a === 'lvx') this.closeLive();
-    else if (a === 'alarm') {
-      const sv = t.dataset.sv, al = this.s(e), A = al ? al.attributes : {};
-      if (sv === 'alarm_disarm' && !window.confirm(al && al.state === 'triggered' ? 'Alarm stoppen und Anlage ausschalten?' : 'Alarmanlage wirklich ausschalten?')) return;
-      const data = { entity_id: e };
-      if (A.code_format && (sv === 'alarm_disarm' || A.code_arm_required)) { const code = window.prompt('Code eingeben'); if (!code) return; data.code = code; }
-      this.call('alarm_control_panel', sv, data);
-    }
+    else if (a === 'alarm') this.alarmSet(t.dataset.sv, e);
     else if (a === 'caladd') this.calForm();
     else if (a === 'month') this.month();
     else if (a === 'heat') this.heat();
@@ -662,6 +656,16 @@ class HandyCard extends HTMLElement {
       const tm = x.ad ? `ganztägig${multi ? `<small>bis ${eD.getDate()}.${eD.getMonth() + 1}.</small>` : ''}` : `${hm(x.s)}<small>${multi ? `bis ${eD.getDate()}.${eD.getMonth() + 1}.` : hm(x.e)}</small>`;
       body += `<div class="ev" style="--cc:${col(x.cal)}" data-act="more" data-e="${x.cal.entity}"><i></i><div class="tm">${tm}</div><div class="tx"><b>${P_esc(x.t)}</b><span>${P_esc(x.cal.name || (this.s(x.cal.entity) || { attributes: {} }).attributes.friendly_name || '')}</span></div></div>`; });
     return `<div class="t full cal"><div class="hd"><div class="h">${P_icon('mdi:calendar-clock', 14)}Termine</div><button class="add" data-act="caladd">${P_icon('mdi:plus', 16)}Termin</button></div>${body || `<div class="em">${this._cal ? `Keine Termine in den nächsten ${K.days} Tagen` : 'Lade Termine …'}</div>`}</div>`;
+  }
+  // Alarmanlage: jede Umstellung erst nach Rückfrage (Schutz vor versehentlichem Tippen beim Scrollen)
+  ask(t, x, ok, col) { return new Promise(res => { const o = document.createElement('div'); o.className = 'cfm'; o.innerHTML = `<form><h3>${t}</h3><p style="margin:0 0 6px;color:var(--p-fg2);font-size:14px">${x}</p><div class="bt"><button type="button" data-x="1">Abbrechen</button><button type="submit" class="ok" style="background:${col};border-color:${col}">${ok}</button></div></form>`;
+    const end = (v) => { o.remove(); res(v); }; o.addEventListener('click', (ev) => { if (ev.target === o || ev.target.dataset.x) end(false); }); o.querySelector('form').addEventListener('submit', (ev) => { ev.preventDefault(); end(true); }); this.root.appendChild(o); }); }
+  async alarmSet(sv, e) {
+    const al = this.s(e), A = al ? al.attributes : {}, dis = sv === 'alarm_disarm', NM = { alarm_arm_home: 'Zuhause', alarm_arm_away: 'Abwesend', alarm_arm_night: 'Nacht', alarm_arm_vacation: 'Urlaub' };
+    if (!await this.ask(dis ? (al && al.state === 'triggered' ? 'Alarm stoppen?' : 'Alarmanlage ausschalten?') : `Alarmanlage auf „${NM[sv] || sv}“?`, dis ? 'Die Anlage ist danach aus.' : 'Die Anlage wird scharf geschaltet.', dis ? 'Ausschalten' : 'Scharf schalten', dis ? '#e34948' : '#3987e5')) return;
+    const data = { entity_id: e };
+    if (A.code_format && (dis || A.code_arm_required)) { const code = window.prompt('Code eingeben'); if (!code) return; data.code = code; }
+    this.call('alarm_control_panel', sv, data);
   }
   calForm(pre) {
     const K = this.calCfg(), wr = K.list.filter(x => x.write !== false), p = (n) => String(n).padStart(2, '0'), d = new Date(), ds = pre || `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, h = Math.min(22, d.getHours() + 1);

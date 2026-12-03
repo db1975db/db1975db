@@ -262,3 +262,8 @@
 ### 2026-12-02 – handy-card v0.49 (EINGESPIELT): Bildschirmschoner nachts heller
 - iPad hängt im kleinen Flur vor der Küche; Schoner war nachts zu dunkel (Inhalt 38 % Deckkraft). Neu Standard 80 %, einstellbar mit `screensaver: {night: 0.6}` usw. Tagsüber unverändert.
 - EINGESPIELT (2026-12-02): handy-card v0.49, HA-Hash 41cde2c5…
+
+### 2026-12-03 – handy-card v0.50 (VORSCHAU, noch nicht in HA): Rückfrage bei der Alarmanlage
+- Wunsch: beim Scrollen versehentlich Alarm-Modus umgestellt. Jetzt fragt jede Umstellung (Aus/Zuhause/Abwesend/Nacht, auch „Alarm aus“) in einem Fenster unten nach: „Alarmanlage auf „Abwesend“?“ → Abbrechen / Scharf schalten (blau), bzw. „Alarmanlage ausschalten?“ → Ausschalten (rot). Tipp daneben = Abbrechen. Ersetzt das alte Browser-confirm beim Ausschalten. Code-Abfrage danach wie bisher.
+- Getestet nur in der Vorschau (Mock), Alarmo selbst nicht geschaltet.
+- Größe handy-card jetzt 127.075 Bytes (Limit 128.000) – keine weiteren Funktionen mehr ohne Auslagern!
