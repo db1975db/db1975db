@@ -324,7 +324,7 @@
 - Hochformat (iPhone) bleibt wie bisher einspaltig.
 - Eingespielt am 03.12.: handy-card v0.56 (HA-Hash cb4d327c) und handy-blaetter v1.4.0 (HA-Hash d860e25d).
 
-### Bildschirmschoner neu im Sperrbildschirm-Stil (handy-card v0.57, VORSCHAU)
+### Bildschirmschoner neu im Sperrbildschirm-Stil (handy-card v0.57, EINGESPIELT 03.12., HA-Hash bb91662b)
 - Raster mit Kamerabild (v0.56, eingespielt) gefiel nicht → Kamera raus, alles neu.
 - Querformat (iPad): oben Uhr | Datum, Wetter, 3 Tage, Warnung. Darunter runde Anzeigen wie Sperrbildschirm-Widgets:
   Haustür (grün zu / gelb aufgeschlossen / rot offen), Alarm, Tonne (mit Bild), Cupra (Ring = Akku), Hausakku (Ring), Strompreis (Farbe nach Tibber-Stufe).
