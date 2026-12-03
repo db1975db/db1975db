@@ -312,3 +312,8 @@
 ### 2026-12-03 – „Haus heute“ im Bildschirmschoner (VORSCHAU, noch nicht in HA): handy-blaetter v1.4.0 + handy-card v0.55
 - Berechnung aus reportDraw in `repCalc()` ausgelagert (gemeinsam für Fenster und Schoner). Neu `reportMini()`: Strom heute (▲/▼ zu gestern), Monat bisher (+ Hochrechnung), Gespart (+ Monat) und Zeile „Größere Verbraucher: …“. ssDraw ruft `this.reportMini()` direkt nach den Schoner-Extras auf (nur wenn `report:` konfiguriert und handy-blaetter geladen).
 - Statistik-Antwort zeichnet je nach Kontext Fenster oder Schoner neu.
+
+### Bildschirmschoner zweispaltig (handy-card v0.55, VORSCHAU)
+- Im Querformat (≥ 900 px breit) teilt sich der Schoner auf: links Uhr, Datum, Wetter und Warnungen, rechts die Hausinfos als weiche Kacheln (Leistung, Auto/Müll, Kosten, Größere Verbraucher, Tonne, Alarm).
+- Hochformat (iPhone) bleibt einspaltig.
+- Noch nicht eingespielt: handy-card v0.55 und handy-blaetter v1.4.0.
