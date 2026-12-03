@@ -282,10 +282,6 @@ views:
       lights: all
       lock: true
       alarm: away
-    - name: Haus heute
-      icon: mdi:home-analytics
-      color: '#5aa9ff'
-      report: true
     report:
       consumption_today: sensor.hausverbrauch_tag
       import_today: sensor.netzbezug_tag
