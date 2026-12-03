@@ -292,3 +292,4 @@
   4. „Davon Auto“ (`report.car_cost` = sensor.evcc_cstotal_cupra_formentor_charging_sessions_vehicle_cost, steigt nur): heute = jetzt − Tages-max gestern, Monat = jetzt − max am Vormonatsende.
   5. Knopf zeigt „Haus heute · 11 €“ (Kosten heute; report.cost_today ist in keys()).
 - Statistik wird alle 10 min neu geladen.
+- Budget nicht gewünscht → `report.budget` wird nicht gesetzt (Code bleibt optional drin).
