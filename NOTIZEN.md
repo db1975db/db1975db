@@ -307,3 +307,4 @@
 ### 2026-12-03 – Einspeisevergütung
 - Laut Nutzer 9 ct/kWh. Energie-Dashboard (Netz-Quelle, number_energy_price_export) von 0,08 auf 0,09 €/kWh geändert; evcc hatte schon 0,09.
 - Nebenbefund Energie-Dashboard: Geräteverbrauch `sensor.schlafzimmer_tv_steckdose_energie` existiert nicht (Validierungsfehler, war schon vorher so, nicht angefasst).
+- Energie-Dashboard: veralteten Geräteeintrag `sensor.schlafzimmer_tv_steckdose_energie` (keine Werte seit Aug 2026, Sensor existiert nicht mehr) auf Wunsch entfernt. Validierung jetzt fehlerfrei. Geräte: Kühlschrank, TV Wohnzimmer, iPad-mini.
