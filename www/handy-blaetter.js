@@ -1,4 +1,4 @@
-// Handy-Blätter – Fenster der Handy-Karte: Termin anlegen, Monatskalender, Heizung, Rollläden und „Haus heute“ (v1.3.0)
+// Handy-Blätter – Fenster der Handy-Karte: Termin anlegen, Monatskalender, Heizung, Rollläden und „Haus heute“ (v1.4.0)
 // Wird per Object.assign in HandyCard.prototype gemischt; P = Hilfsfunktionen aus handy-card.js
 window.HandyBlaetter = function (P) {
   const { P_esc, P_icon } = P;
@@ -25,7 +25,9 @@ window.HandyBlaetter = function (P) {
 .rp .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.rp .two .rc{margin:0}.rp .big{font-size:22px;font-weight:800}.rp .sm{font-size:12px;color:var(--p-fg2);margin-top:2px}
 .rp .rv{border:1px solid var(--rc);background:color-mix(in srgb,var(--rc) 10%,transparent)}.rp .rv .vt{font-size:17px;font-weight:750;color:var(--rc)}.rp .rv p{margin:4px 0 8px;font-size:13.5px;line-height:1.4}
 .rp .pt{display:flex;align-items:flex-end;gap:2px;height:44px}.rp .pt i{flex:1;border-radius:2px 2px 0 0;background:rgba(255,255,255,.18)}.rp .pt i.b{background:var(--rc)}.rp .pt i.n{outline:2px solid #fff;outline-offset:-1px}.rp .ptl{display:flex;justify-content:space-between;font-size:10px;color:var(--p-fg2);margin-top:3px}
-.rp .now{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.rp .now div{cursor:pointer}.rp .now b{display:block;font-size:16px;font-variant-numeric:tabular-nums}.rp .now span{font-size:11px;color:var(--p-fg2)}`;
+.rp .now{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.rp .now div{cursor:pointer}.rp .now b{display:block;font-size:16px;font-variant-numeric:tabular-nums}.rp .now span{font-size:11px;color:var(--p-fg2)}
+.ss .srp{display:flex;justify-content:center;gap:12px 44px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12)}.ss .srp div{display:flex;flex-direction:column;align-items:center;gap:2px}.ss .srp span{font-size:15px;color:#aeb6c4}.ss .srp b{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}.ss .srp em{font-style:normal;font-size:14px;color:#aeb6c4}
+.ss .srv{display:flex;align-items:center;gap:10px;margin-top:14px;padding:9px 18px;border-radius:999px;font-size:18px;color:#e9edf3;background:color-mix(in srgb,var(--rc) 16%,transparent);border:1px solid color-mix(in srgb,var(--rc) 45%,transparent)}.ss .srv b{color:var(--rc)}.ss .srv ha-icon{color:var(--rc)}`;
   return {
   blCss() { if (!this.root.getElementById('blcss')) { const st = document.createElement('style'); st.id = 'blcss'; st.textContent = CSS; this.root.appendChild(st); } },
   calForm(pre) {
@@ -97,8 +99,9 @@ window.HandyBlaetter = function (P) {
     o.addEventListener('click', (ev) => { const t = ev.target.closest('[data-r]'); if (ev.target === o || t) { o.remove(); this._ro = null; clearInterval(this._rt); } });
     this.root.appendChild(o); this.reportDraw(); clearInterval(this._rt); this._rt = setInterval(() => this.reportDraw(), 20000);
   },
-  reportDraw() {
-    const o = this._ro; if (!o || !this._hass) return; const c = this.c, E = c.energy || {}, R = c.report || {}, n = (e) => this.n(e);
+  // Werte für „Haus heute“ (Fenster und Bildschirmschoner)
+  repCalc() {
+    if (!this._hass) return null; const c = this.c, E = c.energy || {}, R = c.report || {}, n = (e) => this.n(e);
     const F = (v, d) => v == null ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
     const kw = (w) => w == null ? '–' : Math.abs(w) >= 1000 ? F(w / 1000, 1) + ' kW' : F(w, 0) + ' W', kwh = (v) => F(v, 1) + ' kWh', eur = (v) => F(v, 2) + ' €', hh = (d) => d.getHours() + ' Uhr', mo = (e, x) => e ? `data-act="more" data-e="${e}"` : '';
     const pv = Math.max(0, n(E.pv) || 0), home = Math.max(0, n(E.home) || 0), imp = n(E.grid_import) || 0, exp = n(E.grid_export) || 0, soc = n(E.battery_soc), sur = pv - home;
@@ -107,7 +110,7 @@ window.HandyBlaetter = function (P) {
     // Statistik (alle 10 min): Tageswerte für 7-Tage-Balken, Monats-Ersparnis, Auto
     const ids = [R.cost_today, R.consumption_today, R.import_today, R.car_cost].filter(Boolean);
     if (this._hass.callWS && (!this._rsT || Date.now() - this._rsT > 6e5)) { this._rsT = Date.now();
-      this._hass.callWS({ type: 'recorder/statistics_during_period', start_time: new Date(Math.min(+ms0 - 864e5, +d7)).toISOString(), period: 'day', statistic_ids: ids, types: ['change', 'max'] }).then(r => { this._rs = r || {}; this.reportDraw(); }).catch(() => { this._rsT = 0; }); }
+      this._hass.callWS({ type: 'recorder/statistics_during_period', start_time: new Date(Math.min(+ms0 - 864e5, +d7)).toISOString(), period: 'day', statistic_ids: ids, types: ['change', 'max'] }).then(r => { this._rs = r || {}; if (this._ro) this.reportDraw(); else if (this._ssOn) this.ssDraw(); }).catch(() => { this._rsT = 0; }); }
     const RS = this._rs || {}, sumC = (e, from) => (RS[e] || []).filter(x => x.start >= +from && x.start < +day0).reduce((a, x) => a + (x.change || 0), 0);
     const maxB = (e, t) => { const l = (RS[e] || []).filter(x => x.start < +t && x.max != null); return l.length ? l[l.length - 1].max : null; };
     const lp = (e) => { const v = parseFloat(((this.s(e) || {}).attributes || {}).last_period); return isNaN(v) ? null : v; };
@@ -136,6 +139,10 @@ window.HandyBlaetter = function (P) {
     const pt = Ld.length ? `<div class="pt">${Ld.map((h, i) => `<i class="${i >= bi && i < bi + wh && bi > -1 ? 'b' : ''} ${+h.t <= +now && +h.t + 36e5 > +now ? 'n' : ''}" style="height:${(25 + (h.v - pmn) / Math.max(.01, pmx - pmn) * 75).toFixed(0)}%"></i>`).join('')}</div><div class="ptl"><span>${h0} Uhr</span><span>${tmr ? 'morgen' : 'heute'}</span><span>${h1} Uhr</span></div>` : '';
     // Woher kommt der Strom heute
     const sh = use ? Math.round(Math.min(own, use) / use * 100) : 0;
+    return { c, E, R, F, kw, kwh, eur, mo, pv, home, imp, exp, soc, use, gi, ge, pvd, cost, fM, now, mon, cm, proj, cpm, cy, own, savD, savM, carD, carM, D7, m7, dd, vc, vt, vs, pt, sh, pNow };
+  },
+  reportDraw() {
+    const o = this._ro; if (!o) return; const V = this.repCalc(); if (!V) return; const { c, E, R, F, kw, kwh, eur, mo, pv, home, imp, exp, soc, use, gi, ge, pvd, cost, fM, now, mon, cm, proj, cpm, cy, own, savD, savM, carD, carM, D7, m7, dd, vc, vt, vs, pt, sh, pNow } = V;
     o.querySelector('.ms').innerHTML = `<div class="rh"><div><b>Haus heute</b><span>${now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })} · ${now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr</span></div><button data-r="x">${P_icon('mdi:close', 20)}</button></div>
       <div class="rc hero"><div ${mo(R.cost_today)}><div class="rt" style="color:#9fb0c8">${P_icon('mdi:lightning-bolt', 15)}Strom heute</div><div class="hv">${cost != null ? eur(cost) : '–'}</div>
         <div class="hd">${dd != null ? `<span class="${dd > 0 ? 'up' : 'dn'}">${dd > 0 ? '▲' : '▼'} ${eur(Math.abs(dd))}</span> zu gestern (${eur(cy)})` : ''}</div></div>
@@ -150,6 +157,14 @@ window.HandyBlaetter = function (P) {
       <div class="rc"><div class="rt">${P_icon('mdi:flash', 15)}Jetzt</div><div class="now"><div ${mo(E.home)}><b>${kw(home)}</b><span>Haus</span></div><div ${mo(E.pv)}><b style="color:${pv > 15 ? '#ffc23d' : 'inherit'}">${kw(pv)}</b><span>Solar</span></div>
         <div ${mo(exp > imp ? E.grid_export : E.grid_import)}><b style="color:${exp > imp ? '#3ddc97' : imp > 15 ? '#ff7a6b' : 'inherit'}">${kw(exp > imp ? exp : imp)}</b><span>${exp > imp ? 'Einspeisung' : 'Netz'}</span></div><div ${mo(E.price)}><b>${pNow != null ? F(pNow, 1) + ' ct' : '–'}</b><span>Strompreis</span></div></div>
         ${fM != null ? `<div class="sm" style="margin-top:8px;text-align:center">Morgen erwartet: ${kwh(fM)} Sonne${soc != null ? ` · Akku jetzt ${F(soc, 0)} %` : ''}</div>` : ''}</div>`;
+  },
+  // Kurzfassung für den Bildschirmschoner
+  reportMini() {
+    if (!this.c.report) return ''; this.blCss(); const V = this.repCalc(); if (!V) return ''; const { F, eur, mon, cost, dd, cm, proj, savD, savM, vc, vt } = V;
+    return `<div class="srp"><div><span>Strom heute</span><b>${cost != null ? eur(cost) : '–'}</b><em>${dd != null ? `${dd > 0 ? '▲' : '▼'} ${eur(Math.abs(dd))} zu gestern` : ''}</em></div>
+      <div><span>${mon} bisher</span><b>${cm != null ? eur(cm) : '–'}</b><em>${proj != null ? `Hochrechnung ≈ ${F(proj, 0)} €` : ''}</em></div>
+      <div><span>Gespart</span><b style="color:#7fe3b4">${savD != null ? eur(savD) : '–'}</b><em>${savM != null ? `Monat ${eur(savM)}` : ''}</em></div></div>
+      <div class="srv" style="--rc:${vc}">${P_icon('mdi:washing-machine', 20)}<span>Größere Verbraucher: <b>${vt}</b></span></div>`;
   },
   month() {
     this.blCss();

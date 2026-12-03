@@ -308,3 +308,7 @@
 - Laut Nutzer 9 ct/kWh. Energie-Dashboard (Netz-Quelle, number_energy_price_export) von 0,08 auf 0,09 €/kWh geändert; evcc hatte schon 0,09.
 - Nebenbefund Energie-Dashboard: Geräteverbrauch `sensor.schlafzimmer_tv_steckdose_energie` existiert nicht (Validierungsfehler, war schon vorher so, nicht angefasst).
 - Energie-Dashboard: veralteten Geräteeintrag `sensor.schlafzimmer_tv_steckdose_energie` (keine Werte seit Aug 2026, Sensor existiert nicht mehr) auf Wunsch entfernt. Validierung jetzt fehlerfrei. Geräte: Kühlschrank, TV Wohnzimmer, iPad-mini.
+
+### 2026-12-03 – „Haus heute“ im Bildschirmschoner (VORSCHAU, noch nicht in HA): handy-blaetter v1.4.0 + handy-card v0.55
+- Berechnung aus reportDraw in `repCalc()` ausgelagert (gemeinsam für Fenster und Schoner). Neu `reportMini()`: Strom heute (▲/▼ zu gestern), Monat bisher (+ Hochrechnung), Gespart (+ Monat) und Zeile „Größere Verbraucher: …“. ssDraw ruft `this.reportMini()` direkt nach den Schoner-Extras auf (nur wenn `report:` konfiguriert und handy-blaetter geladen).
+- Statistik-Antwort zeichnet je nach Kontext Fenster oder Schoner neu.
