@@ -576,6 +576,7 @@ class HandyCard extends HTMLElement {
     b.style.transform = `translate(${dx}px,${dy}px)`;
     b.innerHTML = `<div class="tm">${n.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</div><div class="dt">${n.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
       ${t != null ? `<div class="wx2">${P_icon(cond ? cond[1] : 'mdi:thermometer', 56)}${P_fmt(t, 1)} °C<span>${cond ? cond[0] : ''}</span></div>` : ''}
+      ${window.HandySchonerExtras ? window.HandySchonerExtras(this, P_fmt, P_icon, P_WX) : ''}
       ${WS.length ? `<div class="sbns">${WS.map(([w, dd]) => `<div class="sbn">${w.image ? `<img src="${P_esc(this._hass.hassUrl ? this._hass.hassUrl(w.image) : w.image)}" alt="">` : P_icon(w.icon || 'mdi:delete', 64)}<div><b>${dd ? 'Morgen' : 'Heute'}: ${P_esc(w.name)}</b><span>${dd ? 'heute Abend rausstellen' : 'wird heute abgeholt'}</span></div></div>`).join('')}</div>` : ''}
       ${L.length ? `<div class="ln">${L.map(([ic, tx, c]) => `<div class="${c}">${P_icon(ic, 20)}${P_esc(tx)}</div>`).join('')}</div>` : ''}`;
   }
