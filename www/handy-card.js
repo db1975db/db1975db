@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.56)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.57)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -201,18 +201,16 @@ const P_CSS = `
 .ss .wx2{display:flex;align-items:center;gap:14px;margin-top:16px;font-size:38px;font-weight:600}.ss .wx2 span{font-size:22px;font-weight:500;color:#aeb6c4}.ss .wx2 ha-icon{--mdc-icon-size:46px;color:#ffd36b}
 .ss .ln{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:26px;max-width:90vw}.ss .ln div{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:600;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.07)}.ss .ln .warn{color:#ffb27a}.ss .ln .bad{color:#ff8f8e}.ss .ln .ok{color:#7fd6a8}
 .ss .sbns{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:24px}.ss .sbn{display:flex;align-items:center;gap:16px;padding:12px 22px 12px 14px;border-radius:22px;background:rgba(255,178,122,.1);border:1px solid rgba(255,178,122,.28)}.ss .sbn img{height:92px;width:auto}.ss .sbn b{display:block;font-size:26px;font-weight:700;color:#ffc79a}.ss .sbn span{font-size:17px;color:#aeb6c4}
-.ss .sb.wide{display:flex;flex-direction:column;gap:22px;width:min(1080px,92vw);text-align:left;zoom:1!important}.ss .wide>*{margin:0!important;align-self:stretch;width:100%;box-sizing:border-box}
-.ss .wt{display:flex;justify-content:space-between;align-items:flex-end;gap:30px}.ss .wl .tm{font-size:124px;line-height:.9;margin:0}.ss .wl .dt{margin:8px 0 0 4px;font-size:24px}
-.ss .wr{display:flex;flex-direction:column;align-items:flex-end;gap:8px;text-align:right}.ss .wx{display:flex;align-items:center;gap:12px}.ss .wx b{font-size:56px;font-weight:300;line-height:1}.ss .wx ha-icon{color:#ffd36b}.ss .wc{font-size:19px;color:#aeb6c4}
-.ss .wf{display:flex;gap:22px;margin-top:4px}.ss .wf div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:15px;color:#aeb6c4}.ss .wf b{font-size:17px;color:#e9edf3;font-weight:600}.ss .wn{display:flex;align-items:center;gap:8px;margin-top:4px;padding:5px 14px;border-radius:999px;font-size:16px;font-weight:600;color:#111}
-.ss .wk{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:16px}.ss .wk>div{display:flex;flex-direction:column;gap:3px;padding:14px 18px;border-radius:22px;background:rgba(255,255,255,.06)}.ss .wk span{font-size:16px;color:#aeb6c4}.ss .wk b{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}.ss .wk em{font-style:normal;font-size:15px;color:#aeb6c4;min-height:1.2em}
-.ss .wk .g b{color:#7fe3b4}.ss .wk .y b{color:#ffd36b}.ss .wk .up em{color:#ffb27a}.ss .wk .dn em{color:#7fe3b4}
-.ss .wb{display:flex;gap:14px;flex-wrap:wrap}
-.ss .wm{display:grid;gap:16px}.ss .wm.hc{grid-template-columns:minmax(0,.8fr) minmax(0,1fr)}.ss .wmr{display:flex;flex-direction:column;gap:14px;justify-content:center}.ss .wcam{position:relative;border-radius:22px;overflow:hidden;background:rgba(255,255,255,.06);aspect-ratio:16/9;align-self:center}.ss .wcam img{width:100%;height:100%;object-fit:cover;display:block}
-.ss .wdl{position:absolute;left:10px;bottom:10px;display:flex;align-items:center;gap:7px;padding:6px 12px 6px 9px;border-radius:999px;background:rgba(0,0,0,.62);backdrop-filter:blur(6px);font-size:16px;font-weight:600}.ss .wdl.ok,.ss .wdl.ok ha-icon{color:#7fe3b4}.ss .wdl.warn,.ss .wdl.warn ha-icon{color:#ffc56b}.ss .wdl.bad,.ss .wdl.bad ha-icon{color:#ff8f8e}
-.ss .wp{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));padding:12px 6px;border-radius:22px;background:rgba(255,255,255,.06)}.ss .wp>div{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}.ss .wp>div+div{border-left:1px solid rgba(255,255,255,.08)}.ss .wp span{font-size:14px;color:#aeb6c4}.ss .wp b{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.ss .wp em{font-style:normal;font-size:12px;color:#aeb6c4}
-.ss .wp .y b{color:#ffd36b}.ss .wp .g b{color:#7fe3b4}.ss .wp .o b{color:#ffb27a}.ss .wp .r b{color:#ff6b6b}.ss .bt.warn b,.ss .bt.warn ha-icon{color:#ffc56b}.ss .bt{flex:1 1 0;min-width:170px;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:20px;background:rgba(255,255,255,.06)}.ss .bt b,.ss .bt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ss .bt>div{display:flex;flex-direction:column;gap:2px;min-width:0}.ss .bt b{font-size:19px;font-weight:600}.ss .bt span{font-size:15px;color:#aeb6c4}.ss .bt ha-icon{color:#aeb6c4;flex:none}
-.ss .bt .rc,.ss .bt[style] ha-icon{color:var(--rc)}.ss .bt.ok b,.ss .bt.ok ha-icon{color:#7fe3b4}.ss .bt.bad b,.ss .bt.bad ha-icon{color:#ff8f8e}.ss .bt.big{flex-grow:1.3;background:rgba(255,178,122,.1);border:1px solid rgba(255,178,122,.35)}.ss .bt.big b{color:#ffc79e;font-size:20px}.ss .bt img{height:64px;width:auto;margin:-6px 0}
+.ss .sb.wide{display:flex;flex-direction:column;align-items:center;gap:30px;width:min(1080px,94vw);zoom:1!important}.ss .wide>*{margin:0!important}
+.ss .lh{display:flex;align-items:center;gap:36px}.ss .lh .tm{font-size:132px;line-height:.9;margin:0}.ss .lw{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-left:36px;border-left:1px solid rgba(255,255,255,.16);text-align:left}.ss .lw .dt{margin:0;font-size:26px;color:#e9edf3}
+.ss .lw .wx{display:flex;align-items:center;gap:10px;margin:0;font-size:inherit}.ss .lw .wx b{font-size:26px;font-weight:600}.ss .lw .wx span{font-size:18px;color:#aeb6c4}.ss .lw .wx ha-icon{color:#ffd36b}
+.ss .lw .wf{display:flex;gap:20px;font-size:16px;color:#aeb6c4}.ss .lw .wf span{display:flex;align-items:center;gap:5px}.ss .lw .wf b{color:#e9edf3;font-weight:600}.ss .wn{display:flex;align-items:center;gap:7px;padding:4px 12px;border-radius:999px;font-size:15px;font-weight:600;color:#111}
+.ss .rr{display:flex;justify-content:center;gap:10px 26px;flex-wrap:wrap}.ss .rg{width:118px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}.ss .rc{position:relative;width:88px;height:88px;margin-bottom:6px}.ss .rc>.rs{position:absolute;inset:0;width:100%;height:100%}.ss .rs circle{fill:none;stroke-width:5;stroke-linecap:round}.ss .rs .rb{stroke:rgba(255,255,255,.1)}
+.ss .ri{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--c)}.ss .ri img{height:52px;width:auto}.ss .ri ha-icon,.ss .ri>svg{width:32px;height:32px;--mdc-icon-size:32px}.ss .ri em{font-style:normal;font-size:26px;font-weight:700;color:#e9edf3;font-variant-numeric:tabular-nums}.ss .ri small{font-size:13px;font-weight:600;margin-left:1px;color:#aeb6c4}
+.ss .rg b{font-size:16px;font-weight:600;color:#e9edf3}.ss .rg span{font-size:13px;color:#aeb6c4;line-height:1.2}
+.ss .mm{display:flex;justify-content:center}.ss .mm>div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:0 44px}.ss .mm>div+div{border-left:1px solid rgba(255,255,255,.14)}.ss .mm span{font-size:16px;color:#aeb6c4}.ss .mm b{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}.ss .mm em{font-style:normal;font-size:15px;color:#aeb6c4}.ss .mm .g b{color:#7fe3b4}.ss .mm .up em{color:#ffb27a}.ss .mm .dn em{color:#7fe3b4}
+.ss .jz{display:flex;justify-content:center;gap:8px 30px;flex-wrap:wrap;font-size:17px;color:#aeb6c4}.ss .jz span{display:flex;align-items:center;gap:7px}.ss .jz b{color:#e9edf3;font-weight:600}.ss .jz ha-icon{color:#ffd36b}
+.ss .hh{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.ss .hp{display:flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;font-size:16px;background:rgba(255,255,255,.07);color:#e9edf3}.ss .hp[style]{background:color-mix(in srgb,var(--rc) 14%,transparent)}.ss .hp b,.ss .hp[style] ha-icon{color:var(--rc)}.ss .hp.bad,.ss .hp.bad ha-icon{color:#ff8f8e}.ss .hp.warn ha-icon{color:#ffc56b}
 .ss.nt{background:#000}.ss.nt .sb{opacity:var(--ssd,.8)}.ss.nt .wx2 ha-icon{color:#aeb6c4}
 `;
 const P_nav = (items, base) => items && items.length ? `<nav class="nav">${items.map(n => { const p = n.path.startsWith('/') ? n.path : `${base || ''}/${n.path}`, on = location.pathname === p || location.pathname.startsWith(p + '/');
@@ -591,7 +589,7 @@ class HandyCard extends HTMLElement {
       ${this.reportMini ? this.reportMini() : ''}
       ${WS.length ? `<div class="sbns">${WS.map(([w, dd]) => `<div class="sbn">${w.image ? `<img src="${P_esc(this._hass.hassUrl ? this._hass.hassUrl(w.image) : w.image)}" alt="">` : P_icon(w.icon || 'mdi:delete', 64)}<div><b>${dd ? 'Morgen' : 'Heute'}: ${P_esc(w.name)}</b><span>${dd ? 'heute Abend rausstellen' : 'wird heute abgeholt'}</span></div></div>`).join('')}</div>` : ''}
       ${L.length ? `<div class="ln">${L.map(([ic, tx, c]) => `<div class="${c}">${P_icon(ic, 20)}${P_esc(tx)}</div>`).join('')}</div>` : ''}`;
-    // Querformat (iPad): ruhiges Raster – oben Uhr & Wetter, Mitte 4 Kacheln, unten was gerade zählt
+    // Querformat (iPad): Sperrbildschirm-Stil – Uhr & Wetter, runde Statusanzeigen, Kosten, Jetzt-Werte
     const wide = window.innerWidth >= 900 && window.innerWidth > window.innerHeight; b.classList.toggle('wide', wide); if (wide) b.innerHTML = this.ssWide(n, ws, cond, t, WS, L);
   }
   ssWide(n, ws, cond, t, WS, L) {
@@ -600,39 +598,42 @@ class HandyCard extends HTMLElement {
     const V = this.repCalc ? this.repCalc() : null, hi = v(W.max), lo = v(W.min), end = new Date(); end.setHours(23, 59, 59, 999);
     const fc = (this._ssFc || []).filter(f => new Date(f.datetime) > end).slice(0, 3);
     const wa = (this.s(W.warning) || {}).attributes || {}, pa = (this.s(W.prewarning) || {}).attributes || {}, act = +wa.warning_count > 0, src = act ? wa : pa;
-    const warn = +src.warning_count > 0 ? `<div class="wn" style="background:${P_esc(src.warning_1_color || '#ffeb3b')}">${P_icon('mdi:alert', 18)}${act ? '' : 'Vorwarnung: '}${P_esc(src.warning_1_headline || src.warning_1_name || 'Wetterwarnung')}</div>` : '';
-    const pv = v(E.pv), pvd = v(E.pv_today), kw = (w) => w == null ? '–' : w >= 1000 ? F(w / 1000, 1) + ' kW' : F(w, 0) + ' W';
-    const K = []; if (V) { K.push(['Strom heute', eur(V.cost), V.dd != null ? `${V.dd > 0 ? '▲' : '▼'} ${eur(Math.abs(V.dd))} zu gestern` : '', V.dd > 0 ? 'up' : V.dd != null ? 'dn' : ''], [`${V.mon} bisher`, eur(V.cm), V.proj != null ? `Prognose ${F(V.proj, 0)} €` : '', ''], ['Gespart', eur(V.savD), V.savM != null ? `im Monat ${eur(V.savM)}` : '', 'g']); }
-    // Live-Leiste: PV, Haus, Netz, Batterie, Strompreis
-    const P = [], ex = v(E.grid_export) || 0, im = v(E.grid_import) || 0, soc = v(E.battery_soc), pr = v(E.price), lvl = (this.s(E.price_level) || {}).state;
-    if (pv != null) P.push(['Sonne', kw(pv), pvd != null ? `heute ${F(pvd, 1)} kWh` : '', pv > 50 ? 'y' : '']);
-    if (v(E.home) != null) P.push(['Haus', kw(v(E.home)), '', '']);
-    if (E.grid_import || E.grid_export) P.push(ex > im ? ['Einspeisung', kw(ex), '', 'g'] : ['Netzbezug', kw(im), '', '']);
-    if (soc != null) P.push(['Batterie', F(soc, 0) + ' %', '', '']);
-    if (pr != null) P.push(['Strompreis', F(pr, 1) + ' ct', '', { very_cheap: 'g', cheap: 'g', expensive: 'o', very_expensive: 'r' }[lvl] || '']);
-    // Unten: Tonne (heute/morgen mit Bild, sonst nächste), Verbraucher-Tipp, Alarm & Hinweise
-    const B = []; const img = (w) => w.image ? `<img src="${P_esc(this._hass.hassUrl ? this._hass.hassUrl(w.image) : w.image)}" alt="">` : P_icon(w.icon || 'mdi:delete', 40);
-    WS.forEach(([w, dd]) => B.push(`<div class="bt big">${img(w)}<div><b>${dd ? 'Morgen' : 'Heute'}: ${P_esc(w.name)}</b><span>${dd ? 'heute Abend rausstellen' : 'wird heute abgeholt'}</span></div></div>`));
-    if (!WS.length) { const d0 = new Date(); d0.setHours(0, 0, 0, 0); const nx = (this.c.waste || []).map(w => { const m = String((this.s(w.entity) || {}).state).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/); return m ? { w, d: new Date(+m[3], +m[2] - 1, +m[1]) } : null; }).filter(x => x && x.d >= d0).sort((x, y) => x.d - y.d)[0];
-      if (nx) B.push(`<div class="bt">${P_icon(nx.w.icon || 'mdi:delete', 22)}<div><b>${P_esc(nx.w.name)}</b><span>${nx.d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'numeric' })}</span></div></div>`); }
-    if (V) B.push(`<div class="bt" style="--rc:${V.vc}">${P_icon('mdi:washing-machine', 22)}<div><b class="rc">${P_esc(V.vt.replace('Jetzt ist ein guter Zeitpunkt', 'Guter Zeitpunkt').replace(/^(Heute|Morgen) ab (\d+ Uhr) am günstigsten$/, (m, d, h) => `${d === 'Morgen' ? 'Morgen ' : ''}ab ${h} günstiger`))}</b><span>Größere Verbraucher</span></div></div>`);
-    L.filter(([, tx]) => !(this.c.door && /Haustür/.test(tx))).forEach(([ic, tx, c]) => B.push(`<div class="bt ${c}">${P_icon(ic, 22)}<div><b>${P_esc(tx.split(' · ')[0].replace('Alarmanlage scharf', 'Alarm scharf'))}</b>${tx.includes(' · ') ? `<span>${P_esc(tx.split(' · ').slice(1).join(' · '))}</span>` : ''}</div></div>`));
-    // Haustür: Kamerabild (alle 20 s neu) mit Schloss-Status
+    const warn = +src.warning_count > 0 ? `<div class="wn" style="background:${P_esc(src.warning_1_color || '#ffeb3b')}">${P_icon('mdi:alert', 16)}${act ? '' : 'Vorwarnung: '}${P_esc(src.warning_1_headline || src.warning_1_name || 'Wetterwarnung')}</div>` : '';
+    const kw = (w) => w == null ? '–' : w >= 1000 ? F(w / 1000, 1) + ' kW' : F(w, 0) + ' W';
+    // Runde Anzeigen wie Sperrbildschirm-Widgets: Ring (Füllstand oder Status), innen Symbol/Wert, darunter Name und Zustand
+    const ring = (p, col, inner, name, sub) => { const R = 38, U = 2 * Math.PI * R, q = Math.max(0, Math.min(100, p));
+      return `<div class="rg"><div class="rc"><svg class="rs" viewBox="0 0 88 88"><circle cx="44" cy="44" r="${R}" class="rb"/>${q > 0 ? `<circle cx="44" cy="44" r="${R}" stroke="${col}" stroke-dasharray="${(q / 100 * U).toFixed(1)} ${U.toFixed(1)}" transform="rotate(-90 44 44)"/>` : ''}</svg><div class="ri" style="--c:${col}">${inner}</div></div><b>${name}</b><span>${sub}</span></div>`; };
+    const G = '#7fe3b4', Y = '#ffc56b', Rd = '#ff8f8e', N = 'rgba(255,255,255,.35)', RW = [];
     const D = this.c.door || {}, lk = this.s(D.lock), ct = this.s(D.contact), op = ct && ct.state === 'on', ls = lk && lk.state;
-    const door = D.lock ? (op ? ['mdi:door-open', 'Haustür offen', 'bad'] : ls === 'locked' ? ['mdi:lock', 'Haustür abgeschlossen', 'ok'] : ls === 'unlocked' || ls === 'open' ? ['mdi:lock-open-variant', 'Haustür nicht abgeschlossen', 'warn'] : ['mdi:lock-alert', `Schloss: ${ls === 'jammed' ? 'blockiert' : ls === 'unavailable' || !ls ? 'nicht erreichbar' : ls}`, 'bad']) : null;
-    const camE = (this.c.screensaver || {}).camera || (this.c.live_cam || {}).entity, cam = this.s(camE), cp = cam && cam.attributes.entity_picture;
-    const camH = cp ? `<div class="wcam"><img src="${P_esc((this._hass.hassUrl ? this._hass.hassUrl(cp) : cp) + (cp.includes('?') ? '&' : '?') + '_=' + Math.floor(Date.now() / 2e4))}" alt="">${door ? `<div class="wdl ${door[2]}">${P_icon(door[0], 20)}${door[1]}</div>` : ''}</div>` : '';
-    if (door && !camH) B.unshift(`<div class="bt ${door[2]}">${P_icon(door[0], 22)}<div><b>${door[1]}</b></div></div>`);
-    // Auto
+    if (D.lock) RW.push(op ? ring(100, Rd, P_icon('mdi:door-open', 30), 'Haustür', 'offen') : ls === 'locked' ? ring(100, G, P_icon('mdi:lock', 30), 'Haustür', 'abgeschlossen') : ls === 'unlocked' || ls === 'open' ? ring(100, Y, P_icon('mdi:lock-open-variant', 30), 'Haustür', 'aufgeschlossen') : ring(100, Rd, P_icon('mdi:lock-alert', 30), 'Haustür', ls === 'jammed' ? 'blockiert' : 'nicht erreichbar'));
+    const al = this.s((this.c.alarm || {}).entity), AM = { armed_home: 'Zuhause', armed_away: 'Abwesend', armed_night: 'Nacht', armed_vacation: 'Urlaub', armed_custom_bypass: 'scharf' };
+    if (al) RW.push(AM[al.state] ? ring(100, G, P_icon('mdi:shield-check', 30), 'Alarm', AM[al.state]) : al.state === 'triggered' ? ring(100, Rd, P_icon('mdi:shield-alert', 30), 'Alarm', 'ausgelöst') : ring(100, N, P_icon('mdi:shield-off-outline', 30), 'Alarm', 'aus'));
+    const img = (w) => w.image ? `<img src="${P_esc(this._hass.hassUrl ? this._hass.hassUrl(w.image) : w.image)}" alt="">` : P_icon(w.icon || 'mdi:delete', 30);
+    if (WS.length) WS.slice(0, 2).forEach(([w, dd]) => RW.push(ring(100, '#ffb27a', img(w), P_esc(w.name), dd ? 'morgen – rausstellen' : 'heute abgeholt')));
+    else { const d0 = new Date(); d0.setHours(0, 0, 0, 0); const nx = (this.c.waste || []).map(w => { const m = String((this.s(w.entity) || {}).state).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/); return m ? { w, d: new Date(+m[3], +m[2] - 1, +m[1]) } : null; }).filter(x => x && x.d >= d0).sort((x, y) => x.d - y.d)[0];
+      if (nx) RW.push(ring(100, N, img(nx.w), P_esc(nx.w.name), nx.d.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' }))); }
     const C = this.c.car; if (C) { const alt = (this.s(C.plug) || {}).state === 'on' && v(C.soc_alt) != null, cs = v(alt ? C.soc_alt : C.soc), rg = v(alt && C.range_electric_alt ? C.range_electric_alt : C.range_electric), bad = cs == null || (cs <= 1 && !(rg > 0));
-      B.push(`<div class="bt">${P_icon('mdi:car-electric', 22)}<div><b>${bad ? 'Cupra' : `Cupra ${F(cs, 0)} %`}</b><span>${bad ? 'kein aktueller Wert' : rg != null ? `${F(rg, 0)} km Reichweite` : 'Akkustand'}</span></div></div>`); }
-    return `<div class="wt"><div class="wl"><div class="tm">${n.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</div><div class="dt">${n.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</div></div>
-      ${t != null ? `<div class="wr"><div class="wx">${P_icon(cond ? cond[1] : 'mdi:thermometer', 48)}<b>${F(t, 1)}°</b></div><div class="wc">${cond ? cond[0] : ''}${hi != null && lo != null ? ` · ↑ ${F(hi, 0)}° ↓ ${F(lo, 0)}°` : ''}</div>
-        ${fc.length ? `<div class="wf">${fc.map(f => { const c = P_WX[f.condition]; return `<div><span>${new Date(f.datetime).toLocaleDateString('de-DE', { weekday: 'short' })}</span>${P_icon(c ? c[1] : 'mdi:weather-cloudy', 22)}<b>${Math.round(f.temperature)}°</b></div>`; }).join('')}</div>` : ''}${warn}</div>` : ''}</div>
-      <div class="wm${camH ? ' hc' : ''}">${camH}<div class="wmr">
-      ${K.length ? `<div class="wk" style="--n:${K.length}">${K.map(([l, x, sub, c]) => `<div class="${c}"><span>${l}</span><b>${x}</b><em>${sub}</em></div>`).join('')}</div>` : ''}
-      ${P.length ? `<div class="wp" style="--n:${P.length}">${P.map(([l, x, sub, c]) => `<div class="${c}"><span>${l}</span><b>${x}</b>${sub ? `<em>${sub}</em>` : ''}</div>`).join('')}</div>` : ''}</div></div>
-      ${B.length ? `<div class="wb">${B.join('')}</div>` : ''}`;
+      RW.push(bad ? ring(0, N, P_icon('mdi:car-electric', 30), 'Cupra', 'kein aktueller Wert') : ring(cs, cs < 20 ? Rd : cs < 50 ? Y : G, `<em>${F(cs, 0)}<small>%</small></em>`, 'Cupra', rg != null ? `${F(rg, 0)} km` : 'Akku')); }
+    const soc = v(E.battery_soc); if (soc != null) RW.push(ring(soc, '#5aa9ff', `<em>${F(soc, 0)}<small>%</small></em>`, 'Hausakku', soc < 5 ? 'leer' : 'Ladestand'));
+    const pr = v(E.price), lvl = (this.s(E.price_level) || {}).state, PL = { very_cheap: [G, 'sehr günstig'], cheap: [G, 'günstig'], normal: ['#e9edf3', 'normal'], expensive: ['#ffb27a', 'teuer'], very_expensive: [Rd, 'sehr teuer'] }[lvl] || ['#e9edf3', 'ct/kWh'];
+    if (pr != null) RW.push(ring(100, PL[0], `<em>${F(pr, 0)}<small>ct</small></em>`, 'Strompreis', PL[1]));
+    // Geld: drei große Zahlen ohne Kästen
+    const M = V ? [['Strom heute', eur(V.cost), V.dd != null ? `${V.dd > 0 ? '▲' : '▼'} ${eur(Math.abs(V.dd))} zu gestern` : '', V.dd > 0 ? 'up' : 'dn'], [`${V.mon} bisher`, eur(V.cm), V.proj != null ? `Prognose ${F(V.proj, 0)} €` : '', ''], ['Gespart', eur(V.savD), V.savM != null ? `im Monat ${eur(V.savM)}` : '', 'g']] : [];
+    // Jetzt-Zeile: Sonne, Haus, Netz
+    const pv = v(E.pv), pvd = v(E.pv_today), ex = v(E.grid_export) || 0, im = v(E.grid_import) || 0, J = [];
+    if (pv != null) J.push(`${P_icon('mdi:white-balance-sunny', 18)}Sonne <b>${kw(pv)}</b>${pvd != null ? ` · heute ${F(pvd, 1)} kWh` : ''}`);
+    if (v(E.home) != null) J.push(`${P_icon('mdi:home-lightning-bolt-outline', 18)}Haus <b>${kw(v(E.home))}</b>`);
+    if (E.grid_import || E.grid_export) J.push(ex > im ? `${P_icon('mdi:transmission-tower-export', 18)}Einspeisung <b>${kw(ex)}</b>` : `${P_icon('mdi:transmission-tower-import', 18)}Netz <b>${kw(im)}</b>`);
+    // Hinweise (ohne Alarm/Haustür, die haben eigene Ringe) + Tipp für größere Verbraucher
+    const H = L.filter(([ic, tx]) => !/^Alarmanlage/.test(tx) && !(this.c.door && /Haustür/.test(tx))).map(([ic, tx, c]) => `<div class="hp ${c}">${P_icon(ic, 18)}${P_esc(tx)}</div>`);
+    if (V) H.unshift(`<div class="hp" style="--rc:${V.vc}">${P_icon('mdi:washing-machine', 18)}Größere Verbraucher: <b>${P_esc(V.vt)}</b></div>`);
+    return `<div class="lh"><div class="tm">${n.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</div><div class="lw"><div class="dt">${n.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+      ${t != null ? `<div class="wx">${P_icon(cond ? cond[1] : 'mdi:thermometer', 30)}<b>${F(t, 1)} °C</b><span>${cond ? cond[0] : ''}${hi != null && lo != null ? ` · ↑ ${F(hi, 0)}° ↓ ${F(lo, 0)}°` : ''}</span></div>` : ''}
+      ${fc.length ? `<div class="wf">${fc.map(f => { const c = P_WX[f.condition]; return `<span>${new Date(f.datetime).toLocaleDateString('de-DE', { weekday: 'short' })} ${P_icon(c ? c[1] : 'mdi:weather-cloudy', 18)} <b>${Math.round(f.temperature)}°</b></span>`; }).join('')}</div>` : ''}${warn}</div></div>
+      ${RW.length ? `<div class="rr">${RW.join('')}</div>` : ''}
+      ${M.length ? `<div class="mm">${M.map(([l, x, sub, c]) => `<div class="${c}"><span>${l}</span><b>${x}</b><em>${sub}</em></div>`).join('')}</div>` : ''}
+      ${J.length ? `<div class="jz">${J.map(x => `<span>${x}</span>`).join('')}</div>` : ''}
+      ${H.length ? `<div class="hh">${H.join('')}</div>` : ''}`;
   }
   // iPad: Spalte passt nicht in die Höhe → ganze Spalte leicht verkleinern (min. 75 %), damit nichts abgeschnitten wird
   wideFit() { cancelAnimationFrame(this._wf); clearTimeout(this._wt); const fit = () => this.root.querySelectorAll('.wcol').forEach(b => { b.style.zoom = ''; b.style.height = ''; b.style.alignSelf = ''; const H = b.clientHeight; b.style.alignSelf = 'start'; const N = b.offsetHeight; b.style.alignSelf = ''; if (N > H + 2) { const z = Math.max(0.75, H / N); b.style.zoom = z; b.style.height = (H / z) + 'px'; } });

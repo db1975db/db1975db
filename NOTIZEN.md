@@ -323,3 +323,10 @@
 - Neu: Kamerabild der Türklingel (`live_cam`, Standbild alle 20 s neu, anderes per `screensaver.camera`) mit Schloss-Status darauf: abgeschlossen (grün), nicht abgeschlossen (gelb), offen/blockiert/nicht erreichbar (rot).
 - Hochformat (iPhone) bleibt wie bisher einspaltig.
 - Eingespielt am 03.12.: handy-card v0.56 (HA-Hash cb4d327c) und handy-blaetter v1.4.0 (HA-Hash d860e25d).
+
+### Bildschirmschoner neu im Sperrbildschirm-Stil (handy-card v0.57, VORSCHAU)
+- Raster mit Kamerabild (v0.56, eingespielt) gefiel nicht → Kamera raus, alles neu.
+- Querformat (iPad): oben Uhr | Datum, Wetter, 3 Tage, Warnung. Darunter runde Anzeigen wie Sperrbildschirm-Widgets:
+  Haustür (grün zu / gelb aufgeschlossen / rot offen), Alarm, Tonne (mit Bild), Cupra (Ring = Akku), Hausakku (Ring), Strompreis (Farbe nach Tibber-Stufe).
+- Darunter Strom heute | Monat bisher | Gespart als große Zahlen ohne Kästen, eine Zeile Sonne/Haus/Netz, Tipp für größere Verbraucher und Hinweise als Pillen.
+- iPhone (Hochformat) unverändert.
