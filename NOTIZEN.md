@@ -277,7 +277,7 @@
 - handy-card jetzt 111 KB (HA-Hash 3382e4a2…) → ~17 KB Luft.
 - Getestet (Chromium, Mock): Heizung, Rollläden, Monatskalender, Termin-Formular, Startseite iPhone/iPad und Alarm-Rückfrage pixelgleich zu vorher (Abweichungen nur Animationen).
 
-### 2026-12-03 – „Haus heute“ (VORSCHAU, noch nicht in HA): handy-blaetter v1.1.0 + handy-card v0.52
+### 2026-12-03 – „Haus heute“ (EINGESPIELT): handy-blaetter v1.1.0 + handy-card v0.52
 - Neuer Schnellstart-Knopf (quick-Eintrag mit `report: true`) öffnet das Fenster „Haus heute“ (Code in handy-blaetter.js: report/reportDraw, aktualisiert alle 20 s):
   - Fazit-Text (Sonne bisher, Anteil eigene Energie, Netzkosten heute, Preisniveau, Überschuss jetzt).
   - „Waschen?“-Empfehlung: Überschuss > 1200 W oder Einspeisung > 800 W → „Ja – jetzt“; sonst günstigstes 2-Stunden-Fenster der nächsten 26 h aus `outlook_hours` des Strompreis-Sensors (≥ 15 % billiger → „Besser ab HH:MM“, mit Kosten pro Waschgang ~1 kWh); Tipp bei sonnigem Morgen (≥ 8 kWh Prognose).
@@ -293,3 +293,4 @@
   5. Knopf zeigt „Haus heute · 11 €“ (Kosten heute; report.cost_today ist in keys()).
 - Statistik wird alle 10 min neu geladen.
 - Budget nicht gewünscht → `report.budget` wird nicht gesetzt (Code bleibt optional drin).
+- EINGESPIELT (2026-12-03): handy-blaetter v1.2.0 (HA-Hash 6c6f2adb…), handy-card v0.52 (da985be0…); in dashboard-haus und dashboard-handy Schnellstart-Knopf „Haus heute“ + `report:`-Konfig (ohne Budget).

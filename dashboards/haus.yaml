@@ -282,6 +282,18 @@ views:
       lights: all
       lock: true
       alarm: away
+    - name: Haus heute
+      icon: mdi:home-analytics
+      color: '#5aa9ff'
+      report: true
+    report:
+      consumption_today: sensor.hausverbrauch_tag
+      import_today: sensor.netzbezug_tag
+      export_today: sensor.netzeinspeisung_tag
+      cost_today: sensor.stromkosten_haus_tag
+      cost_month: sensor.stromkosten_haus_monat
+      consumption_month: sensor.stadtvilla_monatlicher_nettoverbrauch
+      car_cost: sensor.evcc_cstotal_cupra_formentor_charging_sessions_vehicle_cost
     security: true
     quick_in_security: true
     live_cam:

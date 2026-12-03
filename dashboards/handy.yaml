@@ -165,6 +165,16 @@ views:
     - {name: Alles aus, icon: mdi:lightbulb-group-off-outline, color: '#ffc23d', lights: all}
     - {name: Gute Nacht, icon: mdi:weather-night, color: '#8a7cf0', lights: all, lock: true, alarm: night}
     - {name: Verlassen, icon: mdi:exit-run, color: '#1baf7a', lights: all, lock: true, alarm: away}
+    - {name: Haus heute, icon: mdi:home-analytics, color: '#5aa9ff', report: true}
+    # „Haus heute“: Tagesbericht (Kosten heute/Monat, Ersparnis, Auto, 7 Tage, Waschen?)
+    report:
+      consumption_today: sensor.hausverbrauch_tag
+      import_today: sensor.netzbezug_tag
+      export_today: sensor.netzeinspeisung_tag
+      cost_today: sensor.stromkosten_haus_tag
+      cost_month: sensor.stromkosten_haus_monat
+      consumption_month: sensor.stadtvilla_monatlicher_nettoverbrauch
+      car_cost: sensor.evcc_cstotal_cupra_formentor_charging_sessions_vehicle_cost
     security: true
     quick_in_security: true   # Schnellaktionen unten in der Sicherheits-Kachel
     # Haustür-Klingel (Aqara G410, Kabel) live per WebRTC-Karte, klein oben links in der Sicherheits-Kachel, Schloss daneben; Auffahrt (Reolink, Akku) entfernt
