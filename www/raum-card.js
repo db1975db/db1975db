@@ -1,4 +1,4 @@
-// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.5.0)
+// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.5.1)
 const R_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const R_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
 const R_esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -57,6 +57,16 @@ const R_CSS = `@media (min-width:1000px) and (max-height:900px){
 .pn .bx>.blk{grid-column:1/-1;padding:10px 12px;border-radius:16px}
 .pn #status{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
 .pn #status .pill.ok,.pn #status:not(:has(.bad)){display:none}
+.pn.scr{overflow-y:auto}
+.wrap.pnl>.hero.hp{flex-direction:column}
+.pnl .hero.hp .dial .wdf{width:min(200px,100%,calc(100vh - 500px))}
+.pnl .hero>#purifier{position:relative;padding:0 12px 12px;margin-top:auto}
+.pnl .hero .aq{grid-template-columns:50px minmax(0,1fr);padding:10px;gap:8px 10px;border-radius:16px;background:rgba(0,0,0,.28);box-shadow:none;border:1px solid rgba(255,255,255,.1)}
+.pnl .hero .aqs{width:50px}.pnl .hero .aqq{font-size:16px;margin:0;white-space:nowrap;overflow-wrap:normal;overflow:hidden;text-overflow:ellipsis}.pnl .hero .aql{font-size:10px}.pnl .hero .aqs2{font-size:11px;opacity:.75}
+.pnl .hero .aqp{width:34px;height:34px}
+.pnl .hero .aqm{grid-column:1/-1;display:flex;flex-wrap:nowrap;gap:5px}
+.pnl .hero .aqb{flex:1 1 0;min-width:0;justify-content:center;padding:6px 2px;font-size:11.5px}.pnl .hero .aqb ha-icon{display:none!important}
+.pnl .hero .aqx,.pnl .hero .aqf{display:none}
 }
 
 .rsl{display:none}
@@ -378,7 +388,9 @@ class RaumCard extends HTMLElement {
     if ($('scenes')) { const d = document.createElement('div'); d.className = 'scw'; d.append($('scenes'), $('scmore')); pn.appendChild(d); }
     if ($('covers')) { ph('mdi:window-shutter', 'Rollläden', `<button class="btn" data-act="covall" data-sv="open_cover">${R_icon('mdi:arrow-up', 15)}Alle auf</button><button class="btn" data-act="covall" data-sv="close_cover">${R_icon('mdi:arrow-down', 15)}Alle zu</button>`); take('covers'); }
     if ($('media')) { ph('mdi:television-play', 'Medien'); take('media'); }
-    const ex = ['locks', 'purifier'].map(id => $(id) && $(id).closest('.blk')).filter(Boolean); if (ex.length) { const bx = document.createElement('div'); bx.className = 'bx'; ex.forEach(b => bx.appendChild(b)); pn.appendChild(bx); }
+    // Luftreiniger kompakt links unter das Wall Display
+    if ($('purifier')) { const pb = $('purifier').closest('.blk'), hero = R.querySelector('.hero'); hero.classList.add('hp'); hero.appendChild($('purifier')); if (pb) pb.remove(); }
+    const ex = ['locks'].map(id => $(id) && $(id).closest('.blk')).filter(Boolean); if (ex.length) { const bx = document.createElement('div'); bx.className = 'bx'; ex.forEach(b => bx.appendChild(b)); pn.appendChild(bx); }
     take('status');
     [...w.children].forEach(x => { if (!x.classList.contains('hero')) x.remove(); }); w.appendChild(pn);
     // Spaltenzahl und Kachelhöhe so wählen, dass alles ohne Scrollen auf den Schirm passt
@@ -387,12 +399,13 @@ class RaumCard extends HTMLElement {
       // Spaltenzahl: Licht-Kacheln möglichst in vollen Reihen; dann die größte Kachelhöhe, die ohne Scrollen passt
       const W = pn.clientWidth - 28, n = pn.querySelectorAll('.lt,.fxi').length, P = [4, 5, 6, 7].filter(k => W / k >= 108);
       const waste = (k) => (Math.ceil(n / k) * k - n) + Math.ceil(n / k) * 2, ok = () => pn.scrollHeight <= pn.clientHeight + 1;
-      P.sort((a, b) => waste(a) - waste(b) || a - b); pn.style.setProperty('--ch', '0px'); pn.classList.remove('cvx');
+      P.sort((a, b) => waste(a) - waste(b) || a - b); pn.style.setProperty('--ch', '0px'); pn.classList.remove('cvx', 'scr');
       const set = (pc, th) => { pn.style.setProperty('--pc', pc); pn.style.setProperty('--th', th + 'px'); return ok(); };
       // übriger Platz geht an die Rollläden (größeres Fensterbild), damit unten nichts leer bleibt
       const grow = () => { const cv = pn.querySelector('.covers'); if (!cv || !cv.children.length) return; const rows = Math.ceil(cv.children.length / Math.max(1, Math.floor((cv.clientWidth + 8) / 223))), lc = [...pn.children].filter(e => e.offsetHeight).pop(), x = Math.min(56, Math.floor((pn.getBoundingClientRect().bottom - 14 - lc.getBoundingClientRect().bottom) / rows)); if (x > 0) pn.style.setProperty('--ch', x + 'px'); pn.classList.toggle('cvx', x >= 30); };
       for (const pc of P) for (const th of [130, 122, 114, 106, 98, 92]) if (set(pc, th)) return grow();
-      for (const th of [84, 76]) for (const pc of P) if (set(pc, th)) return;
+      for (const th of [84]) for (const pc of P) if (set(pc, th)) return;
+      set(P[0] || 5, 92); pn.classList.add('scr'); // passt gar nicht: Kacheln nicht weiter quetschen, Bedienfeld scrollt
     };
     this._fit = fit; requestAnimationFrame(fit); setTimeout(fit, 700); window.addEventListener('resize', () => { clearTimeout(this._fitT); this._fitT = setTimeout(fit, 200); });
   }
