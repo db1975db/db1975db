@@ -254,6 +254,13 @@
 - Fehlerbehebung für alle: kein „unknown“-Szenenhinweis mehr.
 - HA-Hash e6b18409…, 118.810 Byte. Rückweg: Inhalt von Commit 3429c98~1 (v2.3.1, Hash a6bda06d…).
 
+### 2026-12-04 – raum-card v2.7.0 (EINGESPIELT, mit OK): Klima-Kachel, große Leuchten, volle Medien-Steuerung
+- Nur Tablets quer, iPhone unverändert.
+- Links: Wall Display oben, darunter die Klima-Kachel mit den Rollläden aller Räume (auch Küche), Kopfzeile „Rollläden“ mit Alle auf/zu. `fit()` verkleinert das Wall Display (236 → 150 px), bis die Rollläden darunter passen.
+- Rechts zwei Spalten: Licht (große Leuchten-Kacheln mit Bild zum Antippen oben/unten, Bildhöhe `--fh` 240 → 96 px; Lampen und Steckdosen als kleine Kacheln; Szenen) und „Musik & TV“ (volle Player- und TV-Steuerung, TV-Bild `--tvh`; Luftreiniger kompakt darunter).
+- `mini()` entfernt. Passt nichts, scrollt die Licht-Spalte statt zu quetschen.
+- HA-Hash 5a6dfe65…, 117.548 Byte. Rückweg: Inhalt von Commit 0d5271e (v2.5.0, Hash e6b18409…).
+
 ### 2026-12-01 – handy-card v0.46 (EINGESPIELT): Akkustand an der Wallbox von evcc
 - Problem: `sensor.carport_cupra_formentor_akkustand` springt (heute 1 → 19 → 1 → 5 → 15 → 17 → 1 %), meldet oft 1 % / 0 km. evcc 11 %, Tibber 10 %, CUPRA-App 15 %.
 - Neu: car-Keys `soc_alt` / `range_electric_alt`. Ist das Auto angesteckt (car.plug oder wallbox.connected), nimmt die Karte diese Werte (geplant: `sensor.evcc_carport_vehicle_soc_2`, `sensor.evcc_carport_vehicle_range_2`), sonst die CUPRA-Werte. Tipp auf den Akku-Ring öffnet dann den evcc-Sensor.
