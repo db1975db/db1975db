@@ -424,3 +424,10 @@
 - Reihenfolge iPhone (per CSS `order`): Licht · Heizung · Rollläden · Strom · Kalender · Hinweise. Tablet unverändert (Strom € · Rollläden · Kalender · Hinweise, ohne Licht/Heizung).
 - Licht-Badge öffnet neues **Licht-Fenster** (`heat('l')` → `lightDraw`): „x von N Lichtern an“, „Alle aus“, Liste An/Aus, einzeln umschalten (`homeassistant.toggle`). `hwr_steckdose` an drei Stellen fest herausgefiltert (FRITZ!Box-Sperre). Heizung-Badge öffnet das bekannte Heizungs-Fenster.
 - Rückweg: handy-blaetter auf v1.9.0 (Hash d3d4468a) und handy-card auf v0.64 (Hash 70952767) zurücksetzen (Code aus Git-Commit 4d7efbd).
+
+### Tablet: 6 Symbol-Badges, Familie links, eckige Chips (handy-card v0.66 + handy-blaetter v1.11.2, EINGESPIELT 04.12., mit OK)
+- HA-Hashes: handy-card 29ce38b7…, handy-blaetter 14bfa9cd…. Keine Dashboard-Änderung nötig.
+- Tablet (≥ 1000 px) zeigt jetzt dieselben 6 Symbol-Badges wie das iPhone (Licht · Heizung · Rollläden · Strom · Kalender · Hinweise), oben rechts neben der Begrüßung.
+- Familie auf dem Tablet nicht mehr in der Kopfzeile, sondern als erste Zeile der linken Spalte über dem Wetter (`hChipsCol()`, aufgerufen in `S.persons` der handy-card). Die 3 Chips teilen sich die Breite. So gibt es keine Lücken und kaum Zoom.
+- Chips (Tablet + iPhone) mit abgerundeten Ecken (Radius 16 px) statt Pillenform; Avatar bleibt rund.
+- Rückweg: handy-blaetter v1.10.0 (Hash 45a45dc8) und handy-card v0.65 (Hash 38fadc62) aus Git-Commit f803d52.
