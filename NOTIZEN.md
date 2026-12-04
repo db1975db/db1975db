@@ -382,3 +382,8 @@
 - Ort immer sichtbar: „zu Hause“ (grün), Zonenname (Arbeit = Ricarda, Sportschule = Carlo, Sportplatz, Aldi), sonst Stadt aus `place()` oder „unterwegs“.
 - iPhone (< 1000 px): Chips teilen sich die Breite gleichmäßig, zu lange Texte mit „…“. Tablet: Chips wachsen mit dem Text.
 - Chips baut jetzt `hHead()` selbst (nicht mehr über `persons(1)` + Ersetzen). Rückweg: `person_chips` aus der Start-Karte entfernen (dann normale Personen-Kacheln) oder handy-blaetter auf v1.6.0 (Hash 3c88535f) zurücksetzen.
+
+### Zonen vergrößert (04.12., mit OK)
+- Anlass: Ricarda stand beim Aldi (ca. 25 m vom Zonenmittelpunkt), HA zeigte aber `not_home` (GPS-Genauigkeit 52 m > Radius 38 m; iOS erkennt kleine Zonen schlecht).
+- Radius auf 100 m: Aldi (vorher 38), Arbeit/`arbeitsstelle_ricarda` (vorher 41), Sportschule/`schule_von_carlo` (vorher 55). Sportplatz bleibt 173 m.
+- Rückweg: Radien wieder auf 38 / 41 / 55 setzen.
