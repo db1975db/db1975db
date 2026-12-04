@@ -351,3 +351,8 @@
   - Automationen umgestellt von `/ipad-mini` bzw. `/ipad-mini/home` auf `/dashboard-haus/start`: Tablet SZ – Nachtmodus (7 Uhr + Alarm, auch command_webview), Taster SZ – Tablet an/aus (Aufwecken), Tablet SZ – Nach Neustart (erkennt jetzt auch `/dashboard-handy`), Tablet SZ – Aufwecken per Antippen (Trigger auch auf `/dashboard-haus`), Klingel-Automation „Aqara Klingel – Schnell + Bild“: **iPad mini Flur und Tablet SZ** springen beim Klingeln auf `/dashboard-haus/start` (vorher `/ipad-mini/home` → holte das iPad aus Zuhause (neu)).
   - Rückweg: in denselben Automationen den Pfad wieder auf `/ipad-mini` (bzw. `/ipad-mini/home` bei der Klingel) setzen.
   - Nachtmodus ab 21:30 (`/tablet-nacht/nacht`) unverändert. Tagsüber greift auf dem Tablet auch der Bildschirmschoner (120 s).
+
+### browser_mod: Interaktions-Knopf global ausgeblendet (04.12., mit OK)
+- Gelber Knopf „Browser Mod“ unten rechts (lag auf „Garten“ in der Leiste) global ausgeblendet: ws `browser_mod/settings` {key: hideInteractIcon, value: true} → gilt für alle Geräte, auch iPhone.
+- Der Befehl antwortet nie (browser_mod schickt kein Ergebnis → Timeout), wirkt aber trotzdem. Pro Gerät geht es über die Schnittstelle nicht sauber (`browser_mod/register` würde die übrigen Geräte-Einstellungen ersetzen).
+- Rückweg: derselbe Befehl mit `value: null`.
