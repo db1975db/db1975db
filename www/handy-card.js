@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.60)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.61)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -188,7 +188,7 @@ const P_CSS = `
 .qs{display:flex;flex-wrap:wrap;gap:6px}.qt{flex:1 1 30%;min-width:0;font:inherit;text-align:left;border:1px solid var(--p-line);background:var(--p-card);color:var(--p-fg2);border-radius:14px;padding:7px 8px;cursor:pointer;display:flex;align-items:center;gap:7px}
 .qt i{width:28px;height:28px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);color:var(--p-fg2)}.qt span{display:flex;flex-direction:column;min-width:0;font-size:11px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qt b{font-size:15.5px;font-weight:750;color:var(--p-fg)}
 .qs:has(>.qt:nth-child(4):last-child) .qt{flex-basis:45%}.qt.on{border-color:color-mix(in srgb,var(--tc) 45%,transparent);background:color-mix(in srgb,var(--tc) 11%,var(--p-card))}.qt.on i{background:color-mix(in srgb,var(--tc) 22%,transparent);color:var(--tc)}.qt.on b{color:var(--tc)}
-@media (min-width:1000px){.hello.hx{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"g q m"}.hx>.qs{flex-wrap:nowrap;justify-self:end;width:min(720px,100%)}.qt{flex:1 1 0}}.hello .rpb b{background:#5aa9ff;white-space:nowrap}.hb:has(.rpb){gap:4px}.hb:has(.rpb) .mn{width:34px;height:34px}@media (max-width:500px){.hello:has(.rpb){grid-template-columns:1fr}.hello:has(.rpb) .hb{justify-content:space-between;margin-top:6px}.hb:has(.rpb) .mn{width:40px;height:40px}}
+@media (min-width:1000px){.hello.hx{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"g q m"}.hx>.qs{flex-wrap:nowrap;justify-self:end;width:min(720px,100%)}.qt{flex:1 1 0}}.qsb{flex-wrap:wrap}.qsb .qt{flex:1 1 40%}.qp .ppl{width:100%}.qp .pp{background:var(--p-card);border:1px solid var(--p-line)}.hello .rpb b{background:#5aa9ff;white-space:nowrap}.hb:has(.rpb){gap:4px}.hb:has(.rpb) .mn{width:34px;height:34px}@media (max-width:500px){.hello:has(.rpb){grid-template-columns:1fr}.hello:has(.rpb) .hb{justify-content:space-between;margin-top:6px}.hb:has(.rpb) .mn{width:40px;height:40px}}
 .hello .hb2 b{background:#ef8a3c}
 .hello .cvb b{background:#e2b400;color:#1d1a10}.hb:has(.cvb){gap:5px}.hb:has(.cvb) .mn{width:34px;height:34px}
 .cc{display:flex;flex-direction:column;gap:8px;--wc:#3ddc97}.cc-h .k{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:650;color:var(--p-fg2);text-transform:uppercase;letter-spacing:.02em;cursor:pointer}.cc-g .cc-gl em{white-space:nowrap}.cc-h{display:flex;align-items:center;gap:8px}.cc-h em{margin-left:auto;font-style:normal;font-size:11px;color:var(--p-fg2)}.cc-s{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--sc);background:color-mix(in srgb,var(--sc) 16%,transparent);border-radius:999px;padding:2px 9px}
@@ -272,7 +272,7 @@ class HandyCard extends HTMLElement {
     out.push(this.hello());
     const sec = c.security && c.door && c.alarm;
     const S = {
-      hints: () => c.hints && c.hints_style !== 'bell' && this.hints(), quick: () => c.quick && !(sec && c.quick_in_security) && this.quick(), persons: () => c.persons.length && this.persons(),
+      hints: () => c.hints && c.hints_style !== 'bell' && this.hints(), quick: () => c.quick && !(sec && c.quick_in_security) && this.quick(), persons: () => c.header_persons && c.header_style === 'tiles' ? this._qt && `<div class="full qs qsb">${this._qt}</div>` : c.persons.length && this.persons(),
       security: () => sec ? this.security() : [c.live_cam && this.liveCam(), c.door && this.door(), c.alarm && this.alarm()].filter(Boolean).join(''),
       weather: () => c.weather && this.weather(), energy: () => c.energy && this.energy(), camera: () => c.camera && this.camera(),
       car: () => (c.car || c.garden_status || c.wallbox) && this.carGarden(), price: () => c.price_chart && this.priceChart(), calendar: () => c.calendar && this.calendar(), waste: () => c.waste.length && this.waste(),
@@ -328,7 +328,7 @@ class HandyCard extends HTMLElement {
       if (this.c.covers) tile('cov', 'mdi:window-shutter' + (co ? '-open' : ''), '#e2b400', 'Rollläden', co ? co + ' offen' : 'alle zu', co);
       if (this.c.calendar) tile('month', 'mdi:calendar-month-outline', '#3987e5', 'Termine', cn ? cn + ' heute' : 'keine', cn);
       if (this.c.hints && this.c.hints_style === 'bell') { const [hc, hl] = this._hl || [0]; tile('bell', hc ? 'mdi:bell-ring-outline' : 'mdi:bell-outline', hl === 'bad' ? '#e34948' : hl === 'warn' ? '#ef8a3c' : '#8a94a3', 'Hinweise', hc || 'keine', hc); }
-      return `<div class="full hello hx"><div class="hgr"><div class="g">${g}${P_esc(u)}</div><div class="d">${d}</div></div><button class="mn" data-act="menu" aria-label="Menü">${P_icon('mdi:menu', 20)}</button>${T.length ? `<div class="qs">${T.join('')}</div>` : ''}${list}</div>`; }
+      return `<div class="full hello hx"><div class="hgr"><div class="g">${g}${P_esc(u)}</div><div class="d">${d}</div></div><button class="mn" data-act="menu" aria-label="Menü">${P_icon('mdi:menu', 20)}</button>${this.c.header_persons ? (this._qt = T.join(''), `<div class="qs qp">${this.persons(1)}</div>`) : T.length ? `<div class="qs">${T.join('')}</div>` : ''}${list}</div>`; }
     return `<div class="full hello"><div><div class="g">${g}${P_esc(u)}</div><div class="d">${d}</div></div><div class="hb">${this.c.report ? `<button class="mn bl rpb" data-act="report" aria-label="Haus heute">${P_icon('mdi:home-analytics', 20)}${this.n(this.c.report.cost_today) != null ? `<b>${P_fmt(this.n(this.c.report.cost_today), 0)} €</b>` : ''}</button>` : ''}${hb}${cvb}${cb}${bell}<button class="mn" data-act="menu" aria-label="Menü">${P_icon('mdi:menu', 20)}</button></div>${list}</div>`;
   }
   // Unterwegs: Ort (Stadt) aus dem „Geocoded Location“-Sensor der Companion App, Klammerzusatz weg („Frankfurt (Oder)“ → „Frankfurt“)
@@ -337,13 +337,14 @@ class HandyCard extends HTMLElement {
     const g = this.s(this.geoE(p, s)), a = g && g.attributes; if (!a || ['unknown', 'unavailable'].includes(g.state)) return '';
     return (a.Locality && a.Locality !== 'N/A' ? a.Locality : (String(g.state).split('\n')[1] || '').replace(/^\d{5}\s*/, '')).replace(/\s*\(.*\)$/, '');
   }
-  persons() {
+  persons(bare) {
     const pic = (s) => { const p = s && s.attributes.entity_picture; return p ? (this._hass.hassUrl ? this._hass.hassUrl(p) : p) : null; };
-    return `<div class="t full" ${this.c.persons_style === 'compact' ? 'style="padding:8px"' : ''}><div class="ppl ${this.c.persons_style === 'compact' ? 'cp' : ''}">${this.c.persons.map(p => {
+    const r = `<div class="ppl ${this.c.persons_style === 'compact' || bare ? 'cp' : ''}">${this.c.persons.map(p => {
       const s = this.s(p.entity), home = s && s.state === 'home', u = pic(s), name = p.name || (s && s.attributes.friendly_name) || '';
       const where = !s ? '–' : home ? 'zu Hause' : s.state === 'not_home' ? this.place(p, s) || 'unterwegs' : s.state;
       return `<div class="pp ${home ? 'home' : ''}" data-act="more" data-e="${p.entity}"><div class="av">${u ? `<img src="${P_esc(u)}" alt="">` : P_esc(name[0] || '?')}<i>${P_icon(home ? 'mdi:home' : 'mdi:walk', 12)}</i></div><div style="min-width:0;max-width:100%"><div class="n">${P_esc(name)}</div><div class="s">${P_esc(where)}</div></div></div>`;
-    }).join('')}</div></div>`;
+    }).join('')}</div>`;
+    return bare ? r : `<div class="t full" ${this.c.persons_style === 'compact' ? 'style="padding:8px"' : ''}>${r}</div>`;
   }
   connectedCallback() { if (this._hass && this.c && this.c.weather) this.subFc(); }
   disconnectedCallback() { this.closeLive(); if (this._camT) { clearInterval(this._camT); this._camT = null; } if (this._unsub) { this._unsub.then(u => u && u()).catch(() => {}); this._unsub = null; } }
