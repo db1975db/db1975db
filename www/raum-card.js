@@ -1,10 +1,11 @@
-// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.3.1)
+// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.4.0)
 const R_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const R_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
 const R_esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const R_hue = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 
-const R_CSS = `
+const R_CSS = `@media (min-width:1000px) and (max-height:900px){.dsh .hero{border-radius:20px}.dsh .hin{padding:10px 14px;align-items:center}.dsh .loc{display:none}.dsh .back{margin-bottom:4px}.dsh .title{font-size:22px}.dsh .big{font-size:38px}.dsh .chips{margin-top:4px}.rsl{display:none}.dsh .dial .wdf{display:none}.dsh .rsl{display:flex;align-items:center;font-size:15px;font-weight:700;margin-right:6px;white-space:nowrap}.dsh .hin>div:first-child{display:flex;flex-wrap:wrap;align-items:center;column-gap:14px;row-gap:2px}.dsh .hin>div:first-child>*{margin:0}.dsh .hin>div:first-child>.chips{flex-basis:100%}.dash .lt{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px}.dash .lt .ic{flex:none}.dash .lt input[type=range]{display:none}.dsh .spark,.dsh .blk:has(#spark){display:none}.dash .fx{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dash .fxi{display:grid;grid-template-columns:88px minmax(0,1fr);grid-template-rows:auto 1fr;border-radius:16px}.dash .fxs{grid-row:1/3;height:auto;min-height:80px;padding:0}.dash .fxs svg{width:100%;height:100%;display:block}.dash .fxb{padding:8px 8px 4px 2px;gap:4px 6px}.dash .sw{padding:0 8px 8px 2px;flex-wrap:wrap}.dash .ltw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.dash .ltw .lights{display:contents}.dash .hcol .lt{min-height:0;padding:7px 9px;border-radius:14px}.dash .lt .n{font-size:12.5px;line-height:1.15}.dash .lt .s{font-size:11px}.dash .lt .ic{width:28px;height:28px}.dash .fx>.fxi:last-child:nth-child(odd){grid-column:1/-1}.dash .fx>.fxi:last-child:nth-child(odd) .fxs{max-width:88px}.dash .scw{display:flex;align-items:flex-start;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--r-line)}.dash .scenes{flex:1}.dash .covers.scene,.dash .covers{grid-template-columns:1fr}.dash .cvs{grid-template-columns:72px minmax(0,1fr);grid-template-rows:auto auto;gap:2px 10px;padding:8px}.dash .cvw{grid-column:1;grid-row:1/3}.dash .cvw svg{max-height:86px}.dash .cvi .s+.s,.dash .cvi>p{display:none}.dash .cvb{grid-column:2;justify-content:flex-start;gap:6px}.dash #status{margin-top:10px;padding-top:10px;border-top:1px solid var(--r-line)}.dash .pill.ok:has(ha-icon[icon^='mdi:battery']){display:none}.dash .tvi{max-height:96px}.dash .blk:has(#power) .bh p{display:none}.dash .pw .tot b{font-size:22px}.dash .pw .pl{font-size:12px}}
+
 :host{display:block;--r-surface:var(--ha-card-background,var(--card-background-color,#fff));--r-fg:var(--primary-text-color,#14191f);--r-fg2:var(--secondary-text-color,#5b6672);--r-line:var(--divider-color,rgba(0,0,0,.12));--r-acc:#3987e5;--r-warm:#ef8a3c;--r-ok:#1baf7a;--r-bad:#e34948}
 *{box-sizing:border-box}
 .wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;padding:4px 0 24px}
@@ -278,7 +279,8 @@ class RaumCard extends HTMLElement {
       ${c.temperature && c.history !== false ? `<div class="blk half"><div class="bh"><h2>${R_icon('mdi:chart-bell-curve', 20)}Raumklima · 24 h</h2><p id="histsub"></p></div><div class="spark" id="spark"><div class="msg">Lade Verlauf …</div></div></div>` : ''}
       ${c.windows.length || c.batteries.length ? `<div class="blk half"><div class="bh"><h2>${R_icon('mdi:shield-check-outline', 20)}Status</h2></div><div class="st" id="status"></div></div>` : ''}
     </div>`;
-    { const hs = [...this.root.querySelectorAll('.wrap>.half')], sk = matchMedia('(min-width:1000px) and (max-height:900px)').matches && this.root.querySelector('.wrap>.sk'); if (hs.length > 1) { if (sk) hs.push(sk); const b = document.createElement('div'); b.className = 'hc3'; b.innerHTML = '<div class="hcol"></div><div class="hcol"></div><div class="hcol"></div>'; hs[0].before(b); hs.forEach(h => b.firstChild.appendChild(h)); this._hs = hs; window.addEventListener('resize', () => this.hLay()); } }
+    if (!c.mower && c.tablet !== 'classic' && matchMedia('(min-width:1000px) and (max-height:900px)').matches) this.dash();
+    else { const hs = [...this.root.querySelectorAll('.wrap>.half')], sk = matchMedia('(min-width:1000px) and (max-height:900px)').matches && this.root.querySelector('.wrap>.sk'); if (hs.length > 1) { if (sk) hs.push(sk); const b = document.createElement('div'); b.className = 'hc3'; b.innerHTML = '<div class="hcol"></div><div class="hcol"></div><div class="hcol"></div>'; hs[0].before(b); hs.forEach(h => b.firstChild.appendChild(h)); this._hs = hs; window.addEventListener('resize', () => this.hLay()); } }
     this.$ = (id) => this.root.getElementById(id);
     setInterval(() => { const t = this.root.querySelector('.wdt'); if (t) t.textContent = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); }, 20000);
     const R = this.root;
@@ -308,6 +310,16 @@ class RaumCard extends HTMLElement {
     R.addEventListener('change', (ev) => this.onChange(ev));
     const ro = new ResizeObserver(() => { const el = this.$('spark'); if (el && this._hist && Math.abs(el.clientWidth - (this._sw || 0)) > 8) this.r_hist(); });
     if (this.$('spark')) ro.observe(this.$('spark'));
+  }
+  // Tablet quer: wenige Karten in Spalten – Licht (mit Steckdosen + Szenen) | Rollläden & Fenster | Medien
+  dash() {
+    const R = this.root, w = R.querySelector('.wrap'), $ = (id) => R.getElementById(id), blk = (id) => { const e = $(id); return e && e.closest('.blk'); };
+    w.classList.add('dsh'); const L = blk('fixtures'), cv = blk('covers');
+    if (L) { const lw = document.createElement('div'); lw.className = 'ltw'; $('lights').before(lw); lw.appendChild($('lights')); const sk = blk('sockets'); if (sk) { lw.appendChild($('sockets')); sk.remove(); } const sc = blk('scenes'); if (sc) { const d = document.createElement('div'); d.className = 'scw'; d.append($('scenes'), $('scmore')); L.appendChild(d); sc.remove(); } }
+    const st = blk('status'); if (st && cv) { cv.appendChild($('status')); st.remove(); cv.querySelector('h2').lastChild.textContent = 'Rollläden & Fenster'; }
+    const C = [[L], [cv, blk('locks'), blk('purifier'), st && !cv ? st : null, blk('power')], [blk('media'), blk('spark')]].map(a => a.filter(x => x && x.isConnected)).filter(a => a.length);
+    const b = document.createElement('div'); b.className = 'hc3 dash'; b.style.gridTemplateColumns = C.map((a, i) => i || C.length < 2 ? 'minmax(0,1fr)' : 'minmax(0,1.45fr)').join(' ');
+    R.querySelector('.hero').after(b); C.forEach(a => { const col = document.createElement('div'); col.className = 'hcol'; a.forEach(x => col.appendChild(x)); b.appendChild(col); });
   }
   // iPad quer: halbe Kacheln auf 3 Spalten verteilen (jeweils in die kürzeste), sonst normal im Raster
   hLay() {
@@ -374,7 +386,7 @@ class RaumCard extends HTMLElement {
     const chips = [], ch = (i, s, k = '') => chips.push(`<span class="chip ${k}">${R_icon(i, 15)}${s}</span>`);
     const onL = LL.filter(x => (this.s(x.entity) || {}).state === 'on').length;
     if (LL.length) ch(onL ? 'mdi:lightbulb-on' : 'mdi:lightbulb-off-outline', onL ? `${onL} von ${LL.length} Lichtern an` : 'Licht aus');
-    const sc = this.s(c.scene_select); if (sc && onL) ch('mdi:palette', R_esc(sc.state));
+    const sc = this.s(c.scene_select); if (sc && onL && !['unknown', 'unavailable', ''].includes(sc.state)) ch('mdi:palette', R_esc(sc.state));
     c.locks.forEach(l => { const s = this.s(l.entity); if (s && ['unlocked', 'open', 'jammed'].includes(s.state)) ch(s.state === 'jammed' ? 'mdi:lock-alert' : 'mdi:lock-open-variant', `${l.name || 'Tür'} ${s.state === 'jammed' ? 'klemmt' : s.state === 'open' ? 'offen' : 'aufgeschlossen'}`, 'warn'); });
     const open = c.windows.filter(w => (this.s(w.entity) || {}).state === 'on'); if (open.length) ch('mdi:window-open-variant', open.map(w => w.name).join(', ') + ' offen', 'warn');
     if (cl && cl.attributes.hvac_action === 'heating' && !(this.c.climate_style ? this.c.climate_style === 'walldisplay' : /shellywalldisplay/.test(this.c.climate))) ch('mdi:fire', 'heizt', 'heat');
@@ -393,7 +405,7 @@ class RaumCard extends HTMLElement {
         <b class="wdt">${n.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</b><span class="wdd">${n.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
         <em class="wdso ${off ? 'o' : ht ? 'h' : ''}">${off ? 'Heizung aus' : `${ht ? 'heizt · ' : ''}Soll ${R_fmt(tgt)}°`}</em>
         <div class="wdb"><span>${R_fmt(A.current_temperature)}°</span>${hu != null ? `<span>${hu}%</span>` : ''}</div></div></div>
-        <div class="row"><button class="rb" data-act="temp" data-d="-1" aria-label="Kälter">${R_icon('mdi:minus', 18)}</button><button class="rb ${off ? '' : 'on'}" data-act="hvac">${R_icon('mdi:power', 16)}${off ? 'Aus' : 'Heizen'}</button><button class="rb" data-act="temp" data-d="1" aria-label="Wärmer">${R_icon('mdi:plus', 18)}</button></div></div>`;
+        <div class="row"><b class="rsl">Soll ${R_fmt(tgt)}°${ht ? ' · heizt' : ''}</b><button class="rb" data-act="temp" data-d="-1" aria-label="Kälter">${R_icon('mdi:minus', 18)}</button><button class="rb ${off ? '' : 'on'}" data-act="hvac">${R_icon('mdi:power', 16)}${off ? 'Aus' : 'Heizen'}</button><button class="rb" data-act="temp" data-d="1" aria-label="Wärmer">${R_icon('mdi:plus', 18)}</button></div></div>`;
       } else
       dial = `<div class="dial"><svg viewBox="0 0 200 200" role="img" aria-label="Thermostat"><defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#5fb3ff"/><stop offset=".5" stop-color="#ffc25e"/><stop offset="1" stop-color="#ff5a3c"/></linearGradient></defs>
         <path d="${arc(-135, 135, 80)}" stroke="rgba(255,255,255,.18)" stroke-width="14" fill="none" stroke-linecap="round"/>
