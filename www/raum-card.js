@@ -1,11 +1,65 @@
-// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.4.0)
+// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.5.0)
 const R_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const R_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
 const R_esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const R_hue = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 
-const R_CSS = `@media (min-width:1000px) and (max-height:900px){.rsl{display:none}.dsh .hero{border-radius:20px;flex:1}.dsh .hin{grid-template-columns:1fr;padding:12px 14px;gap:10px;height:100%;box-sizing:border-box;align-content:space-between}.dsh .loc{display:none}.dsh .back{margin-bottom:6px}.dsh .title{font-size:22px}.dsh .big{font-size:42px}.dsh .chips{margin-top:6px}.dsh .dial{justify-self:center;align-self:end}.dsh .dial .wdf{width:150px;height:150px}.dash .scw:not(:has(#scenes>*)){display:none}.dsh .spark,.dsh .blk:has(#spark){display:none}.dash .fx{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dash .fxi{display:grid;grid-template-columns:88px minmax(0,1fr);grid-template-rows:auto 1fr;border-radius:16px}.dash .fxs{grid-row:1/3;height:auto;min-height:80px;padding:0}.dash .fxs svg{width:100%;height:100%;display:block}.dash .fxb{padding:8px 8px 4px 2px;gap:4px 6px}.dash .sw{padding:0 8px 8px 2px;flex-wrap:wrap}.dash .ltw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.dash .ltw .lights{display:contents}.dash .hcol .lt{min-height:0;padding:7px 9px;border-radius:14px}.dash .lt .n{font-size:12.5px;line-height:1.15}.dash .lt .s{font-size:11px}.dash .lt .ic{width:28px;height:28px}.dash .fx>.fxi:last-child:nth-child(odd){grid-column:1/-1}.dash .fx>.fxi:last-child:nth-child(odd) .fxs{max-width:88px}.dash .scw{display:flex;align-items:flex-start;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--r-line)}.dash .scenes{flex:1}.dash .covers.scene,.dash .covers{grid-template-columns:1fr}.dash .cvs{grid-template-columns:72px minmax(0,1fr);grid-template-rows:auto auto;gap:2px 10px;padding:8px}.dash .cvw{grid-column:1;grid-row:1/3}.dash .cvw svg{max-height:86px}.dash .cvi .s+.s,.dash .cvi>p{display:none}.dash .cvb{grid-column:2;justify-content:flex-start;gap:6px}.dash #status{margin-top:10px;padding-top:10px;border-top:1px solid var(--r-line)}.dash .pill.ok:has(ha-icon[icon^='mdi:battery']){display:none}.dash .tvi{max-height:96px}.dash .tvc:not(.on) .tvi{max-height:50px}.dash .tvc:not(.on) .tvc2{padding-top:6px;padding-bottom:6px}.dash .blk:has(#power) .bh p{display:none}.dash .pw .tot b{font-size:22px}.dash .pw .pl{font-size:12px}}
+const R_CSS = `@media (min-width:1000px) and (max-height:900px){
+.wrap.pnl{display:grid;grid-template-columns:clamp(250px,25vw,300px) minmax(0,1fr);gap:12px;max-width:none;padding:0;height:var(--pnh,calc(100vh - 16px));align-items:stretch}
+.pnl [hidden]{display:none!important}
+.wrap.pnl>.hero{grid-column:1/2;min-height:0;border-radius:22px;display:flex}
+.pnl .hin{grid-template-columns:1fr;grid-template-rows:auto auto;align-content:start;padding:14px 16px 16px;gap:8px;width:100%}
+.pnl .loc{display:none}.pnl .back{margin-bottom:4px}.pnl .title{font-size:22px}.pnl .big{font-size:44px}
+.pnl .chips{margin-top:8px}.pnl .chip{font-size:11.5px}
+.pnl .dial{align-self:start;justify-self:center;margin-top:10px;display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.pnl .dial .wdf{width:min(236px,100%,calc(100vh - 400px));height:auto;aspect-ratio:1}
+.pnl .dial .row{width:100%;justify-content:center}
+.wrap.pnl>.pn{grid-column:2/3}.pn{background:var(--r-surface);color:var(--r-fg);border:1px solid var(--r-line);border-radius:22px;padding:12px 14px;min-width:0;min-height:0;overflow:hidden;display:grid;grid-template-columns:repeat(var(--pc,5),minmax(0,1fr));grid-auto-rows:auto;align-content:start;gap:8px}
+.pn>.ph{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-height:30px;font-size:15px;font-weight:650;margin-top:4px}
+.pn>.ph:first-child{margin-top:0}
+.pn>.ph>span{margin-left:auto;display:flex;gap:6px}.pn>.ph .btn{padding:4px 11px;font-size:12px}
+.pn .fx,.pn .lights,.pn .bx{display:contents}
+.pn .covers,.pn .covers.scene,.pn .media{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:8px}
+.pn .lt,.pn .fxi{height:var(--th,98px);min-height:0;border-radius:16px;padding:9px 10px;gap:0;box-shadow:none;position:relative;overflow:hidden}
+.pn .lt{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;border:1px solid var(--r-line)}
+.pn .lt>div:nth-child(2){align-self:end;min-width:0}.pn .lt>input[type=range]{margin:4px 0 0}
+.pn .lt .ic{width:32px;height:32px}
+.pn .lt .n,.pn .fxi .n{font-size:13px;font-weight:650;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn .lt .s,.pn .fxi .s{font-size:11.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn input[type=range]{margin:0;height:16px;min-width:0;width:100%}
+.pn .fxi{display:grid;grid-template-columns:40px minmax(0,1fr) auto;grid-template-rows:40px 1fr auto;column-gap:8px;background:radial-gradient(130% 100% at 50% 0%,#1d2438 0%,#0d111c 75%);color:#fff;border:1px solid transparent}
+.pn .fxi.on{background:linear-gradient(150deg,rgba(var(--fc),.95),rgba(var(--fc),.55));color:#1d1206}
+.pn .fxi.on .fxp{background:rgba(255,255,255,.6);color:#1d1206}
+.pn .fxs{grid-area:1/1/2/2;height:40px;width:40px;padding:0;border-radius:12px;overflow:hidden;background:rgba(0,0,0,.25)}
+.pn .fxs svg{width:100%;height:100%;display:block}
+.pn .fxb{display:contents}
+.pn .fxt{grid-area:2/1/3/4;align-self:end;min-width:0}
+.pn .fxi .fxb>input[type=range]{grid-area:3/1/4/4;margin:4px 0 0}.pn .fxb>span{display:none}
+.pn .fxp{grid-area:1/3/2/4;width:36px;height:36px}
+.pn .sw{display:none}
+.pn .cvs{height:calc(var(--th,98px) + var(--ch,0px));padding:7px 10px 7px 7px;border-radius:16px;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto;gap:2px 10px;box-shadow:none}
+.pn .cvw{grid-area:1/1/3/2;height:100%}.pn .cvw svg{height:100%;width:auto;max-height:none}
+.pn .cvp{font-size:11px;padding:1px 7px}
+.pn .cvi{align-self:start;min-width:0}.pn .cvi .n{font-size:13.5px;font-weight:650}.pn .cvi .s{font-size:11.5px}.pn .cvq,.pn .cvi .s+.s{display:none}.pn.cvx .cvq{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.pn.cvx .chq{padding:4px 10px;font-size:12px}
+.pn .cvb{grid-area:2/2/3/3;justify-content:flex-start;gap:6px}.pn .ib2{width:36px;height:36px}
+.pn .cv{height:calc(var(--th,98px) + var(--ch,0px))}
+.pn .mi{height:min(var(--th,98px),84px);border-radius:16px;padding:9px 10px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;background:radial-gradient(130% 100% at 50% 0%,#1d2438 0%,#0d111c 75%);color:#fff;overflow:hidden;position:relative}
+.pn .mi .mbg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.35;filter:blur(14px)}
+.pn .mi>*{position:relative}
+.pn .mi .mc{width:52px;height:52px;border-radius:12px;background:rgba(255,255,255,.1) center/cover;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pn .mi .mt{min-width:0;cursor:pointer}.pn .mi .n{font-size:13.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pn .mi .s{font-size:11.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn .mi .mb{display:flex;gap:6px}.pn .mi .mb .ib2.on{background:#fff;color:#0d111c}
+.pn .scw{grid-column:1/-1;display:flex;gap:8px;align-items:center;min-width:0}
+.pn .scenes{flex:1;display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;min-width:0;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.pn .scenes::-webkit-scrollbar{display:none}
+.pn .sc{flex:none;padding:5px 12px 5px 5px;font-size:12.5px}
+.pn .scw:not(:has(#scenes>*)){display:none}
+.pn .bx>.blk{grid-column:1/-1;padding:10px 12px;border-radius:16px}
+.pn #status{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.pn #status .pill.ok,.pn #status:not(:has(.bad)){display:none}
+}
 
+.rsl{display:none}
 :host{display:block;--r-surface:var(--ha-card-background,var(--card-background-color,#fff));--r-fg:var(--primary-text-color,#14191f);--r-fg2:var(--secondary-text-color,#5b6672);--r-line:var(--divider-color,rgba(0,0,0,.12));--r-acc:#3987e5;--r-warm:#ef8a3c;--r-ok:#1baf7a;--r-bad:#e34948}
 *{box-sizing:border-box}
 .wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;padding:4px 0 24px}
@@ -258,6 +312,7 @@ class RaumCard extends HTMLElement {
       if (this._busy === k) { this._dirty = true; continue; }
       this._k[k] = v; this['r_' + k]();
     }
+    if (this._fit && !this._fitR) this._fitR = requestAnimationFrame(() => { this._fitR = 0; this._fit(); });
     if (this.c.history !== false && (!this._histAt || Date.now() - this._histAt > 10 * 60e3)) this.loadHist();
   }
   ks(list) { return list.map(e => { const s = this.s(e); return s ? s.state + JSON.stringify(s.attributes) : '-'; }).join('|'); }
@@ -311,18 +366,50 @@ class RaumCard extends HTMLElement {
     const ro = new ResizeObserver(() => { const el = this.$('spark'); if (el && this._hist && Math.abs(el.clientWidth - (this._sw || 0)) > 8) this.r_hist(); });
     if (this.$('spark')) ro.observe(this.$('spark'));
   }
-  // Tablet quer: Spalten wie die Startseite – Raum mit Wall Display | Licht (mit Steckdosen + Szenen) | Rollläden & Fenster + Medien
+  // Tablet quer: links die Raumtafel mit Wall Display, rechts EIN Bedienfeld mit gleich großen Kacheln (Licht, Szenen, Rollläden, Medien)
   dash() {
-    const R = this.root, w = R.querySelector('.wrap'), $ = (id) => R.getElementById(id), blk = (id) => { const e = $(id); return e && e.closest('.blk'); };
-    w.classList.add('dsh'); const L = blk('fixtures'), cv = blk('covers');
-    if (L) { const lw = document.createElement('div'); lw.className = 'ltw'; $('lights').before(lw); lw.appendChild($('lights')); const sk = blk('sockets'); if (sk) { lw.appendChild($('sockets')); sk.remove(); } const sc = blk('scenes'); if (sc) { const d = document.createElement('div'); d.className = 'scw'; d.append($('scenes'), $('scmore')); L.appendChild(d); sc.remove(); } }
-    const st = blk('status'); if (st && cv) { cv.appendChild($('status')); st.remove(); cv.querySelector('h2').lastChild.textContent = 'Rollläden & Fenster'; }
-    const C = [[R.querySelector('.hero'), blk('power'), blk('locks'), blk('purifier')], [L], [cv, st && !cv ? st : null, blk('media'), blk('spark')]].map(a => a.filter(x => x && x.isConnected)).filter(a => a.length);
-    const b = document.createElement('div'); b.className = 'hc3 dash'; b.style.gridTemplateColumns = C.map(a => a.includes(L) ? 'minmax(0,1.35fr)' : a[0].classList.contains('hero') ? 'minmax(0,.8fr)' : 'minmax(0,1fr)').join(' ');
-    R.querySelector('.hero').before(b); C.forEach(a => { const col = document.createElement('div'); col.className = 'hcol'; a.forEach(x => col.appendChild(x)); b.appendChild(col); });
-    // passt etwas nicht ganz auf den Schirm, leicht verkleinern (wie die Startseite), max. 12 %
-    const fit = () => { b.style.zoom = ''; const r = b.getBoundingClientRect(), over = R.host.getBoundingClientRect().bottom - innerHeight + 2; if (over > 0 && r.height) b.style.zoom = Math.max(.88, (r.height - over) / r.height).toFixed(3); };
-    requestAnimationFrame(fit); clearTimeout(this._fitT); this._fitT = setTimeout(fit, 600);
+    const R = this.root, w = R.querySelector('.wrap'), $ = (id) => R.getElementById(id), c = this.c;
+    this._pn = 1; w.classList.add('pnl');
+    const pn = document.createElement('div'); pn.className = 'pn';
+    const ph = (ic, t, act = '') => { const d = document.createElement('div'); d.className = 'ph'; d.innerHTML = `${R_icon(ic, 18)}${t}<span>${act}</span>`; pn.appendChild(d); return d; };
+    const take = (id) => { const e = $(id); if (e) pn.appendChild(e); return e; };
+    if ($('fixtures') || $('lights')) { const h = ph('mdi:lightbulb-group', 'Licht'); const la = $('lact'); h.lastChild.appendChild(la); take('fixtures'); take('lights'); take('sockets'); }
+    else if ($('sockets')) { ph(c.sockets_icon || 'mdi:power-socket-de', R_esc(c.sockets_title || 'Steckdosen')); take('sockets'); }
+    if ($('scenes')) { const d = document.createElement('div'); d.className = 'scw'; d.append($('scenes'), $('scmore')); pn.appendChild(d); }
+    if ($('covers')) { ph('mdi:window-shutter', 'Rollläden', `<button class="btn" data-act="covall" data-sv="open_cover">${R_icon('mdi:arrow-up', 15)}Alle auf</button><button class="btn" data-act="covall" data-sv="close_cover">${R_icon('mdi:arrow-down', 15)}Alle zu</button>`); take('covers'); }
+    if ($('media')) { ph('mdi:television-play', 'Medien'); take('media'); }
+    const ex = ['locks', 'purifier'].map(id => $(id) && $(id).closest('.blk')).filter(Boolean); if (ex.length) { const bx = document.createElement('div'); bx.className = 'bx'; ex.forEach(b => bx.appendChild(b)); pn.appendChild(bx); }
+    take('status');
+    [...w.children].forEach(x => { if (!x.classList.contains('hero')) x.remove(); }); w.appendChild(pn);
+    // Spaltenzahl und Kachelhöhe so wählen, dass alles ohne Scrollen auf den Schirm passt
+    const fit = () => {
+      const top = Math.max(0, w.getBoundingClientRect().top), H = innerHeight - top - 8; w.style.setProperty('--pnh', H + 'px');
+      // Spaltenzahl: Licht-Kacheln möglichst in vollen Reihen; dann die größte Kachelhöhe, die ohne Scrollen passt
+      const W = pn.clientWidth - 28, n = pn.querySelectorAll('.lt,.fxi').length, P = [4, 5, 6, 7].filter(k => W / k >= 108);
+      const waste = (k) => (Math.ceil(n / k) * k - n) + Math.ceil(n / k) * 2, ok = () => pn.scrollHeight <= pn.clientHeight + 1;
+      P.sort((a, b) => waste(a) - waste(b) || a - b); pn.style.setProperty('--ch', '0px'); pn.classList.remove('cvx');
+      const set = (pc, th) => { pn.style.setProperty('--pc', pc); pn.style.setProperty('--th', th + 'px'); return ok(); };
+      // übriger Platz geht an die Rollläden (größeres Fensterbild), damit unten nichts leer bleibt
+      const grow = () => { const cv = pn.querySelector('.covers'); if (!cv || !cv.children.length) return; const rows = Math.ceil(cv.children.length / Math.max(1, Math.floor((cv.clientWidth + 8) / 223))), lc = [...pn.children].filter(e => e.offsetHeight).pop(), x = Math.min(56, Math.floor((pn.getBoundingClientRect().bottom - 14 - lc.getBoundingClientRect().bottom) / rows)); if (x > 0) pn.style.setProperty('--ch', x + 'px'); pn.classList.toggle('cvx', x >= 30); };
+      for (const pc of P) for (const th of [130, 122, 114, 106, 98, 92]) if (set(pc, th)) return grow();
+      for (const th of [84, 76]) for (const pc of P) if (set(pc, th)) return;
+    };
+    this._fit = fit; requestAnimationFrame(fit); setTimeout(fit, 700); window.addEventListener('resize', () => { clearTimeout(this._fitT); this._fitT = setTimeout(fit, 200); });
+  }
+  // kompakte Medien-Kachel fürs Tablet-Bedienfeld
+  mini(x, s) {
+    const A = s.attributes, e = x.entity, on = !['off', 'standby', 'unavailable', 'unknown'].includes(s.state), pl = s.state === 'playing';
+    const k = x.sky && this.s(x.sky), K = k ? k.attributes : {}, kon = k && !['off', 'standby', 'unavailable', 'unknown'].includes(k.state);
+    const st = { on: 'an', off: 'aus', playing: 'spielt', paused: 'pausiert', idle: 'bereit', standby: 'Standby', unavailable: 'nicht erreichbar', unknown: 'aus' }[s.state] || s.state;
+    const junk = (t) => !t || /^(no name|livestream|unknown|untitled)$/i.test(String(t).trim());
+    const curSt = (x.stations || []).find(z => (A.media_content_id || '').includes(z.url));
+    const pic = kon ? (K.entity_picture_local || K.entity_picture) : A.entity_picture || (curSt && curSt.image);
+    const title = kon ? (K.media_series_title || K.media_title || K.media_channel) : (!junk(A.media_title) && A.media_title) || (curSt && curSt.name) || A.media_channel || A.source || '';
+    const tv = x.style === 'tv', b = (sv, ic, lb, cls = '', ent = e) => `<button class="ib2 ${cls}" data-act="mp" data-sv="${sv}" data-e="${ent}" aria-label="${lb}">${R_icon(ic, 20)}</button>`;
+    const play = kon ? b('media_play_pause', k.state === 'playing' ? 'mdi:pause' : 'mdi:play', 'Play/Pause', '', x.sky) : on && x.play !== false && !tv ? b('media_play_pause', pl ? 'mdi:pause' : 'mdi:play', 'Play/Pause') : '';
+    const pw = x.power !== false ? (tv ? `<button class="ib2 ${on ? 'on' : ''}" data-act="mp" data-sv="${on ? 'turn_off' : 'turn_on'}" data-e="${e}" aria-label="Ein/Aus">${R_icon('mdi:power', 20)}</button>` : b('toggle', 'mdi:power', 'Ein/Aus', on ? 'on' : '')) : '';
+    return `<div class="mi">${pic ? `<div class="mbg" style="background-image:url('${pic}')"></div>` : ''}<div class="mc" data-act="more" data-e="${e}" ${pic ? `style="background-image:url('${pic}')"` : ''}>${pic ? '' : R_icon(x.icon || (tv ? 'mdi:television' : 'mdi:speaker'), 26)}</div>
+      <div class="mt" data-act="more" data-e="${e}"><div class="n">${R_esc(x.name)}</div><div class="s">${R_esc([st, title].filter(Boolean).join(' · '))}</div></div><div class="mb">${play}${pw}</div></div>`;
   }
   // iPad quer: halbe Kacheln auf 3 Spalten verteilen (jeweils in die kürzeste), sonst normal im Raster
   hLay() {
@@ -470,7 +557,8 @@ class RaumCard extends HTMLElement {
     const sub = f._sOff ? `${f.type === 'lantern' ? 'Steckdose' : 'Strom'} aus · tippen zum Einschalten` : f.type === 'bar' ? [on(f.up) && 'oben', on(f.down) && 'unten'].filter(Boolean).join(' + ') || 'aus' : ents.length === 1 ? (nOn ? 'an' : (st(ents[0]) || {}).state === 'unavailable' ? 'nicht erreichbar' : 'aus') : nOn ? `${nOn} von ${ents.length} an` : 'aus';
     const tgl = f._sOff ? f.socket : (f.entity || ents[0]);
     const tA = virt ? `data-act="gtog" data-on="${gOn ? 1 : 0}" data-e="${gE}"` : `data-act="toggle" data-e="${tgl}"`;
-    return `<div class="fxi ${gOn ? 'on' : ''}"><div class="fxs">${svg}</div>
+    const fc = gOn ? (this.lightColor(st(ents.find(on) || tgl)) || [255, 196, 122]) : null;
+    return `<div class="fxi ${gOn ? 'on' : ''}" ${fc ? `style="--fc:${fc.join(',')}"` : ''}><div class="fxs">${svg}</div>
       <div class="fxb"><div class="fxt" ${tA} role="button" tabindex="0"><div class="n">${R_esc(f.name || '')}</div><div class="s" id="lv-${id}">${sub}${pct ? ` · ${pct} %` : ''}${f.power && this.n(f.power) != null ? ` · ${R_fmt(this.n(f.power), this.n(f.power) < 10 ? 1 : 0)} W` : ''}</div></div>
       ${g && !f._sOff && gE.startsWith('light.') && (g.attributes.supported_color_modes || []).some(m => m !== 'onoff') ? `<input type="range" min="1" max="100" value="${pct || 1}" data-act="bri" data-e="${gE}" data-busy="lights" aria-label="Helligkeit ${R_esc(f.name || '')}">` : '<span></span>'}
       <button class="fxp" ${tA} aria-label="${R_esc(f.name || '')} schalten">${R_icon('mdi:power', 20)}</button></div>${f._sOff ? '' : this.swatches(gE, g)}</div>`;
@@ -657,6 +745,7 @@ class RaumCard extends HTMLElement {
     const el = this.$('media'); if (!el) return;
     el.innerHTML = this.c.media.map(x => {
       const s = this.s(x.entity); if (!s) return '';
+      if (this._pn) return this.mini(x, s);
       if (x.style === 'player') return this.player(x, s);
       if (x.style === 'tv') return this.tv(x, s);
       const A = s.attributes, on = !['off', 'standby', 'unavailable', 'unknown'].includes(s.state), pl = s.state === 'playing';
