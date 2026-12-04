@@ -290,7 +290,7 @@ class HandyCard extends HTMLElement {
       it.forEach(([k, h]) => { const ci = k === 'hello' || k === 'hints' ? 'top' : k === 'nav' ? 'nav' : String(cols.findIndex(x => (x.items || x).includes(k))); if (ci === '-1') return; keep.add(k);
         const box = w.querySelector(`[data-c="${ci}"]`); let el = box.querySelector(`:scope>[data-k="${k}"]`); if (!el) { el = document.createElement('div'); el.dataset.k = k; el.style.display = 'contents'; box.appendChild(el); } if (el._h !== h) { el._h = h; el.innerHTML = h; } });
       w.querySelectorAll('[data-k]').forEach(el => { if (!keep.has(el.dataset.k)) el.remove(); });
-      cols.forEach((x, i) => { const box = w.querySelector(`[data-c="${i}"]`), want = (x.items || x).filter(k => box.querySelector(`:scope>[data-k="${k}"]`)); if ([...box.children].map(e => e.dataset.k).join() !== want.join()) want.forEach(k => box.appendChild(box.querySelector(`:scope>[data-k="${k}"]`))); const g = x.grow || (this.wxMore && want.includes('weather') ? 'weather' : want[want.length - 1]); box.style.gridTemplateRows = want.map(k => k === g ? '1fr' : 'auto').join(' '); });
+      cols.forEach((x, i) => { const box = w.querySelector(`[data-c="${i}"]`), want = (x.items || x).filter(k => box.querySelector(`:scope>[data-k="${k}"]`)); if ([...box.children].map(e => e.dataset.k).join() !== want.join()) want.forEach(k => box.appendChild(box.querySelector(`:scope>[data-k="${k}"]`))); const g = x.grow || want[want.length - 1]; box.style.gridTemplateRows = want.map(k => k === g ? '1fr' : 'auto').join(' '); });
       this.mountLive(); if (this._ho) this.heatDraw(); if (this.hSync) this.hSync(); this.wideFit(); return;
     }
     while (w.children.length > out.length) w.lastChild.remove();
