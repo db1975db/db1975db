@@ -376,3 +376,9 @@
 - Neue Logik steckt in handy-blaetter (`hTiles`, `hHead`, `hSync`); handy-card ruft sie nur auf, wenn vorhanden.
 - Rückweg: `tiles_text`, `person_chips`, `news` aus der Start-Karte von dashboard-haus bzw. dashboard-handy entfernen (Kopfzeile ist dann wie v0.62).
 - **Laufband wieder entfernt (04.12., Wunsch: gefällt nicht):** `news` aus dashboard-haus gelöscht (Dashboard-Hash danach bc2a52bd6037e277). Code bleibt in handy-blaetter, wirkt aber ohne `news` nicht. Die Personen-Chips wachsen mit dem Ortsnamen mit, rechts ist jetzt genug Platz für lange Orte.
+
+### Größere Personen-Chips mit Ort und „seit“ (handy-blaetter v1.6.1, EINGESPIELT 04.12., mit OK, HA-Hash ec094da7)
+- Chips größer (Foto 42 px, Name 14,5 px), drei Zeilen: Name · Ort · „seit HH:MM“ (vor heute: „seit gestern“ bzw. Wochentag).
+- Ort immer sichtbar: „zu Hause“ (grün), Zonenname (Arbeit = Ricarda, Sportschule = Carlo, Sportplatz, Aldi), sonst Stadt aus `place()` oder „unterwegs“.
+- iPhone (< 1000 px): Chips teilen sich die Breite gleichmäßig, zu lange Texte mit „…“. Tablet: Chips wachsen mit dem Text.
+- Chips baut jetzt `hHead()` selbst (nicht mehr über `persons(1)` + Ersetzen). Rückweg: `person_chips` aus der Start-Karte entfernen (dann normale Personen-Kacheln) oder handy-blaetter auf v1.6.0 (Hash 3c88535f) zurücksetzen.
