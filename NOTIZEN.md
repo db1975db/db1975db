@@ -245,6 +245,15 @@
 - Display jetzt aus HTML (div/span, Schrift in cqw per container-type), Größen über eigene `.dial .wdf`-Regeln (200/170/118/112 px). HA-Hash a6bda06d…
 - 2026-12-01: Wohnzimmer → Steckdosen-Block: Ambilight (`light.neo_3`, „Ambilight TV“, Govee) als Kachel ergänzt (an/aus per Tipp). Direkt eingespielt auf Wunsch.
 
+### 2026-12-04 – raum-card v2.5.0 (EINGESPIELT, mit OK): Räume auf dem Tablet als Bedienfeld
+- Nur Tablets quer (min-width 1000px und max-height 900px), nicht bei `mower` und nicht mit `tablet: classic`. iPhone unverändert.
+- Links die Raumtafel: Name, Temperatur, Hinweise, darunter oben das Wall Display (bis 236 px) mit den Heiz-Knöpfen.
+- Rechts ein einziges Bedienfeld: Licht als gleich große Kacheln (Leuchten mit Bild, Farbe der Lampe als Hintergrund, Helligkeit unten), Szenen in einer wischbaren Zeile, Rollläden mit Fensterbild und ▲■▼ (bei Platz auch Auf/Halb/Schlitze/Zu), Medien als kompakte Kacheln (`mini()`).
+- `fit()` wählt Spaltenzahl (Licht möglichst in vollen Reihen) und Kachelhöhe so, dass nichts scrollt; übriger Platz geht an die Rollläden.
+- Weggelassen auf dem Tablet: Farbknöpfe (langes Drücken auf das Bild öffnet die Lampe), Strom-Karte (Summe als Hinweis), Verlauf; Fenster/Batterie nur wenn offen/leer.
+- Fehlerbehebung für alle: kein „unknown“-Szenenhinweis mehr.
+- HA-Hash e6b18409…, 118.810 Byte. Rückweg: Inhalt von Commit 3429c98~1 (v2.3.1, Hash a6bda06d…).
+
 ### 2026-12-01 – handy-card v0.46 (EINGESPIELT): Akkustand an der Wallbox von evcc
 - Problem: `sensor.carport_cupra_formentor_akkustand` springt (heute 1 → 19 → 1 → 5 → 15 → 17 → 1 %), meldet oft 1 % / 0 km. evcc 11 %, Tibber 10 %, CUPRA-App 15 %.
 - Neu: car-Keys `soc_alt` / `range_electric_alt`. Ist das Auto angesteckt (car.plug oder wallbox.connected), nimmt die Karte diese Werte (geplant: `sensor.evcc_carport_vehicle_soc_2`, `sensor.evcc_carport_vehicle_range_2`), sonst die CUPRA-Werte. Tipp auf den Akku-Ring öffnet dann den evcc-Sensor.
