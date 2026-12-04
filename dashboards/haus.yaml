@@ -9,6 +9,7 @@ views:
   - type: custom:handy-card
     base_path: /dashboard-haus
     greeting_name: Familie
+    header_persons: true
     screensaver:
       timeout: 120
     order:

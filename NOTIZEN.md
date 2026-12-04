@@ -356,3 +356,9 @@
 - Gelber Knopf „Browser Mod“ unten rechts (lag auf „Garten“ in der Leiste) global ausgeblendet: ws `browser_mod/settings` {key: hideInteractIcon, value: true} → gilt für alle Geräte, auch iPhone.
 - Der Befehl antwortet nie (browser_mod schickt kein Ergebnis → Timeout), wirkt aber trotzdem. Pro Gerät geht es über die Schnittstelle nicht sauber (`browser_mod/register` würde die übrigen Geräte-Einstellungen ersetzen).
 - Rückweg: derselbe Befehl mit `value: null`.
+
+### Personen in die Kopfzeile (handy-card v0.61, EINGESPIELT 04.12., HA-Hash 12e719c6)
+- Neue Option `header_persons: true` (nur mit `header_style: tiles`): Personen (kompakt, einzeln umrandet) stehen in der Kopfzeile neben der Begrüßung; die Kacheln Strom heute / Rollläden / Termine / Hinweise erscheinen dafür an der Stelle von `persons` (in „Zuhause (neu)“: links über dem Wetter, 2 × 2).
+- Gesetzt nur in dashboard-haus (iPad Flur + Tablet SZ), Dashboard-Hash 537f26b4105727b0. iPhone-Dashboard unverändert.
+- Vorschau 1097 × 686 und 1133 × 744: passt ohne Scrollen, linke Spalte ohne Verkleinerung.
+- Rückweg: `header_persons` aus der Start-Ansicht von dashboard-haus entfernen.
