@@ -362,3 +362,7 @@
 - Gesetzt in dashboard-haus (iPad Flur + Tablet SZ, Dashboard-Hash 537f26b4105727b0) und auf Wunsch auch in dashboard-handy (iPhone: Personen unter der Begrüßung, darunter die 4 Kacheln 2 × 2, Dashboard-Hash 4136523573950317).
 - Vorschau 1097 × 686 und 1133 × 744: passt ohne Scrollen, linke Spalte ohne Verkleinerung.
 - Rückweg: `header_persons` aus der Start-Ansicht von dashboard-haus bzw. dashboard-handy entfernen.
+
+### Bildschirmschoner wackelt nicht mehr (handy-card v0.62, Fehlerbehebung, EINGESPIELT 04.12., HA-Hash b839bf50)
+- Fehler: `ssDraw()` läuft bei jedem HA-Update (oft mehrmals pro Minute) und verschob den Inhalt jedes Mal zufällig um bis zu ±20/±15 px → sichtbares Hin- und Herspringen. Gedacht war ein seltenes Verschieben gegen Einbrennen.
+- Auf Wunsch ganz entfernt (iPad und Tablet haben LCD, Einbrennen praktisch kein Thema). Gilt für iPad, Tablet SZ und iPhone.

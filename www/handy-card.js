@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.61)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.62)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -588,8 +588,7 @@ class HandyCard extends HTMLElement {
     const al = this.s((this.c.alarm || {}).entity), AM = { armed_home: 'Zuhause', armed_away: 'Abwesend', armed_night: 'Nacht', armed_vacation: 'Urlaub', armed_custom_bypass: 'scharf' };
     if (al && AM[al.state]) L.push(['mdi:shield-check', `Alarmanlage scharf · ${AM[al.state]}`, 'ok']);
     if (this.c.hints) this.hintList().filter(([ic, , lv]) => lv === 'alarm' || lv === 'bad' || /window|door|lock/.test(ic)).slice(0, 3).forEach(([ic, tx, lv]) => L.push([ic, tx, lv === 'info' ? '' : lv === 'alarm' ? 'bad' : lv]));
-    const b = this._ss.firstChild, dx = Math.round((Math.random() - .5) * 40), dy = Math.round((Math.random() - .5) * 30);
-    b.style.transform = `translate(${dx}px,${dy}px)`;
+    const b = this._ss.firstChild;
     b.innerHTML = `<div class="tm">${n.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</div><div class="dt">${n.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
       ${t != null ? `<div class="wx2">${P_icon(cond ? cond[1] : 'mdi:thermometer', 56)}${P_fmt(t, 1)} °C<span>${cond ? cond[0] : ''}</span></div>` : ''}
       ${window.HandySchonerExtras ? window.HandySchonerExtras(this, P_fmt, P_icon, P_WX) : ''}
