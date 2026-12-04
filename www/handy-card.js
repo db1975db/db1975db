@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.59)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.60)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -635,7 +635,7 @@ class HandyCard extends HTMLElement {
     if (E.grid_import || E.grid_export) J.push(ex > im ? `${P_icon('mdi:transmission-tower-export', 18)}Einspeisung <b>${kw(ex)}</b>` : `${P_icon('mdi:transmission-tower-import', 18)}Netz <b>${kw(im)}</b>`);
     // Hinweise (ohne Alarm/Haustür, die haben eigene Ringe) + Tipp für größere Verbraucher
     const H = L.filter(([ic, tx]) => !/^Alarmanlage/.test(tx) && !(this.c.door && /Haustür/.test(tx))).map(([ic, tx, c]) => `<div class="hp ${c}">${P_icon(ic, 18)}${P_esc(tx)}</div>`);
-    if (V) H.unshift(`<div class="hp" style="--rc:${V.vc}">${P_icon('mdi:washing-machine', 18)}Größere Verbraucher: <b>${P_esc(V.vt)}</b></div>`);
+    if (V) H.unshift(`<div class="hp" style="--rc:${V.vc}">${P_icon('mdi:washing-machine', 18)}Größere Verbraucher: <b>${P_esc(V.vt)}</b>${V.vp ? ` · ${V.vp}` : ''}</div>`);
     return `<div class="lh"><div class="tm">${n.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</div><div class="lw"><div class="dt">${n.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
       ${t != null ? `<div class="wx">${P_icon(cond ? cond[1] : 'mdi:thermometer', 30)}<b>${F(t, 1)} °C</b><span>${cond ? cond[0] : ''}${hi != null && lo != null ? ` · ↑ ${F(hi, 0)}° ↓ ${F(lo, 0)}°` : ''}</span></div>` : ''}
       ${fc.length ? `<div class="wf">${fc.map(f => { const c = P_WX[f.condition]; return `<span>${new Date(f.datetime).toLocaleDateString('de-DE', { weekday: 'short' })} ${P_icon(c ? c[1] : 'mdi:weather-cloudy', 18)} <b>${Math.round(f.temperature)}°</b></span>`; }).join('')}</div>` : ''}${warn}</div></div>

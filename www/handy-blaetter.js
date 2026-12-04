@@ -1,4 +1,4 @@
-// Handy-Blätter – Fenster der Handy-Karte: Termin anlegen, Monatskalender, Heizung, Rollläden und „Haus heute“ (v1.4.0)
+// Handy-Blätter – Fenster der Handy-Karte: Termin anlegen, Monatskalender, Heizung, Rollläden und „Haus heute“ (v1.5.0)
 // Wird per Object.assign in HandyCard.prototype gemischt; P = Hilfsfunktionen aus handy-card.js
 window.HandyBlaetter = function (P) {
   const { P_esc, P_icon } = P;
@@ -130,16 +130,16 @@ window.HandyBlaetter = function (P) {
     const tom = new Date(day0); tom.setDate(tom.getDate() + 1);
     let Ld = dayH(now), best = now.getHours() < h1 - 1 ? bestIn(Ld) : null, tmr = false;
     if (!best) { Ld = dayH(tom); best = bestIn(Ld); tmr = true; }
-    let vc, vt, vs;
+    let vc, vt, vs, vp = '';
     if (sur > (R.surplus_w || 1200) || exp > 800) { vc = '#3ddc97'; vt = 'Jetzt einschalten'; vs = `Die Sonne liefert gerade ${kw(Math.max(sur, exp))} mehr, als das Haus braucht – Waschmaschine, Trockner oder Spülmaschine laufen praktisch mit eigenem Strom.`; }
-    else if (best && pNow != null && best.m < pNow * .9 && +best.a - now > 45 * 60e3) { vc = '#e2b400'; vt = `${tmr ? 'Morgen' : 'Heute'} ab ${hh(best.a)} am günstigsten`; vs = `Dann ca. ${F(best.m, 1)} ct statt jetzt ${F(pNow, 1)} ct je kWh. Ein Waschgang (~${F(wk, 1)} kWh) kostet dann ca. ${eur(best.m * wk / 100)} statt ${eur(pNow * wk / 100)}.`; }
-    else { vc = /cheap/.test(lvl || '') ? '#3ddc97' : '#5aa9ff'; vt = 'Jetzt ist ein guter Zeitpunkt'; vs = pNow != null ? `Bis ${h1} Uhr wird es nicht deutlich günstiger (jetzt ${F(pNow, 1)} ct). Ein Waschgang kostet ca. ${eur(pNow * wk / 100)}.` : 'Kein Strompreis verfügbar.'; }
+    else if (best && pNow != null && best.m < pNow * .9 && +best.a - now > 45 * 60e3) { vc = '#e2b400'; vt = `${tmr ? 'Morgen' : 'Heute'} ab ${hh(best.a)} am günstigsten`; vp = `ca. ${F(best.m, 1)} ct statt jetzt ${F(pNow, 1)} ct`; vs = `Dann ca. ${F(best.m, 1)} ct statt jetzt ${F(pNow, 1)} ct je kWh. Ein Waschgang (~${F(wk, 1)} kWh) kostet dann ca. ${eur(best.m * wk / 100)} statt ${eur(pNow * wk / 100)}.`; }
+    else { vc = /cheap/.test(lvl || '') ? '#3ddc97' : '#5aa9ff'; vt = 'Jetzt ist ein guter Zeitpunkt'; vp = pNow != null ? `jetzt ${F(pNow, 1)} ct` : ''; vs = pNow != null ? `Bis ${h1} Uhr wird es nicht deutlich günstiger (jetzt ${F(pNow, 1)} ct). Ein Waschgang kostet ca. ${eur(pNow * wk / 100)}.` : 'Kein Strompreis verfügbar.'; }
     if (fM != null && fM >= (R.sunny_kwh || 8) && vc !== '#3ddc97') vs += ` Morgen sind ${kwh(fM)} Sonne angesagt – mittags einschalten spart noch mehr.`;
     const pmx = Math.max(...Ld.map(h => h.v), 1), pmn = Math.min(...Ld.map(h => h.v), pmx), bi = best ? Ld.findIndex(h => +h.t === +best.a) : -1;
     const pt = Ld.length ? `<div class="pt">${Ld.map((h, i) => `<i class="${i >= bi && i < bi + wh && bi > -1 ? 'b' : ''} ${+h.t <= +now && +h.t + 36e5 > +now ? 'n' : ''}" style="height:${(25 + (h.v - pmn) / Math.max(.01, pmx - pmn) * 75).toFixed(0)}%"></i>`).join('')}</div><div class="ptl"><span>${h0} Uhr</span><span>${tmr ? 'morgen' : 'heute'}</span><span>${h1} Uhr</span></div>` : '';
     // Woher kommt der Strom heute
     const sh = use ? Math.round(Math.min(own, use) / use * 100) : 0;
-    return { c, E, R, F, kw, kwh, eur, mo, pv, home, imp, exp, soc, use, gi, ge, pvd, cost, fM, now, mon, cm, proj, cpm, cy, own, savD, savM, carD, carM, D7, m7, dd, vc, vt, vs, pt, sh, pNow };
+    return { c, E, R, F, kw, kwh, eur, mo, pv, home, imp, exp, soc, use, gi, ge, pvd, cost, fM, now, mon, cm, proj, cpm, cy, own, savD, savM, carD, carM, D7, m7, dd, vc, vt, vp, vs, pt, sh, pNow };
   },
   reportDraw() {
     const o = this._ro; if (!o) return; const V = this.repCalc(); if (!V) return; const { c, E, R, F, kw, kwh, eur, mo, pv, home, imp, exp, soc, use, gi, ge, pvd, cost, fM, now, mon, cm, proj, cpm, cy, own, savD, savM, carD, carM, D7, m7, dd, vc, vt, vs, pt, sh, pNow } = V;
@@ -160,11 +160,11 @@ window.HandyBlaetter = function (P) {
   },
   // Kurzfassung für den Bildschirmschoner
   reportMini() {
-    if (!this.c.report) return ''; this.blCss(); const V = this.repCalc(); if (!V) return ''; const { F, eur, mon, cost, dd, cm, proj, savD, savM, vc, vt } = V;
+    if (!this.c.report) return ''; this.blCss(); const V = this.repCalc(); if (!V) return ''; const { F, eur, mon, cost, dd, cm, proj, savD, savM, vc, vt, vp } = V;
     return `<div class="srp"><div><span>Strom heute</span><b>${cost != null ? eur(cost) : '–'}</b><em>${dd != null ? `${dd > 0 ? '▲' : '▼'} ${eur(Math.abs(dd))} zu gestern` : ''}</em></div>
       <div><span>${mon} bisher</span><b>${cm != null ? eur(cm) : '–'}</b><em>${proj != null ? `Hochrechnung ≈ ${F(proj, 0)} €` : ''}</em></div>
       <div><span>Gespart</span><b style="color:#7fe3b4">${savD != null ? eur(savD) : '–'}</b><em>${savM != null ? `Monat ${eur(savM)}` : ''}</em></div></div>
-      <div class="srv" style="--rc:${vc}">${P_icon('mdi:washing-machine', 20)}<span>Größere Verbraucher: <b>${vt}</b></span></div>`;
+      <div class="srv" style="--rc:${vc}">${P_icon('mdi:washing-machine', 20)}<span>Größere Verbraucher: <b>${vt}</b>${vp ? ` · ${vp}` : ''}</span></div>`;
   },
   month() {
     this.blCss();
