@@ -1,4 +1,4 @@
-// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.5.1)
+// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.6.0)
 const R_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const R_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
 const R_esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -12,7 +12,8 @@ const R_CSS = `@media (min-width:1000px) and (max-height:900px){
 .pnl .loc{display:none}.pnl .back{margin-bottom:4px}.pnl .title{font-size:22px}.pnl .big{font-size:44px}
 .pnl .chips{margin-top:8px}.pnl .chip{font-size:11.5px}
 .pnl .dial{align-self:start;justify-self:center;margin-top:10px;display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
-.pnl .dial .wdf{width:min(236px,100%,calc(100vh - 400px));height:auto;aspect-ratio:1}
+.pnl .dial .wdf{width:min(var(--wd,236px),100%,calc(100vh - 400px));height:auto;aspect-ratio:1}
+.pnl .hero.hp .dial .wdf{width:min(var(--wd,236px),100%)}
 .pnl .dial .row{width:100%;justify-content:center}
 .wrap.pnl>.pn{grid-column:2/3}.pn{background:var(--r-surface);color:var(--r-fg);border:1px solid var(--r-line);border-radius:22px;padding:12px 14px;min-width:0;min-height:0;overflow:hidden;display:grid;grid-template-columns:repeat(var(--pc,5),minmax(0,1fr));grid-auto-rows:auto;align-content:start;gap:8px}
 .pn>.ph{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-height:30px;font-size:15px;font-weight:650;margin-top:4px}
@@ -59,14 +60,21 @@ const R_CSS = `@media (min-width:1000px) and (max-height:900px){
 .pn #status .pill.ok,.pn #status:not(:has(.bad)){display:none}
 .pn.scr{overflow-y:auto}
 .wrap.pnl>.hero.hp{flex-direction:column}
-.pnl .hero.hp .dial .wdf{width:min(200px,100%,calc(100vh - 500px))}
-.pnl .hero>#purifier{position:relative;padding:0 12px 12px;margin-top:auto}
-.pnl .hero .aq{grid-template-columns:50px minmax(0,1fr);padding:10px;gap:8px 10px;border-radius:16px;background:rgba(0,0,0,.28);box-shadow:none;border:1px solid rgba(255,255,255,.1)}
-.pnl .hero .aqs{width:50px}.pnl .hero .aqq{font-size:16px;margin:0;white-space:nowrap;overflow-wrap:normal;overflow:hidden;text-overflow:ellipsis}.pnl .hero .aql{font-size:10px}.pnl .hero .aqs2{font-size:11px;opacity:.75}
-.pnl .hero .aqp{width:34px;height:34px}
-.pnl .hero .aqm{grid-column:1/-1;display:flex;flex-wrap:nowrap;gap:5px}
-.pnl .hero .aqb{flex:1 1 0;min-width:0;justify-content:center;padding:6px 2px;font-size:11.5px}.pnl .hero .aqb ha-icon{display:none!important}
-.pnl .hero .aqx,.pnl .hero .aqf{display:none}
+.pnl .hero>.kl{position:relative;padding:0 12px 12px;margin-top:auto;display:flex;flex-direction:column;gap:6px;color:#fff}
+.pnl .klh{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:650}
+.pnl .klh>span{margin-left:auto;display:flex;gap:5px}.pnl .klh .btn{color:#fff;border-color:rgba(255,255,255,.28);padding:4px 10px;font-size:12px;gap:3px}
+.pnl .hero .covers,.pnl .hero .covers.scene{display:flex;flex-direction:column;gap:6px}
+.pnl .hero .cvs{grid-template-columns:40px minmax(0,1fr) auto;grid-template-rows:auto;padding:6px 8px 6px 6px;gap:8px;border-radius:14px;background:rgba(0,0,0,.3);box-shadow:none;align-items:center;border:1px solid rgba(255,255,255,.08)}
+.pnl .hero .cvw{grid-area:1/1/2/2;height:48px}.pnl .hero .cvi{grid-area:1/2/2/3}.pnl .hero .cvb{grid-area:1/3/2/4}.pnl .hero .cvw svg{height:48px;width:auto;max-height:none}.pnl .hero .cvp{display:none}
+.pnl .hero .cvi{min-width:0}.pnl .hero .cvi .n{font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pnl .hero .cvi .s{font-size:11px;opacity:.75}
+.pnl .hero .cvq,.pnl .hero .cvi .s+.s{display:none}
+.pnl .hero .cvb{display:flex;gap:4px}.pnl .hero .ib2{width:34px;height:34px}
+.pnl .hero .cv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;padding:6px 8px;border-radius:14px;background:rgba(0,0,0,.3)}.pnl .hero .cv input{display:none}.pnl .hero .cv .win{width:30px;height:40px}
+.pn #purifier{grid-column:1/-1}.pn .aq{grid-template-columns:52px minmax(0,1fr) auto;align-items:center;padding:8px 12px;gap:6px 12px;border-radius:16px;box-shadow:none}
+.pn .aqv{grid-area:1/1/3/2}.pn .aqs{width:52px}.pn .aqi{grid-area:1/2/2/4;display:flex;align-items:center;gap:10px}.pn .aqi .aqp{margin-left:auto}.pn .aql{display:none}.pn .aqq{font-size:16px;margin:0}.pn .aqs2{font-size:11.5px;opacity:.75}
+.pn .aqp{width:36px;height:36px}
+.pn .aqm{grid-area:2/2/3/4;display:flex;gap:5px;flex-wrap:wrap}.pn .aqb{padding:4px 10px;font-size:12px}
+.pn .aqx,.pn .aqf{display:none}
 }
 
 .rsl{display:none}
@@ -386,15 +394,18 @@ class RaumCard extends HTMLElement {
     if ($('fixtures') || $('lights')) { const h = ph('mdi:lightbulb-group', 'Licht'); const la = $('lact'); h.lastChild.appendChild(la); take('fixtures'); take('lights'); take('sockets'); }
     else if ($('sockets')) { ph(c.sockets_icon || 'mdi:power-socket-de', R_esc(c.sockets_title || 'Steckdosen')); take('sockets'); }
     if ($('scenes')) { const d = document.createElement('div'); d.className = 'scw'; d.append($('scenes'), $('scmore')); pn.appendChild(d); }
-    if ($('covers')) { ph('mdi:window-shutter', 'Rollläden', `<button class="btn" data-act="covall" data-sv="open_cover">${R_icon('mdi:arrow-up', 15)}Alle auf</button><button class="btn" data-act="covall" data-sv="close_cover">${R_icon('mdi:arrow-down', 15)}Alle zu</button>`); take('covers'); }
+    // Klima-Kachel links unter dem Wall Display: die Rollläden
+    const hero = R.querySelector('.hero');
+    if ($('covers')) { const kl = document.createElement('div'); kl.className = 'kl'; kl.innerHTML = `<div class="klh">${R_icon('mdi:window-shutter', 16)}Rollläden<span><button class="btn" data-act="covall" data-sv="open_cover" aria-label="Alle auf">${R_icon('mdi:arrow-up', 14)}Alle</button><button class="btn" data-act="covall" data-sv="close_cover" aria-label="Alle zu">${R_icon('mdi:arrow-down', 14)}Alle</button></span></div>`; kl.appendChild($('covers')); hero.appendChild(kl); hero.classList.add('hp'); }
     if ($('media')) { ph('mdi:television-play', 'Medien'); take('media'); }
-    // Luftreiniger kompakt links unter das Wall Display
-    if ($('purifier')) { const pb = $('purifier').closest('.blk'), hero = R.querySelector('.hero'); hero.classList.add('hp'); hero.appendChild($('purifier')); if (pb) pb.remove(); }
+    // Luftreiniger als kompakte Zeile im Bedienfeld
+    if ($('purifier')) { const pb = $('purifier').closest('.blk'); ph('mdi:air-purifier', R_esc(c.purifier.name || 'Luftreiniger')); take('purifier'); if (pb) pb.remove(); }
     const ex = ['locks'].map(id => $(id) && $(id).closest('.blk')).filter(Boolean); if (ex.length) { const bx = document.createElement('div'); bx.className = 'bx'; ex.forEach(b => bx.appendChild(b)); pn.appendChild(bx); }
     take('status');
     [...w.children].forEach(x => { if (!x.classList.contains('hero')) x.remove(); }); w.appendChild(pn);
     // Spaltenzahl und Kachelhöhe so wählen, dass alles ohne Scrollen auf den Schirm passt
     const fit = () => {
+      if (hero.classList.contains('hp')) for (const wd of [236, 220, 204, 190, 176, 162, 150]) { w.style.setProperty('--wd', wd + 'px'); const kl = hero.querySelector('.kl'), hn = $('hin'); if (!kl || hn.getBoundingClientRect().bottom + kl.offsetHeight + 6 <= hero.getBoundingClientRect().bottom) break; }
       const top = Math.max(0, w.getBoundingClientRect().top), H = innerHeight - top - 8; w.style.setProperty('--pnh', H + 'px');
       // Spaltenzahl: Licht-Kacheln möglichst in vollen Reihen; dann die größte Kachelhöhe, die ohne Scrollen passt
       const W = pn.clientWidth - 28, n = pn.querySelectorAll('.lt,.fxi').length, P = [4, 5, 6, 7].filter(k => W / k >= 108);
