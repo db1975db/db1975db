@@ -1,5 +1,5 @@
 kiosk_mode:
-  hide_header: '{{ "iPad" in user_agent or "iPhone" in user_agent }}'
+  hide_header: '{{ "iPad" in user_agent or "iPhone" in user_agent or "T65" in user_agent }}'
 views:
 - title: Start
   path: start

@@ -345,4 +345,9 @@
 
 ### Tablet Schlafzimmer (04.12.)
 - Android-Tablet T65 (browser_mod `c4e1880e_385027aa`), Seite meldet 1097 × 686 (Android vergrößert stärker als das iPad, obwohl das Tablet physisch größer ist). Zeigt normal das alte Dashboard `/ipad-mini/home`.
-- `dashboard-handy` sieht dort unpassend aus (keine Spalten, Leiste über dem Kamerabild) – Dennis will es **so lassen**: keine Anpassung, kein Umstellen auf „Zuhause (neu)“, Anzeigegröße am Tablet unverändert.
+- `dashboard-handy` sieht dort unpassend aus (keine Spalten, Leiste über dem Kamerabild). Anzeigegröße am Tablet bleibt unverändert (Dennis' Wunsch).
+- **Korrektur (gleicher Tag, mit OK): Tablet SZ zeigt jetzt doch „Zuhause (neu)“** (`/dashboard-haus/start`). Vorschau 1097 × 686 (Mock): passt, nur rechte Spalte auf 93 % verkleinert; Karte unverändert.
+  - dashboard-haus `kiosk_mode.hide_header` zusätzlich `"T65" in user_agent` (sonst HA-Kopfzeile → nur 630 px, Spalten 84–90 %). Dashboard-Hash danach 935adc0e0b6e0742.
+  - Automationen umgestellt von `/ipad-mini` bzw. `/ipad-mini/home` auf `/dashboard-haus/start`: Tablet SZ – Nachtmodus (7 Uhr + Alarm, auch command_webview), Taster SZ – Tablet an/aus (Aufwecken), Tablet SZ – Nach Neustart (erkennt jetzt auch `/dashboard-handy`), Tablet SZ – Aufwecken per Antippen (Trigger auch auf `/dashboard-haus`), Klingel-Automation „Aqara Klingel – Schnell + Bild“: **iPad mini Flur und Tablet SZ** springen beim Klingeln auf `/dashboard-haus/start` (vorher `/ipad-mini/home` → holte das iPad aus Zuhause (neu)).
+  - Rückweg: in denselben Automationen den Pfad wieder auf `/ipad-mini` (bzw. `/ipad-mini/home` bei der Klingel) setzen.
+  - Nachtmodus ab 21:30 (`/tablet-nacht/nacht`) unverändert. Tagsüber greift auf dem Tablet auch der Bildschirmschoner (120 s).
