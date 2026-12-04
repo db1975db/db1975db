@@ -25,7 +25,7 @@ const R_CSS = `@media (min-width:1000px) and (max-height:900px){
 .pcm .rmt{flex-wrap:nowrap;gap:8px;padding:4px 8px 2px;justify-content:center}.pcm .rpad{grid-template-columns:repeat(3,34px);grid-template-rows:repeat(3,34px);gap:2px;padding:6px}.pcm .rk{width:34px;height:34px}.pcm .rcol{grid-template-columns:repeat(2,34px);gap:6px}
 .pcm .pfv{flex-wrap:nowrap;padding:4px 10px 10px}.pcm .pvo{padding-top:2px;padding-bottom:2px}.pcm .tvc>.tvi{flex:1;min-height:60px;aspect-ratio:auto;max-height:none}
 .pcm .ply{display:flex;flex-direction:column;justify-content:center}
-.pcp{display:flex;flex-direction:column;gap:6px}.pcp>.ph{min-height:24px}.pcp>.aq{flex:1}
+.pcp{display:flex;flex-direction:column}.pn .pcp>.ph{display:none}.pcp>#purifier{flex:1;min-height:0}
 .pn .ph{display:flex;align-items:center;gap:8px;min-height:30px;font-size:15px;font-weight:650;flex:none}
 .pn .ph+*{margin-top:-2px}.pn .ph:not(:first-child){margin-top:4px}
 .pn .ph>span{margin-left:auto;display:flex;gap:6px}.pn .ph .btn{padding:4px 11px;font-size:12px}
@@ -70,10 +70,11 @@ const R_CSS = `@media (min-width:1000px) and (max-height:900px){
 .pnl .hero .cv>div:last-child{display:flex;flex-direction:column;justify-content:center;min-width:0}
 .pnl .hero .cv .n{font-size:14.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pnl .hero .cv .s{font-size:12px;opacity:.75;color:inherit;margin:0}
 .pnl .hero .cv .row{margin-top:6px;gap:6px}.pnl .hero .cv .ib{width:40px;height:40px;color:#fff;border-color:rgba(255,255,255,.28)}
-.pn .aq{grid-template-columns:50px minmax(0,1fr) auto;align-items:center;padding:10px 12px;gap:6px 10px;border-radius:16px;box-shadow:none}
-.pn .aqv{grid-area:1/1/3/2}.pn .aqs{width:50px}.pn .aqi{grid-area:1/2/2/4;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px}.pn .aql{display:none}.pn .aqq{font-size:15px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}.pn .aqs2{font-size:11.5px;opacity:.75;grid-column:1}
-.pn .aqp{grid-area:1/2/3/3;width:36px;height:36px}
-.pn .aqm{grid-area:2/2/3/4;display:flex;gap:5px;flex-wrap:wrap}.pn .aqb{padding:4px 10px;font-size:12px}
+.pn .aq{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;align-items:stretch;padding:12px;gap:8px;border-radius:18px;box-shadow:none;height:100%;box-sizing:border-box}
+.pn .aqi{grid-area:1/1/2/2;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px;align-self:start}.pn .aql{display:block;font-size:11.5px;margin:0}.pn .aqq{font-size:17px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}.pn .aqs2{font-size:11.5px;opacity:.75;grid-column:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn .aqp{grid-column:2;grid-row:1/span 3;width:40px;height:40px;align-self:center}
+.pn .aqv{grid-area:2/1/3/2;min-height:0;display:flex;align-items:center;justify-content:center}.pn .aqs{width:auto;height:100%;max-height:150px;min-height:0}
+.pn .aqm{grid-area:3/1/4/2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.pn .aqb{padding:7px 8px;font-size:12.5px;justify-content:center;min-width:0;white-space:nowrap;overflow:hidden}
 .pn .aqx,.pn .aqf{display:none}
 }
 
@@ -678,7 +679,7 @@ class RaumCard extends HTMLElement {
       ${chg ? `<g transform="rotate(-12 92 36)"><rect x="80" y="26" width="26" height="14" rx="3" fill="#20242e"/><rect x="82" y="28" width="22" height="10" rx="2" fill="#3a3f55"/><circle cx="93" cy="33" r="3" fill="none" stroke="#3ddc84" stroke-width="1.2"/></g>` : ''}
       <circle cx="108" cy="66" r="1.8" fill="${aqc}"/></svg>`;
     el.innerHTML = `<div class="aq ${on ? 'on' : ''}" style="--aq:${aqc}"><div class="aqv">${svg}</div>
-      <div class="aqi"><div class="aql">Luftqualität</div><div class="aqq">${aqt}</div>
+      <div class="aqi"><div class="aql">${this._pn ? R_esc(P.name || 'Luftreiniger') : 'Luftqualität'}</div><div class="aqq">${aqt}</div>
         <div class="aqs2">${pm25 != null ? `PM2,5 ${R_fmt(pm25, 0)} µg/m³ · ` : ''}${on ? `läuft · ${pmL(pm)}` : f.state === 'unavailable' ? 'nicht erreichbar' : 'aus'}</div>
         <button class="fxp aqp ${on ? 'on' : ''}" data-act="toggle" data-e="${P.entity}" aria-label="Ein/Aus">${R_icon('mdi:power', 20)}</button></div>
       <div class="aqm">${modes.map(m => `<button class="aqb ${on && m === pm ? 'on' : ''}" data-act="pmode" data-e="${P.entity}" data-m="${R_esc(m)}">${R_icon((PM[m] || [, 'mdi:fan'])[1], 18)}${R_esc(pmL(m))}</button>`).join('')}</div>
