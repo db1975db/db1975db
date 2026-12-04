@@ -440,3 +440,15 @@
 - Der Bereich ist absolut positioniert und zählt deshalb nicht zur Höhe. Er löst also keinen Zoom aus; was nicht passt, wird abgeschnitten. Nur ≥ 1000 px; mit `weather.more: false` ausschaltbar.
 - Verworfen: Sonnen-/Sichtzeile und Stundenreihe (gefiel nicht).
 - Rückweg: handy-blaetter v1.11.2 (Hash 14bfa9cd) und handy-card v0.66 (Hash 29ce38b7) aus Git-Commit 5e7c482.
+
+### Tablet: Familie mittig oben, Symbol-Karte über dem Wetter, 4-Tage-Zeile (handy-card v0.67 + handy-blaetter v1.13.0, EINGESPIELT 04.12., mit OK)
+- HA-Hashes: handy-card 11d6b21a…, handy-blaetter 8ad6c23e…. Keine Dashboard-Änderung nötig.
+- Ersetzt den Stand von v1.11.2/v1.12.0 (Familie in der linken Spalte, Badges in der Kopfzeile, gestrecktes Wetter).
+- Kopfzeile Tablet: nur die Familien-Chips, genau mittig. Die Kopfzeile ist dafür ein Raster `1fr auto 1fr`, das Menü sitzt rechts. `hHead()` liefert auf breiten Bildschirmen mit `wide_columns` nur die Chips.
+- Linke Spalte oben (`hChipsCol()` → `.qbg`): eine Karte mit den 6 gezeichneten Symbolen (Licht · Heizung · Rollläden · Strom · Kalender · Hinweise), ohne Text, gleichmäßig verteilt.
+  - Antippen öffnet das jeweilige Fenster.
+  - In jedem Badge steckt Klartext (`.rtx`), standardmäßig ausgeblendet; er wird zurzeit nirgends angezeigt.
+- Wetterkarte: normale Höhe, keine gestreckte blaue Fläche. Die 4-Tage-Vorschau (`wxMore`) steht als letzte Zeile in der Karte, nur ≥ 1000 px; abschalten mit `weather.more: false`.
+- Spaltenhöhe: wieder die letzte Karte (CUPRA) mit `1fr`; `grow: <item>` pro Spalte möglich. Kein Zoom bei 1097×686 und 1133×744.
+- Verworfen: Badges mit Text als 2×3-Kacheln (gefiel nicht).
+- Rückweg: handy-blaetter v1.12.0 (Hash cc839d88) und handy-card v0.67-alt (Hash 9abc5597) aus Git-Commit 576ad09.
