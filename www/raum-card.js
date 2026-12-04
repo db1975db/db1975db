@@ -69,7 +69,7 @@ const R_CSS = `@media (min-width:1000px) and (max-height:900px){
 .pnl .hero .cv .win{height:100%;width:auto;aspect-ratio:4/5;min-height:0;border-width:2px;border-color:rgba(255,255,255,.75);border-radius:9px}
 .pnl .hero .cv>div:last-child{display:flex;flex-direction:column;justify-content:center;min-width:0}
 .pnl .hero .cv .n{font-size:14.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pnl .hero .cv .s{font-size:12px;opacity:.75;color:inherit;margin:0}
-.pnl .hero .cv .row{margin-top:6px;gap:6px}.pnl .hero .cv .ib{width:40px;height:40px;color:#fff;border-color:rgba(255,255,255,.28)}
+.pnl .hero .cv .row{margin-top:6px;gap:6px}.pnl .hero .cv .cvq{display:flex;margin-top:4px}.pnl .hero .cv .chq{display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 7px;font-size:11.5px}.pnl .hero .cv .chq.on{background:#fff;color:#141826}.pnl .hero .cv .ib{width:40px;height:40px;color:#fff;border-color:rgba(255,255,255,.28)}
 .pn .aq{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;align-items:stretch;padding:12px;gap:8px;border-radius:18px;box-shadow:none;height:100%;box-sizing:border-box}
 .pn .aqi{grid-area:1/1/2/2;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px;align-self:start}.pn .aql{display:block;font-size:11.5px;margin:0}.pn .aqq{font-size:17px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}.pn .aqs2{font-size:11.5px;opacity:.75;grid-column:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pn .aqp{grid-column:2;grid-row:1/span 3;width:40px;height:40px;align-self:center}
@@ -644,7 +644,7 @@ class RaumCard extends HTMLElement {
       const s = this.s(x.entity); if (!s) return '';
       const p = s.attributes.current_position ?? (s.state === 'open' ? 100 : 0), mv = s.state === 'opening' ? 'fährt hoch' : s.state === 'closing' ? 'fährt runter' : p >= 99 ? 'offen' : p <= 1 ? 'geschlossen' : `${p} % offen`;
       return `<div class="cv"><div class="win"><div class="slats" style="height:${100 - p}%"></div></div><div>
-        <div class="n">${R_esc(x.name)}</div><div class="s" id="cp-${x.entity.replace(/\W/g, '')}">${mv}</div>
+        <div class="n">${R_esc(x.name)}</div><div class="s" id="cp-${x.entity.replace(/\W/g, '')}">${mv}</div>${this._pn && (s.attributes.supported_features & 4) ? `<div class="cvq"><button class="chq ${Math.abs(p - 20) <= 3 ? 'on' : ''}" data-act="covp" data-e="${x.entity}" data-p="20">${R_icon('mdi:blinds-horizontal', 14)}Schlitze</button></div>` : ''}
         <input type="range" min="0" max="100" step="5" value="${p}" data-act="pos" data-e="${x.entity}" data-busy="covers" data-live="cp-${x.entity.replace(/\W/g, '')}" data-unit=" % offen" aria-label="Position ${R_esc(x.name)}">
         <div class="row"><button class="ib" data-act="cov" data-sv="open_cover" data-e="${x.entity}" aria-label="Öffnen">${R_icon('mdi:arrow-up')}</button><button class="ib" data-act="cov" data-sv="stop_cover" data-e="${x.entity}" aria-label="Stopp">${R_icon('mdi:stop')}</button><button class="ib" data-act="cov" data-sv="close_cover" data-e="${x.entity}" aria-label="Schließen">${R_icon('mdi:arrow-down')}</button></div></div></div>`;
     }).join('');
