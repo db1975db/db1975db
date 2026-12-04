@@ -406,3 +406,14 @@
 - iPhone: Badges als eine Reihe unter den Personen, Breite nach Inhalt, passt ohne Wischen.
 - Dashboard-Hashes danach: dashboard-haus e5a4417c896651de, dashboard-handy 9ba229eea18b1ccd.
 - Rückweg: `info_style` entfernen → Infozeile v1.7.0; zusätzlich `info_bar` entfernen → 4 Kacheln 2 × 2.
+
+### Gezeichnete Badges (handy-blaetter v1.9.0, EINGESPIELT 04.12., mit OK, HA-Hash d3d4468a)
+- Neue Option `info_look: real` (zu `info_style: badges`): Badges mit gezeichneten SVG-Symbolen im iPhone-App-Stil statt flacher Icons:
+  - Strom: goldenes Symbol mit Blitz + Betrag.
+  - Rollläden: Fenster mit Himmel/Sonne/Wiese, Rollladen fährt nach **Durchschnitts-Position aller Rollläden** herunter + „offen“/„zu“/„10/16“.
+  - Kalender: Kalenderblatt (roter Kopf mit Wochentag, Tagesdatum), rote Blase = Termine heute (keine Blase bei 0). Nur Symbol, kein Text.
+  - Hinweise: goldene Glocke, Blase rot (bzw. orange bei warn), bei 0 grüner Haken. Nur Symbol.
+  - Tooltip (`title`) mit Klartext. Antippen öffnet wie vorher das Fenster.
+- Die flache Variante bleibt als `hBadgesFlat()` (ohne `info_look`).
+- Dashboard-Hashes danach: dashboard-haus 7209c7f42e865a5e, dashboard-handy 5077354fdf4a8e37.
+- Rückweg: `info_look` entfernen → flache Badges (v1.8.0-Optik).

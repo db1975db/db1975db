@@ -172,6 +172,7 @@ views:
     person_chips: true
     info_bar: true
     info_style: badges
+    info_look: real
     report:
       consumption_today: sensor.hausverbrauch_tag
       import_today: sensor.netzbezug_tag

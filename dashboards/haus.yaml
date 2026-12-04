@@ -14,6 +14,7 @@ views:
     person_chips: true
     info_bar: true
     info_style: badges
+    info_look: real
     screensaver:
       timeout: 120
     order:
