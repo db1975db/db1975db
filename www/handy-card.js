@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.66)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.67)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -290,7 +290,7 @@ class HandyCard extends HTMLElement {
       it.forEach(([k, h]) => { const ci = k === 'hello' || k === 'hints' ? 'top' : k === 'nav' ? 'nav' : String(cols.findIndex(x => (x.items || x).includes(k))); if (ci === '-1') return; keep.add(k);
         const box = w.querySelector(`[data-c="${ci}"]`); let el = box.querySelector(`:scope>[data-k="${k}"]`); if (!el) { el = document.createElement('div'); el.dataset.k = k; el.style.display = 'contents'; box.appendChild(el); } if (el._h !== h) { el._h = h; el.innerHTML = h; } });
       w.querySelectorAll('[data-k]').forEach(el => { if (!keep.has(el.dataset.k)) el.remove(); });
-      cols.forEach((x, i) => { const box = w.querySelector(`[data-c="${i}"]`), want = (x.items || x).filter(k => box.querySelector(`:scope>[data-k="${k}"]`)); if ([...box.children].map(e => e.dataset.k).join() !== want.join()) want.forEach(k => box.appendChild(box.querySelector(`:scope>[data-k="${k}"]`))); box.style.gridTemplateRows = want.length > 1 ? `repeat(${want.length - 1},auto) 1fr` : '1fr'; });
+      cols.forEach((x, i) => { const box = w.querySelector(`[data-c="${i}"]`), want = (x.items || x).filter(k => box.querySelector(`:scope>[data-k="${k}"]`)); if ([...box.children].map(e => e.dataset.k).join() !== want.join()) want.forEach(k => box.appendChild(box.querySelector(`:scope>[data-k="${k}"]`))); const g = x.grow || (this.wxMore && want.includes('weather') ? 'weather' : want[want.length - 1]); box.style.gridTemplateRows = want.map(k => k === g ? '1fr' : 'auto').join(' '); });
       this.mountLive(); if (this._ho) this.heatDraw(); if (this.hSync) this.hSync(); this.wideFit(); return;
     }
     while (w.children.length > out.length) w.lastChild.remove();
@@ -432,7 +432,7 @@ class HandyCard extends HTMLElement {
       <div class="row1"><div class="wic ${W.path ? 'lnk' : ''}" ${W.path ? `data-act="nav" data-f="1" data-p="${P_esc(W.path)}"` : ''}>${this.wicon(key, day)}</div>
         <div class="${W.path ? 'lnk' : ''}" ${W.path ? `data-act="nav" data-f="1" data-p="${P_esc(W.path)}"` : ''}><div class="tp2">${P_fmt(t)}<small>°C</small></div><div class="cd2">${P_esc(txt)}</div><div class="mm2">${P_icon('mdi:arrow-up', 13)}${P_fmt(mx)}° ${P_icon('mdi:arrow-down', 13)}${P_fmt(mn)}°</div><div class="wl">${this.windText(ws, gust, deg)}</div></div>
         <div class="cmp" data-act="more" data-e="${W.wind || W.entity}">${this.compass(ws, gust, deg)}</div></div>
-      ${meas}${dry && warn && W.merge_rows ? `<div class="r2">${rain}${warn}</div>` : rain + warn}</div>`;
+      ${meas}${dry && warn && W.merge_rows ? `<div class="r2">${rain}${warn}</div>` : rain + warn}${this.wxMore ? this.wxMore(fc) : ''}</div>`;
   }
   door(inner) {
     const D = this.c.door, l = this.s(D.lock), st = l ? l.state : 'unavailable', b = this.n(D.battery), ct = this.s(D.contact), open = ct && ct.state === 'on';
