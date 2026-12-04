@@ -254,6 +254,16 @@
 - Fehlerbehebung für alle: kein „unknown“-Szenenhinweis mehr.
 - HA-Hash e6b18409…, 118.810 Byte. Rückweg: Inhalt von Commit 3429c98~1 (v2.3.1, Hash a6bda06d…).
 
+### 2026-12-04 – raum-card v2.8.1 (EINGESPIELT, mit OK): nichts mehr abgeschnitten
+- Rückmeldung zu v2.8.0 (Foto Wohnzimmer): unten alles abgeschnitten; Rollläden lieber als normale Rollläden-Bilder; Schlitze vermisst; Soundbar weg; Luftreiniger-Kachel anpassen.
+- Rollläden auf dem Tablet immer im Standard-Stil (auch bei `cover_style: scene`), ▲ ■ ▼ und Schlitze (20 %, leuchtet weiß) in einer Reihe. iPhone unverändert.
+- Medien: `fit()` erkennt jetzt auch abgeschnittene Inhalte in den Karten und rechnet nach jedem Medien-Update neu. Reihenfolge bei Platzmangel: Leuchten-Bilder bis 116 px → TV kompakt (`tk`) und Leuchten bis 60 px → Karte scrollt (`tks`, sollte nie nötig sein). Laufender TV bekommt die breitere Spalte.
+- Raster bleibt im Bildschirm (`grid-template-rows:minmax(0,1fr)`), Wall Display bis 100 px.
+- Luftreiniger auf dem Tablet hochkant: Name, Luftqualität und Ein/Aus oben, großes Bild, Stufen 2×2.
+- Neu: `tablet: false` an einem Medien-Eintrag blendet ihn nur auf dem Tablet aus. Gesetzt bei der Soundbar im Wohnzimmer (dashboard-haus, View wohnzimmer).
+- Geprüft mit Testskript (alle 16 Räume, aus/an, 1097×686 bis 1366×768): nichts abgeschnitten.
+- HA-Hash 2dab604e…, 122.018 Byte. Rückweg: Inhalt von Commit f9f24e7 (v2.8.0, Hash 88ec1c82…); Soundbar: `tablet: false` wieder entfernen.
+
 ### 2026-12-04 – raum-card v2.8.0 (EINGESPIELT, mit OK): Licht-Leiste oben, Rollläden groß
 - Rückmeldung zu v2.7.0 (Foto Küche): Proportionen passten nicht – Wall Display zu groß, Rollläden zu klein, unten rechts leer.
 - Links: Wall Display höchstens 150 px (bis 120 px), Rollläden füllen den Rest (Kachel 64–132 px hoch, großes Fensterbild, Name oben, ▲■▼ mit 40 px darunter).

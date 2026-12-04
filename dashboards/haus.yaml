@@ -1692,6 +1692,7 @@ views:
       name: Soundbar
       icon: mdi:soundbar
       power: false
+      tablet: false
     - entity: media_player.wohnzimmer_4
       name: HomePod
       icon: mdi:speaker
