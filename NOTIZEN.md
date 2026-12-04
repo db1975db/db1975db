@@ -375,3 +375,4 @@
 - Laufband läuft über Neuzeichnen hinweg gleichmäßig weiter (`hSync`, Takt ab Seitenstart, ~55 px/s).
 - Neue Logik steckt in handy-blaetter (`hTiles`, `hHead`, `hSync`); handy-card ruft sie nur auf, wenn vorhanden.
 - Rückweg: `tiles_text`, `person_chips`, `news` aus der Start-Karte von dashboard-haus bzw. dashboard-handy entfernen (Kopfzeile ist dann wie v0.62).
+- **Laufband wieder entfernt (04.12., Wunsch: gefällt nicht):** `news` aus dashboard-haus gelöscht (Dashboard-Hash danach bc2a52bd6037e277). Code bleibt in handy-blaetter, wirkt aber ohne `news` nicht. Die Personen-Chips wachsen mit dem Ortsnamen mit, rechts ist jetzt genug Platz für lange Orte.
