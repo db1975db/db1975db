@@ -170,6 +170,7 @@ views:
     header_persons: true
     tiles_text: true
     person_chips: true
+    info_bar: true
     report:
       consumption_today: sensor.hausverbrauch_tag
       import_today: sensor.netzbezug_tag

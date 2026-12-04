@@ -387,3 +387,14 @@
 - Anlass: Ricarda stand beim Aldi (ca. 25 m vom Zonenmittelpunkt), HA zeigte aber `not_home` (GPS-Genauigkeit 52 m > Radius 38 m; iOS erkennt kleine Zonen schlecht).
 - Radius auf 100 m: Aldi (vorher 38), Arbeit/`arbeitsstelle_ricarda` (vorher 41), Sportschule/`schule_von_carlo` (vorher 55). Sportplatz bleibt 173 m.
 - Rückweg: Radien wieder auf 38 / 41 / 55 setzen.
+
+### Schmale Infozeile statt 4 Kacheln (handy-card v0.64 + handy-blaetter v1.7.0, EINGESPIELT 04.12., mit OK)
+- Anlass: Dennis konnte sich an die 4 großen Kacheln (2 × 2) nicht gewöhnen. Gewählt: B (Tablet) + D (iPhone).
+- Neue Option `info_bar: true` (mit `header_persons` + `tiles_text`): statt der Kacheln eine schmale Zeile unter Begrüßung/Personen (`hBar()`, Daten aus `hInfo()`).
+  - Tablet (≥ 1000 px): 4 gleich breite Felder „Name **Wert** Zusatz“, Wert wird nicht gekürzt (max. 62 %), Zusatz zuerst mit „…“.
+  - iPhone: wischbare Pillen nur mit Kurzwert (7,33 € · alle offen / 10/16 offen · 1 Hinweis / alles ok · Termin am Ende, max. 150 px).
+  - Farbe nur bei Hinweisen (orange/rot). Antippen öffnet wie vorher das jeweilige Fenster.
+- Gesetzt in dashboard-haus (Hash danach 28856d763ccc6aed) und dashboard-handy (1241f930759944d7).
+- HA-Hashes: handy-card 70952767…, handy-blaetter 95b8b017….
+- Nebenwirkung Tablet: linke Spalte hat mehr Höhe übrig, Cupra-Karte wird gestreckt (Lücke in der Mitte) – ggf. später nachbessern.
+- Rückweg: `info_bar` aus der Start-Karte entfernen → wieder 4 Kacheln (2 × 2).

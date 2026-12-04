@@ -12,6 +12,7 @@ views:
     header_persons: true
     tiles_text: true
     person_chips: true
+    info_bar: true
     screensaver:
       timeout: 120
     order:
