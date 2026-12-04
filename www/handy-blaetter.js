@@ -220,7 +220,7 @@ window.HandyBlaetter = function (P) {
   hBadges() {
     const BC = { report: '#f5b301', cov: '#5aa9ff', month: '#a78bfa', bell: '#1baf7a' };
     return `<div class="ibg">${this.hInfo().map(x => { const c = x.col || BC[x.act] || '#8a94a3', m = /\+(\d+)/.exec(x.sub || '');
-      const v = x.act === 'report' ? x.val.replace(' €', '\u202f€') : x.act === 'cov' ? (x.val === 'alle zu' ? 'zu' : x.val === 'alle offen' ? 'offen' : (x.sh || '').replace(' offen', '')) : x.act === 'month' ? String(x.val === 'keine Termine' ? 0 : m ? +m[1] + 1 : 1) : x.act === 'bell' ? String(x.val === 'alles in Ordnung' ? 0 : parseInt(x.val) || 0) : x.val;
+      const v = x.act === 'report' ? x.val.replace(' €', ' €') : x.act === 'cov' ? (x.val === 'alle zu' ? 'zu' : x.val === 'alle offen' ? 'offen' : (x.sh || '').replace(' offen', '')) : x.act === 'month' ? String(x.val === 'keine Termine' ? 0 : m ? +m[1] + 1 : 1) : x.act === 'bell' ? String(x.val === 'alles in Ordnung' ? 0 : parseInt(x.val) || 0) : x.val;
       return `<button class="bdg ${v === '0' ? 'nul' : ''}" data-act="${x.act}" style="--bc:${c}" title="${P_esc(x.lbl)}"><i>${P_icon(x.act === 'bell' && v === '0' ? 'mdi:check' : x.ic, 18)}</i><b>${P_esc(v)}</b></button>`; }).join('')}</div>`;
   },
   // Kopfzeile: Personen als kleine Chips (Ort nur unterwegs), daneben Nachrichten-Laufband (nur breite Bildschirme)

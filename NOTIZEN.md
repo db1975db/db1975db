@@ -398,3 +398,11 @@
 - HA-Hashes: handy-card 70952767…, handy-blaetter 95b8b017….
 - Nebenwirkung Tablet: linke Spalte hat mehr Höhe übrig, Cupra-Karte wird gestreckt (Lücke in der Mitte) – ggf. später nachbessern.
 - Rückweg: `info_bar` aus der Start-Karte entfernen → wieder 4 Kacheln (2 × 2).
+
+### Badges neben den Personen (handy-blaetter v1.8.0, EINGESPIELT 04.12., mit OK, HA-Hash 2a654b52)
+- Infozeile (v1.7.0) gefiel nicht → `info_style: badges` (zusätzlich zu `info_bar: true`): 4 runde Badges **ohne Beschriftung**, nur Symbol im Farbkreis + kurzer Wert (Bezeichnung nur als Tooltip):
+  - Strom heute (gelb, ⚡) „7,33 €“ · Rollläden (blau) „offen“/„zu“/„10/16“ · Termine heute (lila) Anzahl · Hinweise (grün) Anzahl; 0 → grüner Haken ohne Zahl; warn orange, bad/alarm rot.
+- Tablet (≥ 1000 px): Badges in der ersten Zeile rechts neben den Personen (`hHead()` → `hBadges()`), Personen-Chips mind. 140 px breit; keine zweite Zeile mehr.
+- iPhone: Badges als eine Reihe unter den Personen, Breite nach Inhalt, passt ohne Wischen.
+- Dashboard-Hashes danach: dashboard-haus e5a4417c896651de, dashboard-handy 9ba229eea18b1ccd.
+- Rückweg: `info_style` entfernen → Infozeile v1.7.0; zusätzlich `info_bar` entfernen → 4 Kacheln 2 × 2.

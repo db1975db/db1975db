@@ -13,6 +13,7 @@ views:
     tiles_text: true
     person_chips: true
     info_bar: true
+    info_style: badges
     screensaver:
       timeout: 120
     order:
