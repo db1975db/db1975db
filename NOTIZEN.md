@@ -337,3 +337,8 @@
 - Unterwegs steht statt „unterwegs“ die Stadt aus dem Companion-App-Sensor `sensor.<gerät>_geocoded_location` (Gerät = `source` der Person, anders per `location:` an der Person). Klammerzusatz weg („Frankfurt (Oder)“ → „Frankfurt“). Fehlt der Sensor → wie bisher „unterwegs“.
 - Bereinigt 03.12. (mit OK): `person.smattex` (Dennis) hatte auch die iPhones von Ricarda und Carlo als Tracker → jetzt nur noch `device_tracker.iphone_von_dennis` + `device_tracker.apple_watch`. Ricarda/Carlo unverändert. Geprüft: Automationen (Haustür morgens, Schlafzimmerlicht, Außenbeleuchtung) prüfen die Personen einzeln, brauchten das nicht.
 - Aktualisierung iOS-Companion-App: bei Zonenwechsel (Zuhause) sofort, sonst bei „wesentlicher Ortsänderung“ (ca. 500 m, iOS entscheidet, meist alle paar Minuten in Bewegung), im Stillstand evtl. stundenlang nicht.
+
+### Preis beim günstigsten Zeitpunkt (handy-card v0.60, handy-blaetter v1.5.0, EINGESPIELT 04.12.)
+- Zeile „Größere Verbraucher“ im Bildschirmschoner (iPad und iPhone) zeigt jetzt den Preis: „Heute ab 13:00 am günstigsten · ca. 24,3 ct statt jetzt 31,2 ct“ bzw. „Jetzt ist ein guter Zeitpunkt · jetzt 26,8 ct“. Bei Sonnenüberschuss („Jetzt einschalten“) kein Preis.
+- Neues Feld `vp` aus `repCalc()`. HA-Hashes: handy-card 7a49db2a…, handy-blaetter d8e40f2e… (= Repo).
+- Merke: Diese Sitzung startete auf einem alten Branch ohne diese Notizen – im neuen Chat auf allen Branches nach der neuesten NOTIZEN.md suchen.
