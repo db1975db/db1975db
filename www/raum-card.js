@@ -1,4 +1,4 @@
-// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.6.0)
+// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.7.0)
 const R_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const R_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
 const R_esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -15,50 +15,39 @@ const R_CSS = `@media (min-width:1000px) and (max-height:900px){
 .pnl .dial .wdf{width:min(var(--wd,236px),100%,calc(100vh - 400px));height:auto;aspect-ratio:1}
 .pnl .hero.hp .dial .wdf{width:min(var(--wd,236px),100%)}
 .pnl .dial .row{width:100%;justify-content:center}
-.wrap.pnl>.pn{grid-column:2/3}.pn{background:var(--r-surface);color:var(--r-fg);border:1px solid var(--r-line);border-radius:22px;padding:12px 14px;min-width:0;min-height:0;overflow:hidden;display:grid;grid-template-columns:repeat(var(--pc,5),minmax(0,1fr));grid-auto-rows:auto;align-content:start;gap:8px}
-.pn>.ph{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-height:30px;font-size:15px;font-weight:650;margin-top:4px}
-.pn>.ph:first-child{margin-top:0}
-.pn>.ph>span{margin-left:auto;display:flex;gap:6px}.pn>.ph .btn{padding:4px 11px;font-size:12px}
-.pn .fx,.pn .lights,.pn .bx{display:contents}
-.pn .covers,.pn .covers.scene,.pn .media{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:8px}
-.pn .lt,.pn .fxi{height:var(--th,98px);min-height:0;border-radius:16px;padding:9px 10px;gap:0;box-shadow:none;position:relative;overflow:hidden}
-.pn .lt{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;border:1px solid var(--r-line)}
-.pn .lt>div:nth-child(2){align-self:end;min-width:0}.pn .lt>input[type=range]{margin:4px 0 0}
-.pn .lt .ic{width:32px;height:32px}
-.pn .lt .n,.pn .fxi .n{font-size:13px;font-weight:650;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pn .lt .s,.pn .fxi .s{font-size:11.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pn input[type=range]{margin:0;height:16px;min-width:0;width:100%}
-.pn .fxi{display:grid;grid-template-columns:40px minmax(0,1fr) auto;grid-template-rows:40px 1fr auto;column-gap:8px;background:radial-gradient(130% 100% at 50% 0%,#1d2438 0%,#0d111c 75%);color:#fff;border:1px solid transparent}
-.pn .fxi.on{background:linear-gradient(150deg,rgba(var(--fc),.95),rgba(var(--fc),.55));color:#1d1206}
-.pn .fxi.on .fxp{background:rgba(255,255,255,.6);color:#1d1206}
-.pn .fxs{grid-area:1/1/2/2;height:40px;width:40px;padding:0;border-radius:12px;overflow:hidden;background:rgba(0,0,0,.25)}
-.pn .fxs svg{width:100%;height:100%;display:block}
-.pn .fxb{display:contents}
-.pn .fxt{grid-area:2/1/3/4;align-self:end;min-width:0}
-.pn .fxi .fxb>input[type=range]{grid-area:3/1/4/4;margin:4px 0 0}.pn .fxb>span{display:none}
-.pn .fxp{grid-area:1/3/2/4;width:36px;height:36px}
+.wrap.pnl>.pn{grid-column:2/3}.pn{background:var(--r-surface);color:var(--r-fg);border:1px solid var(--r-line);border-radius:22px;padding:12px 14px;min-width:0;min-height:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:14px}
+.pn.one{grid-template-columns:minmax(0,1fr)}
+.pcl,.pcm{min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px}
+.pcm{overflow-y:auto;scrollbar-width:none}.pcm::-webkit-scrollbar{display:none}
+.pn .ph{display:flex;align-items:center;gap:8px;min-height:30px;font-size:15px;font-weight:650;flex:none}
+.pn .ph+*{margin-top:-2px}.pn .ph:not(:first-child){margin-top:4px}
+.pn .ph>span{margin-left:auto;display:flex;gap:6px}.pn .ph .btn{padding:4px 11px;font-size:12px}
+.pn .fx{display:grid;grid-template-columns:repeat(var(--fcol,2),minmax(0,1fr));gap:8px;margin:0}
+.pn .fxi{border-radius:18px;box-shadow:none}
+.pn .fxi.on{background:radial-gradient(130% 100% at 50% 0%,rgba(var(--fc),.38) 0%,#141a28 70%)}
+.pn .fxs{height:var(--fh,150px);padding:0 6px}
+.pn .fxb{padding:4px 10px 9px;gap:6px 8px;grid-template-columns:minmax(0,1fr) auto}.pn .fxb>span{display:none}.pn .fxb .fxt{grid-area:1/1/2/2}.pn .fxb .fxp{grid-area:1/2/2/3}.pn .fxb input[type=range]{grid-area:2/1/3/3}
+.pn .fxt .n{font-size:13.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pn .fxt .s{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn .fxp{width:36px;height:36px}
 .pn .sw{display:none}
-.pn .cvs{height:calc(var(--th,98px) + var(--ch,0px));padding:7px 10px 7px 7px;border-radius:16px;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto;gap:2px 10px;box-shadow:none}
-.pn .cvw{grid-area:1/1/3/2;height:100%}.pn .cvw svg{height:100%;width:auto;max-height:none}
-.pn .cvp{font-size:11px;padding:1px 7px}
-.pn .cvi{align-self:start;min-width:0}.pn .cvi .n{font-size:13.5px;font-weight:650}.pn .cvi .s{font-size:11.5px}.pn .cvq,.pn .cvi .s+.s{display:none}.pn.cvx .cvq{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.pn.cvx .chq{padding:4px 10px;font-size:12px}
-.pn .cvb{grid-area:2/2/3/3;justify-content:flex-start;gap:6px}.pn .ib2{width:36px;height:36px}
-.pn .cv{height:calc(var(--th,98px) + var(--ch,0px))}
-.pn .mi{height:min(var(--th,98px),84px);border-radius:16px;padding:9px 10px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;background:radial-gradient(130% 100% at 50% 0%,#1d2438 0%,#0d111c 75%);color:#fff;overflow:hidden;position:relative}
-.pn .mi .mbg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.35;filter:blur(14px)}
-.pn .mi>*{position:relative}
-.pn .mi .mc{width:52px;height:52px;border-radius:12px;background:rgba(255,255,255,.1) center/cover;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.pn .mi .mt{min-width:0;cursor:pointer}.pn .mi .n{font-size:13.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pn .mi .s{font-size:11.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pn .mi .mb{display:flex;gap:6px}.pn .mi .mb .ib2.on{background:#fff;color:#0d111c}
-.pn .scw{grid-column:1/-1;display:flex;gap:8px;align-items:center;min-width:0}
-.pn .scenes{flex:1;display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;min-width:0;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.pn .lights{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pn .lt{min-height:0;height:auto;border-radius:14px;padding:7px 10px;display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:2px 9px;box-shadow:none}
+.pn .lt .ic{width:30px;height:30px}.pn .lt>input[type=range]{grid-column:1/-1;margin:2px 0 0;height:16px;width:100%}
+.pn .lt .n{font-size:13px;font-weight:650;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn .lt .s{font-size:11.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn .scw{display:flex;gap:8px;align-items:center;min-width:0;flex:none}
+.pn .scenes{flex:1;display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;min-width:0;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent)}.pn.scw2 .scenes{flex-wrap:wrap;-webkit-mask-image:none}
 .pn .scenes::-webkit-scrollbar{display:none}
 .pn .sc{flex:none;padding:5px 12px 5px 5px;font-size:12.5px}
 .pn .scw:not(:has(#scenes>*)){display:none}
-.pn .bx>.blk{grid-column:1/-1;padding:10px 12px;border-radius:16px}
-.pn #status{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.pn .media{display:flex;flex-direction:column;gap:8px}
+.pn .tvi{max-height:var(--tvh,170px)}
+.pn .ply,.pn .tvc{border-radius:18px;box-shadow:none;flex:none}
+.pn .md{flex:none}
+.pn .bx>.blk{padding:10px 12px;border-radius:16px}
+.pn #status{display:flex;flex-wrap:wrap;gap:6px}
 .pn #status .pill.ok,.pn #status:not(:has(.bad)){display:none}
-.pn.scr{overflow-y:auto}
+.pcl.scr{overflow-y:auto}
 .wrap.pnl>.hero.hp{flex-direction:column}
 .pnl .hero>.kl{position:relative;padding:0 12px 12px;margin-top:auto;display:flex;flex-direction:column;gap:6px;color:#fff}
 .pnl .klh{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:650}
@@ -70,9 +59,9 @@ const R_CSS = `@media (min-width:1000px) and (max-height:900px){
 .pnl .hero .cvq,.pnl .hero .cvi .s+.s{display:none}
 .pnl .hero .cvb{display:flex;gap:4px}.pnl .hero .ib2{width:34px;height:34px}
 .pnl .hero .cv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;padding:6px 8px;border-radius:14px;background:rgba(0,0,0,.3)}.pnl .hero .cv input{display:none}.pnl .hero .cv .win{width:30px;height:40px}
-.pn #purifier{grid-column:1/-1}.pn .aq{grid-template-columns:52px minmax(0,1fr) auto;align-items:center;padding:8px 12px;gap:6px 12px;border-radius:16px;box-shadow:none}
-.pn .aqv{grid-area:1/1/3/2}.pn .aqs{width:52px}.pn .aqi{grid-area:1/2/2/4;display:flex;align-items:center;gap:10px}.pn .aqi .aqp{margin-left:auto}.pn .aql{display:none}.pn .aqq{font-size:16px;margin:0}.pn .aqs2{font-size:11.5px;opacity:.75}
-.pn .aqp{width:36px;height:36px}
+.pn .aq{grid-template-columns:50px minmax(0,1fr) auto;align-items:center;padding:10px 12px;gap:6px 10px;border-radius:16px;box-shadow:none}
+.pn .aqv{grid-area:1/1/3/2}.pn .aqs{width:50px}.pn .aqi{grid-area:1/2/2/4;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px}.pn .aql{display:none}.pn .aqq{font-size:15px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}.pn .aqs2{font-size:11.5px;opacity:.75;grid-column:1}
+.pn .aqp{grid-area:1/2/3/3;width:36px;height:36px}
 .pn .aqm{grid-area:2/2/3/4;display:flex;gap:5px;flex-wrap:wrap}.pn .aqb{padding:4px 10px;font-size:12px}
 .pn .aqx,.pn .aqf{display:none}
 }
@@ -389,51 +378,32 @@ class RaumCard extends HTMLElement {
     const R = this.root, w = R.querySelector('.wrap'), $ = (id) => R.getElementById(id), c = this.c;
     this._pn = 1; w.classList.add('pnl');
     const pn = document.createElement('div'); pn.className = 'pn';
-    const ph = (ic, t, act = '') => { const d = document.createElement('div'); d.className = 'ph'; d.innerHTML = `${R_icon(ic, 18)}${t}<span>${act}</span>`; pn.appendChild(d); return d; };
-    const take = (id) => { const e = $(id); if (e) pn.appendChild(e); return e; };
-    if ($('fixtures') || $('lights')) { const h = ph('mdi:lightbulb-group', 'Licht'); const la = $('lact'); h.lastChild.appendChild(la); take('fixtures'); take('lights'); take('sockets'); }
-    else if ($('sockets')) { ph(c.sockets_icon || 'mdi:power-socket-de', R_esc(c.sockets_title || 'Steckdosen')); take('sockets'); }
-    if ($('scenes')) { const d = document.createElement('div'); d.className = 'scw'; d.append($('scenes'), $('scmore')); pn.appendChild(d); }
+    const L = document.createElement('div'), M = document.createElement('div'); L.className = 'pcl'; M.className = 'pcm';
+    const ph = (to, ic, t, act = '') => { const d = document.createElement('div'); d.className = 'ph'; d.innerHTML = `${R_icon(ic, 18)}${t}<span>${act}</span>`; to.appendChild(d); return d; };
+    const take = (to, id) => { const e = $(id); if (e) to.appendChild(e); return e; };
+    if ($('fixtures') || $('lights')) { const h = ph(L, 'mdi:lightbulb-group', 'Licht'); h.lastChild.appendChild($('lact')); take(L, 'fixtures'); take(L, 'lights'); take(L, 'sockets'); }
+    else if ($('sockets')) { ph(L, c.sockets_icon || 'mdi:power-socket-de', R_esc(c.sockets_title || 'Steckdosen')); take(L, 'sockets'); }
+    if ($('scenes')) { const d = document.createElement('div'); d.className = 'scw'; d.append($('scenes'), $('scmore')); L.appendChild(d); }
     // Klima-Kachel links unter dem Wall Display: die Rollläden
     const hero = R.querySelector('.hero');
     if ($('covers')) { const kl = document.createElement('div'); kl.className = 'kl'; kl.innerHTML = `<div class="klh">${R_icon('mdi:window-shutter', 16)}Rollläden<span><button class="btn" data-act="covall" data-sv="open_cover" aria-label="Alle auf">${R_icon('mdi:arrow-up', 14)}Alle</button><button class="btn" data-act="covall" data-sv="close_cover" aria-label="Alle zu">${R_icon('mdi:arrow-down', 14)}Alle</button></span></div>`; kl.appendChild($('covers')); hero.appendChild(kl); hero.classList.add('hp'); }
-    if ($('media')) { ph('mdi:television-play', 'Medien'); take('media'); }
-    // Luftreiniger als kompakte Zeile im Bedienfeld
-    if ($('purifier')) { const pb = $('purifier').closest('.blk'); ph('mdi:air-purifier', R_esc(c.purifier.name || 'Luftreiniger')); take('purifier'); if (pb) pb.remove(); }
-    const ex = ['locks'].map(id => $(id) && $(id).closest('.blk')).filter(Boolean); if (ex.length) { const bx = document.createElement('div'); bx.className = 'bx'; ex.forEach(b => bx.appendChild(b)); pn.appendChild(bx); }
-    take('status');
+    if ($('media')) { ph(M, 'mdi:music', 'Musik & TV'); take(M, 'media'); }
+    if ($('purifier')) { const pb = $('purifier').closest('.blk'); ph(M, 'mdi:air-purifier', R_esc(c.purifier.name || 'Luftreiniger')); take(M, 'purifier'); if (pb) pb.remove(); }
+    const ex = ['locks'].map(id => $(id) && $(id).closest('.blk')).filter(Boolean); if (ex.length) { const bx = document.createElement('div'); bx.className = 'bx'; ex.forEach(b => bx.appendChild(b)); L.appendChild(bx); }
+    take(L, 'status');
+    [L, M].forEach(x => { if (x.children.length) pn.appendChild(x); }); if (pn.children.length < 2) pn.classList.add('one');
     [...w.children].forEach(x => { if (!x.classList.contains('hero')) x.remove(); }); w.appendChild(pn);
-    // Spaltenzahl und Kachelhöhe so wählen, dass alles ohne Scrollen auf den Schirm passt
+    // Wall Display und Leuchten-Bilder so groß wie möglich, ohne dass links etwas scrollt
     const fit = () => {
       if (hero.classList.contains('hp')) for (const wd of [236, 220, 204, 190, 176, 162, 150]) { w.style.setProperty('--wd', wd + 'px'); const kl = hero.querySelector('.kl'), hn = $('hin'); if (!kl || hn.getBoundingClientRect().bottom + kl.offsetHeight + 6 <= hero.getBoundingClientRect().bottom) break; }
       const top = Math.max(0, w.getBoundingClientRect().top), H = innerHeight - top - 8; w.style.setProperty('--pnh', H + 'px');
-      // Spaltenzahl: Licht-Kacheln möglichst in vollen Reihen; dann die größte Kachelhöhe, die ohne Scrollen passt
-      const W = pn.clientWidth - 28, n = pn.querySelectorAll('.lt,.fxi').length, P = [4, 5, 6, 7].filter(k => W / k >= 108);
-      const waste = (k) => (Math.ceil(n / k) * k - n) + Math.ceil(n / k) * 2, ok = () => pn.scrollHeight <= pn.clientHeight + 1;
-      P.sort((a, b) => waste(a) - waste(b) || a - b); pn.style.setProperty('--ch', '0px'); pn.classList.remove('cvx', 'scr');
-      const set = (pc, th) => { pn.style.setProperty('--pc', pc); pn.style.setProperty('--th', th + 'px'); return ok(); };
-      // übriger Platz geht an die Rollläden (größeres Fensterbild), damit unten nichts leer bleibt
-      const grow = () => { const cv = pn.querySelector('.covers'); if (!cv || !cv.children.length) return; const rows = Math.ceil(cv.children.length / Math.max(1, Math.floor((cv.clientWidth + 8) / 223))), lc = [...pn.children].filter(e => e.offsetHeight).pop(), x = Math.min(56, Math.floor((pn.getBoundingClientRect().bottom - 14 - lc.getBoundingClientRect().bottom) / rows)); if (x > 0) pn.style.setProperty('--ch', x + 'px'); pn.classList.toggle('cvx', x >= 30); };
-      for (const pc of P) for (const th of [130, 122, 114, 106, 98, 92]) if (set(pc, th)) return grow();
-      for (const th of [84]) for (const pc of P) if (set(pc, th)) return;
-      set(P[0] || 5, 92); pn.classList.add('scr'); // passt gar nicht: Kacheln nicht weiter quetschen, Bedienfeld scrollt
+      const nf = L.querySelectorAll('.fxi').length; pn.style.setProperty('--fcol', nf <= 3 ? Math.max(1, nf) : nf === 4 ? 2 : 3); L.classList.remove('scr'); pn.classList.remove('scw2');
+      let ok = false; for (let fh = 240; fh >= 96; fh -= 8) { pn.style.setProperty('--fh', fh + 'px'); if (L.scrollHeight <= L.clientHeight + 1) { ok = true; break; } }
+      if (!ok) L.classList.add('scr');
+      else if (L.querySelector('.scw')) { pn.classList.add('scw2'); if (L.scrollHeight > L.clientHeight + 1) pn.classList.remove('scw2'); }
+      for (const tv of [280, 250, 220, 190, 170, 150, 130, 110, 90]) { pn.style.setProperty('--tvh', tv + 'px'); if (M.scrollHeight <= M.clientHeight + 1) break; }
     };
     this._fit = fit; requestAnimationFrame(fit); setTimeout(fit, 700); window.addEventListener('resize', () => { clearTimeout(this._fitT); this._fitT = setTimeout(fit, 200); });
-  }
-  // kompakte Medien-Kachel fürs Tablet-Bedienfeld
-  mini(x, s) {
-    const A = s.attributes, e = x.entity, on = !['off', 'standby', 'unavailable', 'unknown'].includes(s.state), pl = s.state === 'playing';
-    const k = x.sky && this.s(x.sky), K = k ? k.attributes : {}, kon = k && !['off', 'standby', 'unavailable', 'unknown'].includes(k.state);
-    const st = { on: 'an', off: 'aus', playing: 'spielt', paused: 'pausiert', idle: 'bereit', standby: 'Standby', unavailable: 'nicht erreichbar', unknown: 'aus' }[s.state] || s.state;
-    const junk = (t) => !t || /^(no name|livestream|unknown|untitled)$/i.test(String(t).trim());
-    const curSt = (x.stations || []).find(z => (A.media_content_id || '').includes(z.url));
-    const pic = kon ? (K.entity_picture_local || K.entity_picture) : A.entity_picture || (curSt && curSt.image);
-    const title = kon ? (K.media_series_title || K.media_title || K.media_channel) : (!junk(A.media_title) && A.media_title) || (curSt && curSt.name) || A.media_channel || A.source || '';
-    const tv = x.style === 'tv', b = (sv, ic, lb, cls = '', ent = e) => `<button class="ib2 ${cls}" data-act="mp" data-sv="${sv}" data-e="${ent}" aria-label="${lb}">${R_icon(ic, 20)}</button>`;
-    const play = kon ? b('media_play_pause', k.state === 'playing' ? 'mdi:pause' : 'mdi:play', 'Play/Pause', '', x.sky) : on && x.play !== false && !tv ? b('media_play_pause', pl ? 'mdi:pause' : 'mdi:play', 'Play/Pause') : '';
-    const pw = x.power !== false ? (tv ? `<button class="ib2 ${on ? 'on' : ''}" data-act="mp" data-sv="${on ? 'turn_off' : 'turn_on'}" data-e="${e}" aria-label="Ein/Aus">${R_icon('mdi:power', 20)}</button>` : b('toggle', 'mdi:power', 'Ein/Aus', on ? 'on' : '')) : '';
-    return `<div class="mi">${pic ? `<div class="mbg" style="background-image:url('${pic}')"></div>` : ''}<div class="mc" data-act="more" data-e="${e}" ${pic ? `style="background-image:url('${pic}')"` : ''}>${pic ? '' : R_icon(x.icon || (tv ? 'mdi:television' : 'mdi:speaker'), 26)}</div>
-      <div class="mt" data-act="more" data-e="${e}"><div class="n">${R_esc(x.name)}</div><div class="s">${R_esc([st, title].filter(Boolean).join(' · '))}</div></div><div class="mb">${play}${pw}</div></div>`;
   }
   // iPad quer: halbe Kacheln auf 3 Spalten verteilen (jeweils in die kürzeste), sonst normal im Raster
   hLay() {
@@ -769,7 +739,6 @@ class RaumCard extends HTMLElement {
     const el = this.$('media'); if (!el) return;
     el.innerHTML = this.c.media.map(x => {
       const s = this.s(x.entity); if (!s) return '';
-      if (this._pn) return this.mini(x, s);
       if (x.style === 'player') return this.player(x, s);
       if (x.style === 'tv') return this.tv(x, s);
       const A = s.attributes, on = !['off', 'standby', 'unavailable', 'unknown'].includes(s.state), pl = s.state === 'playing';
