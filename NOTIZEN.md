@@ -431,3 +431,12 @@
 - Familie auf dem Tablet nicht mehr in der Kopfzeile, sondern als erste Zeile der linken Spalte über dem Wetter (`hChipsCol()`, aufgerufen in `S.persons` der handy-card). Die 3 Chips teilen sich die Breite. So gibt es keine Lücken und kaum Zoom.
 - Chips (Tablet + iPhone) mit abgerundeten Ecken (Radius 16 px) statt Pillenform; Avatar bleibt rund.
 - Rückweg: handy-blaetter v1.10.0 (Hash 45a45dc8) und handy-card v0.65 (Hash 38fadc62) aus Git-Commit f803d52.
+
+### Tablet: 4-Tage-Vorschau in der Wetterkarte (handy-card v0.67 + handy-blaetter v1.12.0, EINGESPIELT 04.12., mit OK)
+- HA-Hashes: handy-card 9abc5597…, handy-blaetter cc839d88…. Keine Dashboard-Änderung nötig.
+- Anlass: CUPRA-Karte wurde auf die Spaltenhöhe gestreckt und hatte viel Leerraum.
+- Neu: In der breiten Ansicht bekommt die Spalte mit `weather` den freien Platz: Zeile `1fr` für das Wetter, alle anderen Zeilen `auto`. Die CUPRA-Karte hat dadurch ihre natürliche Größe. Abweichung pro Spalte möglich mit `grow: <item>` in `wide_columns`.
+- `wxMore()` (handy-blaetter) zeigt im freien Platz der Wetterkarte die 4-Tage-Vorschau. Daten kommen aus einem zusätzlichen Abo `weather/subscribe_forecast` daily. Pro Tag: Symbol, Tag, max/min, Regen-% (blau, erst ab 20 %).
+- Der Bereich ist absolut positioniert und zählt deshalb nicht zur Höhe. Er löst also keinen Zoom aus; was nicht passt, wird abgeschnitten. Nur ≥ 1000 px; mit `weather.more: false` ausschaltbar.
+- Verworfen: Sonnen-/Sichtzeile und Stundenreihe (gefiel nicht).
+- Rückweg: handy-blaetter v1.11.2 (Hash 14bfa9cd) und handy-card v0.66 (Hash 29ce38b7) aus Git-Commit 5e7c482.
