@@ -359,6 +359,6 @@
 
 ### Personen in die Kopfzeile (handy-card v0.61, EINGESPIELT 04.12., HA-Hash 12e719c6)
 - Neue Option `header_persons: true` (nur mit `header_style: tiles`): Personen (kompakt, einzeln umrandet) stehen in der Kopfzeile neben der Begrüßung; die Kacheln Strom heute / Rollläden / Termine / Hinweise erscheinen dafür an der Stelle von `persons` (in „Zuhause (neu)“: links über dem Wetter, 2 × 2).
-- Gesetzt nur in dashboard-haus (iPad Flur + Tablet SZ), Dashboard-Hash 537f26b4105727b0. iPhone-Dashboard unverändert.
+- Gesetzt in dashboard-haus (iPad Flur + Tablet SZ, Dashboard-Hash 537f26b4105727b0) und auf Wunsch auch in dashboard-handy (iPhone: Personen unter der Begrüßung, darunter die 4 Kacheln 2 × 2, Dashboard-Hash 4136523573950317).
 - Vorschau 1097 × 686 und 1133 × 744: passt ohne Scrollen, linke Spalte ohne Verkleinerung.
-- Rückweg: `header_persons` aus der Start-Ansicht von dashboard-haus entfernen.
+- Rückweg: `header_persons` aus der Start-Ansicht von dashboard-haus bzw. dashboard-handy entfernen.
