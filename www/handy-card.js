@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.63)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.64)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -328,7 +328,7 @@ class HandyCard extends HTMLElement {
       if (this.c.covers) tile('cov', 'mdi:window-shutter' + (co ? '-open' : ''), '#e2b400', 'Rollläden', co ? co + ' offen' : 'alle zu', co);
       if (this.c.calendar) tile('month', 'mdi:calendar-month-outline', '#3987e5', 'Termine', cn ? cn + ' heute' : 'keine', cn);
       if (this.c.tiles_text && this.hTiles) T.splice(0, 9, ...this.hTiles()); else if (this.c.hints && this.c.hints_style === 'bell') { const [hc, hl] = this._hl || [0]; tile('bell', hc ? 'mdi:bell-ring-outline' : 'mdi:bell-outline', hl === 'bad' ? '#e34948' : hl === 'warn' ? '#ef8a3c' : '#8a94a3', 'Hinweise', hc || 'keine', hc); }
-      return `<div class="full hello hx"><div class="hgr"><div class="g">${g}${P_esc(u)}</div><div class="d">${d}</div></div><button class="mn" data-act="menu" aria-label="Menü">${P_icon('mdi:menu', 20)}</button>${this.c.header_persons ? (this._qt = T.join(''), `<div class="qs qp">${this.hHead ? this.hHead() : this.persons(1)}</div>`) : T.length ? `<div class="qs">${T.join('')}</div>` : ''}${list}</div>`; }
+      return `<div class="full hello hx"><div class="hgr"><div class="g">${g}${P_esc(u)}</div><div class="d">${d}</div></div><button class="mn" data-act="menu" aria-label="Menü">${P_icon('mdi:menu', 20)}</button>${this.c.header_persons ? (this._qt = this.c.info_bar && this.hBar ? '' : T.join(''), `<div class="qs qp">${this.hHead ? this.hHead() : this.persons(1)}</div>${this.c.info_bar && this.hBar ? this.hBar() : ''}`) : T.length ? `<div class="qs">${T.join('')}</div>` : ''}${list}</div>`; }
     return `<div class="full hello"><div><div class="g">${g}${P_esc(u)}</div><div class="d">${d}</div></div><div class="hb">${this.c.report ? `<button class="mn bl rpb" data-act="report" aria-label="Haus heute">${P_icon('mdi:home-analytics', 20)}${this.n(this.c.report.cost_today) != null ? `<b>${P_fmt(this.n(this.c.report.cost_today), 0)} €</b>` : ''}</button>` : ''}${hb}${cvb}${cb}${bell}<button class="mn" data-act="menu" aria-label="Menü">${P_icon('mdi:menu', 20)}</button></div>${list}</div>`;
   }
   // Unterwegs: Ort (Stadt) aus dem „Geocoded Location“-Sensor der Companion App, Klammerzusatz weg („Frankfurt (Oder)“ → „Frankfurt“)
