@@ -417,3 +417,10 @@
 - Die flache Variante bleibt als `hBadgesFlat()` (ohne `info_look`).
 - Dashboard-Hashes danach: dashboard-haus 7209c7f42e865a5e, dashboard-handy 5077354fdf4a8e37.
 - Rückweg: `info_look` entfernen → flache Badges (v1.8.0-Optik).
+
+### iPhone: 6 Symbol-Badges + Licht-Fenster (handy-card v0.65 + handy-blaetter v1.10.0, EINGESPIELT 04.12., mit OK)
+- HA-Hashes: handy-card 38fadc62…, handy-blaetter 45a45dc8…. Keine Dashboard-Änderung nötig (gilt automatisch mit `info_look: real` auf < 1000 px).
+- iPhone: alle Badges nur Symbol (Strom/Rollläden ohne Wert). Neu, nur iPhone (`.rbd.mob`): **Licht** (Glühbirne grau/gelb, orange Blase = Anzahl an, aus `lights`) und **Heizung** (Heizkörper grau bzw. orange-rot mit Wärmewellen, Blase = Räume mit `hvac_action: heating`).
+- Reihenfolge iPhone (per CSS `order`): Licht · Heizung · Rollläden · Strom · Kalender · Hinweise. Tablet unverändert (Strom € · Rollläden · Kalender · Hinweise, ohne Licht/Heizung).
+- Licht-Badge öffnet neues **Licht-Fenster** (`heat('l')` → `lightDraw`): „x von N Lichtern an“, „Alle aus“, Liste An/Aus, einzeln umschalten (`homeassistant.toggle`). `hwr_steckdose` an drei Stellen fest herausgefiltert (FRITZ!Box-Sperre). Heizung-Badge öffnet das bekannte Heizungs-Fenster.
+- Rückweg: handy-blaetter auf v1.9.0 (Hash d3d4468a) und handy-card auf v0.64 (Hash 70952767) zurücksetzen (Code aus Git-Commit 4d7efbd).
