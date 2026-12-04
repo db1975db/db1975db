@@ -1,0 +1,201 @@
+// Handy-Blätter – Fenster der Handy-Karte: Termin anlegen, Monatskalender, Heizung, Rollläden und „Haus heute“ (v1.4.0)
+// Wird per Object.assign in HandyCard.prototype gemischt; P = Hilfsfunktionen aus handy-card.js
+window.HandyBlaetter = function (P) {
+  const { P_esc, P_icon } = P;
+  const CSS = `.cfm label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:650;color:var(--p-fg2)}.cfm input,.cfm select{font:inherit;font-size:16px;color:var(--p-fg);background:rgba(255,255,255,.06);border:1px solid var(--p-line);border-radius:12px;padding:10px 12px;width:100%;box-sizing:border-box;min-height:44px}
+.cfm .r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cfm .ck{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--p-fg)}.cfm .ck input{width:22px;min-height:22px;height:22px}
+.mo{align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 40px)}.mo .ms{width:calc(100% - 20px);max-width:520px;max-height:calc(100% - 60px);overflow:auto;background:var(--p-card);color:var(--p-fg);border:1px solid var(--p-line);border-radius:22px;padding:12px 12px 14px}
+.mo .mh{display:grid;grid-template-columns:40px 1fr 40px 40px;align-items:center;text-align:center;margin-bottom:6px}.mo .mh b{font-size:17px;text-transform:capitalize}.mo button{font:inherit;color:var(--p-fg);background:none;border:none;cursor:pointer;padding:0}
+.mo .mg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:10px}.mo .mg em{font-style:normal;font-size:11px;font-weight:700;color:var(--p-fg2);text-align:center;padding:2px 0}
+.mo .mg button{height:46px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:15px;font-weight:600}.mo .mg .ot{opacity:.35}.mo .mg .td{color:#3987e5;font-weight:800}.mo .mg .sl{background:#3987e5;color:#fff}
+.mo .mg i{display:flex;gap:2px;height:5px}.mo .mg u{width:5px;height:5px;border-radius:50%}.mo .mg .sl u{box-shadow:0 0 0 1px #fff}.mo .cal .hd{margin-top:4px}.mo .cal .h{text-transform:none;font-size:14px;color:var(--p-fg)}
+.ht .hs{display:flex;align-items:center;justify-content:center;gap:5px;font-size:13px;color:var(--p-fg2);margin:-2px 0 10px}.ht .hr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.04);margin-bottom:6px;border:1px solid transparent}
+.ht .hr.on{border-color:rgba(239,138,60,.45);background:rgba(239,138,60,.1)}.ht .hr.win{border-color:rgba(90,169,240,.5);background:rgba(90,169,240,.1)}.ht .hn2{min-width:0;cursor:pointer}.ht .hn2 b{display:block;font-size:14.5px}.ht .hn2 span{display:flex;align-items:center;gap:3px;font-size:11.5px;color:var(--p-fg2)}.ht .on .hn2 span{color:#ef8a3c}.ht .win .hn2 span{color:#5aa9f0}
+.ht .hi2{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.ht .hc{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.06);border-radius:999px;padding:3px}.ht .hc button{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08)}.ht .hc button:disabled{opacity:.3}.ht .hc em{font-style:normal;font-weight:700;min-width:46px;text-align:center;font-variant-numeric:tabular-nums}
+.ht .hbt{display:flex;gap:8px;margin-top:10px}.ht .hbt button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:14px;border:1px solid var(--p-line);font-size:14px;font-weight:650}
+.ht .dy{font-size:11.5px;font-weight:700;color:var(--p-fg2);text-transform:uppercase;letter-spacing:.04em;margin:10px 2px 5px}.ht .cr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.04);margin-bottom:6px}
+.ht .cn b{display:block;font-size:14.5px}.ht .cn span{font-size:11.5px;color:var(--p-fg2)}.ht .cn i{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.1);margin-top:5px;overflow:hidden}.ht .cn u{display:block;height:100%;background:#e2b400}
+.ht .cb2{display:flex;gap:4px}.ht .cb2 button{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08)}.ht .cb2 button:disabled{opacity:.3}.ht .hbt button{font-size:13px;padding:10px 6px}
+.rp .ms{max-width:560px;padding:14px}.rp .rh{display:grid;grid-template-columns:1fr 40px;align-items:center;margin-bottom:10px}.rp .rh b{display:block;font-size:19px}.rp .rh span{font-size:12px;color:var(--p-fg2)}
+.rp .rc{border-radius:18px;background:rgba(255,255,255,.045);padding:12px 13px;margin-bottom:10px}.rp .rt{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--p-fg2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
+.rp .hero{background:linear-gradient(140deg,#1d3a66,#142238);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}.rp .hv{font-size:38px;font-weight:800;line-height:1;letter-spacing:-.02em}.rp .hd{font-size:13px;margin-top:6px;color:#c9d6ea}.rp .hd b{color:#fff}.rp .up{color:#ff9b8f}.rp .dn{color:#7fe3b4}
+.rp .sp{display:flex;align-items:flex-end;gap:4px;height:58px}.rp .sp i{width:12px;border-radius:3px 3px 1px 1px;background:rgba(255,255,255,.28)}.rp .sp i:last-child{background:#ffc23d}.rp .spl{display:flex;justify-content:space-between;font-size:10px;color:#9fb0c8;margin-top:3px}
+.rp .hm{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:#c9d6ea;border-top:1px solid rgba(255,255,255,.1);padding-top:8px}.rp .hm b{color:#fff}
+.rp .bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.08);margin:2px 0 8px}.rp .bar i{display:block}.rp .lg{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:12.5px}.rp .lg span{white-space:nowrap}.rp .lg span{display:flex;align-items:center;gap:6px;cursor:pointer}.rp .lg u{width:9px;height:9px;border-radius:3px;flex:none}.rp .lg b{margin-left:auto;font-variant-numeric:tabular-nums}
+.rp .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.rp .two .rc{margin:0}.rp .big{font-size:22px;font-weight:800}.rp .sm{font-size:12px;color:var(--p-fg2);margin-top:2px}
+.rp .rv{border:1px solid var(--rc);background:color-mix(in srgb,var(--rc) 10%,transparent)}.rp .rv .vt{font-size:17px;font-weight:750;color:var(--rc)}.rp .rv p{margin:4px 0 8px;font-size:13.5px;line-height:1.4}
+.rp .pt{display:flex;align-items:flex-end;gap:2px;height:44px}.rp .pt i{flex:1;border-radius:2px 2px 0 0;background:rgba(255,255,255,.18)}.rp .pt i.b{background:var(--rc)}.rp .pt i.n{outline:2px solid #fff;outline-offset:-1px}.rp .ptl{display:flex;justify-content:space-between;font-size:10px;color:var(--p-fg2);margin-top:3px}
+.rp .now{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.rp .now div{cursor:pointer}.rp .now b{display:block;font-size:16px;font-variant-numeric:tabular-nums}.rp .now span{font-size:11px;color:var(--p-fg2)}
+.ss .srp{display:flex;justify-content:center;gap:12px 44px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12)}.ss .srp div{display:flex;flex-direction:column;align-items:center;gap:2px}.ss .srp span{font-size:15px;color:#aeb6c4}.ss .srp b{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}.ss .srp em{font-style:normal;font-size:14px;color:#aeb6c4}
+.ss .srv{display:flex;align-items:center;gap:10px;margin-top:14px;padding:9px 18px;border-radius:999px;font-size:18px;color:#e9edf3;background:color-mix(in srgb,var(--rc) 16%,transparent);border:1px solid color-mix(in srgb,var(--rc) 45%,transparent)}.ss .srv b{color:var(--rc)}.ss .srv ha-icon{color:var(--rc)}`;
+  return {
+  blCss() { if (!this.root.getElementById('blcss')) { const st = document.createElement('style'); st.id = 'blcss'; st.textContent = CSS; this.root.appendChild(st); } },
+  calForm(pre) {
+    this.blCss();
+    const K = this.calCfg(), wr = K.list.filter(x => x.write !== false), p = (n) => String(n).padStart(2, '0'), d = new Date(), ds = pre || `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, h = Math.min(22, d.getHours() + 1);
+    const o = document.createElement('div'); o.className = 'cfm';
+    o.innerHTML = `<form><h3>Neuer Termin</h3><label>Titel<input name="t" required placeholder="z. B. Zahnarzt"></label>
+      <label>Kalender<select name="c">${wr.map(x => `<option value="${x.entity}" ${x.entity === (K.def || wr[0].entity) ? 'selected' : ''}>${P_esc(x.name || (this.s(x.entity) || { attributes: {} }).attributes.friendly_name || x.entity)}</option>`).join('')}</select></label>
+      <label class="ck"><input type="checkbox" name="ad">Ganztägig</label>
+      <div class="r2"><label>Datum<input type="date" name="d" value="${ds}" required></label><label class="tz">Bis Datum<input type="date" name="d2" value="${ds}"></label></div>
+      <div class="r2 tt"><label>Von<input type="time" name="s" value="${p(h)}:00"></label><label>Bis<input type="time" name="e" value="${p(h + 1)}:00"></label></div>
+      <div class="bt"><button type="button" data-x="1">Abbrechen</button><button type="submit" class="ok">Speichern</button></div></form>`;
+    const f = o.querySelector('form'), sync = () => { const ad = f.ad.checked; o.querySelector('.tt').style.display = ad ? 'none' : ''; o.querySelector('.tz').style.visibility = ad ? 'visible' : 'hidden'; };
+    sync(); f.ad.addEventListener('change', sync);
+    f.s.addEventListener('change', () => { const [a, b] = f.s.value.split(':').map(Number); if (f.e.value <= f.s.value) f.e.value = `${p(Math.min(23, a + 1))}:${p(b)}`; });
+    f.d.addEventListener('change', () => { if (f.d2.value < f.d.value) f.d2.value = f.d.value; });
+    o.addEventListener('click', (ev) => { if (ev.target === o || ev.target.dataset.x) o.remove(); });
+    f.addEventListener('submit', async (ev) => {
+      ev.preventDefault(); const data = { entity_id: f.c.value, summary: f.t.value.trim() };
+      if (f.ad.checked) { const e2 = new Date((f.d2.value || f.d.value) + 'T12:00:00'); e2.setDate(e2.getDate() + 1); Object.assign(data, { start_date: f.d.value, end_date: `${e2.getFullYear()}-${p(e2.getMonth() + 1)}-${p(e2.getDate())}` }); }
+      else { if (f.e.value <= f.s.value) { alert('„Bis“ muss nach „Von“ liegen.'); return; } Object.assign(data, { start_date_time: `${f.d.value} ${f.s.value}:00`, end_date_time: `${f.d.value} ${f.e.value}:00` }); }
+      const b = f.querySelector('.ok'); b.disabled = true; b.textContent = 'Speichere …';
+      try { await this._hass.callService('calendar', 'create_event', data); o.remove(); setTimeout(() => { this.loadCal(); if (this._mo) { this._mc = {}; this.monthDraw(); } }, 1500); }
+      catch (e) { b.disabled = false; b.textContent = 'Speichern'; alert('Termin konnte nicht gespeichert werden: ' + (e && e.message || e)); }
+    });
+    this.root.appendChild(o); setTimeout(() => f.t.focus(), 50);
+  },
+  heat(m) {
+    this.blCss();
+    const o = document.createElement('div'); o.className = 'cfm mo ht'; o.innerHTML = '<div class="ms"></div>'; this._ho = o; this._hp = {}; this._hm = m || 'h';
+    o.addEventListener('click', (ev) => {
+      const t = ev.target.closest('[data-h]'); if (ev.target === o || (t && t.dataset.h === 'x')) { o.remove(); this._ho = null; return; } if (!t) return;
+      const H = this.c.heating, h = t.dataset.h, e = t.dataset.e, R = H.rooms;
+      if (h === 'p' || h === 'm') { const s = this.s(e); if (!s) return; const A = s.attributes, st = H.step || .5, cur = this._hp[e] ?? A.temperature, v = Math.min(A.max_temp || 30, Math.max(A.min_temp || 5, Math.round((cur + (h === 'p' ? st : -st)) * 10) / 10)); this._hp[e] = v; this.call('climate', 'set_temperature', { entity_id: e, temperature: v }); this.heatDraw(); }
+      else if (h === 'r') { o.remove(); this._ho = null; this.nav(t.dataset.p, 1); }
+      else if (h === 'cv') this.call('cover', t.dataset.sv, { entity_id: e.includes(',') ? e.split(',') : e });
+      else if (h === 'eco') { const d = H.eco || 1; if (!window.confirm(`Alle Räume um ${d} °C absenken?\n\n„Alle zurück“ stellt die jetzigen Werte wieder her.`)) return; const es = R.map(r => r.entity).filter(x => this.s(x));
+        this._hass.callService('scene', 'create', { scene_id: 'heizung_vorher', snapshot_entities: es }).then(() => es.forEach(x => { const A = this.s(x).attributes; this.call('climate', 'set_temperature', { entity_id: x, temperature: Math.max(A.min_temp || 5, A.temperature - d) }); })); }
+      else if (h === 'back') { this.call('scene', 'turn_on', { entity_id: 'scene.heizung_vorher' }); this._hp = {}; }
+    });
+    this.root.appendChild(o); this.heatDraw();
+  },
+  heatDraw() {
+    const o = this._ho; if (!o) return; if (this._hm === 'c') return this.covDraw(o); const H = this.c.heating, f = (v) => v == null ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    let n = 0, sum = 0, cnt = 0;
+    const rows = H.rooms.map(r => { const s = this.s(r.entity); if (!s) return ''; const A = s.attributes, off = s.state === 'off' || s.state === 'unavailable', heat = A.hvac_action === 'heating', win = (r.windows || []).some(w => (this.s(w) || {}).state === 'on'), tg = this._hp[r.entity] ?? A.temperature;
+      if (this._hp[r.entity] === A.temperature) delete this._hp[r.entity]; if (heat) n++; if (A.current_temperature != null) { sum += A.current_temperature; cnt++; }
+      return `<div class="hr ${heat ? 'on' : ''} ${win ? 'win' : ''}"><div class="hn2" data-h="r" data-p="${P_esc(r.path || '')}"><b>${P_esc(r.name)}</b><span>${win ? `${P_icon('mdi:window-open-variant', 13)}Fenster offen` : off ? 'aus' : heat ? `${P_icon('mdi:fire', 13)}heizt` : 'Temperatur erreicht'}</span></div><div class="hi2">${f(A.current_temperature)}°</div>
+        <div class="hc"><button data-h="m" data-e="${r.entity}" ${off ? 'disabled' : ''}>${P_icon('mdi:minus', 18)}</button><em>${f(tg)}°</em><button data-h="p" data-e="${r.entity}" ${off ? 'disabled' : ''}>${P_icon('mdi:plus', 18)}</button></div></div>`; }).join('');
+    o.querySelector('.ms').innerHTML = `${this.tabs('h')}
+      <div class="hs">${n ? `${P_icon('mdi:fire', 16)}${n} von ${H.rooms.length} Räumen heizen` : 'Kein Raum heizt gerade'}${cnt ? ` · Ø ${f(sum / cnt)} °C` : ''}</div>${rows}
+      <div class="hbt"><button data-h="eco">${P_icon('mdi:thermometer-minus', 18)}Alle −${H.eco || 1} °C</button>${this.s('scene.heizung_vorher') ? `<button data-h="back">${P_icon('mdi:restore', 18)}Alle zurück</button>` : ''}</div>`;
+  },
+  tabs(m) { return `<div class="mh"><span></span><b>${m === 'h' ? 'Heizung' : 'Rollläden'}</b><span></span><button data-h="x">${P_icon('mdi:close', 20)}</button></div>`; },
+  covDraw(o) {
+    const C = this.c.covers, all = this.covAll(), pos = (s) => s.attributes.current_position ?? (s.state === 'open' ? 100 : 0), open = all.filter(e => { const s = this.s(e); return s && pos(s) > 0; }).length;
+    const T = C.terrace || [], tOpen = T.some(e => { const s = this.s(e); return s && pos(s) > 0; });
+    const row = (x) => { const s = this.s(x.entity); if (!s) return ''; const p = pos(s), mv = s.state === 'opening' || s.state === 'closing', na = s.state === 'unavailable';
+      return `<div class="cr"><div class="cn"><b>${P_esc(x.name)}</b><span>${na ? 'nicht erreichbar' : mv ? (s.state === 'opening' ? 'fährt hoch …' : 'fährt runter …') : p >= 100 ? 'offen' : p <= 0 ? 'zu' : p + ' % offen'}</span><i><u style="width:${p}%"></u></i></div>
+        <div class="cb2"><button data-h="cv" data-sv="open_cover" data-e="${x.entity}" ${na ? 'disabled' : ''}>${P_icon('mdi:arrow-up', 18)}</button><button data-h="cv" data-sv="stop_cover" data-e="${x.entity}" ${na ? 'disabled' : ''}>${P_icon('mdi:stop', 16)}</button><button data-h="cv" data-sv="close_cover" data-e="${x.entity}" ${na ? 'disabled' : ''}>${P_icon('mdi:arrow-down', 18)}</button></div></div>`; };
+    o.querySelector('.ms').innerHTML = `${this.tabs('c')}<div class="hs">${open} von ${all.length} Rollläden offen</div>
+      <div class="hbt" style="margin:0 0 10px"><button data-h="cv" data-sv="open_cover" data-e="${all.join(',')}">${P_icon('mdi:arrow-up', 18)}Alle auf</button><button data-h="cv" data-sv="close_cover" data-e="${all.join(',')}">${P_icon('mdi:arrow-down', 18)}Alle zu</button>${T.length ? `<button data-h="cv" data-sv="${tOpen ? 'close_cover' : 'open_cover'}" data-e="${T.join(',')}">${P_icon('mdi:door-sliding', 18)}Terrasse ${tOpen ? 'zu' : 'auf'}</button>` : ''}</div>
+      ${C.groups.map(g => `<div class="dy">${P_esc(g.name)}</div>${g.items.map(row).join('')}`).join('')}`;
+  },
+  // „Haus heute“: Tagesbericht rund ums Haus (Schnellstart-Knopf mit report: true)
+  report() {
+    this.blCss();
+    const o = document.createElement('div'); o.className = 'cfm mo rp'; o.innerHTML = '<div class="ms"></div>'; this._ro = o;
+    o.addEventListener('click', (ev) => { const t = ev.target.closest('[data-r]'); if (ev.target === o || t) { o.remove(); this._ro = null; clearInterval(this._rt); } });
+    this.root.appendChild(o); this.reportDraw(); clearInterval(this._rt); this._rt = setInterval(() => this.reportDraw(), 20000);
+  },
+  // Werte für „Haus heute“ (Fenster und Bildschirmschoner)
+  repCalc() {
+    if (!this._hass) return null; const c = this.c, E = c.energy || {}, R = c.report || {}, n = (e) => this.n(e);
+    const F = (v, d) => v == null ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const kw = (w) => w == null ? '–' : Math.abs(w) >= 1000 ? F(w / 1000, 1) + ' kW' : F(w, 0) + ' W', kwh = (v) => F(v, 1) + ' kWh', eur = (v) => F(v, 2) + ' €', hh = (d) => d.getHours() + ' Uhr', mo = (e, x) => e ? `data-act="more" data-e="${e}"` : '';
+    const pv = Math.max(0, n(E.pv) || 0), home = Math.max(0, n(E.home) || 0), imp = n(E.grid_import) || 0, exp = n(E.grid_export) || 0, soc = n(E.battery_soc), sur = pv - home;
+    const use = n(R.consumption_today), gi = n(R.import_today), ge = n(R.export_today), pvd = n(E.pv_today), cost = n(R.cost_today), fM = n(E.forecast_tomorrow);
+    const now = new Date(), day0 = new Date(now); day0.setHours(0, 0, 0, 0); const ms0 = new Date(now.getFullYear(), now.getMonth(), 1), d7 = new Date(day0); d7.setDate(d7.getDate() - 7);
+    // Statistik (alle 10 min): Tageswerte für 7-Tage-Balken, Monats-Ersparnis, Auto
+    const ids = [R.cost_today, R.consumption_today, R.import_today, R.car_cost].filter(Boolean);
+    if (this._hass.callWS && (!this._rsT || Date.now() - this._rsT > 6e5)) { this._rsT = Date.now();
+      this._hass.callWS({ type: 'recorder/statistics_during_period', start_time: new Date(Math.min(+ms0 - 864e5, +d7)).toISOString(), period: 'day', statistic_ids: ids, types: ['change', 'max'] }).then(r => { this._rs = r || {}; if (this._ro) this.reportDraw(); else if (this._ssOn) this.ssDraw(); }).catch(() => { this._rsT = 0; }); }
+    const RS = this._rs || {}, sumC = (e, from) => (RS[e] || []).filter(x => x.start >= +from && x.start < +day0).reduce((a, x) => a + (x.change || 0), 0);
+    const maxB = (e, t) => { const l = (RS[e] || []).filter(x => x.start < +t && x.max != null); return l.length ? l[l.length - 1].max : null; };
+    const lp = (e) => { const v = parseFloat(((this.s(e) || {}).attributes || {}).last_period); return isNaN(v) ? null : v; };
+    const cm = n(R.cost_month), dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), el = (now.getDate() - 1) + (now.getHours() * 60 + now.getMinutes()) / 1440, proj = cm != null && el > .5 ? cm / el * dim : null;
+    const cy = lp(R.cost_today), cpm = lp(R.cost_month), mon = now.toLocaleDateString('de-DE', { month: 'long' });
+    const own = use != null && gi != null ? Math.max(0, use - gi) : null, pD = cost && gi ? cost / gi : null, savD = own != null && pD ? own * pD : null;
+    const gM = sumC(R.import_today, ms0) + (gi || 0), oM = sumC(R.consumption_today, ms0) + (use || 0) - gM, savM = cm && gM ? Math.max(0, oM) * cm / gM : null;
+    const cc = n(R.car_cost), a1 = maxB(R.car_cost, day0), a2 = maxB(R.car_cost, ms0), carD = cc != null && a1 != null ? Math.max(0, cc - a1) : null, carM = cc != null && a2 != null ? Math.max(0, cc - a2) : null;
+    const D7 = []; for (let k = 6; k >= 0; k--) { const d = new Date(day0); d.setDate(d.getDate() - k); D7.push(k ? ((RS[R.cost_today] || []).find(x => x.start === +d) || {}).change : cost); }
+    const m7 = Math.max(1, ...D7.map(v => v || 0)), dd = cost != null && cy != null ? cost - cy : null;
+    // Größere Verbraucher: günstigstes 2-h-Fenster zwischen 7 und 22 Uhr (heute ab jetzt, sonst morgen)
+    const PS = this.s((c.price_chart || {}).entity || E.price), lvl = (this.s(E.price_level) || {}).state, [h0, h1] = R.hours || [7, 22], wh = R.wash_hours || 2, wk = R.wash_kwh || 1;
+    const all = (((PS || {}).attributes || {}).outlook_hours || []).map(h => ({ t: new Date(h.start), v: h.price_mean ?? h.price_median })).filter(h => h.v != null);
+    const pNow = n(E.price) ?? ((all.find(h => +h.t <= +now && +h.t + 36e5 > +now) || {}).v);
+    const dayH = (d) => all.filter(h => h.t.toDateString() === d.toDateString() && h.t.getHours() >= h0 && h.t.getHours() < h1);
+    const bestIn = (L) => { let b = null; for (let i = 0; i + wh <= L.length; i++) { const w = L.slice(i, i + wh); if (w.every((h, k) => !k || h.t - w[k - 1].t === 36e5) && +w[0].t + 36e5 > +now) { const m = w.reduce((a, h) => a + h.v, 0) / wh; if (!b || m < b.m) b = { m, a: w[0].t }; } } return b; };
+    const tom = new Date(day0); tom.setDate(tom.getDate() + 1);
+    let Ld = dayH(now), best = now.getHours() < h1 - 1 ? bestIn(Ld) : null, tmr = false;
+    if (!best) { Ld = dayH(tom); best = bestIn(Ld); tmr = true; }
+    let vc, vt, vs;
+    if (sur > (R.surplus_w || 1200) || exp > 800) { vc = '#3ddc97'; vt = 'Jetzt einschalten'; vs = `Die Sonne liefert gerade ${kw(Math.max(sur, exp))} mehr, als das Haus braucht – Waschmaschine, Trockner oder Spülmaschine laufen praktisch mit eigenem Strom.`; }
+    else if (best && pNow != null && best.m < pNow * .9 && +best.a - now > 45 * 60e3) { vc = '#e2b400'; vt = `${tmr ? 'Morgen' : 'Heute'} ab ${hh(best.a)} am günstigsten`; vs = `Dann ca. ${F(best.m, 1)} ct statt jetzt ${F(pNow, 1)} ct je kWh. Ein Waschgang (~${F(wk, 1)} kWh) kostet dann ca. ${eur(best.m * wk / 100)} statt ${eur(pNow * wk / 100)}.`; }
+    else { vc = /cheap/.test(lvl || '') ? '#3ddc97' : '#5aa9ff'; vt = 'Jetzt ist ein guter Zeitpunkt'; vs = pNow != null ? `Bis ${h1} Uhr wird es nicht deutlich günstiger (jetzt ${F(pNow, 1)} ct). Ein Waschgang kostet ca. ${eur(pNow * wk / 100)}.` : 'Kein Strompreis verfügbar.'; }
+    if (fM != null && fM >= (R.sunny_kwh || 8) && vc !== '#3ddc97') vs += ` Morgen sind ${kwh(fM)} Sonne angesagt – mittags einschalten spart noch mehr.`;
+    const pmx = Math.max(...Ld.map(h => h.v), 1), pmn = Math.min(...Ld.map(h => h.v), pmx), bi = best ? Ld.findIndex(h => +h.t === +best.a) : -1;
+    const pt = Ld.length ? `<div class="pt">${Ld.map((h, i) => `<i class="${i >= bi && i < bi + wh && bi > -1 ? 'b' : ''} ${+h.t <= +now && +h.t + 36e5 > +now ? 'n' : ''}" style="height:${(25 + (h.v - pmn) / Math.max(.01, pmx - pmn) * 75).toFixed(0)}%"></i>`).join('')}</div><div class="ptl"><span>${h0} Uhr</span><span>${tmr ? 'morgen' : 'heute'}</span><span>${h1} Uhr</span></div>` : '';
+    // Woher kommt der Strom heute
+    const sh = use ? Math.round(Math.min(own, use) / use * 100) : 0;
+    return { c, E, R, F, kw, kwh, eur, mo, pv, home, imp, exp, soc, use, gi, ge, pvd, cost, fM, now, mon, cm, proj, cpm, cy, own, savD, savM, carD, carM, D7, m7, dd, vc, vt, vs, pt, sh, pNow };
+  },
+  reportDraw() {
+    const o = this._ro; if (!o) return; const V = this.repCalc(); if (!V) return; const { c, E, R, F, kw, kwh, eur, mo, pv, home, imp, exp, soc, use, gi, ge, pvd, cost, fM, now, mon, cm, proj, cpm, cy, own, savD, savM, carD, carM, D7, m7, dd, vc, vt, vs, pt, sh, pNow } = V;
+    o.querySelector('.ms').innerHTML = `<div class="rh"><div><b>Haus heute</b><span>${now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })} · ${now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr</span></div><button data-r="x">${P_icon('mdi:close', 20)}</button></div>
+      <div class="rc hero"><div ${mo(R.cost_today)}><div class="rt" style="color:#9fb0c8">${P_icon('mdi:lightning-bolt', 15)}Strom heute</div><div class="hv">${cost != null ? eur(cost) : '–'}</div>
+        <div class="hd">${dd != null ? `<span class="${dd > 0 ? 'up' : 'dn'}">${dd > 0 ? '▲' : '▼'} ${eur(Math.abs(dd))}</span> zu gestern (${eur(cy)})` : ''}</div></div>
+        <div><div class="sp">${D7.map(v => `<i style="height:${v != null ? Math.max(4, v / m7 * 58) : 4}px"></i>`).join('')}</div><div class="spl"><span>7 Tage</span><span>heute</span></div></div>
+        <div class="hm" ${mo(R.cost_month)}><span>${mon}: <b>${cm != null ? eur(cm) : '–'}</b></span>${proj != null ? `<span>Hochrechnung: <b>≈ ${eur(proj)}</b></span>` : ''}${cpm != null ? `<span>Vormonat: <b>${eur(cpm)}</b></span>` : ''}</div></div>
+      <div class="rc"><div class="rt">${P_icon('mdi:home-lightning-bolt-outline', 15)}Woher kommt der Strom heute</div><div class="bar"><i style="width:${sh}%;background:#ffc23d"></i><i style="width:${100 - sh}%;background:#ff7a6b"></i></div>
+        <div class="lg"><span ${mo(E.pv_today)}><u style="background:#ffc23d"></u>Sonne/Akku<b>${own != null ? kwh(own) : '–'}</b></span><span ${mo(R.import_today)}><u style="background:#ff7a6b"></u>Netz<b>${gi != null ? kwh(gi) : '–'}</b></span>
+        <span ${mo(R.consumption_today)}><u style="background:#5aa9ff"></u>Verbrauch<b>${use != null ? kwh(use) : '–'}</b></span><span ${mo(E.pv_today)}><u style="background:#ffd65a"></u>Solar<b>${pvd != null ? kwh(pvd) : '–'}</b></span></div></div>
+      <div class="two"><div class="rc" ${mo(E.pv_today)}><div class="rt">${P_icon('mdi:piggy-bank-outline', 15)}Gespart</div><div class="big" style="color:#3ddc97">${savD != null ? eur(savD) : '–'}</div><div class="sm">heute · Monat ${savM != null ? eur(savM) : '…'}</div></div>
+        ${R.car_cost ? `<div class="rc" ${mo(R.car_cost)}><div class="rt">${P_icon('mdi:car-electric', 15)}Auto laden</div><div class="big" style="color:#5aa9ff">${carD != null ? eur(carD) : '…'}</div><div class="sm">heute · Monat ${carM != null ? eur(carM) : '…'}</div></div>` : `<div class="rc"><div class="rt">${P_icon('mdi:transmission-tower-export', 15)}Eingespeist</div><div class="big">${ge != null ? kwh(ge) : '–'}</div><div class="sm">heute</div></div>`}</div>
+      <div class="rc rv" style="--rc:${vc}"><div class="rt" style="color:inherit">${P_icon('mdi:washing-machine', 15)}Größere Verbraucher</div><div class="vt">${vt}</div><p>${vs}</p>${pt}</div>
+      <div class="rc"><div class="rt">${P_icon('mdi:flash', 15)}Jetzt</div><div class="now"><div ${mo(E.home)}><b>${kw(home)}</b><span>Haus</span></div><div ${mo(E.pv)}><b style="color:${pv > 15 ? '#ffc23d' : 'inherit'}">${kw(pv)}</b><span>Solar</span></div>
+        <div ${mo(exp > imp ? E.grid_export : E.grid_import)}><b style="color:${exp > imp ? '#3ddc97' : imp > 15 ? '#ff7a6b' : 'inherit'}">${kw(exp > imp ? exp : imp)}</b><span>${exp > imp ? 'Einspeisung' : 'Netz'}</span></div><div ${mo(E.price)}><b>${pNow != null ? F(pNow, 1) + ' ct' : '–'}</b><span>Strompreis</span></div></div>
+        ${fM != null ? `<div class="sm" style="margin-top:8px;text-align:center">Morgen erwartet: ${kwh(fM)} Sonne${soc != null ? ` · Akku jetzt ${F(soc, 0)} %` : ''}</div>` : ''}</div>`;
+  },
+  // Kurzfassung für den Bildschirmschoner
+  reportMini() {
+    if (!this.c.report) return ''; this.blCss(); const V = this.repCalc(); if (!V) return ''; const { F, eur, mon, cost, dd, cm, proj, savD, savM, vc, vt } = V;
+    return `<div class="srp"><div><span>Strom heute</span><b>${cost != null ? eur(cost) : '–'}</b><em>${dd != null ? `${dd > 0 ? '▲' : '▼'} ${eur(Math.abs(dd))} zu gestern` : ''}</em></div>
+      <div><span>${mon} bisher</span><b>${cm != null ? eur(cm) : '–'}</b><em>${proj != null ? `Hochrechnung ≈ ${F(proj, 0)} €` : ''}</em></div>
+      <div><span>Gespart</span><b style="color:#7fe3b4">${savD != null ? eur(savD) : '–'}</b><em>${savM != null ? `Monat ${eur(savM)}` : ''}</em></div></div>
+      <div class="srv" style="--rc:${vc}">${P_icon('mdi:washing-machine', 20)}<span>Größere Verbraucher: <b>${vt}</b></span></div>`;
+  },
+  month() {
+    this.blCss();
+    const n = new Date(); this._mv = [n.getFullYear(), n.getMonth()]; this._msel = n.toDateString(); this._mc = {};
+    const o = document.createElement('div'); o.className = 'cfm mo'; o.innerHTML = '<div class="ms"></div>'; this._mo = o;
+    o.addEventListener('click', (ev) => {
+      const t = ev.target.closest('[data-m]'); if (ev.target === o || (t && t.dataset.m === 'x')) { o.remove(); this._mo = null; return; } if (!t) return;
+      const m = t.dataset.m; if (m === 'p' || m === 'n') { const [y, mo] = this._mv, d = new Date(y, mo + (m === 'n' ? 1 : -1), 1); this._mv = [d.getFullYear(), d.getMonth()]; }
+      else if (m === 'd') this._msel = t.dataset.d; else if (m === 'a') { const d = new Date(this._msel), p = (v) => String(v).padStart(2, '0'); this.calForm(`${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`); return; }
+      this.monthDraw();
+    });
+    this.root.appendChild(o); this.monthDraw();
+  },
+  async monthDraw() {
+    const o = this._mo; if (!o) return; const [y, m] = this._mv, key = y + '-' + m, K = this.calCfg();
+    if (!this._mc[key]) {
+      this._mc[key] = 'l'; const st = new Date(y, m, 1), en = new Date(y, m + 1, 1), d = (v) => v.dateTime ? new Date(v.dateTime) : new Date(v.date + 'T00:00:00');
+      const res = await Promise.all(K.list.map(x => this._hass.callApi('GET', `calendars/${x.entity}?start=${encodeURIComponent(st.toISOString())}&end=${encodeURIComponent(en.toISOString())}`).then(l => l.map(ev => ({ t: ev.summary || '(ohne Titel)', s: d(ev.start), e: d(ev.end), ad: !ev.start.dateTime, cal: x }))).catch(() => [])));
+      this._mc[key] = res.flat().sort((a, b) => a.s - b.s); if (this._mv.join('-') !== key) return;
+    }
+    const evs = Array.isArray(this._mc[key]) ? this._mc[key] : [], COL = ['#3987e5', '#e5484d', '#2fd27a', '#f2a93b'], col = (x) => x.color || COL[K.list.indexOf(x) % 4];
+    const on = (ds) => { const a = new Date(ds), b = new Date(a.getTime() + 864e5); return evs.filter(x => x.s < b && x.e > a && !(x.ad && x.e <= a)); };
+    const f1 = new Date(y, m, 1), off = (f1.getDay() + 6) % 7, today = new Date().toDateString(), nd = new Date(y, m + 1, 0).getDate();
+    let cells = ''; for (let i = 0; i < 42; i++) { const dd = new Date(y, m, 1 - off + i); if (i >= 35 && dd.getMonth() !== m) break; const ds = dd.toDateString(), es = on(dd.setHours(0, 0, 0, 0) && ds);
+      cells += `<button data-m="d" data-d="${ds}" class="${dd.getMonth() !== m ? 'ot' : ''} ${ds === today ? 'td' : ''} ${ds === this._msel ? 'sl' : ''}">${dd.getDate()}<i>${[...new Set(es.map(x => col(x.cal)))].slice(0, 3).map(c => `<u style="background:${c}"></u>`).join('')}</i></button>`; }
+    const sel = new Date(this._msel), se = on(this._msel), hm = (d) => d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    const list = se.map(x => `<div class="ev" style="--cc:${col(x.cal)}"><i></i><div class="tm">${x.ad ? 'ganztägig' : hm(x.s)}${x.ad ? '' : `<small>${hm(x.e)}</small>`}</div><div class="tx"><b>${P_esc(x.t)}</b><span>${P_esc(x.cal.name || '')}</span></div></div>`).join('') || `<div class="em">${this._mc[key] === 'l' ? 'Lade …' : 'Keine Termine'}</div>`;
+    o.querySelector('.ms').innerHTML = `<div class="mh"><button data-m="p">${P_icon('mdi:chevron-left', 22)}</button><b>${f1.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })}</b><button data-m="n">${P_icon('mdi:chevron-right', 22)}</button><button data-m="x">${P_icon('mdi:close', 20)}</button></div>
+      <div class="mg">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(w => `<em>${w}</em>`).join('')}${cells}</div>
+      <div class="cal"><div class="hd"><div class="h">${sel.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</div><button class="add" data-m="a">${P_icon('mdi:plus', 16)}Termin</button></div>${list}</div>`;
+  }
+  };
+};
+window.dispatchEvent(new Event('handy-blaetter'));

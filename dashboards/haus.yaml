@@ -1,0 +1,1836 @@
+kiosk_mode:
+  hide_header: '{{ "iPad" in user_agent or "iPhone" in user_agent }}'
+views:
+- title: Start
+  path: start
+  icon: mdi:home-heart
+  type: panel
+  cards:
+  - type: custom:handy-card
+    base_path: /dashboard-haus
+    greeting_name: Familie
+    screensaver:
+      timeout: 120
+    order:
+    - hints
+    - persons
+    - weather
+    - waste
+    - security
+    - camera
+    - energy
+    - car
+    - price
+    covers:
+      terrace:
+      - cover.shellyplus2pm_30c922817678_grosser_rollladen
+      - cover.shellyplus2pm_e86beae5aaa4_grosser_rollladen
+      groups:
+      - name: Erdgeschoss
+        items:
+        - name: Wohnzimmer groß
+          entity: cover.shellyplus2pm_30c922817678_grosser_rollladen
+        - name: Wohnzimmer klein
+          entity: cover.shellyplus2pm_30c9228035fc_kleiner_rollladen
+        - name: Küche Terrassentür
+          entity: cover.shellyplus2pm_e86beae5aaa4_grosser_rollladen
+        - name: Küche Fenster
+          entity: cover.shellyplus2pm_a0a3b3ba2688_kleiner_rollladen
+        - name: Eingang
+          entity: cover.shellyplus2pm_e86beae58e64_rollladen
+        - name: Flur Treppe
+          entity: cover.shellyplus2pm_b8d61a8abd40_rollladen_treppe
+        - name: WC
+          entity: cover.shellyplus2pm_e86beae708b0
+        - name: HWR
+          entity: cover.shellyplus2pm_e86beae5a6bc
+        - name: Speisekammer
+          entity: cover.shellyplus2pm_d48afc777a40
+      - name: Obergeschoss
+        items:
+        - name: Schlafzimmer groß
+          entity: cover.rollladen_gross_schlafzimmer_grosser_rollladen
+        - name: Schlafzimmer klein
+          entity: cover.rollladen_klein_schlafzimmer_kleiner_rollladen
+        - name: Kinderzimmer groß
+          entity: cover.shellyplus2pm_b48a0a2223ec_grosser_rollladen
+        - name: Kinderzimmer klein
+          entity: cover.shelly2pmg3_b08184e89350
+        - name: Büro
+          entity: cover.shellyplus2pm_b48a0a224fe8_rollladen
+        - name: Bad
+          entity: cover.shelly2pmg3_28372f203808
+        - name: Flur oben
+          entity: cover.shelly2pmg3_b08184e878ec
+    heating:
+      eco: 1
+      step: 0.5
+      rooms:
+      - name: Wohnzimmer
+        entity: climate.shellywalldisplay_000822196d2a
+        path: /dashboard-haus/wohnzimmer
+        windows:
+        - binary_sensor.multi_state_sensor_p100_tur_3
+      - name: Küche
+        entity: climate.shellywalldisplay_000822de33c9
+        path: /dashboard-haus/kueche
+        windows:
+        - binary_sensor.kuche_fensterkontakt_tur
+      - name: Eingang
+        entity: climate.shellywalldisplay_000822e3235e
+        path: /dashboard-haus/eingang
+        windows:
+        - binary_sensor.multi_state_sensor_p100_tur
+      - name: WC
+        entity: climate.shellywalldisplay_000822b4ef43
+        path: /dashboard-haus/wc
+        windows:
+        - binary_sensor.shelly_blu_door_window_45b9_window
+      - name: Schlafzimmer
+        entity: climate.shellywalldisplay_000822ffbd78
+        path: /dashboard-haus/schlafzimmer
+        windows:
+        - binary_sensor.shelly_blu_door_window_3729_window
+        - binary_sensor.bthome_sensor_bdbb_window
+      - name: Kinderzimmer
+        entity: climate.shellywalldisplay_000822f97f83
+        path: /dashboard-haus/kinderzimmer
+        windows:
+        - binary_sensor.shelly_blu_door_window_c931_window
+        - binary_sensor.bthome_sensor_907e_window
+      - name: Büro
+        entity: climate.shellywalldisplay_000822d8f919
+        path: /dashboard-haus/buero
+        windows:
+        - binary_sensor.shelly_blu_door_window_ab1a_window
+      - name: Bad
+        entity: climate.shellywalldisplay_000822acf8f5
+        path: /dashboard-haus/badezimmer
+        windows:
+        - binary_sensor.bthome_sensor_1ada_window
+    calendar:
+      days: 14
+      max: 6
+      default: calendar.privat
+      entities:
+      - entity: calendar.privat
+        name: Privat
+        color: '#3987e5'
+      - entity: calendar.arbeit
+        name: Arbeit
+        color: '#e5484d'
+      - entity: calendar.familie
+        name: Familie
+        color: '#2fd27a'
+    price_chart:
+      entity: sensor.stadtvilla_aktueller_strompreis
+      block: 3
+    persons_style: compact
+    waste_style: compact
+    wide_columns:
+    - items: [persons, weather, car]
+      w: 1.08
+    - items: [security, waste]
+      w: 1
+    - items: [energy, price]
+      w: 0.85
+    car_style: card
+    car:
+      name: Cupra Formentor
+      fuel_level: sensor.carport_cupra_formentor_tankfullstand
+      fuel_range: sensor.carport_cupra_formentor_kraftstoff_reichweite
+      odometer: sensor.carport_cupra_formentor_kilometerstand
+      service_days: sensor.carport_cupra_formentor_inspektion_in
+      locked: binary_sensor.carport_cupra_formentor_turen_verriegelt
+      doors_open: binary_sensor.carport_cupra_formentor_turen_offen
+      windows_open: binary_sensor.carport_cupra_formentor_fenster_offen
+      plug: binary_sensor.carport_cupra_formentor_ladekabel_angeschlossen
+      updated: sensor.carport_cupra_080037_fahrzeug_zuletzt_gemeldet
+      soc_alt: sensor.evcc_carport_vehicle_soc_2
+      range_electric_alt: sensor.evcc_carport_vehicle_range_2
+      soc: sensor.carport_cupra_formentor_akkustand
+      range_electric: sensor.carport_cupra_formentor_elektrische_reichweite
+      range: sensor.carport_cupra_formentor_reichweite
+      charging:
+      - binary_sensor.carport_cupra_formentor_laden
+      - binary_sensor.evcc_carport_charging_2
+    wallbox:
+      name: Wallbox
+      mode: select.evcc_carport_mode_2
+      charging: binary_sensor.evcc_carport_charging_2
+      connected: binary_sensor.evcc_carport_connected_2
+      power: sensor.evcc_carport_charge_power_2
+      plan_start: sensor.evcc_carport_plan_projected_start_2
+      plan_end: sensor.evcc_carport_plan_projected_end_2
+      plan_soc: sensor.evcc_carport_effective_plan_soc_2
+      session_energy: sensor.evcc_carport_session_energy_2
+      session_price: sensor.evcc_carport_session_price_2
+      solar_pct: sensor.evcc_carport_session_solar_percentage_2
+    lights:
+    - light.sofa
+    - light.tisch_2
+    - light.tisch
+    - light.laterne
+    - switch.wohnzimmer_stern
+    - light.aqara_led_deckenspots
+    - light.aqara_kuchentisch
+    - light.aqara_led_decke
+    - light.flur_unten_aqara_flur_led_1
+    - light.flur_unten_aqara_flur_led_2
+    - light.flur_unten_aqara_flur_led_3
+    - light.flur_unten_aqara_flur_led_4
+    - light.licht
+    - switch.shelly1pmmini_348518e06610
+    - light.nachtisch_links
+    - light.nachtisch_rechts
+    - light.hue_go_1
+    - switch.shellyplus1pm_90380c37bf1c_deckenlampe
+    - light.kinderzimmer_licht
+    - light.buro
+    - light.badezimmer
+    - light.hue_sauna
+    - light.badezimmer_aqara_taster_badezimmer
+    - light.wohnzimmer_aqara_sofa_1
+    - light.wohnzimmer_aqara_sofa_2
+    - light.wohnzimmer_aqara_sofa_3
+    hints_style: bell
+    hints:
+      battery_limit: 15
+      alarm_stop: script.rauchalarm_und_alarm_stop
+      smoke:
+      - entity: binary_sensor.hwr_rauchmelder_rauch
+        name: HWR
+      - entity: binary_sensor.kuche_rauchmelder_kuche_rauch
+        name: Küche
+      - entity: binary_sensor.kinderzimmer_rauchmelder_rauch
+        name: Kinderzimmer
+      - entity: binary_sensor.schlafzimmer_rauchmelder_rauch
+        name: Schlafzimmer
+      water:
+      - entity: binary_sensor.wassersensor_hwr_water_leak
+        name: HWR
+      smoke_faults:
+      - entity: binary_sensor.hwr_rauchmelder_hardwarefehler
+        name: 'Rauchmelder HWR: Hardwarefehler'
+      - entity: binary_sensor.hwr_rauchmelder_end_of_service
+        name: 'Rauchmelder HWR: Lebensende erreicht'
+      - entity: binary_sensor.kuche_rauchmelder_kuche_hardwarefehler
+        name: 'Rauchmelder Küche: Hardwarefehler'
+      - entity: binary_sensor.kuche_rauchmelder_kuche_end_of_service
+        name: 'Rauchmelder Küche: Lebensende erreicht'
+      - entity: binary_sensor.kinderzimmer_rauchmelder_hardwarefehler
+        name: 'Rauchmelder Kinderzimmer: Hardwarefehler'
+      - entity: binary_sensor.kinderzimmer_rauchmelder_end_of_service
+        name: 'Rauchmelder Kinderzimmer: Lebensende erreicht'
+      - entity: binary_sensor.schlafzimmer_rauchmelder_hardwarefehler
+        name: 'Rauchmelder Schlafzimmer: Hardwarefehler'
+      - entity: binary_sensor.schlafzimmer_rauchmelder_end_of_service
+        name: 'Rauchmelder Schlafzimmer: Lebensende erreicht'
+      battery_names:
+        sensor.taster_badezimmer_batterie: Hue-Dimmer Bad
+        sensor.shelly_blu_h_t_c34d_battery: Klimasensor HWR
+        sensor.bthome_sensor_5dca_batterie: Klimasensor Terrasse
+        sensor.bthome_sensor_4d05_battery: Sensor Holzregal (Garten)
+        sensor.taster_kuche_batterie: Hue-Dimmer Küche
+        sensor.hue_dimmer_buro_batterie: Hue-Dimmer Büro
+      battery_exclude:
+      - cupra
+      - formentor
+      - iphone
+      - ipad
+      - evcc
+      - varta
+      - _soc
+      - ss_batterie
+      windows:
+      - entity: binary_sensor.multi_state_sensor_p100_tur_3
+        name: Terrassentür
+      - entity: binary_sensor.kuche_fensterkontakt_tur
+        name: Küchenfenster
+      - entity: binary_sensor.shelly_blu_door_window_45b9_window
+        name: WC-Fenster
+      - entity: binary_sensor.bthome_sensor_cc6a_window
+        name: HWR-Fenster
+      - entity: binary_sensor.hwr_aqara_door_and_window_sensor_p2_tur
+        name: HWR-Tür
+      - entity: binary_sensor.shelly_blu_door_window_3729_window
+        name: Schlafzimmer-Fenster
+      - entity: binary_sensor.bthome_sensor_bdbb_window
+        name: Schlafzimmer-Fenster 2
+      - entity: binary_sensor.shelly_blu_door_window_c931_window
+        name: Kinderzimmer-Fenster
+      - entity: binary_sensor.bthome_sensor_907e_window
+        name: Kinderzimmer-Fenster 2
+      - entity: binary_sensor.shelly_blu_door_window_ab1a_window
+        name: Büro-Fenster
+      - entity: binary_sensor.bthome_sensor_1ada_window
+        name: Bad-Fenster
+    quick:
+    - name: Alles aus
+      icon: mdi:lightbulb-group-off-outline
+      color: '#ffc23d'
+      lights: all
+    - name: Gute Nacht
+      icon: mdi:weather-night
+      color: '#8a7cf0'
+      lights: all
+      lock: true
+      alarm: night
+    - name: Verlassen
+      icon: mdi:exit-run
+      color: '#1baf7a'
+      lights: all
+      lock: true
+      alarm: away
+    header_style: tiles
+    report:
+      consumption_today: sensor.hausverbrauch_tag
+      import_today: sensor.netzbezug_tag
+      export_today: sensor.netzeinspeisung_tag
+      cost_today: sensor.stromkosten_haus_tag
+      cost_month: sensor.stromkosten_haus_monat
+      consumption_month: sensor.stadtvilla_monatlicher_nettoverbrauch
+      car_cost: sensor.evcc_cstotal_cupra_formentor_charging_sessions_vehicle_cost
+    security: true
+    quick_in_security: true
+    live_cam:
+      entity: camera.192_168_178_113_2
+      name: Haustür
+    weather:
+      entity: weather.lebus_3
+      name: Lebus
+      temperature: sensor.garden_wetterstation_temperatur
+      max: sensor.garten_wetterstation_temperatur_max_24h
+      min: sensor.garten_wetterstation_temperatur_min_24h
+      wind: sensor.garden_wetterstation_geschwindigkeit
+      wind_gust: sensor.garden_wetterstation_geschwindigkeit_2
+      wind_bearing: sensor.garden_wetterstation_richtung
+      rain_rate: sensor.garden_wetterstation_niederschlag_pro_stunde
+      rain_day: sensor.garten_wetterstation_niederschlag_heute
+      humidity: sensor.garden_wetterstation_luftfeuchtigkeit
+      compact: true
+      merge_rows: true
+      pressure: sensor.garden_wetterstation_druck
+      pressure_trend: sensor.garten_wetterstation_luftdruck_tendenz_3h
+      dew_point: sensor.garden_wetterstation_taupunkt
+      warning: sensor.kreis_markisch_oderland_aktuelle_warnstufe
+      prewarning: sensor.kreis_markisch_oderland_vorwarnstufe
+      path: /dashboard-haus/wetter
+    persons:
+    - entity: person.smattex
+      name: Dennis
+    - entity: person.ricarda
+      name: Ricarda
+    - entity: person.carlo
+      name: Carlo
+    energy:
+      layout: ring
+      forecast_today: sensor.solcast_pv_forecast_prognose_heute_2
+      forecast_tomorrow: sensor.solcast_pv_forecast_prognose_morgen_2
+      windows:
+        '1':
+        - light.wohnzimmer_aqara_sofa_1
+        - light.wohnzimmer_aqara_sofa_2
+        - light.wohnzimmer_aqara_sofa_3
+        '2':
+        - light.wohnzimmer_aqara_sofa_1
+        - light.wohnzimmer_aqara_sofa_2
+        - light.wohnzimmer_aqara_sofa_3
+        '3':
+        - light.badezimmer
+        - light.hue_sauna
+        - light.hue_surimu_panel_1
+        - light.badezimmer_aqara_taster_badezimmer
+        '4':
+        - light.badezimmer
+        - light.hue_sauna
+        - light.hue_surimu_panel_1
+        - light.badezimmer_aqara_taster_badezimmer
+        '5':
+        - light.flur_unten_aqara_flur_led_1
+        - light.flur_unten_aqara_flur_led_2
+        - light.flur_unten_aqara_flur_led_3
+        - light.flur_unten_aqara_flur_led_4
+        '8':
+        - light.flur_unten_aqara_flur_led_1
+        - light.flur_unten_aqara_flur_led_2
+        - light.flur_unten_aqara_flur_led_3
+        - light.flur_unten_aqara_flur_led_4
+        '6':
+        - switch.shellyplus1pm_d4d4da7cb368
+        '7':
+        - switch.shelly1pmmini_348518e06610
+      pv: sensor.pv_produktion_aktuell
+      home: sensor.hausverbrauch_aktuell
+      grid_import: sensor.netzbezug_aktuell
+      grid_export: sensor.netzeinspeisung_aktuell
+      battery_soc: sensor.mb_varta_soc
+      battery_power: sensor.varta_battery_power_signed
+      pv_today: sensor.pv_energie_tag
+      price: sensor.stadtvilla_aktueller_strompreis
+      price_level: sensor.stadtvilla_aktuelles_preisniveau
+    door:
+      name: Haustür
+      lock: lock.eingang_aqara_smart_lock_u200
+      battery: sensor.eingang_aqara_smart_lock_u200_batterie
+      contact: binary_sensor.multi_state_sensor_p100_tur
+      bell: binary_sensor.turklingel_belegung
+    alarm:
+      entity: alarm_control_panel.alarmo
+      name: Alarmanlage
+    waste_days: 1
+    waste:
+    - entity: sensor.hausmull_datum_2
+      name: Hausmüll
+      icon: mdi:trash-can
+      image: /local/muell/schwarz.png
+    - entity: sensor.gelbe_tonne_datum_2
+      name: Gelbe Tonne
+      icon: mdi:recycle
+      image: /local/muell/schwarz-gelb.png
+    - entity: sensor.biotonne_auf_abruf_datum_2
+      name: Biotonne
+      icon: mdi:leaf
+      image: /local/muell/gruen.png
+    - entity: sensor.pappe_papier_datum
+      name: Papier
+      icon: mdi:package-variant
+      image: /local/muell/blau.png
+    nav:
+    - name: Start
+      icon: mdi:home
+      path: start
+    - name: Erdgeschoss
+      icon: mdi:home-floor-0
+      path: erdgeschoss
+    - name: Obergeschoss
+      icon: mdi:home-floor-1
+      path: obergeschoss
+    - name: Garten
+      icon: mdi:flower
+      path: garten
+- title: Wetter
+  path: wetter
+  icon: mdi:weather-partly-cloudy
+  type: panel
+  subview: true
+  back_path: /dashboard-haus/start
+  cards:
+  - type: custom:wetterstation-garten-card
+    back: start
+    back_label: Übersicht
+    base_path: /dashboard-haus
+    inset: ipad
+- title: Erdgeschoss
+  path: erdgeschoss
+  icon: mdi:home-floor-0
+  type: panel
+  subview: true
+  cards:
+  - type: custom:handy-floor
+    title: Erdgeschoss
+    icon: mdi:home-floor-0
+    background: linear-gradient(150deg,#7a4a2e,#c27a45)
+    base_path: /dashboard-haus
+    room_base: /dashboard-haus
+    rooms:
+    - name: Wohnzimmer
+      icon: mdi:sofa
+      path: wohnzimmer
+      temperature: sensor.bthome_sensor_86a9_temperatur
+      humidity: sensor.bthome_sensor_86a9_luftfeuchtigkeit
+      climate: climate.shellywalldisplay_000822196d2a
+      lights:
+      - light.sofa
+      - light.tisch_2
+      - light.tisch
+      - light.laterne
+      - switch.wohnzimmer_stern
+      windows:
+      - entity: binary_sensor.multi_state_sensor_p100_tur_3
+        name: Terrassentür
+    - name: Küche
+      icon: mdi:silverware-fork-knife
+      path: kueche
+      temperature: sensor.bthome_sensor_28a8_temperatur
+      humidity: sensor.bthome_sensor_28a8_luftfeuchtigkeit
+      climate: climate.shellywalldisplay_000822de33c9
+      lights:
+      - light.aqara_led_deckenspots
+      - light.aqara_kuchentisch
+      - light.aqara_led_decke
+      windows:
+      - entity: binary_sensor.kuche_fensterkontakt_tur
+        name: Fenster
+    - name: Eingang
+      icon: mdi:door
+      temperature: sensor.shelly_blu_h_t_42d4_temperature
+      humidity: sensor.shelly_blu_h_t_42d4_humidity
+      climate: climate.shellywalldisplay_000822e3235e
+      lights:
+      - light.wandlampen_eingang
+      windows:
+      - entity: binary_sensor.multi_state_sensor_p100_tur
+        name: Haustür
+      path: eingang
+    - name: Flur unten
+      icon: mdi:floor-plan
+      temperature: sensor.flur_unten_aqara_presence_multisensor_fp300_temperatur
+      humidity: sensor.flur_unten_aqara_presence_multisensor_fp300_luftfeuchtigkeit
+      lights:
+      - light.flur_unten_aqara_flur_led_1
+      - light.flur_unten_aqara_flur_led_2
+      - light.flur_unten_aqara_flur_led_3
+      - light.flur_unten_aqara_flur_led_4
+      path: flur-unten
+    - name: WC
+      icon: mdi:toilet
+      temperature: sensor.shelly_blu_h_t_51bb_temperature
+      humidity: sensor.shelly_blu_h_t_51bb_humidity
+      climate: climate.shellywalldisplay_000822b4ef43
+      windows:
+      - entity: binary_sensor.shelly_blu_door_window_45b9_window
+        name: Fenster
+      path: wc
+    - name: HWR
+      icon: mdi:washing-machine
+      temperature: sensor.shelly_blu_h_t_c34d_temperature
+      humidity: sensor.shelly_blu_h_t_c34d_humidity
+      lights:
+      - switch.shelly1pmmini_348518e06610
+      windows:
+      - entity: binary_sensor.bthome_sensor_cc6a_window
+        name: Fenster
+      - entity: binary_sensor.hwr_aqara_door_and_window_sensor_p2_tur
+        name: Tür
+      path: hwr
+    - name: Speisekammer
+      icon: mdi:fridge-outline
+      temperature: sensor.shelly_blu_h_t_d061_temperature
+      humidity: sensor.shelly_blu_h_t_d061_humidity
+      lights:
+      - light.licht
+      path: speisekammer
+    nav:
+    - name: Start
+      icon: mdi:home
+      path: start
+    - name: Erdgeschoss
+      icon: mdi:home-floor-0
+      path: erdgeschoss
+    - name: Obergeschoss
+      icon: mdi:home-floor-1
+      path: obergeschoss
+    - name: Garten
+      icon: mdi:flower
+      path: garten
+  back_path: /dashboard-haus/start
+- title: Obergeschoss
+  path: obergeschoss
+  icon: mdi:home-floor-1
+  type: panel
+  subview: true
+  back_path: /dashboard-haus/start
+  cards:
+  - type: custom:handy-floor
+    title: Obergeschoss
+    icon: mdi:home-floor-1
+    background: linear-gradient(150deg,#3b3f78,#6a63b5)
+    base_path: /dashboard-haus
+    room_base: /dashboard-haus
+    rooms:
+    - name: Schlafzimmer
+      icon: mdi:bed-king-outline
+      temperature: sensor.shelly_blu_h_t_3914_temperature
+      humidity: sensor.shelly_blu_h_t_3914_humidity
+      climate: climate.shellywalldisplay_000822ffbd78
+      lights:
+      - light.nachtisch_links
+      - light.nachtisch_rechts
+      - light.hue_go_1
+      - switch.shellyplus1pm_90380c37bf1c_deckenlampe
+      windows:
+      - entity: binary_sensor.shelly_blu_door_window_3729_window
+        name: Fenster
+      - entity: binary_sensor.bthome_sensor_bdbb_window
+        name: Fenster 2
+      path: schlafzimmer
+    - name: Kinderzimmer
+      icon: mdi:teddy-bear
+      temperature: sensor.shelly_blu_h_t_7675_temperature
+      humidity: sensor.shelly_blu_h_t_7675_humidity
+      climate: climate.shellywalldisplay_000822f97f83
+      lights:
+      - light.kinderzimmer_licht
+      - switch.shellyplusplugs_80646fd676ec_led
+      - switch.dartscheibe
+      windows:
+      - entity: binary_sensor.shelly_blu_door_window_c931_window
+        name: Fenster
+      - entity: binary_sensor.bthome_sensor_907e_window
+        name: Fenster 2
+      path: kinderzimmer
+    - name: Büro
+      icon: mdi:desk
+      temperature: sensor.shelly_blu_h_t_6215_temperature
+      humidity: sensor.shelly_blu_h_t_6215_humidity
+      climate: climate.shellywalldisplay_000822d8f919
+      lights:
+      - light.buro
+      windows:
+      - entity: binary_sensor.shelly_blu_door_window_ab1a_window
+        name: Fenster
+      path: buero
+    - name: Badezimmer
+      icon: mdi:shower-head
+      temperature: sensor.shelly_blu_h_t_1eca_temperature
+      humidity: sensor.shelly_blu_h_t_1eca_humidity
+      climate: climate.shellywalldisplay_000822acf8f5
+      lights:
+      - light.badezimmer
+      - light.hue_sauna
+      windows:
+      - entity: binary_sensor.bthome_sensor_1ada_window
+        name: Fenster
+      path: badezimmer
+    - name: Flur oben
+      icon: mdi:stairs
+      lights:
+      - light.wohnzimmer_aqara_sofa_1
+      - light.wohnzimmer_aqara_sofa_2
+      - light.wohnzimmer_aqara_sofa_3
+      path: flur-oben
+    nav:
+    - name: Start
+      icon: mdi:home
+      path: start
+    - name: Erdgeschoss
+      icon: mdi:home-floor-0
+      path: erdgeschoss
+    - name: Obergeschoss
+      icon: mdi:home-floor-1
+      path: obergeschoss
+    - name: Garten
+      icon: mdi:flower
+      path: garten
+- title: Garten
+  path: garten
+  icon: mdi:flower
+  type: panel
+  subview: true
+  back_path: /dashboard-haus/start
+  cards:
+  - type: custom:handy-floor
+    title: Garten
+    icon: mdi:flower
+    background: linear-gradient(150deg,#245b3a,#4f9a5c)
+    base_path: /dashboard-haus
+    room_base: /dashboard-haus
+    rooms:
+    - name: Terrasse
+      icon: mdi:balcony
+      temperature: sensor.bthome_sensor_5dca_temperatur
+      humidity: sensor.bthome_sensor_5dca_luftfeuchtigkeit
+      lights:
+      - light.wandlampen_terrasse
+      - switch.shellyplus1_a8032ab921fc
+      path: terrasse
+    - name: Carport
+      icon: mdi:car
+      lights:
+      - light.carport
+      path: carport
+    nav:
+    - name: Start
+      icon: mdi:home
+      path: start
+    - name: Erdgeschoss
+      icon: mdi:home-floor-0
+      path: erdgeschoss
+    - name: Obergeschoss
+      icon: mdi:home-floor-1
+      path: obergeschoss
+    - name: Garten
+      icon: mdi:flower
+      path: garten
+    garden:
+    - type: mower
+      name: Mähroboter
+      icon: mdi:robot-mower
+      entity: lawn_mower.robi
+      battery: sensor.robi_batterie
+      progress: sensor.robi_mah_fortschritt
+      path: /dashboard-haus/mahroboter
+    - type: irrigation
+      name: Bewässerung
+      icon: mdi:sprinkler-variant
+      entity: binary_sensor.hunter_bewasserung_konnektivitat
+      recommendation: sensor.bewasserung_empfehlung
+      zones:
+      - binary_sensor.gewachshaus_bewasserung
+      - binary_sensor.vorgarten_bewasserung
+      - binary_sensor.holzregal_bewasserung
+      - binary_sensor.poolpumpe_bewasserung
+      - binary_sensor.garage_bewasserung
+      - binary_sensor.pool_bewasserung
+      - binary_sensor.feuerstelle_bewasserung
+      - binary_sensor.terrasse_bewasserung
+      - binary_sensor.nebeneingang_bewasserung
+      - binary_sensor.kompost_bewasserung
+      - binary_sensor.rosenbeet_bewasserung
+      path: bewaesserung
+    - type: pool
+      name: Pool
+      icon: mdi:pool
+      entity: climate.pool_warmepumpe
+      temperature: sensor.pooltemperatur
+      climate: climate.pool_warmepumpe
+      path: pool
+- title: Eingang
+  path: eingang
+  icon: mdi:door
+  type: panel
+  subview: true
+  back_path: /dashboard-haus/erdgeschoss
+  cards:
+  - type: custom:raum-card
+    name: Eingang
+    cover_style: scene
+    floor: Erdgeschoss
+    icon: mdi:door
+    back: erdgeschoss
+    back_label: Erdgeschoss
+    base_path: /dashboard-haus
+    inset: ipad
+    temperature: sensor.shelly_blu_h_t_42d4_temperature
+    humidity: sensor.shelly_blu_h_t_42d4_humidity
+    climate: climate.shellywalldisplay_000822e3235e
+    fixtures:
+    - type: door
+      name: Wandlampen
+      entity: light.wandlampen_eingang
+      socket: switch.shelly1pmmini_348518df06e4
+      bulbs:
+      - light.eingang_links_2
+      - light.eingang_rechts_2
+    lights:
+    - entity: light.wandlampen_eingang
+      name: Wandlampen
+      icon: mdi:wall-sconce
+    switches:
+    - entity: switch.shelly1pmmini_348518df06e4
+      name: Außenbeleuchtung
+      icon: mdi:outdoor-lamp
+      power: sensor.shelly1pmmini_348518df06e4_power
+    locks:
+    - entity: lock.eingang_aqara_smart_lock_u200
+      name: Haustür
+      battery: sensor.eingang_aqara_smart_lock_u200_batterie
+    covers:
+    - entity: cover.shellyplus2pm_e86beae58e64_rollladen
+      name: Eingang
+    - entity: cover.shellyplus2pm_d48afc423e9c
+      name: Alle (Zentral)
+    windows:
+    - entity: binary_sensor.multi_state_sensor_p100_tur
+      name: Haustür
+    power:
+    - entity: sensor.shelly1pmmini_348518df06e4_power
+      name: Außenbeleuchtung
+    batteries:
+    - entity: sensor.shelly_blu_h_t_42d4_battery
+      name: Klimasensor
+    - entity: sensor.multi_state_sensor_p100_batterie
+      name: Türkontakt
+    - entity: sensor.eingang_aqara_smart_lock_u200_batterie
+      name: Türschloss
+    - entity: sensor.eingang_vibrationssensor_briefkasten_batterie
+      name: Briefkasten
+    - entity: sensor.eingang_bewegung_klingel_hexe_batterie
+      name: Bewegung Klingel
+- title: Flur unten
+  path: flur-unten
+  icon: mdi:floor-plan
+  type: panel
+  subview: true
+  back_path: /dashboard-haus/erdgeschoss
+  cards:
+  - type: custom:raum-card
+    name: Flur unten
+    cover_style: scene
+    floor: Erdgeschoss
+    icon: mdi:floor-plan
+    back: erdgeschoss
+    back_label: Erdgeschoss
+    base_path: /dashboard-haus
+    inset: ipad
+    temperature: sensor.flur_unten_aqara_presence_multisensor_fp300_temperatur
+    humidity: sensor.flur_unten_aqara_presence_multisensor_fp300_luftfeuchtigkeit
+    fixtures:
+    - type: spots
+      name: Spots Flur
+      entity: light.spots_flur_eingang
+      bulbs:
+      - light.flur_unten_aqara_flur_led_1
+      - light.flur_unten_aqara_flur_led_2
+      - light.flur_unten_aqara_flur_led_3
+      - light.flur_unten_aqara_flur_led_4
+    lights:
+    - entity: light.flur_unten_aqara_flur_led_1
+      name: Flur LED 1
+      icon: mdi:led-strip
+    - entity: light.flur_unten_aqara_flur_led_2
+      name: Flur LED 2
+      icon: mdi:led-strip
+    - entity: light.flur_unten_aqara_flur_led_3
+      name: Flur LED 3
+      icon: mdi:led-strip
+    - entity: light.flur_unten_aqara_flur_led_4
+      name: Flur LED 4
+      icon: mdi:led-strip
+    switches:
+    - entity: switch.shelly1pmmini_6055f99a1348_taster_flur
+      name: Deckenspots
+      icon: mdi:light-recessed
+      power: sensor.shelly1pmmini_6055f99a1348_taster_flur_power
+    covers:
+    - entity: cover.shellyplus2pm_b8d61a8abd40_rollladen_treppe
+      name: Treppe
+    batteries:
+    - entity: sensor.flur_unten_aqara_presence_multisensor_fp300_batterie
+      name: Präsenzmelder
+    - entity: sensor.shelly_blu_motion_2d3d_battery
+      name: Bewegungsmelder
+- title: WC
+  path: wc
+  icon: mdi:toilet
+  type: panel
+  subview: true
+  back_path: /dashboard-haus/erdgeschoss
+  cards:
+  - type: custom:raum-card
+    name: WC
+    cover_style: scene
+    floor: Erdgeschoss
+    icon: mdi:toilet
+    back: erdgeschoss
+    back_label: Erdgeschoss
+    base_path: /dashboard-haus
+    inset: ipad
+    temperature: sensor.shelly_blu_h_t_51bb_temperature
+    humidity: sensor.shelly_blu_h_t_51bb_humidity
+    climate: climate.shellywalldisplay_000822b4ef43
+    switches:
+    - entity: switch.shellyplus1pm_d4d4da7cb368
+      name: Beleuchtung
+      icon: mdi:ceiling-light
+      power: sensor.shellyplus1pm_d4d4da7cb368_power
+    covers:
+    - entity: cover.shellyplus2pm_e86beae708b0
+      name: WC
+    windows:
+    - entity: binary_sensor.shelly_blu_door_window_45b9_window
+      name: Fenster
+    batteries:
+    - entity: sensor.shelly_blu_h_t_51bb_battery
+      name: Klimasensor
+    - entity: sensor.shelly_blu_door_window_45b9_battery
+      name: Fensterkontakt
+    - entity: sensor.aqara_presence_multisensor_fp300_batterie
+      name: Präsenzmelder
+    - entity: sensor.bthome_sensor_8649_battery
+      name: Bewegungsmelder
+- title: HWR
+  path: hwr
+  icon: mdi:washing-machine
+  type: panel
+  subview: true
+  back_path: /dashboard-haus/erdgeschoss
+  cards:
+  - type: custom:raum-card
+    name: HWR
+    cover_style: scene
+    floor: Erdgeschoss
+    icon: mdi:washing-machine
+    back: erdgeschoss
+    back_label: Erdgeschoss
+    base_path: /dashboard-haus
+    inset: ipad
+    temperature: sensor.shelly_blu_h_t_c34d_temperature
+    humidity: sensor.shelly_blu_h_t_c34d_humidity
+    switches:
+    - entity: switch.shelly1pmmini_348518e06610
+      name: Licht
+      icon: mdi:ceiling-light
+      power: sensor.shelly1pmmini_348518e06610_power
+    sockets:
+    - entity: switch.shelly1pmg4_a085e3bd38e0
+      name: Strom im Garten
+      icon: mdi:power-plug-outline
+      power: sensor.shelly1pmg4_a085e3bd38e0_power
+    - entity: switch.shelly_1pm_gen4
+      name: Brunnenpumpe
+      icon: mdi:water-pump
+      power: sensor.shelly_1pm_gen4_leistung
+    covers:
+    - entity: cover.shellyplus2pm_e86beae5a6bc
+      name: HWR
+    windows:
+    - entity: binary_sensor.bthome_sensor_cc6a_window
+      name: Fenster
+    - entity: binary_sensor.hwr_aqara_door_and_window_sensor_p2_tur
+      name: Tür
+    power:
+    - entity: sensor.hwr_steckdose_leistung
+      name: Steckdose
+    - entity: sensor.shelly_1pm_gen4_leistung
+      name: Brunnenpumpe
+    - entity: sensor.shelly1pmg4_a085e3bd38e0_power
+      name: Strom im Garten
+    batteries:
+    - entity: sensor.shelly_blu_h_t_c34d_battery
+      name: Klimasensor
+    - entity: sensor.bthome_sensor_cc6a_battery
+      name: Fensterkontakt
+    - entity: sensor.hwr_aqara_door_and_window_sensor_p2_batterie
+      name: Türkontakt
+    - entity: sensor.hwr_rauchmelder_batterie
+      name: Rauchmelder
+    - entity: sensor.wassersensor_hwr_battery
+      name: Wassersensor
+    - entity: sensor.shelly_blu_motion_7c97_battery
+      name: Bewegungsmelder
+- title: Speisekammer
+  path: speisekammer
+  icon: mdi:fridge-outline
+  type: panel
+  subview: true
+  back_path: /dashboard-haus/erdgeschoss
+  cards:
+  - type: custom:raum-card
+    name: Speisekammer
+    cover_style: scene
+    floor: Erdgeschoss
+    icon: mdi:fridge-outline
+    back: erdgeschoss
+    back_label: Erdgeschoss
+    base_path: /dashboard-haus
+    inset: ipad
+    temperature: sensor.shelly_blu_h_t_d061_temperature
+    humidity: sensor.shelly_blu_h_t_d061_humidity
+    lights:
+    - entity: light.licht
+      name: Licht
+      icon: mdi:ceiling-light
+    covers:
+    - entity: cover.shellyplus2pm_d48afc777a40
+      name: Speisekammer
+    batteries:
+    - entity: sensor.shelly_blu_h_t_d061_battery
+      name: Klimasensor
+    - entity: sensor.motion_2_battery
+      name: Bewegungsmelder
+- title: Schlafzimmer
+  path: schlafzimmer
+  icon: mdi:bed-king-outline
+  type: panel
+  subview: true
+  back_path: /dashboard-haus/obergeschoss
+  cards:
+  - type: custom:raum-card
+    name: Schlafzimmer
+    cover_style: scene
+    floor: Obergeschoss
+    icon: mdi:bed-king-outline
+    back: obergeschoss
+    back_label: Obergeschoss
+    base_path: /dashboard-haus
+    inset: ipad
+    temperature: sensor.shelly_blu_h_t_3914_temperature
+    humidity: sensor.shelly_blu_h_t_3914_humidity
+    climate: climate.shellywalldisplay_000822ffbd78
+    fixtures:
+    - type: nightstands
+      name: Nachttische
+      bulbs:
+      - light.nachtisch_links
+      - light.nachtisch_rechts
+    - type: go
+      name: Hue Go
+      entity: light.hue_go_1
+    - type: ceiling
+      name: Deckenlampe
+      entity: switch.shellyplus1pm_90380c37bf1c_deckenlampe
+      power: sensor.shellyplus1pm_90380c37bf1c_deckenlampe_power
+    lights:
+    - entity: light.schlafzimmer
+      name: Ambiente
+      icon: mdi:lamps
+    - entity: light.nachtisch_links
+      name: Nachttisch links
+      icon: mdi:lamp
+    - entity: light.nachtisch_rechts
+      name: Nachttisch rechts
+      icon: mdi:lamp
+    - entity: light.hue_go_1
+      name: Hue Go
+      icon: mdi:lamp-outline
+    switches:
+    - entity: switch.shellyplus1pm_90380c37bf1c_deckenlampe
+      name: Deckenlicht
+      icon: mdi:ceiling-light
+      power: sensor.shellyplus1pm_90380c37bf1c_deckenlampe_power
+    scene_select: select.schlafzimmer_schlafzimmer_scenen_szene
+    covers:
+    - entity: cover.rollladen_gross_schlafzimmer_grosser_rollladen
+      name: Großes Fenster
+    - entity: cover.rollladen_klein_schlafzimmer_kleiner_rollladen
+      name: Kleines Fenster
+    media:
+    - entity: media_player.samsung_2
+      name: Fernseher
+      icon: mdi:television
+      style: tv
+      remote: remote.samsung_2
+      remote_type: samsung
+      sources: true
+      apps:
+      - name: Netflix
+        id: '3201907018807'
+      - name: Prime Video
+        id: '3201910019365'
+      - name: Disney+
+        id: '3201901017640'
+      - name: YouTube
+        id: '111299001912'
+      - name: Spotify
+        id: '3201606009684'
+    - entity: media_player.schlafzimmer_schlafzimmer
+      name: HomePod
+      icon: mdi:speaker
+      power: false
+    sockets:
+    - entity: switch.fernseher
+      name: Fernseher
+      icon: mdi:television
+    - entity: switch.tablet_schlafzimmer_laden
+      name: Tablet laden
+      icon: mdi:tablet
+      power: sensor.flur_oben_schneeflocke_leistung
+    windows:
+    - entity: binary_sensor.shelly_blu_door_window_3729_window
+      name: Großes Fenster
+    - entity: binary_sensor.bthome_sensor_bdbb_window
+      name: Kleines Fenster
+    batteries:
+    - entity: sensor.shelly_blu_h_t_3914_battery
+      name: Klimasensor
+    - entity: sensor.temperatur_battery
+      name: Klimasensor 2
+    - entity: sensor.shelly_blu_door_window_3729_battery
+      name: Großes Fenster
+    - entity: sensor.bthome_sensor_bdbb_battery
+      name: Kleines Fenster
+    - entity: sensor.nachttisch_links_batterie
+      name: Nachttisch links
+    - entity: sensor.nachttisch_rechts_batterie
+      name: Nachttisch rechts
+    - entity: sensor.bthome_sensor_efe3_batterie
+      name: 4-Fach-Taster
+    - entity: sensor.schlafzimmer_rauchmelder_batterie
+      name: Rauchmelder
+- title: Kinderzimmer
+  path: kinderzimmer
+  icon: mdi:teddy-bear
+  type: panel
+  subview: true
+  back_path: /dashboard-haus/obergeschoss
+  cards:
+  - type: custom:raum-card
+    name: Kinderzimmer
+    cover_style: scene
+    floor: Obergeschoss
+    icon: mdi:teddy-bear
+    back: obergeschoss
+    back_label: Obergeschoss
+    base_path: /dashboard-haus
+    inset: ipad
+    temperature: sensor.shelly_blu_h_t_7675_temperature
+    humidity: sensor.shelly_blu_h_t_7675_humidity
+    climate: climate.shellywalldisplay_000822f97f83
+    fixtures:
+    - type: spotbar
+      name: Decke
+      entity: light.kinderzimmer_licht
+      bulbs:
+      - light.kinderzimmer_kinderzimmer_led_1
+      - light.kinderzimmer_kinderzimmer_led_2
+      - light.kinderzimmer_kinderzimmer_led_3
+    - type: dart
+      name: Dartscheibe
+      entity: switch.dartscheibe
+      power: sensor.dartscheibe_leistung
+    - type: ledframe
+      name: LED
+      entity: switch.shellyplusplugs_80646fd676ec_led
+      power: sensor.shellyplusplugs_80646fd676ec_led_power
+    lights:
+    - entity: light.kinderzimmer_licht
+      name: Decke
+      icon: mdi:ceiling-light
+    switches:
+    - entity: switch.shellyplusplugs_80646fd676ec_led
+      name: LED
+      icon: mdi:led-strip-variant
+      power: sensor.shellyplusplugs_80646fd676ec_led_power
+    - entity: switch.dartscheibe
+      name: Dartscheibe
+      icon: mdi:bullseye-arrow
+      power: sensor.dartscheibe_leistung
+    covers:
+    - entity: cover.shellyplus2pm_b48a0a2223ec_grosser_rollladen
+      name: Großes Fenster
+    - entity: cover.shelly2pmg3_b08184e89350
+      name: Kleines Fenster
+    media:
+    - entity: media_player.kinderzimmer_kinderzimmer
+      name: HomePod
+      icon: mdi:speaker
+      power: false
+    sockets:
+    - entity: switch.shellyplusplugs_3ce90e30a134_computer
+      name: Computer
+      icon: mdi:desktop-tower
+      power: sensor.shellyplusplugs_3ce90e30a134_computer_power
+    - entity: switch.shellyplusplugs_80646fd0eecc_schreibtisch
+      name: Schreibtisch
+      icon: mdi:desk
+      power: sensor.shellyplusplugs_80646fd0eecc_schreibtisch_power
+    power:
+    - entity: sensor.shellyplusplugs_3ce90e30a134_computer_power
+      name: Computer
+    - entity: sensor.shellyplusplugs_80646fd0eecc_schreibtisch_power
+      name: Schreibtisch
+    - entity: sensor.shellyplusplugs_80646fd676ec_led_power
+      name: LED
+    - entity: sensor.dartscheibe_leistung
+      name: Dartscheibe
+    windows:
+    - entity: binary_sensor.shelly_blu_door_window_c931_window
+      name: Großes Fenster
+    - entity: binary_sensor.bthome_sensor_907e_window
+      name: Kleines Fenster
+    batteries:
+    - entity: sensor.shelly_blu_h_t_7675_battery
+      name: Klimasensor
+    - entity: sensor.shelly_blu_door_window_c931_battery
+      name: Großes Fenster
+    - entity: sensor.shelly_blu_door_window_907e_battery
+      name: Kleines Fenster
+    - entity: sensor.kinderzimmer_rauchmelder_batterie
+      name: Rauchmelder
+- title: Büro
+  path: buero
+  icon: mdi:desk
+  type: panel
+  subview: true
+  back_path: /dashboard-haus/obergeschoss
+  cards:
+  - type: custom:raum-card
+    name: Büro
+    cover_style: scene
+    floor: Obergeschoss
+    icon: mdi:desk
+    back: obergeschoss
+    back_label: Obergeschoss
+    base_path: /dashboard-haus
+    inset: ipad
+    temperature: sensor.shelly_blu_h_t_6215_temperature
+    humidity: sensor.shelly_blu_h_t_6215_humidity
+    climate: climate.shellywalldisplay_000822d8f919
+    fixtures:
+    - type: panel
+      shape: square
+      name: Deckenpanel
+      entity: light.hue_aurelle_panel_1
+    lights:
+    - entity: light.buro
+      name: Ambiente
+      icon: mdi:lamps
+    - entity: light.hue_aurelle_panel_1
+      name: Panel
+      icon: mdi:ceiling-light
+    switches:
+    - entity: switch.shelly1pmminig3_84fce6391768
+      name: Taster-Beleuchtung
+      icon: mdi:light-switch
+      power: sensor.shelly1pmminig3_84fce6391768_power
+    scene_select: select.buro_buro_scenen_szene
+    covers:
+    - entity: cover.shellyplus2pm_b48a0a224fe8_rollladen
+      name: Büro
+    media:
+    - entity: media_player.buro_buro
+      name: HomePod
+      icon: mdi:speaker
+      power: false
+    - entity: media_player.home_assistant_voice_0a9379_media_player
+      name: Sprachassistent
+      icon: mdi:microphone
+      power: false
+    sockets:
+    - entity: switch.shellyplusplugs_d48afc4890b0
+      name: Computer
+      icon: mdi:desktop-tower
+      power: sensor.shellyplusplugs_d48afc4890b0_power
+    power:
+    - entity: sensor.shellyplusplugs_d48afc4890b0_power
+      name: Computer
+    windows:
+    - entity: binary_sensor.shelly_blu_door_window_ab1a_window
+      name: Fenster
+    batteries:
+    - entity: sensor.shelly_blu_h_t_6215_battery
+      name: Klimasensor
+    - entity: sensor.shelly_blu_door_window_ab1a_battery
+      name: Fensterkontakt
+    - entity: sensor.hue_dimmer_buro_batterie
+      name: Hue-Dimmer
+- title: Badezimmer
+  path: badezimmer
+  icon: mdi:shower-head
+  type: panel
+  subview: true
+  back_path: /dashboard-haus/obergeschoss
+  cards:
+  - type: custom:raum-card
+    name: Badezimmer
+    cover_style: scene
+    floor: Obergeschoss
+    icon: mdi:shower-head
+    back: obergeschoss
+    back_label: Obergeschoss
+    base_path: /dashboard-haus
+    inset: ipad
+    temperature: sensor.shelly_blu_h_t_1eca_temperature
+    humidity: sensor.shelly_blu_h_t_1eca_humidity
+    climate: climate.shellywalldisplay_000822acf8f5
+    fixtures:
+    - type: mirror
+      name: Spiegel
+      entity: light.badezimmer_aqara_taster_badezimmer
+    - type: panel
+      name: Decke
+      entity: light.hue_surimu_panel_1
+    lights:
+    - entity: light.hue_surimu_panel_1
+      name: Decke
+      icon: mdi:ceiling-light
+    - entity: light.badezimmer
+      name: Ambiente
+      icon: mdi:lamps
+    - entity: light.badezimmer_aqara_taster_badezimmer
+      name: Spiegel
+      icon: mdi:mirror
+    - entity: light.hue_sauna
+      name: Sauna
+      icon: mdi:spa-outline
+    switches:
+    - entity: switch.shelly1pmmini_543204aa8fbc
+      name: Taster-Sauna
+      icon: mdi:light-switch
+      power: sensor.shelly1pmmini_543204aa8fbc_power
+    scene_select: select.badezimmer_scenen_badezimmer_szene
+    covers:
+    - entity: cover.shelly2pmg3_28372f203808
+      name: Bad
+    media:
+    - entity: media_player.bad_bad
+      name: HomePod
+      icon: mdi:speaker
+      power: false
+    windows:
+    - entity: binary_sensor.bthome_sensor_1ada_window
+      name: Fenster
+    batteries:
+    - entity: sensor.shelly_blu_h_t_1eca_battery
+      name: Klimasensor
+    - entity: sensor.shelly_blu_door_window_1ada_battery
+      name: Fensterkontakt
+    - entity: sensor.taster_badezimmer_batterie
+      name: Hue-Dimmer
+    - entity: sensor.badezimmer_aqara_presence_multisensor_fp300_batterie
+      name: Präsenzmelder
+    - entity: sensor.shelly_blu_motion_e6b6_battery
+      name: Bewegung Sauna
+- title: Flur oben
+  path: flur-oben
+  icon: mdi:stairs
+  type: panel
+  subview: true
+  back_path: /dashboard-haus/obergeschoss
+  cards:
+  - type: custom:raum-card
+    name: Flur oben
+    cover_style: scene
+    floor: Obergeschoss
+    icon: mdi:stairs
+    back: obergeschoss
+    back_label: Obergeschoss
+    base_path: /dashboard-haus
+    inset: ipad
+    fixtures:
+    - type: slats
+      name: Deckenlampe
+      entity: light.wohnzimmer_aqara_sofa_1
+    - type: sconce
+      name: Wandlampe 1
+      entity: light.wohnzimmer_aqara_sofa_2
+    - type: sconce
+      name: Wandlampe 2
+      entity: light.wohnzimmer_aqara_sofa_3
+      side: right
+    - type: stairs
+      name: Treppenlicht
+      entity: switch.shelly1pmg3_dcda0ce02460
+      power: sensor.shelly1pmg3_dcda0ce02460_power
+    lights:
+    - entity: light.wohnzimmer_aqara_sofa_1
+      name: Deckenlampe
+      icon: mdi:ceiling-light
+    - entity: light.wohnzimmer_aqara_sofa_2
+      name: Wandlampe 1
+      icon: mdi:wall-sconce
+    - entity: light.wohnzimmer_aqara_sofa_3
+      name: Wandlampe 2
+      icon: mdi:wall-sconce
+    switches:
+    - entity: switch.shelly1pmg3_dcda0ce02460
+      name: Treppenlicht
+      icon: mdi:stairs
+      power: sensor.shelly1pmg3_dcda0ce02460_power
+    covers:
+    - entity: cover.shelly2pmg3_b08184e878ec
+      name: Flur oben
+    batteries:
+    - entity: sensor.shelly_blu_motion_2cfd_battery
+      name: Bewegungsmelder
+    - entity: sensor.hue_smart_button_1_batterie
+      name: Hue-Button
+- title: Terrasse
+  path: terrasse
+  icon: mdi:balcony
+  type: panel
+  subview: true
+  back_path: /dashboard-haus/garten
+  cards:
+  - type: custom:raum-card
+    name: Terrasse
+    floor: Garten
+    icon: mdi:balcony
+    back: garten
+    back_label: Garten
+    base_path: /dashboard-haus
+    inset: ipad
+    temperature: sensor.bthome_sensor_5dca_temperatur
+    humidity: sensor.bthome_sensor_5dca_luftfeuchtigkeit
+    lights:
+    - entity: light.wandlampen_terrasse
+      name: Wandlampen
+      icon: mdi:wall-sconce
+    switches:
+    - entity: switch.terrassenlicht_2
+      name: Terrassenlicht
+      icon: mdi:outdoor-lamp
+      power: sensor.terrassenlicht_leistung
+    - entity: switch.shellyplus1_a8032ab921fc
+      name: Lichterkette
+      icon: mdi:string-lights
+    batteries:
+    - entity: sensor.bthome_sensor_5dca_batterie
+      name: Klimasensor
+    - entity: sensor.shelly_blu_button1_f719_battery
+      name: Taster Brunnenpumpe
+- title: Carport
+  path: carport
+  icon: mdi:car
+  type: panel
+  subview: true
+  back_path: /dashboard-haus/garten
+  cards:
+  - type: custom:raum-card
+    name: Carport
+    floor: Garten
+    icon: mdi:car
+    back: garten
+    back_label: Garten
+    base_path: /dashboard-haus
+    inset: ipad
+    temperature: sensor.garden_wetterstation_temperatur
+    humidity: sensor.garden_wetterstation_luftfeuchtigkeit
+    lights:
+    - entity: light.carport
+      name: Carport
+      icon: mdi:outdoor-lamp
+    - entity: light.hue_outdoor_carport
+      name: Hue Outdoor
+      icon: mdi:coach-lamp
+    switches:
+    - entity: switch.shelly1pmmini_348518df1370
+      name: Taster-Licht
+      icon: mdi:light-switch
+      power: sensor.shelly1pmmini_348518df1370_power
+    scene_select: select.carport_carport_scenen_szene
+    sockets_title: Geräte
+    sockets_icon: mdi:ev-station
+    sockets:
+    - entity: switch.stadtvilla_charging
+      name: Wallbox laden
+      icon: mdi:ev-station
+      power: sensor.stadtvilla_charge_power
+    - entity: switch.mol_db_975_standheizung
+      name: Standheizung Vito
+      icon: mdi:car-seat-heater
+    power:
+    - entity: sensor.stadtvilla_charge_power
+      name: Wallbox
+    - entity: sensor.shelly1pmmini_348518df1370_power
+      name: Licht
+- title: Pool
+  path: pool
+  icon: mdi:pool
+  type: panel
+  subview: true
+  back_path: /dashboard-haus/garten
+  cards:
+  - type: custom:raum-card
+    name: Pool
+    floor: Garten
+    icon: mdi:pool
+    back: garten
+    back_label: Garten
+    base_path: /dashboard-haus
+    inset: ipad
+    temperature: sensor.pooltemperatur
+    climate: climate.pool_warmepumpe
+    sockets_title: Pooltechnik
+    sockets_icon: mdi:pump
+    sockets:
+    - entity: switch.pumpe_elektrolyse_2
+      name: Pumpe/Elektrolyse
+      icon: mdi:pump
+    - entity: switch.shelly_plug_m_gen3_4
+      name: Poollicht
+      icon: mdi:lightbulb
+      power: sensor.shelly_plug_m_gen3_leistung_4
+    - entity: switch.shellyplusplugs_e465b860cf68
+      name: Poolroboter
+      icon: mdi:robot-vacuum
+      power: sensor.shellyplusplugs_e465b860cf68_power
+    - entity: switch.0x8c65a3fffeee2318
+      name: Poolbefüllung
+      icon: mdi:water-pump
+    power:
+    - entity: sensor.shellyplusplugs_e465b860cf68_power
+      name: Poolroboter
+    - entity: sensor.shelly_plug_m_gen3_leistung_4
+      name: Poollicht
+    batteries:
+    - entity: sensor.0x8c65a3fffeee2318_battery
+      name: Poolbefüllung
+    - entity: sensor.0xa4c138049fdbffff_battery
+      name: Poolthermometer
+- title: Bewässerung
+  path: bewaesserung
+  icon: mdi:sprinkler-variant
+  type: panel
+  subview: true
+  back_path: /dashboard-haus/garten
+  cards:
+  - type: custom:raum-card
+    name: Bewässerung
+    floor: Garten
+    icon: mdi:sprinkler-variant
+    back: garten
+    back_label: Garten
+    base_path: /dashboard-haus
+    inset: ipad
+    temperature: sensor.garden_wetterstation_temperatur
+    humidity: sensor.garden_wetterstation_luftfeuchtigkeit
+    sockets_title: Brunnenpumpe & Zonen – von Hand starten
+    sockets_icon: mdi:sprinkler-variant
+    sockets:
+    - entity: switch.shelly_1pm_gen4
+      name: Brunnenpumpe
+      icon: mdi:water-pump
+      power: sensor.shelly_1pm_gen4_leistung
+    - entity: switch.vorgarten_manuelle_bewasserung
+      name: Vorgarten
+      icon: mdi:sprinkler-variant
+    - entity: switch.holzregal_manuelle_bewasserung
+      name: Holzregal
+      icon: mdi:sprinkler-variant
+    - entity: switch.poolpumpe_manuelle_bewasserung
+      name: Poolpumpe
+      icon: mdi:sprinkler-variant
+    - entity: switch.pool_manuelle_bewasserung
+      name: Pool
+      icon: mdi:sprinkler-variant
+    - entity: switch.feuerstelle_manuelle_bewasserung
+      name: Feuerstelle
+      icon: mdi:sprinkler-variant
+    - entity: switch.rosenbeet_manuelle_bewasserung
+      name: Rosenbeet
+      icon: mdi:sprinkler-variant
+    - entity: switch.gewachshaus_manuelle_bewasserung
+      name: Gewächshaus
+      icon: mdi:sprinkler-variant
+    - entity: switch.kompost_manuelle_bewasserung
+      name: Kompost
+      icon: mdi:sprinkler-variant
+    - entity: switch.terrasse_manuelle_bewasserung
+      name: Terrasse
+      icon: mdi:sprinkler-variant
+    - entity: switch.garage_manuelle_bewasserung
+      name: Garage
+      icon: mdi:sprinkler-variant
+    - entity: switch.nebeneingang_manuelle_bewasserung
+      name: Nebeneingang
+      icon: mdi:sprinkler-variant
+    switches: []
+    power:
+    - entity: sensor.shelly_1pm_gen4_leistung
+      name: Brunnenpumpe
+    batteries:
+    - entity: sensor.garden_wetterstation_batterie
+      name: Wetterstation
+    - entity: sensor.bthome_sensor_4d05_battery
+      name: Sensor Holzregal
+    - entity: sensor.shelly_blu_button1_f719_battery
+      name: Taster Brunnenpumpe
+- title: Mähroboter
+  path: mahroboter
+  icon: mdi:robot-mower
+  type: panel
+  subview: true
+  back_path: /dashboard-haus/garten
+  cards:
+  - type: custom:raum-card
+    name: Mähroboter
+    floor: Garten
+    icon: mdi:robot-mower
+    back: garten
+    back_label: Garten
+    base_path: /dashboard-haus
+    inset: ipad
+    history: false
+    temperature: sensor.garden_wetterstation_temperatur
+    humidity: sensor.garden_wetterstation_luftfeuchtigkeit
+    mower:
+      entity: lawn_mower.robi
+      name: Robi
+      battery: sensor.robi_batterie
+      progress: sensor.robi_mah_fortschritt
+      status: sensor.robi_status
+      blade: sensor.robi_klingenverschleiss
+      brush: sensor.robi_burstenverschleiss
+      maintenance: sensor.robi_wartungszustand
+      rain_resume: sensor.garten_robi_mahen_wird_nach_regenschutz_fortgesetzt
+      automatik: input_boolean.robi_zeitplan_automatik
+      incomplete: input_boolean.robi_flache_unvollstandig
+      threshold: input_number.robi_regenschwelle
+      rain_prob: input_number.regenwahrscheinlichkeit_lebus
+      nowcast: input_number.regen_nachste_60_minuten
+      station_rain: sensor.garden_wetterstation_niederschlag_pro_stunde
+      days:
+      - input_boolean.robi_mahtag_montag
+      - input_boolean.robi_mahtag_dienstag
+      - input_boolean.robi_mahtag_mittwoch
+      - input_boolean.robi_mahtag_donnerstag
+      - input_boolean.robi_mahtag_freitag
+      - input_boolean.robi_mahtag_samstag
+      - input_boolean.robi_mahtag_sonntag
+      seasons:
+      - name: Frühling
+        icon: mdi:flower
+        start: input_datetime.robi_fruhling_start
+        months:
+        - 4
+      - name: Sommer
+        icon: mdi:white-balance-sunny
+        start: input_datetime.robi_sommer_start
+        months:
+        - 5
+        - 6
+        - 7
+        - 8
+      - name: Herbst
+        icon: mdi:leaf
+        start: input_datetime.robi_herbst_start
+        months:
+        - 9
+        - 10
+      settings:
+      - entity: switch.garten_robi_regenschutz
+        name: Regenschutz
+        icon: mdi:weather-pouring
+      - entity: switch.garten_robi_frostschutz
+        name: Frostschutz
+        icon: mdi:snowflake-thermometer
+      - entity: switch.garten_robi_hebealarm
+        name: Hebealarm
+        icon: mdi:alarm-light-outline
+      - entity: switch.garten_robi_kindersicherung
+        name: Kindersicherung
+        icon: mdi:lock
+      - entity: switch.garten_robi_hindernisvermeidung_auf_wegen
+        name: Hindernisse auf Wegen
+        icon: mdi:sign-direction
+      - entity: switch.garten_robi_alarm_bei_verlassen_der_karte
+        name: Alarm außerhalb Karte
+        icon: mdi:map-marker-alert-outline
+    batteries:
+    - entity: sensor.garden_wetterstation_batterie
+      name: Wetterstation
+- title: Wohnzimmer
+  path: wohnzimmer
+  icon: mdi:sofa
+  type: panel
+  subview: true
+  back_path: /dashboard-haus/erdgeschoss
+  cards:
+  - type: custom:raum-card
+    name: Wohnzimmer
+    cover_style: scene
+    floor: Erdgeschoss
+    icon: mdi:sofa
+    temperature: sensor.bthome_sensor_86a9_temperatur
+    humidity: sensor.bthome_sensor_86a9_luftfeuchtigkeit
+    climate: climate.shellywalldisplay_000822196d2a
+    lights:
+    - entity: light.sofa
+      name: Sofa
+      icon: mdi:sofa
+    - entity: light.tisch_2
+      name: Esstisch oben
+      icon: mdi:ceiling-light
+    - entity: light.tisch
+      name: Esstisch unten
+      icon: mdi:floor-lamp
+    - entity: light.laterne
+      name: Laterne
+      icon: mdi:coach-lamp
+      socket: switch.shellyplusplugs_e465b893b740
+    fixtures:
+    - type: globes
+      name: Sofa
+      entity: light.sofa
+      bulbs:
+      - light.hue_color_lamp_1
+      - light.hue_color_lamp_2
+      - light.hue_color_lamp_3
+    - type: bar
+      name: Esstisch
+      entity: light.esstisch_lampen
+      up: light.tisch_2
+      down: light.tisch
+    - type: lantern
+      name: Laterne
+      entity: light.laterne
+      socket: switch.shellyplusplugs_e465b893b740
+      bulbs:
+      - light.wohnzimmer_shellyvintage_1
+      - light.wohnzimmer_shellyvintage_2
+      - light.wohnzimmer_shellyvintage_3
+    - type: star
+      name: Stern
+      entity: switch.wohnzimmer_stern
+      power: sensor.wohnzimmer_stern_leistung
+    switches:
+    - entity: switch.wohnzimmer_stern
+      name: Stern
+      icon: mdi:star-four-points
+      power: sensor.wohnzimmer_stern_leistung
+    scene_select: select.wohnzimmer_wohnzimmer_scenen_szene
+    scene_favorites:
+    - Entspannen
+    - Lesen
+    - Konzentrieren
+    - Energie tanken
+    - Nachtlicht
+    - Sonnenuntergang
+    covers:
+    - entity: cover.shellyplus2pm_30c9228035fc_kleiner_rollladen
+      name: Kleines Fenster
+    - entity: cover.shellyplus2pm_30c922817678_grosser_rollladen
+      name: Terrassentür
+    media:
+    - entity: media_player.samsung
+      name: Fernseher
+      icon: mdi:television
+      style: tv
+      sky: media_player.sky_q
+      sky_remote: remote.192_168_178_63
+      sources:
+      - TV
+      - HDMI
+      - Sky Q
+      - Netflix
+      - Prime Video
+      - Disney+
+      - YouTube
+      - ARD Mediathek – Streaming für alle
+      - ZDF
+      - Spotify – Musik und Podcasts
+    - entity: media_player.av_samsung_soundbar_q80r
+      name: Soundbar
+      icon: mdi:soundbar
+      power: false
+    - entity: media_player.wohnzimmer_4
+      name: HomePod
+      icon: mdi:speaker
+      style: player
+      stations:
+      - name: Fritz
+        url: https://dispatcher.rndfnk.com/rbb/fritz/live/mp3/mid
+      - name: rbb24 Inforadio
+        url: https://dispatcher.rndfnk.com/rbb/inforadio/live/mp3/mid
+      - name: BB Radio
+        url: https://streambbr.ir-media-tec.com/live/mp3-128/dmhubweb/play.mp3
+      - name: Chillout Lounge
+        url: https://stream.epic-lounge.com/chillout-lounge
+    power:
+    - entity: sensor.shellyplusplugs_e465b893fb00_power
+      name: Fernseher & Co.
+    - entity: sensor.wohnzimmer_aqara_taster_wohnzimmer_leistung
+      name: Aqara Taster
+    - entity: sensor.shellyplusplugs_e465b893b740_power
+      name: Laterne
+    - entity: sensor.wohnzimmer_stern_leistung
+      name: Stern
+    windows:
+    - entity: binary_sensor.multi_state_sensor_p100_tur_3
+      name: Terrassentür
+    batteries:
+    - entity: sensor.bthome_sensor_86a9_batterie
+      name: Klimasensor
+    - entity: sensor.multi_state_sensor_p100_batterie_4
+      name: Fensterkontakt
+    - entity: sensor.fensterkontakt_batterie
+      name: Terrassentür-Sensor
+    sockets:
+    - entity: switch.shellyplusplugs_e465b893b740
+      name: Laterne
+      icon: mdi:coach-lamp
+      power: sensor.shellyplusplugs_e465b893b740_power
+    - entity: switch.shellyplusplugs_e465b893fb00
+      name: TV
+      icon: mdi:television
+      power: sensor.shellyplusplugs_e465b893fb00_power
+    - entity: light.neo_3
+      name: Ambilight
+      icon: mdi:television-ambient-light
+    back: erdgeschoss
+    back_label: Erdgeschoss
+    base_path: /dashboard-haus
+    inset: ipad
+- title: Küche
+  path: kueche
+  icon: mdi:silverware-fork-knife
+  type: panel
+  subview: true
+  back_path: /dashboard-haus/erdgeschoss
+  cards:
+  - type: custom:raum-card
+    name: Küche
+    cover_style: scene
+    floor: Erdgeschoss
+    icon: mdi:silverware-fork-knife
+    temperature: sensor.bthome_sensor_28a8_temperatur
+    humidity: sensor.bthome_sensor_28a8_luftfeuchtigkeit
+    climate: climate.shellywalldisplay_000822de33c9
+    lights:
+    - entity: light.aqara_led_deckenspots
+      name: Deckenspots
+      icon: mdi:light-recessed
+    - entity: light.aqara_kuchentisch
+      name: Küchentisch
+      icon: mdi:table-chair
+    - entity: light.aqara_led_decke
+      name: Kleiner Flur
+      icon: mdi:ceiling-light
+    fixtures:
+    - type: spots
+      name: Deckenspots
+      entity: light.aqara_led_deckenspots
+      bulbs:
+      - light.kuche_aqara_led_decke_3
+      - light.kuche_aqara_led_decke_4
+      - light.kuche_aqara_led_decke_5
+      - light.kuche_aqara_led_decke_6
+    - type: pendants
+      name: Küchentisch
+      entity: light.aqara_kuchentisch
+      bulbs:
+      - light.kuche_aqara_kuchentisch_1
+      - light.kuche_aqara_kuchentisch_2
+      - light.kuche_aqara_kuchentisch_3
+      - light.kuche_aqara_kuchentisch_4
+    - type: spots
+      name: Kleiner Flur
+      entity: light.aqara_led_decke
+      bulbs:
+      - light.kuche_aqara_led_decke_1
+      - light.kuche_aqara_led_decke_2
+    covers:
+    - entity: cover.shellyplus2pm_a0a3b3ba2688_kleiner_rollladen
+      name: Fenster
+    - entity: cover.shellyplus2pm_e86beae5aaa4_grosser_rollladen
+      name: Terrassentür
+    media:
+    - entity: media_player.sonos_era_100
+      name: Sonos
+      icon: mdi:speaker
+      style: player
+    - entity: media_player.bravia_kdl_32w706b
+      name: Fernseher
+      icon: mdi:television
+      style: tv
+      remote: remote.bravia_kdl_32w706b
+      sources: true
+    purifier:
+      entity: fan.switchbot_air_purifier
+      air_quality: sensor.luftreiniger_luftqualitatsstufe
+      pm25: sensor.luftreiniger_pm25
+      filter: sensor.kuche_luftreiniger_filterverbrauch
+      filter_reset: button.kuche_luftreiniger_filterverbrauch_zurucksetzen
+      light: light.kuche_luftreiniger_leuchte
+      child_lock: switch.luftreiniger_kindersicherung
+      charging: switch.luftreiniger_kabelloses_laden
+    power:
+    - entity: sensor.kuche_aqara_taster_kuche_leistung
+      name: Deckenlicht (Aqara Taster)
+    - entity: sensor.shellyplusplugs_e465b8b601f0_power
+      name: Kühlschrank
+    - entity: sensor.shelly1pmmini_543204acd164_power
+      name: iPad-Ladung
+    windows:
+    - entity: binary_sensor.kuche_fensterkontakt_tur
+      name: Fenster
+    batteries:
+    - entity: sensor.bthome_sensor_28a8_batterie
+      name: Klimasensor
+    - entity: sensor.kuche_aqara_presence_multisensor_fp300_batterie
+      name: Präsenzmelder
+    - entity: sensor.kuche_fensterkontakt_batterie
+      name: Fensterkontakt
+    - entity: sensor.kuche_rauchmelder_kuche_batterie
+      name: Rauchmelder
+    - entity: sensor.taster_kuche_batterie
+      name: Hue-Dimmer
+    - entity: sensor.kuche_taster_kleiner_flur_kuche_batterie
+      name: Taster kleiner Flur
+    back: erdgeschoss
+    back_label: Erdgeschoss
+    base_path: /dashboard-haus
+    inset: ipad

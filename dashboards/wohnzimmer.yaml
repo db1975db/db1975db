@@ -1,0 +1,129 @@
+# Wohnzimmer – Raum-Karte (Panel-Ansicht im Dashboard "Wohnzimmer", url_path dashboard-wohnzimmer)
+# Benötigt die Ressource www/raum-card.js
+type: "custom:raum-card"
+name: "Wohnzimmer"
+floor: "Erdgeschoss"
+icon: "mdi:sofa"
+temperature: "sensor.bthome_sensor_86a9_temperatur"
+humidity: "sensor.bthome_sensor_86a9_luftfeuchtigkeit"
+climate: "climate.shellywalldisplay_000822196d2a"
+lights:
+  - entity: "light.sofa"
+    name: "Sofa"
+    icon: "mdi:sofa"
+  - entity: "light.tisch_2"
+    name: "Esstisch oben"
+    icon: "mdi:ceiling-light"
+  - entity: "light.tisch"
+    name: "Esstisch unten"
+    icon: "mdi:floor-lamp"
+  - entity: "light.laterne"
+    name: "Laterne"
+    icon: "mdi:coach-lamp"
+    socket: "switch.shellyplusplugs_e465b893b740"
+# Leuchten als Bild (raum-card v1.7): Glaskugel-Pendel am Sofa, Hue Ensis am Esstisch
+fixtures:
+- type: globes
+  name: Sofa
+  entity: light.sofa
+  bulbs:
+  - light.hue_color_lamp_1
+  - light.hue_color_lamp_2
+  - light.hue_color_lamp_3
+- type: bar
+  name: Esstisch
+  entity: light.esstisch_lampen
+  up: light.tisch_2
+  down: light.tisch
+- type: lantern
+  name: Laterne
+  entity: light.laterne
+  socket: switch.shellyplusplugs_e465b893b740
+  bulbs:
+  - light.wohnzimmer_shellyvintage_1
+  - light.wohnzimmer_shellyvintage_2
+  - light.wohnzimmer_shellyvintage_3
+scene_select: "select.wohnzimmer_wohnzimmer_scenen_szene"
+scene_favorites:
+  - "Entspannen"
+  - "Lesen"
+  - "Konzentrieren"
+  - "Energie tanken"
+  - "Nachtlicht"
+  - "Sonnenuntergang"
+cover_style: scene
+covers:
+  - entity: "cover.shellyplus2pm_30c9228035fc_kleiner_rollladen"
+    name: "Kleines Fenster"
+  - entity: "cover.shellyplus2pm_30c922817678_grosser_rollladen"
+    name: "Terrassentür"
+media:
+  # Fernseher mit Sky-Q-Sendungsbild (raum-card v1.12, style: tv)
+  - entity: "media_player.samsung"
+    name: "Fernseher"
+    icon: "mdi:television"
+    style: tv
+    sky: "media_player.sky_q"
+    sky_remote: "remote.192_168_178_63"   # Sky-Q-Fernbedienung (sky_remote) für P+/P−, Steuerkreuz, TV Guide
+    sources:
+      - "TV"
+      - "HDMI"
+      - "Sky Q"
+      - "Netflix"
+      - "Prime Video"
+      - "Disney+"
+      - "YouTube"
+      - "ARD Mediathek – Streaming für alle"
+      - "ZDF"
+      - "Spotify – Musik und Podcasts"
+  # Soundbar (Samsung HW-Q80R, DLNA) – am 26.11. vom Kinderzimmer ins Wohnzimmer verschoben
+  - entity: media_player.av_samsung_soundbar_q80r
+    name: Soundbar
+    icon: mdi:soundbar
+    power: false
+  # HomePod über Music Assistant (spielt Sender direkt per Stream-Adresse, raum-card v1.16)
+  - entity: media_player.wohnzimmer_4
+    name: HomePod
+    icon: mdi:speaker
+    style: player
+    stations:
+    - name: Fritz
+      url: https://dispatcher.rndfnk.com/rbb/fritz/live/mp3/mid
+    - name: rbb24 Inforadio
+      url: https://dispatcher.rndfnk.com/rbb/inforadio/live/mp3/mid
+    - name: BB Radio
+      url: https://streambbr.ir-media-tec.com/live/mp3-128/dmhubweb/play.mp3
+    - name: Chillout Lounge
+      url: https://stream.epic-lounge.com/chillout-lounge
+power:
+  - entity: "sensor.shellyplusplugs_e465b893fb00_power"
+    name: "Fernseher & Co."
+  - entity: "sensor.wohnzimmer_aqara_taster_wohnzimmer_leistung"
+    name: "Aqara Taster"
+  - entity: "sensor.shellyplusplugs_e465b893b740_power"
+    name: "Laterne"
+  - entity: "sensor.wohnzimmer_stern_leistung"
+    name: "Stern"
+windows:
+  - entity: "binary_sensor.multi_state_sensor_p100_tur_3"
+    name: "Terrassentür"
+batteries:
+  - entity: "sensor.bthome_sensor_86a9_batterie"
+    name: "Klimasensor"
+  - entity: "sensor.multi_state_sensor_p100_batterie_4"
+    name: "Fensterkontakt"
+  - entity: "sensor.fensterkontakt_batterie"
+    name: "Terrassentür-Sensor"
+sockets:
+  - entity: "switch.wohnzimmer_stern"
+    name: "Stern"
+    icon: "mdi:star-four-points"
+    power: "sensor.wohnzimmer_stern_leistung"
+  - entity: "switch.shellyplusplugs_e465b893b740"
+    name: "Laterne"
+    icon: "mdi:coach-lamp"
+    power: "sensor.shellyplusplugs_e465b893b740_power"
+  - entity: "switch.shellyplusplugs_e465b893fb00"
+    name: "TV"
+    icon: "mdi:television"
+    power: "sensor.shellyplusplugs_e465b893fb00_power"

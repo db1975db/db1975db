@@ -1,48 +1,339 @@
-# Notizen — Pool-Dashboard
+# Arbeitsstand Home-Assistant-Dashboards
 
-Stand: 04.12.2026
+Übergabe für den nächsten Chat. Stand: 25.11.2026.
 
-## Aktueller Stand
+## Was in Home Assistant eingerichtet ist
 
-- `dashboards/pool.yaml` ist inzwischen **eine einzelne `custom:button-card`**
-  (seit Commit `52388ac`), die den Pool komplett als SVG zeichnet.
-  Einfügen über *Dashboard → Karte hinzufügen → Manuell*.
-- Kartengröße wird über `height` in `styles.card` gesteuert
-  (`40vh` klein / `60vh` mittel / `85vh` groß).
-- Klick-Aktionen auf der Karte sind deaktiviert (`tap/hold/double_tap: none`)
-  — die Karte zeigt nur an, sie schaltet nichts.
-- `www/pool_preview.html` = Browser-Vorschau ohne Home Assistant.
+### Dashboard „Wetterstation“ (`/wetter-station`)
+- **Tab „Wetter“:** eigene Karte `custom:wetterstation-garten-card` (Datei `www/wetterstation-garten-card.js`, v1.3; optional `back`, `back_label`, `base_path`, `inset` – genutzt in „Zuhause (neu)“).
+  Animierter Himmel, Kompass, Windrose (24 h / 3 / 7 / 10 Tage mit Windstärke-Klassen, Monat / Jahr / Gesamt aus der Langzeitstatistik),
+  „Das Jahr in Farben“, Monatsvergleich, Monatsbilanz, Rekorde. Die Sensornamen stehen fest im Code (`DEF` oben in der Datei),
+  sie lassen sich über `entities:` in der Karten-Konfiguration überschreiben.
+- **Tab „Klassisch“:** ältere Fassung mit apexcharts-card, button-card, weather-radar-card und card-mod.
+- **Ressource:** inline (data-URI), Resource-ID `d6dca6d9c2c94d5c8e247bf886d99447`.
 
-## Verwendete Entities
+### 16 Windrosen-Sensoren
+- `sensor.windrose_n`, `_nno`, `_no`, `_ono`, `_o`, `_oso`, `_so`, `_sso`, `_s`, `_ssw`, `_sw`, `_wsw`, `_w`, `_wnw`, `_nw`, `_nnw`
+- Template-Helfer: 100 %, wenn der Wind aus diesem Sektor kommt und mindestens 1 km/h hat, sonst 0. `state_class: measurement`, damit dauerhaft Stundenwerte gespeichert werden.
+- Datenbasis: `sensor.garden_wetterstation_richtung` und `sensor.garden_wetterstation_geschwindigkeit`. Aufzeichnung seit 24.11.2026.
+- Hintergrund: Die Recorder-Datenbank ist bei 10 Tagen Speicherdauer schon etwa 3,7 GB groß. Deshalb wurde die Speicherdauer bewusst **nicht** erhöht.
 
-| Funktion | Entity |
-|---|---|
-| Filterpumpe | `switch.shelly_plug_m_gen3_2` |
-| Wärmepumpe | `climate.warmepumpe_pool_warmepumpe` |
-| Licht | `switch.shelly_plug_m_gen3_4` |
-| Elektrolyse | `switch.shelly_plug_m_gen3_3` |
-| Wassertemperatur | `sensor.pooltemperatur` |
-| pH-Wert | `sensor.pool_ph` |
-| Redox | `sensor.pool_redox` |
+### Dashboard „Wohnzimmer“ (`/dashboard-wohnzimmer`)
+- Eine Panel-Ansicht mit eigener Karte `custom:raum-card` (Datei `www/raum-card.js`, v1.16.2; neu: Ein/Aus über turn_on/turn_off statt toggle (Samsung kann kein toggle), Symbole in runden Knöpfen mittig, Fernbedienung bricht am Handy um, Leertitel wie „no name“ werden durch den Sendernamen ersetzt; Senderbild (Farbe + Name), wenn kein Cover kommt; optional `image` je Sender; `stations:` an Medien mit `style: player` (Name + Stream-URL, abgespielt über `music_assistant.play_media`) – HomePod Wohnzimmer über `media_player.wohnzimmer_4`; `sky_remote:` (Sky-Q-Fernbedienung über `remote.192_168_178_63`: Steuerkreuz, P+/P−, TV Guide, Info; Lautstärke weiter am Fernseher) – Wohnzimmer; `style: tv` auch ohne Receiver (eigene Senderanzeige mit Fortschritt) und `remote:` (Steuerkreuz, Zurück/Home/Guide/Optionen, Lauter/Leiser, P+/P−, Taste TV) – Küchen-TV; `purifier:` (Luftreiniger-Bereich mit SwitchBot-Tisch-Bild, Luftqualität, Stufen, Licht/Kindersicherung/Laden, Filter mit `filter_max_h`, Standard 4380 h – Wert noch mit Dennis klären) – Küche; Medien mit `style: tv` + `sky:` (Fernseher mit Sky-Q-Sendungsbild, Sender, Live, Steuerung, Lautstärke, App-Knöpfe) – Wohnzimmer; Samsung meldet keine aktive App; Medien mit `style: player` („Jetzt läuft“: Cover, Titel, Fortschritt, Steuerung, Lautstärke, Favoriten aus `source_list` bzw. `sources[]`) – Sonos Küche; `cover_style: scene` (Rollläden als Bild mit Tag/Nacht nach `sun.sun`, Ziehen auf dem Fenster, Schnellwahl Auf/Halb/Schlitze 20 %/Zu; `kind: door|window` optional, sonst aus dem Namen „Tür“) – in allen Räumen aktiv; Rollläden ohne Positionsangabe (Treppe, Flur oben, Eingang „Alle (Zentral)“) zeigen nur hoch/runter/stopp; `type: lantern` (Laterne, optional `socket` – ist die Steckdose aus, schaltet jeder Tipp erst die Steckdose ein); Farbtupfer unter jedem Leuchtenbild (Weißtöne + Farben, wirken auf die ganze Gruppe), langes Drücken auf eine einzelne Lampe im Bild öffnet deren Farbdialog; `fixtures[]`, `locks[]` mit `entity`, `name`, `battery` – Abschließen/Aufschließen/Öffnen, Aufschließen und Öffnen mit Rückfrage). Der frühere Tab „Klassisch“ wurde auf Wunsch entfernt.
+- Konfiguration: `dashboards/wohnzimmer.yaml`.
+- Bereiche: Lichtstimmung mit Thermostat-Regler, Licht, Steckdosen, Lichtszenen (Hue-Szenen über `select.wohnzimmer_wohnzimmer_scenen_szene`), Rollläden, Medien, Strom, Raumklima über 24 h, Status.
+- Laterne = Gruppe `light.laterne` (ShellyVintage 1–3). Diese Lampen hängen an der Steckdose `switch.shellyplusplugs_e465b893b740`. Ist die Steckdose aus, schaltet ein Tipp auf die Kachel die Steckdose ein.
+- Steckdosen: Stern, Laterne, TV. „Alles aus“ schaltet nur die Lichter aus.
+- **Ressource:** inline, Resource-ID `1bc3365d5d504c3c9d14d27f5598de9a` (seit 25.11.2026 v1.2, gilt für Wohnzimmer und Küche).
 
-Fallbacks im Code, falls ein Sensor fehlt: pH `7.2`, Redox `745`.
-Achtung: Die Fallbacks sehen aus wie echte Werte — fehlende Sensoren fallen so nicht auf.
+### Dashboard „Küche“ (`/dashboard-kuche`)
+- Eine Panel-Ansicht mit `custom:raum-card`, Konfiguration: `dashboards/kueche.yaml`. Angelegt am 25.11.2026.
+- Licht: Deckenspots (`light.aqara_led_deckenspots`), Küchentisch (`light.aqara_kuchentisch`), Kleiner Flur (`light.aqara_led_decke`).
+- Klima: BTHome-Sensor 28a8 + Thermostat `climate.shellywalldisplay_000822de33c9`.
+- Rollläden: Fenster und Terrassentür. Medien: Sonos Era 100 (Quellen = Sonos-Favoriten), Fernseher Bravia.
+- Bereich „Geräte“: Luftreiniger (`fan.switchbot_air_purifier`). Kühlschrank und iPad-Ladung bewusst nur in der Stromübersicht, nicht schaltbar (Automationen steuern die iPad-Ladung).
+- Keine Hue-Szenen-Auswahl für die Küche vorhanden, deshalb kein Bereich „Lichtszenen“.
 
-## README ist veraltet
+### Dashboard „Zuhause (neu)“ (`/dashboard-haus`) – im Aufbau
+- Ziel: EIN Dashboard mit mehreren Ansichten statt vieler einzelner Dashboards. Schritt für Schritt, Dennis will jede Ansicht vorher als Vorschau sehen und gibt dann sein Ok.
+- Steht vorläufig als **„Zuhause (neu)“** in der Seitenleiste (Symbol Haus mit Herz), damit es nicht mit dem alten „Zuhause“ (`/dashboard-g1`) verwechselt wird.
+- Komplette Konfiguration: `dashboards/haus.yaml` (wird aus `haus-start.yaml`, `wohnzimmer.yaml`, `kueche.yaml` erzeugt).
+- Ansichten (alle als Unteransichten außer `start`): `wetter`, `erdgeschoss`, `obergeschoss`, `garten`,
+  Räume `wohnzimmer`, `kueche`, `eingang`, `flur-unten`, `wc`, `hwr`, `speisekammer`, `schlafzimmer`, `kinderzimmer`, `buero`, `badezimmer`, `flur-oben`, `terrasse`, `carport`,
+  dazu `pool` und `bewaesserung` (beide als Raum-Karte). Raum-Konfigurationen: `dashboards/raeume.yaml` (Erstentwurf aus den HA-Bereichen, 25.11.2026).
+- Mähroboter: Kachel im Garten verweist vorerst auf das alte Dashboard `/dashboard-mahroboter/robi` (die Dreame-Entitäten `lawn_mower.robi` usw. gibt es derzeit nicht).
+- Startseite (`custom:haus-card`, `www/haus-card.js`, v0.8; Energiebereich dunkel mit Tagesverlauf aus der 5-Minuten-Statistik, Batterie-Hinweise aus: `hint_batteries: false`, keine „Alles in Ordnung“-Zeile: `hints_ok: false`): Wetter, Personen mit Fotos, Hinweise, 4 Kacheln ohne Raumliste (`tile_rooms: false`), Energiefluss (`sections: flow`) mit Autarkie-Ring. Im Querformat bis 860 px Höhe kompakt (4 Kacheln nebeneinander), damit das iPad mini (1133×744) nicht scrollen muss.
+- Etagen-Ansicht: `haus-card` mit `sections: [header, rooms]` und `floor: …`; Kopf mit „‹ Übersicht“, „Alle Lichter aus“ und Lichtschalter auf jeder Raum-Kachel.
+- Raum-Ansichten: `raum-card` mit `back`, `back_label`, `base_path` (Zurück-Knopf, ab raum-card v1.3).
+- `inset: ipad` (haus-card ab v0.6, raum-card ab v1.4): Rand für die abgerundeten iPad-Ecken in allen Unteransichten.
+- **kiosk-mode** (v16) im Dashboard: `hide_header: '{{ "iPad" in user_agent }}'` → nur auf dem iPad keine Kopfzeile.
+  Der ☰-Knopf auf der Startseite ist auf Wunsch entfernt (`menu_button: false`); das randlose Layout ohne Scrollen kommt jetzt über `kiosk: ipad` (haus-card v0.8.2). Die Personen sitzen oben rechts in der Ecke. Seitenleiste auf dem iPad nur noch über den Notausgang: `?disable_km` an die Adresse hängen (oder `menu_button: ipad` wieder setzen).
+- iPad mini Küche: browser_mod-Browser „iPad mini“, angemeldet als Dennis (wie das iPhone) – deshalb Unterscheidung über die Browserkennung, nicht über den Benutzer.
+- **Ressourcen:** haus-card inline `0e363120356147f5a4a40e85bcafc8be`; raum-card `1bc3365d5d504c3c9d14d27f5598de9a` (beide exakt = Repo, per SHA-256 geprüft).
+- Hausbatterie `sensor.varta_battery_power_signed`: negativ = lädt, positiv = entlädt (aus dem Verlauf geprüft). Abends leer, nachts 0 % ist normal.
+- Nach jeder Karten-Änderung auf iPhone/iPad: Companion App → Debugging → Frontend-Cache zurücksetzen, App neu starten.
+- Später: Einzel-Dashboards (Wohnzimmer, Küche, Wetterstation, Mähroboter, Hunter-Bewässerung) erst löschen, wenn Dennis das will.
 
-Die `README.md` beschreibt noch die alte Version:
+### Dashboard „Zuhause (iPhone)“ (`/dashboard-handy`) – im Aufbau, seit 27.11.2026
+- Eigenes iPhone-Dashboard mit kleineren Kacheln (Dennis' Wunsch). Bisher nur die Startseite: `custom:handy-card` und `custom:handy-floor` (`www/handy-card.js`, v0.34), Konfiguration `dashboards/handy.yaml`.
+- **Ressource:** inline, Resource-ID `661a62894e9e4e4381ed12b1ca498677` (Hash 45420d33… = Repo).
+- Bereiche: Begrüßung, Personen mit Fotos (entity_picture), Wetter (animiertes Symbol, Windkompass mit Richtung/Geschwindigkeit/Böen der Gartenstation, Regenbeginn aus DWD-Stundenvorhersage `weather.lebus_3` mit 12-Std.-Balken, kurze DWD-Warnzeile), Energie als Szene mit der eigenen Stadtvilla von vorne (symmetrisch, graue Betondachsteine, 9 PV-Module mittig 4+5, Varta Element backup 6,5 kWh hinter dem HWR-Fenster rechts unten), Haustür (Aqara U200), Müll mit den Bildern `/local/muell/*.png`.
+- Das ältere Dashboard `dashboard-iphone` bleibt vorerst unverändert.
+- Ansichten: `start`, `erdgeschoss`, `obergeschoss`, `garten` mit Leiste unten (`nav`). Etagen = `handy-floor` (Kopf mit Lichtern/„Alle aus“/offenen Fenstern/Heizen, kleine Raumkacheln mit Lichtknopf; Garten zusätzlich Mähroboter, Bewässerung, Pool). Raumkacheln öffnen vorerst die Raumansichten in `/dashboard-haus` (`room_base`).
+- Nächster Schritt: kompakte Raumansichten fürs iPhone im eigenen Dashboard.
 
-- Dummy-IDs (`switch.pool_pump`, `light.pool_light`, …) statt der echten Shelly-Entities
-- Gegenstromanlage statt Elektrolyse
-- Chips, ApexCharts-Graph und 2×2-Buttons — gibt es seit der Vereinfachung nicht mehr
-- „Lovelace YAML-Modus / neues Dashboard" statt „Karte manuell einfügen"
-- `www/pool.svg` wird von der Karte nicht mehr genutzt (SVG steckt inline in der YAML)
+## Die Raum-Karte für weitere Räume
+`raum-card` ist allgemein gebaut. Alle Bereiche sind optional:
+`name`, `floor`, `icon`, `temperature`, `humidity`, `climate`, `lights[]` (`entity`, `name`, `icon`, optional `socket`),
+`switches[]`, `locks[]`, `fixtures[]` (ab v1.7: Leuchten als Bild – `type: globes` mit `entity` + `bulbs[]`, `type: bar` mit `entity`, `up`, `down`; `type: spots` (Einbaustrahler) und `type: pendants` (Pendel an Deckenschiene) mit `entity` + `bulbs[]`, ab v1.7.2; diese Lampen fallen aus den Licht-Kacheln heraus), `sockets[]` (`entity`, `name`, `icon`, `power`; Überschrift über `sockets_title`/`sockets_icon`, ab v1.2), `scene_select`, `scene_favorites[]`, `covers[]`,
+`media[]` (`entity`, `name`, `icon`, `sources`, `play`, `power`, `chip`), `power[]`, `windows[]`, `batteries[]`.
 
-Benötigt wird nur noch **button-card** aus HACS (Mushroom/ApexCharts nicht mehr).
+## Offene Punkte
+- **Stand 26.11. nachmittags:** In HA eingespielt sind raum-card v1.21.1 (Ressource 1bc3365d…, Hash f9e2d4e9…; Leuchtenbild `door` mit `socket`; Leuchtenbilder `panel` (auch `shape: square`) und `mirror`, Regler nur bei dimmbaren Lampen; Kopfzeile zählt Lichtschalter mit; Samsung-Fernbedienung `remote_type: samsung`, App-Knöpfe `apps: [{name, id}]` über `media_player.play_media` mit `media_content_type: app`) und haus-card v0.8.5 (Ressource 0e363120…). Repo und HA stimmen überein. Getestet und ok: Fernseher Küche (Bravia) und Wohnzimmer (Samsung + Sky Q inkl. Fernbedienung, Wake-on-LAN), HomePod Wohnzimmer mit 4 Sendern, Luftreiniger-Stufen über Matter. Noch ohne Rückmeldung: langes Drücken (Farbrad), Ziehen am Rollladen-Bild, Sonos-Cover Küche, Luftreiniger Licht/Kindersicherung/Laden (Bluetooth). Ideen: Sonos Küche ebenfalls mit `stations`, MA-App-Update (vorher Sicherung).
+- **Stand 27.11.:** Zurück-Knopf aus dem iPhone-Dashboard: handy-card v0.13 (Ressource 661a6289…, Hash cf566b8e…) hängt bei Sprüngen in andere Dashboards (Raumkacheln, Garten-Kacheln, Wetter) `?from=<aktuelle Seite>` an. raum-card v1.21.2 (Hash a18b4291…) und wetterstation-garten-card v1.3.1 (Hash 0444b2ae…) springen beim Zurück-Knopf zu `from`, falls vorhanden, sonst wie bisher zu `back`. iPad-Verhalten unverändert. Repo und HA stimmen überein.
+- **Stand 27.11. später:** raum-card v1.22 (Hash 02849e95…) eingespielt: unter 500 px Breite (iPhone) kompakte Darstellung per `@media (max-width:500px)` – Thermostat neben dem Raumnamen, Leuchtenbilder und Rollläden zu zweit, Steckdosen zu dritt, kleinere Knöpfe. Keine eigenen iPhone-Raumansichten nötig; iPad unverändert. Wohnzimmer ca. ⅓ kürzer.
+- **Stand 27.11. abends:** handy-card v0.14 (Hash e27aa645…) eingespielt: Wetter im Stationsstil – Windtext neben dem Kompass, Messwert-Kacheln (`humidity`, `pressure` + `pressure_trend`, `dew_point`, optional `uv`, `rain_day`; max. 4), Regenbalken nur wenn Regen/Schnee kommt, sonst eine schmale Zeile. iPhone-Dashboard: `kiosk_mode: hide_header: true` (obere HA-Leiste weg); stattdessen Menü-Knopf ☰ neben der Begrüßung (öffnet die HA-Seitenleiste per `hass-toggle-menu`), HA rückt den Inhalt bei ausgeblendeter Kopfleiste schon selbst unter die Statusleiste – daher kein eigenes safe-area-inset-top (v0.14.1, Hash d80497c6…; Drucktendenz als mdi-Symbol statt ↗, weil iOS das als Emoji zeigt). Dashboard-Hash 39cec5aad8a1a6ef.
+- **Zurück-Knopf, 2. Runde:** Auf dem iPhone zeigte „Zuhause (neu)“ noch die HA-Kopfleiste mit eigenem Zurück-Pfeil (folgt `back_path` → Zuhause neu). Jetzt `kiosk_mode.hide_header: '{{ "iPad" in user_agent or "iPhone" in user_agent }}'` (Dashboard-Hash 70f22c6718c15e95), es bleibt nur der Zurück-Knopf der Karte. Zusätzlich merkt handy-card v0.14.2 (Hash e3007888…) die Herkunft in `sessionStorage['nav-from']` ({to, from}); raum-card v1.22.1 (Hash c00211b7…) und wetterstation-garten-card v1.3.2 (Hash 92aa46ab…) nutzen das, falls `?from=` fehlt.
+- **Stand 28.11.:** handy-card v0.16 (Hash 1e802f5a…) eingespielt. Wetter-Messwerte: Symbol + Bezeichnung in einer Kopfzeile, Wert darunter (wie Autark/Heute/Strompreis), „Regen heute“ → „Regen“. Energie: `energy.layout` wählt die Darstellung von Netz/Haus/Akku – `ring` (gewählt: drei Kreise unter dem Haus, laufende Punkte zeigen die Flussrichtung, Ring ums Haus = % autark, Ring um Varta = Ladestand), außerdem `scene` (alt, Schilder auf der Wiese), `tiles`, `flow`, `pins`, `line` (nur Vorschläge). Dashboard-Hash f509da417a49e6ca. Danach v0.16.1 (Hash c8244f98…): Netz-Kreis mit Pfeil (↓ rot = Bezug, ↑ grün = Einspeisung) statt Strommast, Haus-Kreis ohne Autarkie, Strommast samt Leitung im Hausbild entfernt (nur noch bei `scene`/`pins`). v0.16.2 (Hash 0458263c…): Symbole in den Kreisen als HTML über dem SVG – `foreignObject` zeichnet Safari/iOS an falscher Stelle (Symbol landete links oben). Merke: auf dem iPhone kein `foreignObject` verwenden. v0.16.3 (Hash 28b60756…): Netz-Kreis zeigt immer „Netzbezug“ (↓) oder „Einspeisung“ (↑), auch bei wenigen Watt; unter 15 W grau ohne laufende Punkte. v0.16.4 (Hash bf6b2007…): DWD-Warnzeile fasst gleiche Warnungen zusammen und zeigt das späteste Ende („Frost bis morgen 12:00“), „(+n)“ nur für andere Warnarten. Sensoren am 28.11. geprüft: Energiebilanz geht auf (PV + Netz + Akku = Haus), Varta-Vorzeichen stimmt (+ = entlädt); Varta meldet nutzbar 5,87 kWh (`sensor.mb_varta_capacity`), Karte nimmt 6,5 kWh fest (nur in nicht genutzten Layouts sichtbar). v0.17 (Hash 2bbd848b…): HWR-Fenster im Hausbild leuchtet grün, wenn der Varta lädt, rot, wenn er entlädt (ab 15 W; farbiger Rahmen + weicher Schein, pulsiert).
+- **Umbau der iPhone-Startseite (ab 28.11.), Schritt für Schritt:** Vorher gesichert in `sicherung/` (handy-card v0.17 + Dashboard). handy-card v0.18 (Hash 66dddd52…) enthält alle neuen Bereiche, jeder nur aktiv, wenn in der Konfiguration eingeschaltet: `hints` (Hinweise: niemand da + Tür/Alarm, Fenster + Regen in 3 h, Lichter an wenn niemand da/nachts, Batterien < `battery_limit`), `quick` (Schnellaktionen Alles aus / Gute Nacht / Verlassen – schalten nur die Liste `lights`, `P_PROTECT` sperrt light/switch.hwr_steckdose = FRITZ!Box fest), `security: true` (Haustür + Alarm in einer Kachel; „entriegelt“ grau, wenn jemand da und nicht Nacht), `persons_style: compact`, `waste_style: compact` (Vortag groß), `camera`, `car`, `garden_status` + `garden_path`, `weather.merge_rows`. Geplante Gesamtkonfiguration: `dashboards/handy-umbau-geplant.yaml`. **Eingeschaltet bisher:** `persons_style: compact`; `security: true` mit `security_cams` (G410 Haustür am Kabel → Standbild alle 10 s nur bei offener Seite; Reolink Auffahrt auf Akku → `snapshot: false`, nur Akkustand + Live per Tippen) und `door.bell: binary_sensor.turklingel_belegung` („Es klingelt!“ / „Zuletzt geklingelt“). handy-card v0.19 (Hash 8c3d0c05…), Dashboard-Hash 734b341b70c521ee. Auto: `charging` darf eine Liste sein (Cupra + evcc). v0.20 (Hash 24627324…, Dashboard 53e81071f56ce43b): Klingel-Kamera mit `live: webrtc` – Tippen öffnet ein Live-Fenster mit `custom:webrtc-camera` (mode webrtc, muted, ui; wie in den anderen Dashboards), der HA-Stream lief nicht sauber. Fenster schließt über ✕ oder Tippen daneben; ohne WebRTC-Karte Rückfall auf das HA-Fenster. v0.21 (Hash f7950cdc…, Dashboard 5b6dd5fc48cd5e29): Standbild der G410 lief fehlerhaft (verschmiert) → stattdessen `live_cam` = dauerhaft eingebettete WebRTC-Karte über der Sicherheits-Kachel (eigener Bereich, Stream startet bei anderen Änderungen nicht neu). `security_cams` und die Reolink-Auffahrt entfernt. v0.22 (Hash f129d622…): Livebild wieder klein (4:3) oben links in der Sicherheits-Kachel, rechts daneben das Schloss als kompaktes Feld (Zustand, Akku, Ab-/Aufschließen, Öffnen). Das WebRTC-Element wird bei Neuaufbau der Kachel nur wieder eingehängt, nicht neu erzeugt. v0.23 (Hash 8584dde4…): Livebild ohne Beschriftung und ohne WebRTC-Bedienleiste/„RTC“ (`ui: false`, `style` blendet .header/.mode/.controls … aus); per `live_cam.ui`/`live_cam.style` überschreibbar. v0.24 (Hash a4ac91c8…, Dashboard bfcff15729cf7340): Wetter kompakt (`weather.compact: true`, ca. 30 % flacher, alle Funktionen) + `merge_rows: true` (trocken: „12 h kein Regen“ und Warnung in einer Zeile). v0.25 (Hash 80ca06cd…, Dashboard 1b02d7fce09d7ab6): Reihenfolge per `order` (Schlüssel hints, quick, weather, persons, security, energy, camera, car, waste); eingestellt: Wetter direkt unter den Personen (Dashboard-Hash 9e5be7eead3cbbe8). Danach `waste_style: compact` eingeschaltet (Dashboard-Hash 0edc91537aeec50a). Dann Schnellaktionen `quick` (Alles aus / Gute Nacht / Verlassen) mit `lights` = 26 Einträge eingeschaltet (Dashboard-Hash 64af6babf00558d0): WZ Sofa, Esstisch oben/unten, Laterne, Stern; Küche Deckenspots, Küchentisch, Kleiner Flur; Flur unten LED 1–4; Speisekammer; HWR-Deckenlicht (switch.shelly1pmmini_…); SZ Nachttische, Hue Go, Deckenlicht; KZ Decke; Büro Ambiente; Bad Ambiente, Hue Sauna, Spiegel (light.badezimmer_aqara_taster_badezimmer); Flur oben 3×. Nicht: Außen, Aqara-Taster WZ/Küche, Steckdosen (FRITZ!Box gesperrt), Ambilight, Wärmelampe, Luftreiniger, Bildschirme. v0.26 (Hash 2672da27…, Dashboard e072543274e8f682): `quick_in_security: true` – die drei Schnellaktionen sitzen jetzt als flache Zeile unten in der Sicherheits-Kachel (unter der Alarmanlage), nicht mehr einzeln oben. v0.27 (Hash 45e9fe95…, Dashboard 1dadc53a8d16efbf): Hausbild – Fenster leuchten nur bei Licht im Raum (`energy.windows`, Nummern: 1+2 Flur oben, 3+4 Bad, 5+8 (Haustür-Glas) Flur unten, 6 WC = switch.shellyplus1pm_d4d4da7cb368, 7 HWR); LED-Schlauch am Dachkasten leuchtet, wenn die Sonne unten ist (keine Entität in HA; optional `energy.eave_led`). v0.28 (Hash 72d1e0fc…, Dashboard c5e71d9bc75791ee): Auto + Garten eingeschaltet – Cupra (Akku %, km elektr., Reichweite, „lädt“ über Cupra-Sensor oder evcc, „Stand hh:mm“ der Daten), Garten (Pooltemperatur; Wärmepumpe nur wenn erreichbar; Tippen → Garten-Seite). Damit ist der Umbau der Startseite bis auf die Hinweise (`hints`) umgesetzt. Garten-Kachel wieder entfernt (Dashboard-Hash 75b28ae35d5833a7); Cupra steht allein. Hinweise vorerst nicht gewünscht. v0.29 (Hash 7e24ff82…, Dashboard ddcdff10c6e61a14): Wallbox-Kachel (evcc) rechts neben dem Cupra – Status lädt/wartet/verbunden/kein Auto, Ladeplan Start–Ende → Ziel-%, Ladevorgang kWh/€/Solar-%, Modus-Knöpfe Aus/Smart/Sofort (select.evcc_carport_mode_2 per select.select_option). v0.30 (Hash 0269fbc8…, Dashboard d259193df6b7ea1a): Hinweise eingeschaltet als Glocke neben ☰ (`hints_style: bell`) – Zahl grau (nur Info) / orange wackelnd (zu tun) / rot (Tür offen); Antippen klappt die Liste unter der Begrüßung auf. Damit ist der Umbau der iPhone-Startseite komplett. v0.31 (Hash 04f81b76…, Dashboard 6b340e89b630b078): schwache Batterien einzeln in der Glocke („Batterie 4 % – Klimasensor HWR“), schwächste zuerst, Namen über `hints.battery_names`. Versuch „Cupra, Zaptec Go und Kamera an der Hausecke“ (gezeichnet und als freigestelltes Foto) am 29.11. auf Wunsch verworfen – nicht eingespielt, Karte zurück auf v0.31. v0.32 (Hash 22fe4eb2…, Dashboard fae6980ab31c3902): Strompreis-Kachel unter Energie (`price_chart`, Ordnungsschlüssel `price`) aus Tibber `outlook_hours` – Balken je Stunde (grün→orange relativ zum Tag, vergangene blass, jetzt umrandet), ★ günstigste Stunde ab jetzt, günstigster 3-Std.-Block (`block`) grün hinterlegt, teuerste Stunde, Umschalter Heute/Morgen sobald Tibber morgen liefert. v0.33 (Hash fe7cfa14…, Dashboard 5cfc7a758e65d14d): in der Energie-Kachel statt „Strompreis“ jetzt „Morgen“ = Solcast-Prognose morgen (`energy.forecast_tomorrow`); „Heute“ zeigt Ertrag / Prognose heute (`energy.forecast_today`), Balken relativ zur Prognose. v0.34 (Hash c04b71dd…, Dashboard a2f5ecb54bf1d4f9): Notfälle – Rauch (4 Rauchmelder) und Wasser (HWR) zeigen einen roten pulsierenden Balken unter der Begrüßung mit Knopf „Alarm quittieren“ (script.rauchalarm_und_alarm_stop, mit Rückfrage) und rote Glocke; Hardwarefehler/Lebensende der Rauchmelder als orange Zeile in der Glocke (`hints.smoke`, `hints.water`, `hints.smoke_faults`, `hints.alarm_stop`). Hinweis: `lawn_mower.robi` gibt es in HA zurzeit nicht.
+- **Alarmanlage (nur iPhone):** handy-card v0.15 (Hash ab234eb5…) mit Bereich `alarm: {entity, name}` für Alarmo (`alarm_control_panel.alarmo`, supported_features 15: zu Hause/abwesend/Nacht/Auslösen; kein Code nötig). Unter der Haustür: Schild mit Zustand + „seit … · wer“, Knöpfe Aus/Zuhause/Abwesend/Nacht (Aus mit Rückfrage; Code-Abfrage, falls Alarmo einen verlangt), Verzögerung als Balken (`delay` + `last_changed`), offene Sensoren aus `open_sensors`, bei `pending`/`triggered` großer Knopf „Alarm aus“ und rot blinkende Kachel. Dashboard-Hash da3ebbe7cb699b6d. Nebenbei: Druck/Taupunkt/UV jetzt auch im Render-Schlüssel (aktualisieren sich live).
+  - **Abwesend getestet und ok (27.11., 15:57).** Hinweise an Dennis (in Alarmo selbst einzustellen): Abwesend hat keine Verlassens-/Eintrittsverzögerung (sofort scharf → Haustür löst aus); im Modus Zuhause löst die Terrassentür WZ (`binary_sensor.multi_state_sensor_p100_tur_3`) aus (2× um 14:50); der Erschütterungssensor `binary_sensor.multi_state_sensor_p100_belegung_4` kann das Scharfschalten blockieren.
+  - Vorher: Alarmo verweigerte „Abwesend“, weil in Alarmo noch der Sensor `binary_sensor.presence_multi_sensor_fp300_belegung_3` eingetragen ist – den gibt es nicht mehr (umbenannt). Fehlende Sensoren zählen für Alarmo als offen. Muss in Alarmo → Sensoren entfernt bzw. durch den richtigen FP300 ersetzt werden (Kandidaten: WC, Bad, Flur unten, Küche). handy-card v0.15.1 (Hash 61ef2045…) zeigt so etwas jetzt als „Nicht umgeschaltet – offen: Sensor fehlt (…)“.
+- Arbeitsweise mit Dennis: Änderungen erst als Vorschau zeigen, dann auf „ja, spiel es ein“ einspielen. Nach Kartenänderungen Hinweis auf „Frontend-Cache zurücksetzen“ in der Companion App.
+- Rollläden Treppe, Flur oben und Eingang „Alle (Zentral)“ melden keine Position – Shellys in der Shelly-App kalibrieren, dann gehen Ziehen und Schnellwahl automatisch.
+- Luftreiniger Küche: Steuerung über Matter (`fan.switchbot_air_purifier`, Stufen niedrig/mittel/hoch/auto). Der Bluetooth-Eintrag `fan.luftreiniger_2` (mit Schlaf/Haustier) reagierte nicht (Signal −78 dBm). Licht, Kindersicherung, Laden und die Sensoren laufen weiter über Bluetooth – prüfen, ob sie schalten.
+- Küchen-TV (Sony Bravia, `media_player.bravia_kdl_32w706b`, 192.168.178.103): Einbindung hing tagelang auf „aus“, nach Neuladen am 26.11. ok. Fernstart am TV eingeschaltet – Einschalten aus dem Standby klappt, dauert aber etwa eine halbe Minute. Fernbedienungstasten der Kachel von Dennis am 26.11. getestet: alle funktionieren.
+- Music Assistant: keine Musikanbieter eingerichtet (Suche findet nichts). Sender laufen daher per Stream-URL. Fritz, rbb24 Inforadio (Adresse …/rbb/inforadio/…), BB Radio und Chillout Lounge (Epic Lounge) getestet. Neue Sender findet man über das HA-Radioverzeichnis: ws `media_source/browse_media` auf `media-source://radio_browser/country/DE`, dann `media_source/resolve_media` für die Stream-URL. Stream-Adressen für 70/80/90 Oldies, Chillout Lounge, Radio 80 fehlen – vom Sonos auslesen, wenn sie dort laufen. MA-App-Update (2.10.12 →) offen.
+- Samsung-TV Wohnzimmer: Einschalten über Automation `automation.fernseher_wohnzimmer_einschalten_per_wake_on_lan` (Trigger `samsungtv.turn_on`, Wake-on-LAN an 28:39:5e:04:55:9b und a4:30:7a:f9:0f:62). Seitdem meldet `media_player.samsung` auch „Einschalten“. Von Dennis am 26.11. getestet: Aus- und Einschalten über die Kachel funktioniert.
+- Leuchten als Bild: Wohnzimmer, Küche und seit 26.11. Schlafzimmer (`type: nightstands` = zwei Rattan-Nachttischlampen ohne Gruppen-Entität – Schalten/Helligkeit/Farbe wirken auf beide; `type: go` = Hue Go mittig hinter dem TV, `side: left|right` möglich; `type: ceiling` = flache Rattan-Deckenleuchte von unten gesehen mit Strahlenmuster an der Decke, am Shelly-Schalter mit Leistung). Nachttische von Dennis getestet: ok. Hue-Go-Mitte und Deckenlampe (v1.18.1) eingespielt, Rückmeldung offen. Bad seit 26.11.: `mirror` (Spiegelschrank, Aqara-Taster, nur an/aus) und `panel` (Hue Surimu); Büro: `panel` mit `shape: square` (Hue Aurelle, nur Weißtöne). Eingang seit 26.11.: `door` (Govee-Wandlampen `light.eingang_links_2`/`_rechts_2`, Gruppe `light.wandlampen_eingang`), Strom über Shelly „Außenbeleuchtung“ (`switch.shelly1pmmini_348518df06e4`) als `socket`; „Govee rechts“ (`light.eingang_rechts`, Doppel-Eintrag über gv2mqtt) bewusst weggelassen. Flur unten: `spots` mit den 4 Aqara-LEDs (Gruppe `light.spots_flur_eingang` – steht in HA im Bereich Eingang, soll laut Dennis so bleiben). Weitere Räume nach Fotos von Dennis.
+- Laterne Wohnzimmer: Die Shelly-Vintage-Birnen melden in HA nur Helligkeit (kein Kalt-/Warmweiß), daher keine Farbtupfer.
+- Esstisch (Hue Ensis): laut Gerätemodell ist `light.tisch` das Uplight und `light.tisch_2` das Downlight – die Namen in HA sagen das Gegenteil. In der Karte gilt vorerst `up: light.tisch_2`; mit Dennis prüfen.
+- Räume sind ein Erstentwurf – mit Dennis durchgehen, was raus/rein soll (Batterien stehen je Raum unter „Status“).
+- Pool: Wärmepumpe `climate.pool_warmepumpe`, Pumpe/Elektrolyse und Poollicht sind derzeit nicht erreichbar (Winter?). Das alte Pool-Dashboard nutzt teils Entitäten, die es nicht mehr gibt.
+- Haus-Karte (Übersicht/Etagen) zählt nur, was unter `lights:` des Raums steht. Schlafzimmer seit 26.11. korrigiert (Nachttische, Hue Go, Deckenlampe-Shelly). In anderen Räumen fehlen die Shelly-Lichtschalter noch (Eingang, Flur unten, WC, HWR, Kinderzimmer, Büro, Flur oben, Terrasse, Carport) – Dennis will das vorerst nicht; bei „Taster“-Schaltern klären, ob sie direkt Licht schalten. Sauna nicht als Licht zählen.
+- Schlafzimmer-TV (Samsung GU43AU7179, `media_player.samsung_2`, Fernbedienung `remote.samsung_2`): seit 26.11. `style: tv` mit Fernbedienung, Quellen TV/HDMI und App-Knöpfen. Der TV meldet keine App-Liste, deshalb Apps über bekannte Samsung-App-IDs (Netflix 3201907018807, Prime Video 3201910019365, Disney+ 3201901017640, YouTube 111299001912, Spotify 3201606009684) – Test durch Dennis offen. Einschalten über Wake-on-LAN-Automation.
+- Soundbar (Samsung HW-Q80R, `media_player.av_samsung_soundbar_q80r` über DLNA, dazu Music-Assistant-Player `_3`): am 26.11. in HA (Geräte-Bereich) und in „Zuhause (neu)“ vom Kinderzimmer ins Wohnzimmer verschoben. Gerät in HA am 26.11. in „Soundbar“ umbenannt (Entity-ID unverändert). Im alten iPad-mini-Dashboard (`ipad-mini`, Ansicht 13) steht noch eine Soundbar-Kachel.
+- **Wichtig – FRITZ!Box:** Die Aqara-H2-Steckdose im HWR (`switch.hwr_steckdose`, dazu die versteckte Entität `light.hwr_steckdose`) versorgt die FRITZ!Box. Sie darf nirgends als Licht oder schaltbare Kachel stehen. Seit 26.11.: Die Haus-Karte zählt im HWR nur noch das Shelly-Licht (`switch.shelly1pmmini_348518e06610`), die Steckdosen-Kachel ist aus der HWR-Ansicht entfernt, die Leistung steht weiter unter „Strom“. Am 26.11. Freigabe für Alexa, Google und Assist bei `switch.hwr_steckdose` und `light.hwr_steckdose` entfernt; keine Automationen/Skripte/Szenen schalten sie. Einschaltverhalten nach Stromausfall (`select.hwr_steckdose_einschaltverhalten`) am 26.11. auf „on“ gesetzt – die Steckdose geht nach einem Stromausfall immer wieder an.
+- Flur oben hat keinen Temperatursensor (große Temperatur zeigt „–“).
+- Mähroboter-Ansicht im neuen Stil bauen, sobald die Dreame-Integration wieder Entitäten liefert.
+- Später: „Zuhause (neu)“ umbenennen/als Standard setzen, alte Einzel-Dashboards löschen – nur nach Rückfrage.
+- Name bzw. Gerät für „Aqara Taster“ in der Stromübersicht klären (`sensor.wohnzimmer_aqara_taster_wohnzimmer_leistung`).
+- Küche: Gerät hinter `sensor.kuche_aqara_taster_kuche_leistung` klären (in der Karte vorläufig „Deckenlicht (Aqara Taster)“).
+- Küche: Terrassentür-Sensor `binary_sensor.bthome_sensor_d867_window` ist nicht erreichbar, deshalb noch nicht in der Karte.
+- Ab 2027: Vorjahresvergleich in der Wetterkarte.
 
-## Offene Punkte / Ideen
+## Hinweise für Änderungen
+- Nach jeder Änderung an einer Karte muss der Browser komplett neu laden (Strg+Umschalt+R). In der App: Frontend-Cache zurücksetzen, danach die App neu starten.
+- Karten-Code ändern: Die Datei hier ändern, testen und dann die Inline-Ressource in Home Assistant mit derselben Resource-ID aktualisieren.
 
-- [ ] README an den aktuellen Stand anpassen
-- [ ] Fallback-Werte für pH/Redox durch `--` ersetzen
-- [ ] Optional: Tippen auf Pumpe/Licht/Elektrolyse zum Umschalten
-- [ ] Prüfen, ob `www/pool.svg` noch gebraucht wird oder weg kann
+### 2026-11-30 – Terrasse: Govee raus, Lichterkette rein
+- `light.terrasse_links` / `light.terrasse_rechts` (Govee) aus dashboard-haus (haus-card Räume, raum-card Terrasse) und dashboard-handy (Garten → Terrasse) entfernt.
+- `switch.shellyplus1_a8032ab921fc` (Shelly Plus 1) als „Lichterkette“ eingebaut; in HA umbenannt: Anzeigename „Lichterkette“ (Gerätename), Icon mdi:string-lights, Alias „Lichterkette“ (vorher „Fritz-Repeater“): raum-card unter `switches`, Raumlisten unter `lights`.
+- Geprüft: Der Shelly versorgt den Fritz!Repeater 1600 Outdoor NICHT – Schalter war 10 Tage aus, Repeater lief durchgehend (Betriebszeit seit 10.11.).
+- tablet-zuhause (alt) unverändert.
+
+### 2026-11-30 – Bewässerung: Brunnenpumpe
+- raum-card Bewässerung: `switch.shelly_1pm_gen4` „Brunnenpumpe“ als erste Kachel bei den Zonen (Titel jetzt „Brunnenpumpe & Zonen – von Hand starten“), mit Leistung; zusätzlich Leistungsblock Brunnenpumpe und Batterie „Taster Brunnenpumpe“.
+- Bleibt auch im HWR. Steckdosen-Kacheln werden von „Alles aus“ nicht geschaltet.
+
+### 2026-11-30 – raum-card v1.22.2: kein „Lüften empfohlen“ draußen
+- Chip „Lüften empfohlen“ (Feuchte ≥ 65 %) erscheint nicht mehr bei `floor: Garten` (Terrasse, Carport, Pool, Bewässerung). Per `outdoor: true/false` übersteuerbar.
+- HA-Hash: dc7c5e95…
+
+### 2026-11-30 – raum-card v1.23.0: Mähroboter-Ansicht (eingespielt)
+- Neuer Block `mower:` (Mähroboter): Status/Akku/Fortschritt mit Grafik, Start/Pause/Zur Station/Laden & später weiter, Mähwetter (DWD-Wahrscheinlichkeit vs. Schwelle, Nowcast, Wetterstation), Zeitplan (Automatik, Mähtage, Saison-Startzeiten, Ende = Sonnenuntergang wie Automation), Wartung als Restlebensdauer „noch xx %“ mit Reset (dreame_mower.reset_consumable), Einstellungs-Schalter.
+- Neue Option `history: false` blendet den 24-h-Verlauf aus.
+- Wartungswerte sind Restlebensdauer (Statistik: fallen von 100, springen nach Reset auf 100) – alte Ansicht hatte das umgedreht.
+- HA-Hash: b9d5dd38…
+- dashboard-haus: neue Subview `mahroboter` (nach Bewässerung) mit raum-card `mower:`; Mäher-Kachel auf Start/Garten → `mahroboter`, dashboard-handy Garten → `/dashboard-haus/mahroboter`. Altes Dashboard `dashboard-mahroboter` (Dreame Mover) unverändert, aber nicht mehr verlinkt (außer ipad-mini).
+- Integration dreame_mower ist z. Z. vom Nutzer deaktiviert (Winterpause) → Ansicht zeigt „Nicht verbunden“.
+
+### 2026-11-30 – Kinderzimmer: Beleuchtung aufgeräumt
+- raum-card Kinderzimmer: `switch.shellyplus1pm_d4d4da097f98` (Taster-Beleuchtung) aus „Licht“ entfernt.
+- LED (`switch.shellyplusplugs_80646fd676ec_led`) und Dartscheibe (`switch.dartscheibe`) von Steckdosen nach `switches` (Licht) verschoben – zählen jetzt als Licht und gehen bei „Alle aus“ der Raumkarte mit aus.
+- Nachtrag: LED und Dartscheibe zählen jetzt auch in den Etagen-Raumlisten (haus-card Start/EG/OG/Garten, handy-floor Obergeschoss) als Licht des Kinderzimmers; der Licht-Knopf der Raumkachel schaltet sie mit.
+
+### 2026-11-30 – raum-card v1.24.0: Kinderzimmer-Leuchten (eingespielt)
+- Neue Leuchten-Typen: `spotbar` (Deckenschiene mit schwenkbaren Köpfen, `bulbs`, optional `angles`), `dart` (Dartscheibe mit Wandstrahler, switch/light), `ledframe` (LED-Streifen um Türrahmen + Fußleiste, switch/light).
+- Kinderzimmer: fixtures Decke (spotbar, light.kinderzimmer_licht + LED 1–3, mit Farbtupfern), Dartscheibe (dart), LED (ledframe).
+- HA-Hash: 0d555695…
+- ACHTUNG Größe: Inline-Ressourcen max. 128 000 Bytes. v1.24.0 mit Kommentaren wäre 129,9 KB gewesen → alle Zeilenkommentare entfernt und nach `www/raum-card-kommentare.md` ausgelagert; jetzt 126,6 KB. Für weitere Erweiterungen: Einrückung halbieren (spart ~4 KB, braucht einmal Voll-Upload per content=) oder Karte aufteilen.
+
+### 2026-11-30 – raum-card v2.0.0 + raum-leuchten.js v1.0.0: Flur oben (eingespielt)
+- Neue Leuchten: `slats` (Holzlamellen-Pendel), `sconce` (Wandlampe mit Holzrosette, `side: right` spiegelt), `stairs` (Treppe mit Wand-Stufenlichtern, switch/light).
+- Geplant Flur oben: Deckenlampe (slats, light.wohnzimmer_aqara_sofa_1), Wandlampe 1/2 (sconce, _sofa_2/_sofa_3), Treppenlicht (stairs, switch.shelly1pmg3_dcda0ce02460).
+- 128-KB-Grenze gelöst (Nutzer-OK „1“): Leuchten-Zeichnungen in neue Inline-Ressource `www/raum-leuchten.js` ausgelagert (HA-Ressource 6cc2a86c2a644329b1f9edcab52deead, 33,2 KB, Hash c8808e74…). raum-card v2.0.0 jetzt 98,6 KB (Hash dc08a795…), ruft `window.RaumLeuchten.draw()` auf und zeichnet bei spätem Laden nach Event `raum-leuchten` neu.
+- Neue Leuchten künftig nur in `raum-leuchten.js` ergänzen.
+
+### 2026-11-30 – handy-card v0.35: Termine (eingespielt)
+- iCloud per CalDAV eingerichtet (Nutzer): calendar.privat, familie, arbeit, buro, kalender, calendar, winworker_kalender – alle supported_features 1 (= Termine anlegen möglich).
+- Neuer Abschnitt `calendar` (in `order`): `calendar: {days, max, default, entities: [{entity, name, color, write:false}]}`; lädt Termine per REST `calendars/<id>` alle 10 min, gruppiert nach Tagen, Farbstreifen je Kalender.
+- „+ Termin“: Formular (Titel, Kalender, ganztägig, Datum/bis Datum, von/bis) → `calendar.create_event`, danach neu laden.
+- Eingespielt (Nutzerwunsch): nur Privat (blau, Standard für neue Termine), Arbeit (rot), Familie (grün); 14 Tage, max. 6 Termine; Platz direkt unter Wetter.
+- HA-Hash handy-card: 8c4baf4e… (120,3 KB – noch 7,7 KB bis zur 128-KB-Grenze!)
+
+### 2026-11-30 – handy-card v0.36: Monatskalender (eingespielt)
+- Kalender-Symbol oben neben der Glocke (nur wenn `calendar` gesetzt), blaue Zahl = Termine heute.
+- Antippen öffnet Monatsansicht: ‹ Monat ›, Raster Mo–So, farbige Punkte je Kalender, heute blau, gewählter Tag gefüllt; darunter Termine des Tages und „+ Termin“ (Datum vorbelegt).
+- Platz: Zeilenkommentare aus handy-card entfernt (−4,5 KB) → 121,3 KB. HA-Hash a944c7f0….
+- Termine-Kachel auf Wunsch entfernt (`calendar` aus `order` raus); `calendar:`-Konfiguration bleibt, weil Symbol und Monatsansicht sie nutzen.
+
+### 2026-11-30 – Ideenliste bereinigt
+- NICHT gewünscht (nicht mehr vorschlagen): Einkaufsliste, zusätzliche Hinweise in der Glocke (Poolthermometer-Batterie, Zigbee2MQTT-Update), CUPRA-Kalender, WinWorker-/Schulferien-Kalender.
+- Offen: Heizung (Vorschläge gemacht), Medien, Rollläden in Schnellaktionen, Aufräumen (Dreame-Mover-Link ipad-mini, Govee in tablet-zuhause).
+
+### 2026-11-30 – handy-card v0.37 + handy-energie.js v1.0.0: Heizung (Variante C, eingespielt)
+- Flammen-Symbol oben links neben Kalender (orange Zahl = Räume, die gerade heizen; ohne Heizen Heizkörper-Symbol).
+- Antippen: Übersicht aller 8 Shelly-Wanddisplays (Ist, Soll mit −/+ in 0,5er-Schritten, „heizt“ orange / „Fenster offen“ blau / „Temperatur erreicht“), Raumname führt in die Raumansicht.
+- „Alle −1 °C“: speichert vorher per `scene.create` (scene.heizung_vorher, snapshot_entities) und senkt dann ab; „Alle zurück“ = `scene.turn_on scene.heizung_vorher`.
+- Config: `heating: {eco: 1, step: 0.5, rooms: [{name, entity, path, windows: [...]}]}`.
+- Platz (Nutzer-OK „1.“): Energie-Szene in neue Inline-Ressource `www/handy-energie.js` ausgelagert (HA-Ressource 0a61917d12a74f9a95a1f5e64d06e94b, 22,3 KB, Hash 8a1e76e2…), `window.HandyEnergie.call(card, P_fmt, P_icon)`; Karte zeichnet bei spätem Laden nach Event `handy-energie` neu. handy-card jetzt 105,2 KB (Hash 7b13e4d2…).
+- Kopfzeile mit 4 Knöpfen unverändert gelassen (Gruß darf umbrechen).
+
+### 2026-11-30 – handy-card v0.38: Rollläden (Variante B, eingespielt)
+- Nutzer wählt Variante B: eigenes Rollladen-Symbol oben (gelbe Zahl = offene Rollläden, Kopfknöpfe dann 34 px), öffnet eigenes Blatt „Rollläden“ (keine Reiter). Rollläden nach Etagen, je Zeile Status/Position mit Balken und ↑ ■ ↓; oben „Alle auf“, „Alle zu“, „Terrasse auf/zu“ (Wohnzimmer groß + Küche Terrassentür, wie Taster-Automation).
+- Shelly „Zentral“ (cover.shellyplus2pm_d48afc423e9c) auf Nutzerwunsch NICHT verwendet; „Alle“ schickt die Liste der 16 Einzel-Rollläden.
+- Schnellaktion kann `covers: 'close'` (schließt alle offenen Rollläden), ist aber in Variante B NICHT konfiguriert.
+- Erster Einspiel-Versuch (Reiter-Variante) vom Nutzer abgelehnt; Variante B dann eingespielt. HA-Hash 1c2dbccf… (109,2 KB).
+- Hinweis: Fahren übers Dashboard zählt für die Override-Automation als manuelle Bedienung.
+- Config: `covers: {terrace: [...], groups: [{name, items: [{name, entity}]}]}`.
+
+### 2026-12-01 – handy-card v0.39: iPad-Querformat, „Zuhause (neu)“ umgebaut
+- Wunsch: „Zuhause (neu)“ (dashboard-haus) soll genauso aussehen/funktionieren wie das iPhone-Dashboard, nur fürs iPad mini quer angepasst.
+- Ab 1000 px Breite: Startseite als 3 Spalten (Kopfzeile über alle), Etagenseiten mit 4 Raumkacheln je Reihe, max. 1240 px breit. iPhone unverändert.
+- Plan: in dashboard-haus Start/Erdgeschoss/Obergeschoss/Garten durch handy-card/handy-floor (Konfig wie dashboard-handy, base_path /dashboard-haus) ersetzen; Raumansichten (raum-card), Wetter, Bewässerung, Mähroboter bleiben. Reihenfolge iPad: hints, persons, weather, waste, security, camera, energy, car, price.
+- EINGESPIELT (2026-12-01): handy-card v0.39 (HA-Hash 4ac4b52d…). dashboard-haus: Start = handy-card, Erdgeschoss/Obergeschoss/Garten = handy-floor (Konfig wie dashboard-handy, base_path /dashboard-haus, iPad-Reihenfolge). Alte Haus-Startseite/Etagen (haus-card) gesichert in `sicherung/haus-dashboard-2026-12-01.yaml` (Rückweg: Views start/erdgeschoss/obergeschoss/garten daraus zurückspielen). haus.yaml ohne YAML-Anker neu geschrieben.
+- Hinweis: Änderungen an der iPhone-Startseite (dashboard-handy) künftig auch in dashboard-haus nachziehen.
+
+### 2026-12-01 – handy-card v0.40 (in v0.41 eingespielt): feste iPad-Spalten
+- Rückmeldung iPad: Spalten-Automatik schnitt Energie unten ab. Neu: Option `wide_columns` (nur ≥1000 px) mit fester Aufteilung, z. B. [{items:[persons,weather,waste],w:1.05},{items:[security,car],w:1},{items:[energy,price],w:0.85}]; Spalten sind 2er-Grids wie am iPhone; Leiste unten auf dem iPad flacher (Symbol + Text in einer Zeile).
+- Gemessen bei 1133×744: Spalten enden bei 647/630/655 px, Leiste ab 692 px → alles ohne Scrollen sichtbar.
+- Kacheln werden nur umgehängt, wenn die Reihenfolge nicht stimmt (sonst würde der Live-Stream neu starten).
+
+### 2026-12-01 – handy-card v0.41 (EINGESPIELT): Cupra-&-Wallbox-Karte, iPad-Aufteilung
+- `car_style: card`: gemeinsame Karte (Kopf mit Status geparkt/angesteckt/lädt + Stand), Ringe Akku (+ km elektr.) und Tank (+ km), Gesamtreichweite groß, Chips verriegelt/Tür-Fenster offen (nur wenn offen)/km-Stand/Service in x Tagen, darunter Wallbox (Status, letzte Ladung, Modus Aus/Smart/Sofort aus den select-Optionen).
+- Neue car-Keys: fuel_level, fuel_range, odometer, service_days, locked (binary_sensor …_turen_verriegelt, device_class lock: off = verriegelt), doors_open, windows_open, plug, updated.
+- iPad-Spalten: Spalten füllen die Höhe (letzte Kachel streckt sich), Aufteilung [persons, weather, waste] w1.08 | [security, car] w1 | [energy, price] w0.85. Gemessen 1133×744: natürliche Höhen 581/602/588 von 615 px.
+- EINGESPIELT (2026-12-01): handy-card v0.41 (HA-Hash 709f10e6…). dashboard-haus: wide_columns + car_style card + neue car-Keys (name „Cupra Formentor“); Kamera steht auf dem iPad in keiner Spalte und entfällt dort. dashboard-handy: ebenfalls car_style card + neue car-Keys (Wunsch: Cupra-Karte auch aufs iPhone).
+
+### 2026-12-01 – handy-card v0.42 (EINGESPIELT): iPad passt sich an
+- Foto vom iPad: Mitte (Cupra) und rechts (Strompreis) unten abgeschnitten, Müllabfuhr links riesig/leer. Ursache: Kacheln haben overflow:hidden → Spalten wurden still gestaucht statt sichtbar zu passen; echte Höhen hängen vom Zustand ab (Regenkurve, „Morgen: Tonne“, Alarmtext).
+- Neu `wideFit()`: misst je Spalte die natürliche Höhe und verkleinert nur bei Bedarf die ganze Spalte per CSS-zoom (min. 75 %). `.wc3` mit grid-template-rows:minmax(0,1fr), `.wcol` min-height:0.
+- Neue Aufteilung für dashboard-haus: [persons, weather, car] w1.08 | [security, waste] w1 | [energy, price] w0.85.
+- EINGESPIELT (2026-12-01): handy-card v0.42 (HA-Hash df811f19…), dashboard-haus wide_columns neu.
+
+### 2026-12-01 – handy-card v0.43 (EINGESPIELT): große Mülltonnen auf dem iPad
+- Wunsch: Tonnen größer; nur wenn eine dran ist (heute/morgen) dürfen sie klein sein. Kompakt-Müll bekommt Klasse `big`, wenn nichts fällig ist; nur ≥1000 px: 2×2-Kacheln füllen die Kachel, Tonne 36×44, Name 15 px, Datum darunter.
+- Datum der Tonnen jetzt mit Monat („Do 3.12.“), auch auf dem iPhone. EINGESPIELT (2026-12-01), HA-Hash 08f4441c…
+
+### 2026-12-01 – handy-card v0.44 (EINGESPIELT): Begrüßung „Familie“
+- Neue Option `greeting_name` (statt Vorname des HA-Benutzers). dashboard-haus: `greeting_name: Familie` ; iPhone bleibt persönlich.
+- EINGESPIELT (2026-12-01): HA-Hash 936ece5c…, dashboard-haus greeting_name gesetzt.
+
+### 2026-12-01 – handy-card v0.45 (EINGESPIELT): Bildschirmschoner (Variante A)
+- Option `screensaver: {timeout: 120}` (Sekunden ohne Berührung). Vollbild: große Uhr, Datum, Wetter (Symbol, Temperatur, Zustand), darunter nur Wichtiges: Tonne heute/morgen, Alarmanlage scharf, Fenster/Tür/Schloss- und Rauch/Wasser-Hinweise (max. 3).
+- Nach Sonnenuntergang schwarz und stark gedimmt; Inhalt verschiebt sich bei jedem Neuzeichnen leicht.
+- Tippen beendet ihn (der Tipp löst nichts dahinter aus). Klingel (door.bell), Rauch/Wasser (hints.smoke/water) oder Alarm ausgelöst → sofort Startseite. Startet nicht, solange ein Fenster/Sheet offen ist; nur auf der Startseite (Karte muss sichtbar sein).
+- Größe ~125 KB (Limit 128 KB) – künftige Erweiterungen auslagern.
+- EINGESPIELT (2026-12-01): HA-Hash 87c8e44a…, dashboard-haus `screensaver: {timeout: 120}`.
+
+### 2026-12-01 – raum-card v2.1.0 (EINGESPIELT): Räume auf dem iPad kompakter
+- Wunsch: Räume auf dem iPad zu groß, zu viel Scrollen. Neu nur bei `(min-width:1000px) and (max-height:900px)` (iPad quer): die kompakten iPhone-Regeln (Hero, Kacheln, Rollläden, Medien, Status) gelten auch dort; Leuchten-Kacheln bis 4 pro Reihe (Bild 112 px), TV-Bild 110 px.
+- Halbe Blöcke (Rollläden, Medien, Strom, Raumklima, Status, …) liegen in `.hc3` mit 3 Spalten; `hLay()` verteilt sie jeweils in die kürzeste Spalte (sonst `display:contents` → normales Raster). Status ist jetzt ein halber Block.
+- Gemessen 1133 px breit (Mock): Wohnzimmer 2543 → 1533 px, Küche 2419 → 1170, Schlafzimmer 2278 → 1425, Kinderzimmer 1930 → 1166, Büro 1845 → 1264, Eingang 1635 → 965.
+- EINGESPIELT (2026-12-01): HA-Hash e40c7977… (Ressource 1bc3365d…). Hinweis: lovelace-wallpanel ist als HACS-Ressource installiert, wird aber nicht genutzt (Bildschirmschoner ist eigener Teil der handy-card).
+
+### 2026-12-01 – raum-card v2.2.0 (EINGESPIELT): Steckdosen in die Spalten, Medien kompakter
+- iPad quer: Steckdosen-Block (Klasse `sk`) kommt mit in die 3 Spalten (nur wenn beim Aufbau die iPad-Abfrage greift, sonst bleibt die Reihenfolge am iPhone gleich); Steckdosen dort 3 pro Reihe.
+- Player (HomePod) kompakter: Cover 54 px, kleinere Tasten/Titel, engere Lautstärke- und Senderzeile; Soundbar-Zeile flacher.
+- Wohnzimmer (Mock) 1533 → 1319 px.
+
+### 2026-12-01 – raum-leuchten v1.1.0 (EINGESPIELT): Stern im Wohnzimmer
+- Neuer Leuchten-Typ `star` (Papierstern, 8 Zacken mit Sternchen-Löchern, an einer Schnur; an = warm leuchtend, aus = grau).
+- Wohnzimmer : fixture `star` für `switch.wohnzimmer_stern` (+ power), Stern unter `switches` (zählt bei „x von y Lichtern an“ und „Alles aus“), aus `sockets` entfernt.
+- EINGESPIELT (2026-12-01): raum-card v2.2.0 (HA-Hash 1691c1c2…), raum-leuchten v1.1.0 (0385adc6…); dashboard-haus Wohnzimmer (Stern als Leuchte, aus Steckdosen raus) und Erdgeschoss-Übersicht; dashboard-handy Erdgeschoss-Übersicht: Stern zählt bei den Wohnzimmer-Lichtern. Die Raumseite selbst ist auf iPhone und iPad dieselbe (room_base /dashboard-haus).
+
+### 2026-12-01 – raum-card v2.3.0 (EINGESPIELT): Wall Display statt Thermostat-Ring
+- Im Kopf jedes Raums mit `climate.shellywalldisplay_*` wird statt des Rings das Shelly Wall Display gezeichnet (weißer Rahmen, Kamera-Punkt, dunkler Bildschirm): Uhrzeit (läuft mit), Datum, „heizt · Soll x°“ bzw. „Heizung aus“, unten Ist-Temperatur und Feuchte. Tipp aufs Display = Thermostat-Details; −/Heizen/+ bleiben darunter.
+- Abschaltbar je Raum mit `climate_style: dial` (oder erzwingen mit `climate_style: walldisplay`).
+- Nachbesserung: Mit Wall Display entfällt links die Zeile „Feuchte · Soll“ (steht ja im Display); Rahmen rundum gleich breit (Bildschirm 154×154 mittig, Kamera-Punkt im linken Rand).
+- Auch der Chip „heizt“ entfällt bei Wall Display (steht orange im Display).
+- EINGESPIELT (2026-12-01): raum-card v2.3.0, HA-Hash d40aa9ca…
+
+### 2026-12-01 – raum-card v2.3.1 (Fehlerbehebung, direkt eingespielt): Wall Display aus HTML
+- Rückmeldung: Plus/Minus regeln zwar (HA-Verlauf: Soll 22 → 22,5 → 23 → 23,5), aber die Soll-Zahl im gezeichneten Display änderte sich auf dem Gerät nicht. Im Chromium-Test ok → vermutlich Safari/WebKit zeichnet SVG-Text nicht neu.
+- Display jetzt aus HTML (div/span, Schrift in cqw per container-type), Größen über eigene `.dial .wdf`-Regeln (200/170/118/112 px). HA-Hash a6bda06d…
+- 2026-12-01: Wohnzimmer → Steckdosen-Block: Ambilight (`light.neo_3`, „Ambilight TV“, Govee) als Kachel ergänzt (an/aus per Tipp). Direkt eingespielt auf Wunsch.
+
+### 2026-12-01 – handy-card v0.46 (EINGESPIELT): Akkustand an der Wallbox von evcc
+- Problem: `sensor.carport_cupra_formentor_akkustand` springt (heute 1 → 19 → 1 → 5 → 15 → 17 → 1 %), meldet oft 1 % / 0 km. evcc 11 %, Tibber 10 %, CUPRA-App 15 %.
+- Neu: car-Keys `soc_alt` / `range_electric_alt`. Ist das Auto angesteckt (car.plug oder wallbox.connected), nimmt die Karte diese Werte (geplant: `sensor.evcc_carport_vehicle_soc_2`, `sensor.evcc_carport_vehicle_range_2`), sonst die CUPRA-Werte. Tipp auf den Akku-Ring öffnet dann den evcc-Sensor.
+- EINGESPIELT (2026-12-01): handy-card v0.46 (HA-Hash c92849dc…), soc_alt/range_electric_alt in dashboard-haus und dashboard-handy.
+
+### 2026-12-01 – handy-card v0.47 (Fehlerbehebung, direkt eingespielt): Ladestatus an der Wallbox
+- Karte zeigte „lädt“, obwohl evcc seit 20:12 nicht mehr lud (Smart, Plan ab ~23:45): `binary_sensor.carport_cupra_formentor_laden` stand noch auf on (CUPRA meldet sich selten, zuletzt 19:40).
+- Jetzt: Ist `wallbox.connected` an, zählt für „lädt“ nur `wallbox.charging` (evcc); sonst wie bisher alle `car.charging`-Sensoren. HA-Hash 596d72e8…
+
+### 2026-12-02 – handy-card v0.48 (EINGESPIELT): Tonne im Bildschirmschoner mit Bild
+- Fällige Tonne (heute/morgen) im Bildschirmschoner nicht mehr als kleiner Chip, sondern als eigene Kachel mit Tonnenbild (92 px hoch, `waste[].image`), „Morgen: Gelbe Tonne“ groß und „heute Abend rausstellen“ darunter; mehrere Tonnen nebeneinander.
+- Größe handy-card jetzt ~126 KB (Limit 128 KB) – nächste größere Erweiterung muss in eine eigene Datei.
+- EINGESPIELT (2026-12-02): handy-card v0.48, HA-Hash c0e2a381…
+
+### 2026-12-02 – handy-card v0.49 (EINGESPIELT): Bildschirmschoner nachts heller
+- iPad hängt im kleinen Flur vor der Küche; Schoner war nachts zu dunkel (Inhalt 38 % Deckkraft). Neu Standard 80 %, einstellbar mit `screensaver: {night: 0.6}` usw. Tagsüber unverändert.
+- EINGESPIELT (2026-12-02): handy-card v0.49, HA-Hash 41cde2c5…
+
+### 2026-12-03 – handy-card v0.50 (EINGESPIELT): Rückfrage bei der Alarmanlage
+- Wunsch: beim Scrollen versehentlich Alarm-Modus umgestellt. Jetzt fragt jede Umstellung (Aus/Zuhause/Abwesend/Nacht, auch „Alarm aus“) in einem Fenster unten nach: „Alarmanlage auf „Abwesend“?“ → Abbrechen / Scharf schalten (blau), bzw. „Alarmanlage ausschalten?“ → Ausschalten (rot). Tipp daneben = Abbrechen. Ersetzt das alte Browser-confirm beim Ausschalten. Code-Abfrage danach wie bisher.
+- Getestet nur in der Vorschau (Mock), Alarmo selbst nicht geschaltet.
+- Größe handy-card jetzt 127.075 Bytes (Limit 128.000) – keine weiteren Funktionen mehr ohne Auslagern!
+- EINGESPIELT (2026-12-03): HA-Hash 242fbf47…
+- ACHTUNG Fremdänderung gefunden: Zwischen v0.49 und v0.50 hat jemand anderes (nicht diese Sitzung) in HA die Zeile `${window.HandySchonerExtras ? window.HandySchonerExtras(this, P_fmt, P_icon, P_WX) : ''}` in `ssDraw()` ergänzt und eine neue Ressource „Handy-Schoner Extras“ v1.1.0 angelegt (id 59a5a9f4…, Hash 552c2450…, 6,2 KB): Bildschirmschoner zeigt zusätzlich 24-h-Wetter, 3-Tage-Vorschau, Wetterwarnung, Energie, Cupra-Stand, nächste Tonne und rbb24-Nachrichten (`input_text.rbb_nachricht_1..3`). Beides übernommen: Zeile in www/handy-card.js, Datei als www/handy-schoner-extras.js. Vor dem nächsten Einspielen immer den HA-Hash prüfen!
+
+### 2026-12-03 – Auslagerung: handy-blaetter.js v1.0.0 + handy-card v0.51 (EINGESPIELT)
+- Grund: handy-card war bei 127 KB (Limit 128 KB).
+- Neue Ressource „Handy-Blätter“ (id cb37bfa4…, Hash 63a76587…, 17 KB): Fenster Termin anlegen (calForm), Monatskalender (month/monthDraw), Heizung (heat/heatDraw/tabs) und Rollläden (covDraw) samt CSS (.mo/.ht/.cfm-Formularfelder; CSS wird beim Öffnen per `blCss()` in den Shadow-Root gehängt).
+- Mechanik: `window.HandyBlaetter({ P_esc, P_icon })` liefert die Methoden, handy-card mischt sie per `Object.assign(HandyCard.prototype, …)` ein (`P_mix`, auch auf Event `handy-blaetter`). Bis dahin Platzhalter, die nichts tun.
+- handy-card jetzt 111 KB (HA-Hash 3382e4a2…) → ~17 KB Luft.
+- Getestet (Chromium, Mock): Heizung, Rollläden, Monatskalender, Termin-Formular, Startseite iPhone/iPad und Alarm-Rückfrage pixelgleich zu vorher (Abweichungen nur Animationen).
+
+### 2026-12-03 – „Haus heute“ (EINGESPIELT): handy-blaetter v1.1.0 + handy-card v0.52
+- Neuer Schnellstart-Knopf (quick-Eintrag mit `report: true`) öffnet das Fenster „Haus heute“ (Code in handy-blaetter.js: report/reportDraw, aktualisiert alle 20 s):
+  - Fazit-Text (Sonne bisher, Anteil eigene Energie, Netzkosten heute, Preisniveau, Überschuss jetzt).
+  - „Waschen?“-Empfehlung: Überschuss > 1200 W oder Einspeisung > 800 W → „Ja – jetzt“; sonst günstigstes 2-Stunden-Fenster der nächsten 26 h aus `outlook_hours` des Strompreis-Sensors (≥ 15 % billiger → „Besser ab HH:MM“, mit Kosten pro Waschgang ~1 kWh); Tipp bei sonnigem Morgen (≥ 8 kWh Prognose).
+  - Kacheln Jetzt (Haus, Solar/Überschuss, Netz, Akku, Preis, Bestpreis), Heute bisher (Verbrauch, Solar+Prognose, Kosten+Ø ct, Netzbezug, Einspeisung, Autarkie), Morgen (Sonne), Rund ums Haus (Alarm, Haustür, Fenster, Lichter, Heizung, draußen, Tonne, Auto, wer zu Hause).
+- Neue Konfig `report:` consumption_today: sensor.hausverbrauch_tag, import_today: sensor.netzbezug_tag, export_today: sensor.netzeinspeisung_tag, cost_today: sensor.tibber_pulse_stadtvilla_kumulierte_kosten (optional wash_kwh, wash_hours, surplus_w, sunny_kwh).
+- Schnellstart-Leiste: ab 4 Knöpfen 2×2-Raster (sonst zu breit).
+- Änderung auf Wunsch: „Rund ums Haus“ entfernt. Neu ganz oben „Stromkosten“: Heute bisher (`report.cost_today` = sensor.stromkosten_haus_tag, darunter „gestern“ aus last_period), Monat bisher (`report.cost_month` = sensor.stromkosten_haus_monat, darunter kWh vom Netz aus `report.consumption_month` = sensor.stadtvilla_monatlicher_nettoverbrauch), Hochrechnung für den ganzen Monat (bisher ÷ vergangene Tage × Monatstage) mit Vormonat aus last_period. In „Heute bisher“ statt Kosten jetzt „Ø Preis“ je kWh vom Netz.
+- Erweiterung (Wunsch 1–5, nicht 6/7 = keine Top-Verbraucher, keine Push): handy-blaetter v1.2.0 / handy-card v0.52
+  1. „Gespart heute/Monat“ = eigener Strom (Verbrauch − Netzbezug) × Ø Netzpreis (Kosten ÷ Netzbezug). Monat aus Recorder-Statistik (`recorder/statistics_during_period`, period day, change) + heute.
+  2. „Letzte 7 Tage“: Balken der Tageskosten (Statistik-change von report.cost_today, heute = aktueller Wert).
+  3. Budget-Balken (`report.budget`, Vorschlag 200 €): verbraucht (kräftig) + Hochrechnung (blass), grün/orange/rot.
+  4. „Davon Auto“ (`report.car_cost` = sensor.evcc_cstotal_cupra_formentor_charging_sessions_vehicle_cost, steigt nur): heute = jetzt − Tages-max gestern, Monat = jetzt − max am Vormonatsende.
+  5. Knopf zeigt „Haus heute · 11 €“ (Kosten heute; report.cost_today ist in keys()).
+- Statistik wird alle 10 min neu geladen.
+- Budget nicht gewünscht → `report.budget` wird nicht gesetzt (Code bleibt optional drin).
+- EINGESPIELT (2026-12-03): handy-blaetter v1.2.0 (HA-Hash 6c6f2adb…), handy-card v0.52 (da985be0…); in dashboard-haus und dashboard-handy Schnellstart-Knopf „Haus heute“ + `report:`-Konfig (ohne Budget).
+- 2026-12-03 Korrektur (VORSCHAU v0.53): „Schnellstart“ meinte die Knopfleiste oben (neben Heizung/Rollläden/Kalender/Glocke), nicht die Leiste in der Alarm-Kachel. Neu: Knopf `rpb` (Symbol mdi:home-analytics, Zahl = Kosten heute) ganz links oben, sobald `report:` konfiguriert ist; data-act="report". Auf dem iPhone (≤500 px) steht die Knopfleiste dann unter der Begrüßung (sonst 3-zeilige Begrüßung). Der quick-Eintrag „Haus heute“ soll beim Einspielen wieder aus beiden Dashboards raus (Alarm-Kachel wieder 3 Knöpfe).
+- EINGESPIELT (2026-12-03): handy-card v0.53 (HA-Hash dab6799e…): „Haus heute“ oben in der Kopfleiste; quick-Eintrag aus beiden Dashboards entfernt (Alarm-Kachel wieder 3 Knöpfe). Der Knopf erscheint automatisch, sobald `report:` konfiguriert ist.
+
+### 2026-12-03 – Neu gestaltet (VORSCHAU, noch nicht in HA): Kopfzeile + „Haus heute“ (handy-card v0.54, handy-blaetter v1.3.0) – EINGESPIELT
+- Rückmeldung: Ansichten nicht schön, Waschen um 3 Uhr unsinnig → „Größere Verbraucher“, Kopfzeile funktionaler.
+- Kopfzeile (`header_style: tiles`): Begrüßung + Menü oben, darunter beschriftete Kacheln mit Wert: Strom heute (€) · Heizung (x an/aus) · Rollläden (x offen/alle zu) · Termine (x heute/keine) · Hinweise (Anzahl, Farbe nach Stufe). Aktive Kacheln farbig. iPhone 3+2, iPad alles in einer Zeile rechts neben der Begrüßung. Ohne header_style bleibt die alte Kopfzeile.
+- „Haus heute“ neu: Hero „Strom heute“ groß mit ▲/▼ zu gestern + 7-Tage-Minibalken, darunter Monat/Hochrechnung/Vormonat; „Woher kommt der Strom heute“ (Balken Sonne/Akku vs. Netz + Verbrauch/Solar); Gespart | Auto laden (heute · Monat); „Größere Verbraucher“: Empfehlung nur 7–22 Uhr (`report.hours`), heute ab jetzt sonst morgen, mit Preisbalken des Zeitfensters (bestes 2-h-Fenster farbig, jetzt umrandet); „Jetzt“ (Haus/Solar/Netz/Preis) + Sonnenprognose morgen.
+- Heizung auf Wunsch aus der Kachel-Kopfzeile entfernt (4 Kacheln: Strom heute, Rollläden, Termine, Hinweise; iPhone 2×2). Das Heizungs-Fenster ist damit von der Startseite aus nicht mehr direkt erreichbar (Räume haben ihr Wall Display/Thermostat).
+- EINGESPIELT (2026-12-03): handy-card v0.54 (HA-Hash 209268d4…), handy-blaetter v1.3.0 (9bf4f921…), `header_style: tiles` in dashboard-haus und dashboard-handy.
+
+### 2026-12-03 – Einspeisevergütung
+- Laut Nutzer 9 ct/kWh. Energie-Dashboard (Netz-Quelle, number_energy_price_export) von 0,08 auf 0,09 €/kWh geändert; evcc hatte schon 0,09.
+- Nebenbefund Energie-Dashboard: Geräteverbrauch `sensor.schlafzimmer_tv_steckdose_energie` existiert nicht (Validierungsfehler, war schon vorher so, nicht angefasst).
+- Energie-Dashboard: veralteten Geräteeintrag `sensor.schlafzimmer_tv_steckdose_energie` (keine Werte seit Aug 2026, Sensor existiert nicht mehr) auf Wunsch entfernt. Validierung jetzt fehlerfrei. Geräte: Kühlschrank, TV Wohnzimmer, iPad-mini.
+
+### 2026-12-03 – „Haus heute“ im Bildschirmschoner (VORSCHAU, noch nicht in HA): handy-blaetter v1.4.0 + handy-card v0.55
+- Berechnung aus reportDraw in `repCalc()` ausgelagert (gemeinsam für Fenster und Schoner). Neu `reportMini()`: Strom heute (▲/▼ zu gestern), Monat bisher (+ Hochrechnung), Gespart (+ Monat) und Zeile „Größere Verbraucher: …“. ssDraw ruft `this.reportMini()` direkt nach den Schoner-Extras auf (nur wenn `report:` konfiguriert und handy-blaetter geladen).
+- Statistik-Antwort zeichnet je nach Kontext Fenster oder Schoner neu.
+
+### Bildschirmschoner als ruhiges Raster (handy-card v0.56, EINGESPIELT 03.12.)
+- Die Zwei-Spalten-Variante (v0.55) gefiel nicht, weil rechts wieder alles gestapelt war.
+- Neu im Querformat (≥ 900 px breit, also das iPad):
+  - Oben: große Uhr und Datum links, Wetter rechts (Temperatur, Höchst-/Tiefstwert, 3 Tage, Warnung).
+  - Mitte: 4 gleich große Kacheln: Strom heute, Monat bisher, Gespart, Sonne gerade.
+  - Unten: was gerade zählt: Tonne (heute/morgen mit Bild, sonst die nächste), Tipp für größere Verbraucher, Alarm und wichtige Hinweise.
+- Nachtrag (Wunsch: alle wichtigen Infos): Live-Leiste mit Sonne, Haus, Netzbezug/Einspeisung, Batterie und Strompreis ist wieder drin, ebenso Cupra.
+- Neu: Kamerabild der Türklingel (`live_cam`, Standbild alle 20 s neu, anderes per `screensaver.camera`) mit Schloss-Status darauf: abgeschlossen (grün), nicht abgeschlossen (gelb), offen/blockiert/nicht erreichbar (rot).
+- Hochformat (iPhone) bleibt wie bisher einspaltig.
+- Eingespielt am 03.12.: handy-card v0.56 (HA-Hash cb4d327c) und handy-blaetter v1.4.0 (HA-Hash d860e25d).
+
+### Bildschirmschoner neu im Sperrbildschirm-Stil (handy-card v0.57, EINGESPIELT 03.12., HA-Hash bb91662b)
+- Raster mit Kamerabild (v0.56, eingespielt) gefiel nicht → Kamera raus, alles neu.
+- Querformat (iPad): oben Uhr | Datum, Wetter, 3 Tage, Warnung. Darunter runde Anzeigen wie Sperrbildschirm-Widgets:
+  Haustür (grün zu / gelb aufgeschlossen / rot offen), Alarm, Tonne (mit Bild), Cupra (Ring = Akku), Hausakku (Ring), Strompreis (Farbe nach Tibber-Stufe).
+- Darunter Strom heute | Monat bisher | Gespart als große Zahlen ohne Kästen, eine Zeile Sonne/Haus/Netz, Tipp für größere Verbraucher und Hinweise als Pillen.
+- iPhone (Hochformat) unverändert.
+- Fix 03.12.: Strompreis-Ring im Schoner nutzt feste Grenzen statt der Tibber-Stufe (die ist nur relativ zum Tag, 60 ct zeigte „normal“). Bis 20 ct sehr günstig, 25 günstig, 30 normal, 40 teuer, darüber sehr teuer. Anpassbar per `screensaver.price_steps: [20, 25, 30, 40]`. Eingespielt, HA-Hash fc4d4b2c.
+- v0.58 (EINGESPIELT 03.12., HA-Hash e1d94251): Schoner im Querformat vergrößert sich automatisch so weit, wie Platz ist (max. 1,35×, 90 % Höhe / 95 % Breite), damit er im Flur besser lesbar ist.
+
+### Personen: Ort unterwegs (handy-card v0.59, EINGESPIELT 03.12., HA-Hash 40235fc7)
+- Unterwegs steht statt „unterwegs“ die Stadt aus dem Companion-App-Sensor `sensor.<gerät>_geocoded_location` (Gerät = `source` der Person, anders per `location:` an der Person). Klammerzusatz weg („Frankfurt (Oder)“ → „Frankfurt“). Fehlt der Sensor → wie bisher „unterwegs“.
+- Bereinigt 03.12. (mit OK): `person.smattex` (Dennis) hatte auch die iPhones von Ricarda und Carlo als Tracker → jetzt nur noch `device_tracker.iphone_von_dennis` + `device_tracker.apple_watch`. Ricarda/Carlo unverändert. Geprüft: Automationen (Haustür morgens, Schlafzimmerlicht, Außenbeleuchtung) prüfen die Personen einzeln, brauchten das nicht.
+- Aktualisierung iOS-Companion-App: bei Zonenwechsel (Zuhause) sofort, sonst bei „wesentlicher Ortsänderung“ (ca. 500 m, iOS entscheidet, meist alle paar Minuten in Bewegung), im Stillstand evtl. stundenlang nicht.
