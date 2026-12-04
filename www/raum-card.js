@@ -1,4 +1,4 @@
-// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.7.0)
+// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.8.0)
 const R_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const R_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
 const R_esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -15,10 +15,14 @@ const R_CSS = `@media (min-width:1000px) and (max-height:900px){
 .pnl .dial .wdf{width:min(var(--wd,236px),100%,calc(100vh - 400px));height:auto;aspect-ratio:1}
 .pnl .hero.hp .dial .wdf{width:min(var(--wd,236px),100%)}
 .pnl .dial .row{width:100%;justify-content:center}
-.wrap.pnl>.pn{grid-column:2/3}.pn{background:var(--r-surface);color:var(--r-fg);border:1px solid var(--r-line);border-radius:22px;padding:12px 14px;min-width:0;min-height:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:14px}
-.pn.one{grid-template-columns:minmax(0,1fr)}
-.pcl,.pcm{min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px}
-.pcm{overflow-y:auto;scrollbar-width:none}.pcm::-webkit-scrollbar{display:none}
+.wrap.pnl>.pn{grid-column:2/3}.pn{background:var(--r-surface);color:var(--r-fg);border:1px solid var(--r-line);border-radius:22px;padding:12px 14px;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:12px}
+.pcl{min-width:0;flex:none;display:flex;flex-direction:column;gap:8px}
+.pcm{min-width:0;min-height:0;flex:1;display:grid;grid-template-columns:repeat(var(--mc,2),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px;overflow-y:auto;scrollbar-width:none}.pcm::-webkit-scrollbar{display:none}
+.pn .pcm>.media{display:contents}
+.pcm .ply,.pcm .tvc,.pcm .md,.pcm>.pcp{min-height:0;min-width:0;border-radius:18px;box-shadow:none}
+.pcm .tvc{display:flex;flex-direction:column}.pcm .tvc>.tvi{flex:1;min-height:60px;aspect-ratio:auto;max-height:none}
+.pcm .ply{display:flex;flex-direction:column;justify-content:center}
+.pcp{display:flex;flex-direction:column;gap:6px}.pcp>.ph{min-height:24px}.pcp>.aq{flex:1}
 .pn .ph{display:flex;align-items:center;gap:8px;min-height:30px;font-size:15px;font-weight:650;flex:none}
 .pn .ph+*{margin-top:-2px}.pn .ph:not(:first-child){margin-top:4px}
 .pn .ph>span{margin-left:auto;display:flex;gap:6px}.pn .ph .btn{padding:4px 11px;font-size:12px}
@@ -47,17 +51,17 @@ const R_CSS = `@media (min-width:1000px) and (max-height:900px){
 .pn .bx>.blk{padding:10px 12px;border-radius:16px}
 .pn #status{display:flex;flex-wrap:wrap;gap:6px}
 .pn #status .pill.ok,.pn #status:not(:has(.bad)){display:none}
-.pcl.scr{overflow-y:auto}
+.pcl.scr{overflow-y:auto;flex:0 1 auto;min-height:0}
 .wrap.pnl>.hero.hp{flex-direction:column}
-.pnl .hero>.kl{position:relative;padding:0 12px 12px;margin-top:auto;display:flex;flex-direction:column;gap:6px;color:#fff}
+.pnl .hero>.kl{position:relative;padding:0 12px 12px;flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;color:#fff}
 .pnl .klh{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:650}
 .pnl .klh>span{margin-left:auto;display:flex;gap:5px}.pnl .klh .btn{color:#fff;border-color:rgba(255,255,255,.28);padding:4px 10px;font-size:12px;gap:3px}
-.pnl .hero .covers,.pnl .hero .covers.scene{display:flex;flex-direction:column;gap:6px}
-.pnl .hero .cvs{grid-template-columns:40px minmax(0,1fr) auto;grid-template-rows:auto;padding:6px 8px 6px 6px;gap:8px;border-radius:14px;background:rgba(0,0,0,.3);box-shadow:none;align-items:center;border:1px solid rgba(255,255,255,.08)}
-.pnl .hero .cvw{grid-area:1/1/2/2;height:48px}.pnl .hero .cvi{grid-area:1/2/2/3}.pnl .hero .cvb{grid-area:1/3/2/4}.pnl .hero .cvw svg{height:48px;width:auto;max-height:none}.pnl .hero .cvp{display:none}
-.pnl .hero .cvi{min-width:0}.pnl .hero .cvi .n{font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pnl .hero .cvi .s{font-size:11px;opacity:.75}
+.pnl .hero .covers,.pnl .hero .covers.scene{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
+.pnl .hero .cvs{flex:1 1 0;min-height:64px;max-height:132px;height:auto;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:7px 8px 7px 7px;gap:4px 10px;border-radius:14px;background:rgba(0,0,0,.3);box-shadow:none;align-items:center;border:1px solid rgba(255,255,255,.08)}
+.pnl .hero .cvw{grid-area:1/1/3/2;height:100%;min-height:0;max-width:96px}.pnl .hero .cvi{grid-area:1/2/2/3;align-self:end}.pnl .hero .cvb{grid-area:2/2/3/3;align-self:center}.pnl .hero .cvw svg{height:100%;width:auto;max-height:none}.pnl .hero .cvp{display:none}
+.pnl .hero .cvi{min-width:0}.pnl .hero .cvi .n{font-size:14.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pnl .hero .cvi .s{font-size:12px;opacity:.75}
 .pnl .hero .cvq,.pnl .hero .cvi .s+.s{display:none}
-.pnl .hero .cvb{display:flex;gap:4px}.pnl .hero .ib2{width:34px;height:34px}
+.pnl .hero .cvb{display:flex;gap:4px}.pnl .hero .ib2{width:40px;height:40px}
 .pnl .hero .cv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;padding:6px 8px;border-radius:14px;background:rgba(0,0,0,.3)}.pnl .hero .cv input{display:none}.pnl .hero .cv .win{width:30px;height:40px}
 .pn .aq{grid-template-columns:50px minmax(0,1fr) auto;align-items:center;padding:10px 12px;gap:6px 10px;border-radius:16px;box-shadow:none}
 .pn .aqv{grid-area:1/1/3/2}.pn .aqs{width:50px}.pn .aqi{grid-area:1/2/2/4;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px}.pn .aql{display:none}.pn .aqq{font-size:15px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}.pn .aqs2{font-size:11.5px;opacity:.75;grid-column:1}
@@ -387,21 +391,25 @@ class RaumCard extends HTMLElement {
     // Klima-Kachel links unter dem Wall Display: die Rollläden
     const hero = R.querySelector('.hero');
     if ($('covers')) { const kl = document.createElement('div'); kl.className = 'kl'; kl.innerHTML = `<div class="klh">${R_icon('mdi:window-shutter', 16)}Rollläden<span><button class="btn" data-act="covall" data-sv="open_cover" aria-label="Alle auf">${R_icon('mdi:arrow-up', 14)}Alle</button><button class="btn" data-act="covall" data-sv="close_cover" aria-label="Alle zu">${R_icon('mdi:arrow-down', 14)}Alle</button></span></div>`; kl.appendChild($('covers')); hero.appendChild(kl); hero.classList.add('hp'); }
-    if ($('media')) { ph(M, 'mdi:music', 'Musik & TV'); take(M, 'media'); }
-    if ($('purifier')) { const pb = $('purifier').closest('.blk'); ph(M, 'mdi:air-purifier', R_esc(c.purifier.name || 'Luftreiniger')); take(M, 'purifier'); if (pb) pb.remove(); }
+    // darunter: Musik, TV und Luftreiniger nebeneinander
+    take(M, 'media');
+    if ($('purifier')) { const pb = $('purifier').closest('.blk'), d = document.createElement('div'); d.className = 'pcp'; M.appendChild(d); ph(d, 'mdi:air-purifier', R_esc(c.purifier.name || 'Luftreiniger')); take(d, 'purifier'); if (pb) pb.remove(); }
     const ex = ['locks'].map(id => $(id) && $(id).closest('.blk')).filter(Boolean); if (ex.length) { const bx = document.createElement('div'); bx.className = 'bx'; ex.forEach(b => bx.appendChild(b)); L.appendChild(bx); }
     take(L, 'status');
-    [L, M].forEach(x => { if (x.children.length) pn.appendChild(x); }); if (pn.children.length < 2) pn.classList.add('one');
+    [L, M].forEach(x => { if (x.children.length) pn.appendChild(x); });
     [...w.children].forEach(x => { if (!x.classList.contains('hero')) x.remove(); }); w.appendChild(pn);
     // Wall Display und Leuchten-Bilder so groß wie möglich, ohne dass links etwas scrollt
     const fit = () => {
-      if (hero.classList.contains('hp')) for (const wd of [236, 220, 204, 190, 176, 162, 150]) { w.style.setProperty('--wd', wd + 'px'); const kl = hero.querySelector('.kl'), hn = $('hin'); if (!kl || hn.getBoundingClientRect().bottom + kl.offsetHeight + 6 <= hero.getBoundingClientRect().bottom) break; }
+      // Wall Display klein halten, damit die Rollläden darunter groß werden (mind. 84 px je Rollladen)
+      if (hero.classList.contains('hp')) { const kl = hero.querySelector('.kl'), n = kl.querySelectorAll('.cvs,.cv').length, need = kl.firstChild.offsetHeight + 18 + n * 92; for (const wd of [150, 140, 130, 120]) { w.style.setProperty('--wd', wd + 'px'); if ($('hin').getBoundingClientRect().bottom + need <= hero.getBoundingClientRect().bottom) break; } }
       const top = Math.max(0, w.getBoundingClientRect().top), H = innerHeight - top - 8; w.style.setProperty('--pnh', H + 'px');
-      const nf = L.querySelectorAll('.fxi').length; pn.style.setProperty('--fcol', nf <= 3 ? Math.max(1, nf) : nf === 4 ? 2 : 3); L.classList.remove('scr'); pn.classList.remove('scw2');
-      let ok = false; for (let fh = 240; fh >= 96; fh -= 8) { pn.style.setProperty('--fh', fh + 'px'); if (L.scrollHeight <= L.clientHeight + 1) { ok = true; break; } }
+      const nf = L.querySelectorAll('.fxi').length; pn.style.setProperty('--fcol', nf <= 4 ? Math.max(1, nf) : Math.ceil(nf / 2)); L.classList.remove('scr'); pn.classList.remove('scw2');
+      // Licht-Leiste oben so hoch wie möglich, solange unten Musik, TV und Luftreiniger noch ganz hineinpassen
+      const mc = (M.querySelector('.media') ? M.querySelector('.media').children.length : 0) + M.querySelectorAll('.pcp').length; pn.style.setProperty('--mc', Math.max(1, Math.min(3, mc)));
+      const fits = () => !M.children.length || M.scrollHeight <= M.clientHeight + 1;
+      let ok = false; for (let fh = 176; fh >= 90; fh -= 6) { pn.style.setProperty('--fh', fh + 'px'); if (fits()) { ok = true; break; } }
       if (!ok) L.classList.add('scr');
-      else if (L.querySelector('.scw')) { pn.classList.add('scw2'); if (L.scrollHeight > L.clientHeight + 1) pn.classList.remove('scw2'); }
-      for (const tv of [280, 250, 220, 190, 170, 150, 130, 110, 90]) { pn.style.setProperty('--tvh', tv + 'px'); if (M.scrollHeight <= M.clientHeight + 1) break; }
+      else if (L.querySelector('.scw')) { pn.classList.add('scw2'); if (!fits()) pn.classList.remove('scw2'); }
     };
     this._fit = fit; requestAnimationFrame(fit); setTimeout(fit, 700); window.addEventListener('resize', () => { clearTimeout(this._fitT); this._fitT = setTimeout(fit, 200); });
   }
