@@ -342,3 +342,7 @@
 - Zeile „Größere Verbraucher“ im Bildschirmschoner (iPad und iPhone) zeigt jetzt den Preis: „Heute ab 13:00 am günstigsten · ca. 24,3 ct statt jetzt 31,2 ct“ bzw. „Jetzt ist ein guter Zeitpunkt · jetzt 26,8 ct“. Bei Sonnenüberschuss („Jetzt einschalten“) kein Preis.
 - Neues Feld `vp` aus `repCalc()`. HA-Hashes: handy-card 7a49db2a…, handy-blaetter d8e40f2e… (= Repo).
 - Merke: Diese Sitzung startete auf einem alten Branch ohne diese Notizen – im neuen Chat auf allen Branches nach der neuesten NOTIZEN.md suchen.
+
+### Tablet Schlafzimmer (04.12.)
+- Android-Tablet T65 (browser_mod `c4e1880e_385027aa`), Seite meldet 1097 × 686 (Android vergrößert stärker als das iPad, obwohl das Tablet physisch größer ist). Zeigt normal das alte Dashboard `/ipad-mini/home`.
+- `dashboard-handy` sieht dort unpassend aus (keine Spalten, Leiste über dem Kamerabild) – Dennis will es **so lassen**: keine Anpassung, kein Umstellen auf „Zuhause (neu)“, Anzeigegröße am Tablet unverändert.
