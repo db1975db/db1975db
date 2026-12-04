@@ -5,7 +5,7 @@ const R_esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': 
 const R_hue = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 
 const R_CSS = `@media (min-width:1000px) and (max-height:900px){
-.wrap.pnl{display:grid;grid-template-columns:clamp(250px,25vw,300px) minmax(0,1fr);gap:12px;max-width:none;padding:0;height:var(--pnh,calc(100vh - 16px));align-items:stretch}
+.wrap.pnl{display:grid;grid-template-columns:clamp(250px,25vw,300px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:12px;max-width:none;padding:0;height:var(--pnh,calc(100vh - 16px));align-items:stretch}
 .pnl [hidden]{display:none!important}
 .wrap.pnl>.hero{grid-column:1/2;min-height:0;border-radius:22px;display:flex}
 .pnl .hin{grid-template-columns:1fr;grid-template-rows:auto auto;align-content:start;padding:14px 16px 16px;gap:8px;width:100%}
@@ -23,7 +23,7 @@ const R_CSS = `@media (min-width:1000px) and (max-height:900px){
 .pcm .tvc{display:flex;flex-direction:column;order:-1}
 .pcm .tvc .pct{padding:8px 10px 2px;gap:6px}.pcm .tvc .pb{width:36px;height:36px}.pcm .tvc .pb.big{width:46px;height:46px}
 .pcm .rmt{flex-wrap:nowrap;gap:8px;padding:4px 8px 2px;justify-content:center}.pcm .rpad{grid-template-columns:repeat(3,34px);grid-template-rows:repeat(3,34px);gap:2px;padding:6px}.pcm .rk{width:34px;height:34px}.pcm .rcol{grid-template-columns:repeat(2,34px);gap:6px}
-.pcm .pfv{flex-wrap:nowrap;padding:4px 10px 10px}.pcm .pvo{padding-top:2px;padding-bottom:2px}.pcm .tvc>.tvi{flex:1;min-height:60px;aspect-ratio:auto;max-height:none}
+.pcm .pfv{flex-wrap:nowrap;padding:4px 10px 10px}.pcm .pvo{padding-top:2px;padding-bottom:2px}.pcm .tvc>.tvi{flex:1;min-height:92px;aspect-ratio:auto;max-height:none}
 .pcm .ply{display:flex;flex-direction:column;justify-content:center}
 .pcp{display:flex;flex-direction:column}.pn .pcp>.ph{display:none}.pcp>#purifier{flex:1;min-height:0}
 .pn .ph{display:flex;align-items:center;gap:8px;min-height:30px;font-size:15px;font-weight:650;flex:none}
@@ -55,6 +55,11 @@ const R_CSS = `@media (min-width:1000px) and (max-height:900px){
 .pn #status{display:flex;flex-wrap:wrap;gap:6px}
 .pn #status .pill.ok,.pn #status:not(:has(.bad)){display:none}
 .pcl.scr{overflow-y:auto;flex:0 1 auto;min-height:0}
+.pn.tk .pcm .tvc>.tvi{min-height:58px;flex:0 0 58px}.pn.tk .tvt,.pn.tk .tvb .par,.pn.tk .tvb .ppg{display:none}.pn.tk .tvb{bottom:8px}.pn.tk .tvb .pti{font-size:16px;-webkit-line-clamp:1}
+.pn.tk .pcm .tvc .pct{padding:4px 8px 0}.pn.tk .pcm .tvc .pb{width:32px;height:32px}.pn.tk .pcm .tvc .pb.big{width:40px;height:40px}
+.pn.tk .pcm .rmt{padding:2px 6px 0;gap:6px}.pn.tk .pcm .rpad{grid-template-columns:repeat(3,30px);grid-template-rows:repeat(3,30px);padding:4px}.pn.tk .pcm .rk{width:30px;height:30px}.pn.tk .pcm .rcol{grid-template-columns:repeat(2,30px);gap:4px}
+.pn.tk .pcm .pvo{padding:0 10px}.pn.tk .pcm .pfv{padding:2px 10px 6px}.pn.tk .pcm .pfc{padding:4px 9px;font-size:12px}
+.pn.tks .pcm .tvc,.pn.tks .pcm .ply{overflow-y:auto;scrollbar-width:none}
 .wrap.pnl>.hero.hp{flex-direction:column}
 .pnl .hero>.kl{position:relative;padding:0 12px 12px;flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;color:#fff}
 .pnl .klh{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:650}
@@ -65,11 +70,11 @@ const R_CSS = `@media (min-width:1000px) and (max-height:900px){
 .pnl .hero .cvi{min-width:0}.pnl .hero .cvi .n{font-size:14.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pnl .hero .cvi .s{font-size:12px;opacity:.75}
 .pnl .hero .cvq,.pnl .hero .cvi .s+.s{display:none}
 .pnl .hero .cvb{display:flex;gap:4px}.pnl .hero .ib2{width:40px;height:40px}
-.pnl .hero .cv{flex:1 1 0;min-height:64px;max-height:132px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:stretch;padding:8px 8px 8px 8px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08);color:#fff}.pnl .hero .cv input{display:none}
-.pnl .hero .cv .win{height:100%;width:auto;aspect-ratio:4/5;min-height:0;border-width:2px;border-color:rgba(255,255,255,.75);border-radius:9px}
+.pnl .hero .cv{flex:1 1 auto;min-height:0;max-height:132px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:stretch;padding:8px 8px 8px 8px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08);color:#fff}.pnl .hero .cv input{display:none}
+.pnl .hero .cv .win{height:100%;width:auto;aspect-ratio:3/5;min-height:0;max-height:116px;border-width:2px;border-color:rgba(255,255,255,.75);border-radius:9px}
 .pnl .hero .cv>div:last-child{display:flex;flex-direction:column;justify-content:center;min-width:0}
 .pnl .hero .cv .n{font-size:14.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pnl .hero .cv .s{font-size:12px;opacity:.75;color:inherit;margin:0}
-.pnl .hero .cv .row{margin-top:6px;gap:6px}.pnl .hero .cv .cvq{display:flex;margin-top:4px}.pnl .hero .cv .chq{display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 7px;font-size:11.5px}.pnl .hero .cv .chq.on{background:#fff;color:#141826}.pnl .hero .cv .ib{width:40px;height:40px;color:#fff;border-color:rgba(255,255,255,.28)}
+.pnl .hero .cv .row{margin-top:6px;gap:6px;flex-wrap:nowrap}.pnl .hero .cv .ib{width:36px;height:36px;flex:none;color:#fff;border-color:rgba(255,255,255,.28)}.pnl .hero .cv .ib.sl.on{background:#fff;color:#141826;border-color:#fff}
 .pn .aq{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;align-items:stretch;padding:12px;gap:8px;border-radius:18px;box-shadow:none;height:100%;box-sizing:border-box}
 .pn .aqi{grid-area:1/1/2/2;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px;align-self:start}.pn .aql{display:block;font-size:11.5px;margin:0}.pn .aqq{font-size:17px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}.pn .aqs2{font-size:11.5px;opacity:.75;grid-column:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pn .aqp{grid-column:2;grid-row:1/span 3;width:40px;height:40px;align-self:center}
@@ -409,15 +414,17 @@ class RaumCard extends HTMLElement {
     // Wall Display und Leuchten-Bilder so groß wie möglich, ohne dass links etwas scrollt
     const fit = () => {
       // Wall Display klein halten, damit die Rollläden darunter groß werden (mind. 84 px je Rollladen)
-      if (hero.classList.contains('hp')) { const kl = hero.querySelector('.kl'), n = kl.querySelectorAll('.cvs,.cv').length, need = kl.firstChild.offsetHeight + 18 + n * 92; for (const wd of [150, 140, 130, 120]) { w.style.setProperty('--wd', wd + 'px'); if ($('hin').getBoundingClientRect().bottom + need <= hero.getBoundingClientRect().bottom) break; } }
+      if (hero.classList.contains('hp')) { const kl = hero.querySelector('.kl'), n = kl.querySelectorAll('.cvs,.cv').length, need = kl.firstChild.offsetHeight + 18 + n * 98; for (const wd of [150, 140, 130, 120, 110, 100]) { w.style.setProperty('--wd', wd + 'px'); if ($('hin').getBoundingClientRect().bottom + need <= hero.getBoundingClientRect().bottom) break; } }
       const top = Math.max(0, w.getBoundingClientRect().top), H = innerHeight - top - 8; w.style.setProperty('--pnh', H + 'px');
       const nf = L.querySelectorAll('.fxi').length; pn.style.setProperty('--fcol', nf <= 4 ? Math.max(1, nf) : Math.ceil(nf / 2)); L.classList.remove('scr'); pn.classList.remove('scw2');
       // Licht-Leiste oben so hoch wie möglich, solange unten Musik, TV und Luftreiniger noch ganz hineinpassen
       const mc = (M.querySelector('.media') ? M.querySelector('.media').children.length : 0) + M.querySelectorAll('.pcp').length; const tv = !!M.querySelector('.tvc.on'), k = Math.max(1, Math.min(3, mc)); pn.style.setProperty('--mct', tv && k > 1 ? `minmax(0,1.45fr) repeat(${k - 1},minmax(0,1fr))` : `repeat(${k},minmax(0,1fr))`);
       const fits = () => !M.children.length || (M.scrollHeight <= M.clientHeight + 1 && [...M.querySelectorAll('.ply,.tvc,.md,.pcp')].every(x => x.scrollHeight <= x.clientHeight + 1));
-      let ok = false; for (let fh = 176; fh >= 90; fh -= 6) { pn.style.setProperty('--fh', fh + 'px'); if (fits()) { ok = true; break; } }
-      if (!ok) L.classList.add('scr');
-      else if (L.querySelector('.scw')) { pn.classList.add('scw2'); if (!fits()) pn.classList.remove('scw2'); }
+      // reicht es nicht, erst TV kompakter, dann Leuchten-Bilder bis 60 px; zuletzt scrollt die Karte statt abzuschneiden
+      pn.classList.remove('tk', 'tks'); let ok = false;
+      for (const [tk, fh] of [...[176, 164, 152, 140, 128, 116].map(f => [0, f]), ...[116, 104, 92, 80, 70, 60].map(f => [1, f])]) { pn.classList.toggle('tk', !!tk); pn.style.setProperty('--fh', fh + 'px'); if (fits()) { ok = true; break; } }
+      if (!ok) { pn.classList.add('tks'); if (L.scrollHeight > L.clientHeight + 1) L.classList.add('scr'); }
+      else if (L.querySelector('.scw') && !pn.classList.contains('tk')) { pn.classList.add('scw2'); if (!fits()) pn.classList.remove('scw2'); }
     };
     this._fit = fit; requestAnimationFrame(fit); setTimeout(fit, 700); window.addEventListener('resize', () => { clearTimeout(this._fitT); this._fitT = setTimeout(fit, 200); });
   }
@@ -644,9 +651,9 @@ class RaumCard extends HTMLElement {
       const s = this.s(x.entity); if (!s) return '';
       const p = s.attributes.current_position ?? (s.state === 'open' ? 100 : 0), mv = s.state === 'opening' ? 'fährt hoch' : s.state === 'closing' ? 'fährt runter' : p >= 99 ? 'offen' : p <= 1 ? 'geschlossen' : `${p} % offen`;
       return `<div class="cv"><div class="win"><div class="slats" style="height:${100 - p}%"></div></div><div>
-        <div class="n">${R_esc(x.name)}</div><div class="s" id="cp-${x.entity.replace(/\W/g, '')}">${mv}</div>${this._pn && (s.attributes.supported_features & 4) ? `<div class="cvq"><button class="chq ${Math.abs(p - 20) <= 3 ? 'on' : ''}" data-act="covp" data-e="${x.entity}" data-p="20">${R_icon('mdi:blinds-horizontal', 14)}Schlitze</button></div>` : ''}
+        <div class="n">${R_esc(x.name)}</div><div class="s" id="cp-${x.entity.replace(/\W/g, '')}">${mv}</div>
         <input type="range" min="0" max="100" step="5" value="${p}" data-act="pos" data-e="${x.entity}" data-busy="covers" data-live="cp-${x.entity.replace(/\W/g, '')}" data-unit=" % offen" aria-label="Position ${R_esc(x.name)}">
-        <div class="row"><button class="ib" data-act="cov" data-sv="open_cover" data-e="${x.entity}" aria-label="Öffnen">${R_icon('mdi:arrow-up')}</button><button class="ib" data-act="cov" data-sv="stop_cover" data-e="${x.entity}" aria-label="Stopp">${R_icon('mdi:stop')}</button><button class="ib" data-act="cov" data-sv="close_cover" data-e="${x.entity}" aria-label="Schließen">${R_icon('mdi:arrow-down')}</button></div></div></div>`;
+        <div class="row"><button class="ib" data-act="cov" data-sv="open_cover" data-e="${x.entity}" aria-label="Öffnen">${R_icon('mdi:arrow-up')}</button><button class="ib" data-act="cov" data-sv="stop_cover" data-e="${x.entity}" aria-label="Stopp">${R_icon('mdi:stop')}</button><button class="ib" data-act="cov" data-sv="close_cover" data-e="${x.entity}" aria-label="Schließen">${R_icon('mdi:arrow-down')}</button>${this._pn && (s.attributes.supported_features & 4) ? `<button class="ib sl ${Math.abs(p - 20) <= 3 ? 'on' : ''}" data-act="covp" data-e="${x.entity}" data-p="20" aria-label="Schlitze">${R_icon('mdi:blinds-horizontal')}</button>` : ''}</div></div></div>`;
     }).join('');
   }
   kPurifier() { const p = this.c.purifier; return p ? this.ks([p.entity, p.air_quality, p.pm25, p.filter, p.light, p.child_lock, p.charging]) : ''; }
