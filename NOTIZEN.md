@@ -254,6 +254,13 @@
 - Fehlerbehebung für alle: kein „unknown“-Szenenhinweis mehr.
 - HA-Hash e6b18409…, 118.810 Byte. Rückweg: Inhalt von Commit 3429c98~1 (v2.3.1, Hash a6bda06d…).
 
+### 2026-12-04 – raum-card v2.8.0 (EINGESPIELT, mit OK): Licht-Leiste oben, Rollläden groß
+- Rückmeldung zu v2.7.0 (Foto Küche): Proportionen passten nicht – Wall Display zu groß, Rollläden zu klein, unten rechts leer.
+- Links: Wall Display höchstens 150 px (bis 120 px), Rollläden füllen den Rest (Kachel 64–132 px hoch, großes Fensterbild, Name oben, ▲■▼ mit 40 px darunter).
+- Rechts oben die Licht-Leiste: Leuchten nebeneinander (bis 4 in einer Reihe, Bildhöhe `--fh` 176 → 90 px), darunter kleine Lampen-/Steckdosen-Kacheln und Szenen.
+- Rechts unten Musik, TV und Luftreiniger nebeneinander (`--mc` Spalten, höchstens 3), füllen die ganze Höhe; TV-Bild wächst mit.
+- HA-Hash 88ec1c82…, 118.515 Byte. Rückweg: Inhalt von Commit 361cc30 (v2.7.0, Hash 5a6dfe65…).
+
 ### 2026-12-04 – raum-card v2.7.0 (EINGESPIELT, mit OK): Klima-Kachel, große Leuchten, volle Medien-Steuerung
 - Nur Tablets quer, iPhone unverändert.
 - Links: Wall Display oben, darunter die Klima-Kachel mit den Rollläden aller Räume (auch Küche), Kopfzeile „Rollläden“ mit Alle auf/zu. `fit()` verkleinert das Wall Display (236 → 150 px), bis die Rollläden darunter passen.
