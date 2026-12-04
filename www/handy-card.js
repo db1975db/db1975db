@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.62)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.63)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -290,7 +290,7 @@ class HandyCard extends HTMLElement {
         const box = w.querySelector(`[data-c="${ci}"]`); let el = box.querySelector(`:scope>[data-k="${k}"]`); if (!el) { el = document.createElement('div'); el.dataset.k = k; el.style.display = 'contents'; box.appendChild(el); } if (el._h !== h) { el._h = h; el.innerHTML = h; } });
       w.querySelectorAll('[data-k]').forEach(el => { if (!keep.has(el.dataset.k)) el.remove(); });
       cols.forEach((x, i) => { const box = w.querySelector(`[data-c="${i}"]`), want = (x.items || x).filter(k => box.querySelector(`:scope>[data-k="${k}"]`)); if ([...box.children].map(e => e.dataset.k).join() !== want.join()) want.forEach(k => box.appendChild(box.querySelector(`:scope>[data-k="${k}"]`))); box.style.gridTemplateRows = want.length > 1 ? `repeat(${want.length - 1},auto) 1fr` : '1fr'; });
-      this.mountLive(); if (this._ho) this.heatDraw(); this.wideFit(); return;
+      this.mountLive(); if (this._ho) this.heatDraw(); if (this.hSync) this.hSync(); this.wideFit(); return;
     }
     while (w.children.length > out.length) w.lastChild.remove();
     out.forEach((html, i) => {
@@ -327,8 +327,8 @@ class HandyCard extends HTMLElement {
       if (this.c.report) { const v = this.n(this.c.report.cost_today); tile('report', 'mdi:lightning-bolt', '#5aa9ff', 'Strom heute', v != null ? P_fmt(v, 0) + ' €' : '–', 1); }
       if (this.c.covers) tile('cov', 'mdi:window-shutter' + (co ? '-open' : ''), '#e2b400', 'Rollläden', co ? co + ' offen' : 'alle zu', co);
       if (this.c.calendar) tile('month', 'mdi:calendar-month-outline', '#3987e5', 'Termine', cn ? cn + ' heute' : 'keine', cn);
-      if (this.c.hints && this.c.hints_style === 'bell') { const [hc, hl] = this._hl || [0]; tile('bell', hc ? 'mdi:bell-ring-outline' : 'mdi:bell-outline', hl === 'bad' ? '#e34948' : hl === 'warn' ? '#ef8a3c' : '#8a94a3', 'Hinweise', hc || 'keine', hc); }
-      return `<div class="full hello hx"><div class="hgr"><div class="g">${g}${P_esc(u)}</div><div class="d">${d}</div></div><button class="mn" data-act="menu" aria-label="Menü">${P_icon('mdi:menu', 20)}</button>${this.c.header_persons ? (this._qt = T.join(''), `<div class="qs qp">${this.persons(1)}</div>`) : T.length ? `<div class="qs">${T.join('')}</div>` : ''}${list}</div>`; }
+      if (this.c.tiles_text && this.hTiles) T.splice(0, 9, ...this.hTiles()); else if (this.c.hints && this.c.hints_style === 'bell') { const [hc, hl] = this._hl || [0]; tile('bell', hc ? 'mdi:bell-ring-outline' : 'mdi:bell-outline', hl === 'bad' ? '#e34948' : hl === 'warn' ? '#ef8a3c' : '#8a94a3', 'Hinweise', hc || 'keine', hc); }
+      return `<div class="full hello hx"><div class="hgr"><div class="g">${g}${P_esc(u)}</div><div class="d">${d}</div></div><button class="mn" data-act="menu" aria-label="Menü">${P_icon('mdi:menu', 20)}</button>${this.c.header_persons ? (this._qt = T.join(''), `<div class="qs qp">${this.hHead ? this.hHead() : this.persons(1)}</div>`) : T.length ? `<div class="qs">${T.join('')}</div>` : ''}${list}</div>`; }
     return `<div class="full hello"><div><div class="g">${g}${P_esc(u)}</div><div class="d">${d}</div></div><div class="hb">${this.c.report ? `<button class="mn bl rpb" data-act="report" aria-label="Haus heute">${P_icon('mdi:home-analytics', 20)}${this.n(this.c.report.cost_today) != null ? `<b>${P_fmt(this.n(this.c.report.cost_today), 0)} €</b>` : ''}</button>` : ''}${hb}${cvb}${cb}${bell}<button class="mn" data-act="menu" aria-label="Menü">${P_icon('mdi:menu', 20)}</button></div>${list}</div>`;
   }
   // Unterwegs: Ort (Stadt) aus dem „Geocoded Location“-Sensor der Companion App, Klammerzusatz weg („Frankfurt (Oder)“ → „Frankfurt“)

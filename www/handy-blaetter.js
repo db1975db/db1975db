@@ -1,8 +1,8 @@
-// Handy-Blätter – Fenster der Handy-Karte: Termin anlegen, Monatskalender, Heizung, Rollläden und „Haus heute“ (v1.5.0)
+// Handy-Blätter – Fenster der Handy-Karte: Termin anlegen, Monatskalender, Heizung, Rollläden und „Haus heute“, Kopfzeile mit Klartext-Kacheln und Nachrichten (v1.6.0)
 // Wird per Object.assign in HandyCard.prototype gemischt; P = Hilfsfunktionen aus handy-card.js
 window.HandyBlaetter = function (P) {
   const { P_esc, P_icon } = P;
-  const CSS = `.cfm label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:650;color:var(--p-fg2)}.cfm input,.cfm select{font:inherit;font-size:16px;color:var(--p-fg);background:rgba(255,255,255,.06);border:1px solid var(--p-line);border-radius:12px;padding:10px 12px;width:100%;box-sizing:border-box;min-height:44px}
+  const CSS = `.qt s{text-decoration:none;font-size:10.5px;color:var(--p-fg2)}.qt em{font-style:normal;font-size:10.5px;color:var(--p-fg2);overflow:hidden;text-overflow:ellipsis}.qt.tx b{color:var(--p-fg);display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qt.tx.on b{color:var(--tc)}.qp .ppl.hpc{display:flex;gap:6px;flex:none;width:auto}.hpc .pp{flex:none;flex-direction:row;gap:6px;padding:3px 10px 3px 3px;border-radius:999px;background:var(--p-card);border:1px solid var(--p-line)}.hpc .av{width:30px;height:30px;font-size:13px}.hpc .av i{display:none}.hpc .pp .n{font-size:12.5px}.hpc .pp .s{font-size:10.5px}.qp:has(.hpc){display:flex;gap:10px;align-items:center;min-width:0}.nw{flex:1;min-width:0;overflow:hidden;white-space:nowrap;border-radius:12px;background:var(--p-card);border:1px solid var(--p-line);padding:8px 0;font-size:13px;color:var(--p-fg2);-webkit-mask:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 12px),transparent)}.nw>span{display:inline-block;padding-left:100%;animation:nwr 60s linear infinite}.nw b{color:#ff6b5e;margin-right:8px}.nw i{opacity:.45;margin:0 14px;font-style:normal}@keyframes nwr{to{transform:translateX(-100%)}}.cfm label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:650;color:var(--p-fg2)}.cfm input,.cfm select{font:inherit;font-size:16px;color:var(--p-fg);background:rgba(255,255,255,.06);border:1px solid var(--p-line);border-radius:12px;padding:10px 12px;width:100%;box-sizing:border-box;min-height:44px}
 .cfm .r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cfm .ck{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--p-fg)}.cfm .ck input{width:22px;min-height:22px;height:22px}
 .mo{align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 40px)}.mo .ms{width:calc(100% - 20px);max-width:520px;max-height:calc(100% - 60px);overflow:auto;background:var(--p-card);color:var(--p-fg);border:1px solid var(--p-line);border-radius:22px;padding:12px 12px 14px}
 .mo .mh{display:grid;grid-template-columns:40px 1fr 40px 40px;align-items:center;text-align:center;margin-bottom:6px}.mo .mh b{font-size:17px;text-transform:capitalize}.mo button{font:inherit;color:var(--p-fg);background:none;border:none;cursor:pointer;padding:0}
@@ -195,6 +195,31 @@ window.HandyBlaetter = function (P) {
     o.querySelector('.ms').innerHTML = `<div class="mh"><button data-m="p">${P_icon('mdi:chevron-left', 22)}</button><b>${f1.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })}</b><button data-m="n">${P_icon('mdi:chevron-right', 22)}</button><button data-m="x">${P_icon('mdi:close', 20)}</button></div>
       <div class="mg">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(w => `<em>${w}</em>`).join('')}${cells}</div>
       <div class="cal"><div class="hd"><div class="h">${sel.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</div><button class="add" data-m="a">${P_icon('mdi:plus', 16)}Termin</button></div>${list}</div>`;
+  },
+  // Kopfzeile: Kacheln in Klartext (Name oben, Wert, Zusatz); Farbe nur, wenn etwas Aufmerksamkeit braucht
+  hTiles() {
+    this.blCss(); const c = this.c, T = [], eur = (v) => v.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    const tile = (act, ic, lbl, val, sub, col) => T.push(`<button class="qt tx ${col ? 'on' : ''}" data-act="${act}" style="--tc:${col || '#5aa9ff'}"><i>${P_icon(ic, 18)}</i><span><s>${lbl}</s><b>${P_esc(val)}</b>${sub ? `<em>${P_esc(sub)}</em>` : ''}</span></button>`);
+    if (c.report) { const e = c.report.cost_today, v = this.n(e), y = parseFloat(((this.s(e) || {}).attributes || {}).last_period); tile('report', 'mdi:lightning-bolt', 'Stromkosten heute', v != null ? eur(v) : '–', isNaN(y) ? '' : 'gestern ' + eur(y)); }
+    if (c.covers) { const A = this.covAll(), o = A.filter(e => { const s = this.s(e); return s && (s.attributes.current_position ?? (s.state === 'open' ? 100 : 0)) > 0; }).length;
+      tile('cov', 'mdi:window-shutter' + (o ? '-open' : ''), 'Rollläden', !o ? 'alle zu' : o === A.length ? 'alle offen' : `${o} von ${A.length} offen`, ''); }
+    if (c.calendar) { const now = new Date(), d0 = new Date(now); d0.setHours(0, 0, 0, 0); const d1 = new Date(+d0 + 864e5), L = (this._cal || []).filter(x => x.s < d1 && x.e > now), f = L[0];
+      tile('month', 'mdi:calendar-month-outline', 'Heute', f ? f.t : 'keine Termine', f ? (f.ad ? 'ganztägig' : f.s.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr') + (L.length > 1 ? ` · +${L.length - 1} weitere` : '') : ''); }
+    if (c.hints && c.hints_style === 'bell') { const l = this.hintList(), lv = l.some(x => x[2] === 'bad' || x[2] === 'alarm') ? '#e34948' : l.some(x => x[2] === 'warn') ? '#ef8a3c' : '', t = l.find(x => x[2] !== 'info') || l[0];
+      tile('bell', l.length ? 'mdi:bell-ring-outline' : 'mdi:bell-outline', 'Hinweise', !l.length ? 'alles in Ordnung' : l.length === 1 ? '1 Hinweis' : l.length + ' Hinweise', t ? t[1] : '', lv); }
+    return T;
+  },
+  // Kopfzeile: Personen als kleine Chips (Ort nur unterwegs), daneben Nachrichten-Laufband (nur breite Bildschirme)
+  hHead() {
+    const c = this.c; if (!c.person_chips) return this.persons(1); this.blCss();
+    const pc = this.persons(1).replace('class="ppl cp"', 'class="ppl cp hpc"').replace(/<div class="s">zu Hause<\/div>/g, '');
+    const N = (c.news || []).map(e => (this.s(e) || {}).state).filter(x => x && !['unknown', 'unavailable', ''].includes(x));
+    return pc + (N.length && window.innerWidth >= 1000 ? `<div class="nw"><span><b>${P_esc(c.news_title || 'rbb24')}</b>${N.map(P_esc).join('<i>•</i>')}</span></div>` : '');
+  },
+  // Laufband läuft gleichmäßig weiter, auch wenn die Kopfzeile neu gezeichnet wird (fester Takt ab Seitenstart)
+  hSync() {
+    const sp = this.root && this.root.querySelector('.nw>span'); if (!sp) return; const D = Math.max(20, sp.scrollWidth / 55);
+    if (!window._nw0) window._nw0 = Date.now(); sp.style.animationDuration = D + 's'; sp.style.animationDelay = -(((Date.now() - window._nw0) / 1000) % D) + 's';
   }
   };
 };
