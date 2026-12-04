@@ -168,6 +168,8 @@ views:
     # „Haus heute“: Tagesbericht (Kosten heute/Monat, Ersparnis, Auto, 7 Tage, Waschen?)
     header_style: tiles
     header_persons: true
+    tiles_text: true
+    person_chips: true
     report:
       consumption_today: sensor.hausverbrauch_tag
       import_today: sensor.netzbezug_tag

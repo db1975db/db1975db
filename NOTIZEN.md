@@ -366,3 +366,12 @@
 ### Bildschirmschoner wackelt nicht mehr (handy-card v0.62, Fehlerbehebung, EINGESPIELT 04.12., HA-Hash b839bf50)
 - Fehler: `ssDraw()` läuft bei jedem HA-Update (oft mehrmals pro Minute) und verschob den Inhalt jedes Mal zufällig um bis zu ±20/±15 px → sichtbares Hin- und Herspringen. Gedacht war ein seltenes Verschieben gegen Einbrennen.
 - Auf Wunsch ganz entfernt (iPad und Tablet haben LCD, Einbrennen praktisch kein Thema). Gilt für iPad, Tablet SZ und iPhone.
+
+### Kopfzeile neu: Klartext-Kacheln, Personen-Chips, rbb24-Laufband (handy-card v0.63 + handy-blaetter v1.6.0, EINGESPIELT 04.12., mit OK)
+- HA-Hashes: handy-card 480b133a…, handy-blaetter 3c88535f…. Dashboard-Hashes danach: dashboard-haus a735aadf7f173cf1, dashboard-handy 0e7d92f124abe1b1.
+- `tiles_text: true`: die 4 Kacheln einheitlich „Name oben, Wert, Zusatzzeile“: **Stromkosten heute** (€ + „gestern X €“ aus `last_period`), **Rollläden** (alle zu / alle offen / x von N offen), **Heute** (nächster Termin, ganztägig/Uhrzeit, „+n weitere“, sonst „keine Termine“), **Hinweise** (alles in Ordnung / n Hinweise + wichtigster Text). Einheitliche Farbe; nur Hinweise färbt sich orange (warn) bzw. rot (bad/alarm). Lange Texte mit „…“.
+- `person_chips: true`: Personen als kleine Chips (Ring grün = zu Hause, „unterwegs“/Ort nur wenn weg).
+- `news: [input_text.rbb_nachricht_1..3]` (+ optional `news_title`, Standard „rbb24“): Laufband rechts neben den Chips, **nur ab 1000 px Breite** (Tabletts). Nur in dashboard-haus gesetzt; iPhone (dashboard-handy) ohne Nachrichten, auf Wunsch.
+- Laufband läuft über Neuzeichnen hinweg gleichmäßig weiter (`hSync`, Takt ab Seitenstart, ~55 px/s).
+- Neue Logik steckt in handy-blaetter (`hTiles`, `hHead`, `hSync`); handy-card ruft sie nur auf, wenn vorhanden.
+- Rückweg: `tiles_text`, `person_chips`, `news` aus der Start-Karte von dashboard-haus bzw. dashboard-handy entfernen (Kopfzeile ist dann wie v0.62).

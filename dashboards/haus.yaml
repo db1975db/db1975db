@@ -10,6 +10,12 @@ views:
     base_path: /dashboard-haus
     greeting_name: Familie
     header_persons: true
+    tiles_text: true
+    person_chips: true
+    news:
+      - input_text.rbb_nachricht_1
+      - input_text.rbb_nachricht_2
+      - input_text.rbb_nachricht_3
     screensaver:
       timeout: 120
     order:
