@@ -1,4 +1,4 @@
-// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.8.1)
+// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.8.2)
 const R_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const R_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
 const R_esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -12,8 +12,9 @@ const R_CSS = `@media (min-width:1000px) and (max-height:900px){
 .pnl .loc{display:none}.pnl .back{margin-bottom:4px}.pnl .title{font-size:22px}.pnl .big{font-size:44px}
 .pnl .chips{margin-top:8px}.pnl .chip{font-size:11.5px}
 .pnl .dial{align-self:start;justify-self:center;margin-top:10px;display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
-.pnl .dial .wdf{width:min(var(--wd,236px),100%,calc(100vh - 400px));height:auto;aspect-ratio:1}
-.pnl .hero.hp .dial .wdf{width:min(var(--wd,236px),100%)}
+/* Breite und Höhe ausdrücklich gleich: Safari/iPad ignoriert aspect-ratio hier und zieht das Display in die Höhe */
+.pnl .dial .wdf{width:min(var(--wd,236px),218px,calc(100vh - 400px));height:min(var(--wd,236px),218px,calc(100vh - 400px));aspect-ratio:auto;flex:none;overflow:hidden}
+.pnl .hero.hp .dial .wdf{width:min(var(--wd,150px),218px);height:min(var(--wd,150px),218px)}
 .pnl .dial .row{width:100%;justify-content:center}
 .wrap.pnl>.pn{grid-column:2/3}.pn{background:var(--r-surface);color:var(--r-fg);border:1px solid var(--r-line);border-radius:22px;padding:12px 14px;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:12px}
 .pcl{min-width:0;flex:none;display:flex;flex-direction:column;gap:8px}
