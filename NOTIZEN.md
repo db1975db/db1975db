@@ -254,6 +254,14 @@
 - Fehlerbehebung für alle: kein „unknown“-Szenenhinweis mehr.
 - HA-Hash e6b18409…, 118.810 Byte. Rückweg: Inhalt von Commit 3429c98~1 (v2.3.1, Hash a6bda06d…).
 
+### 2026-12-05 – raum-card v2.8.3 (EINGESPIELT, mit OK): TV und HomePod füllen ihre Kacheln, Vorschaubild ganz
+- Rückmeldung (Foto iPad mini): Fernseher und HomePod passten nicht – TV-Bild winzig, unten Lücke, Sender abgeschnitten.
+- Ursache: der unscharfe Hintergrund `.pbg` (inset −30 px) zählte in `fit()` als Überlauf → Karte immer in kleinster Stufe. Jetzt werden nur die Kinder der Kacheln gemessen (absolut positionierte nicht).
+- Sender/Quellen brechen um (`pw`), wenn Platz ist; sonst wischbare Reihe. HomePod-Cover 96 px (kompakt 72 px), Inhalt gleichmäßig verteilt.
+- TV-Vorschaubild auf dem Tablet `object-fit:contain` (ganz sichtbar), Ränder mit unscharfer Kopie (`.tvbg`) gefüllt; mind. 110 px hoch, dafür werden zuerst die Leuchten-Bilder kleiner. Titel liegt unten links über dem Bild.
+- Geprüft: alle Räume aus/an, vier Tablet-Größen – nichts abgeschnitten; iPhone unverändert.
+- HA-Hash 147bd204…, 123.882 Byte. Rückweg: Inhalt von Commit 893c283 (v2.8.2, Hash a016acae…).
+
 ### 2026-12-05 – raum-card v2.8.2 (EINGESPIELT, mit OK): Wall Display quadratisch
 - Rückmeldung (Foto iPad mini, Wohnzimmer): Wall Display wirkte hochkant statt quadratisch. Sonst alles sichtbar (TV mit Quellen, HomePod, Rollläden mit Schlitze).
 - Ursache: nur die Breite war gesetzt, die Höhe kam über `aspect-ratio:1` – Safari zieht das Display trotzdem in die Höhe (in Chromium nicht sichtbar).
