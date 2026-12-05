@@ -62,6 +62,11 @@ const R_CSS = `@media (min-width:1000px) and (max-height:900px){
 .pn.tk .pcm .tvc .pct{padding:4px 8px 0}.pn.tk .pcm .tvc .pb{width:32px;height:32px}.pn.tk .pcm .tvc .pb.big{width:40px;height:40px}
 .pn.tk .pcm .rmt{padding:2px 6px 0;gap:6px}.pn.tk .pcm .rpad{grid-template-columns:repeat(3,30px);grid-template-rows:repeat(3,30px);padding:4px}.pn.tk .pcm .rk{width:30px;height:30px}.pn.tk .pcm .rcol{grid-template-columns:repeat(2,30px);gap:4px}
 .pn.tk .pcm .pvo{padding:0 10px}.pn.tk .pcm .pfv{padding:2px 10px 6px}.pn.tk .pcm .pfc{padding:4px 9px;font-size:12px}
+.tvbg{display:none}
+/* Tablet: Vorschaubild ganz zeigen (contain), Ränder mit unscharfer Kopie füllen */
+.pcm .tvbg{display:block;position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(16px) brightness(.55);transform:scale(1.2)}
+.pcm .tvi img{object-fit:contain}
+.pcm .tvg{background:linear-gradient(180deg,rgba(10,12,20,.35) 0%,rgba(10,12,20,0) 30%,rgba(10,12,20,0) 70%,rgba(10,12,20,.55) 100%)}
 .pn.tks .pcm .tvc,.pn.tks .pcm .ply{overflow-y:auto;scrollbar-width:none}
 .wrap.pnl>.hero.hp{flex-direction:column}
 .pnl .hero>.kl{position:relative;padding:0 12px 12px;flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;color:#fff}
@@ -422,13 +427,15 @@ class RaumCard extends HTMLElement {
       const nf = L.querySelectorAll('.fxi').length; pn.style.setProperty('--fcol', nf <= 4 ? Math.max(1, nf) : Math.ceil(nf / 2)); L.classList.remove('scr'); pn.classList.remove('scw2');
       // Licht-Leiste oben so hoch wie möglich, solange unten Musik, TV und Luftreiniger noch ganz hineinpassen
       const mc = (M.querySelector('.media') ? M.querySelector('.media').children.length : 0) + M.querySelectorAll('.pcp').length; const tv = !!M.querySelector('.tvc.on'), k = Math.max(1, Math.min(3, mc)); pn.style.setProperty('--mct', tv && k > 1 ? `minmax(0,1.45fr) repeat(${k - 1},minmax(0,1fr))` : `repeat(${k},minmax(0,1fr))`);
-      const fits = () => !M.children.length || (M.scrollHeight <= M.clientHeight + 1 && [...M.querySelectorAll('.ply,.tvc,.md,.pcp')].every(x => { const bt = x.getBoundingClientRect().bottom + 1; return [...x.children].every(k => getComputedStyle(k).position === 'absolute' || k.getBoundingClientRect().bottom <= bt); }));
+      let tvMin = 0; const tvOk = () => { const ti = M.querySelector('.tvc.on .tvi'); return !ti || ti.offsetHeight >= tvMin; };
+      const fits = () => !M.children.length || tvOk() && (M.scrollHeight <= M.clientHeight + 1 && [...M.querySelectorAll('.ply,.tvc,.md,.pcp')].every(x => { const bt = x.getBoundingClientRect().bottom + 1; return [...x.children].every(k => getComputedStyle(k).position === 'absolute' || k.getBoundingClientRect().bottom <= bt); }));
       // (Kinder einzeln messen: der unscharfe Hintergrund .pbg ragt absichtlich über den Rand und zählt nicht)
       // reicht es nicht, erst TV kompakter, dann Leuchten-Bilder bis 60 px; zuletzt scrollt die Karte statt abzuschneiden
       // Sender/Quellen möglichst umbrechen (pw), damit alle sichtbar sind; sonst eine wischbare Reihe
       pn.classList.remove('tk', 'tks', 'pw'); let ok = false;
       const H1 = [176, 164, 152, 140, 128, 116], H2 = [116, 104, 92, 80, 70, 60];
-      for (const [pw, tk, fh] of [...H1.map(f => [1, 0, f]), ...H2.slice(0, 3).map(f => [1, 1, f]), ...H1.map(f => [0, 0, f]), ...H2.map(f => [0, 1, f])]) { pn.classList.toggle('pw', !!pw); pn.classList.toggle('tk', !!tk); pn.style.setProperty('--fh', fh + 'px'); if (fits()) { ok = true; break; } }
+      // Vorschaubild des TV soll mind. 110 px hoch bleiben – erst ganz zuletzt kleiner
+      for (const [pw, tk, fh, mn] of [...H1.map(f => [1, 0, f, 110]), ...H2.slice(0, 3).map(f => [1, 1, f, 110]), ...H1.map(f => [0, 0, f, 110]), ...H2.map(f => [0, 1, f, 110]), ...H2.map(f => [0, 1, f, 0])]) { tvMin = mn; pn.classList.toggle('pw', !!pw); pn.classList.toggle('tk', !!tk); pn.style.setProperty('--fh', fh + 'px'); if (fits()) { ok = true; break; } }
       if (!ok) { pn.classList.add('tks'); if (L.scrollHeight > L.clientHeight + 1) L.classList.add('scr'); }
       else if (L.querySelector('.scw') && !pn.classList.contains('tk')) { pn.classList.add('scw2'); if (!fits()) pn.classList.remove('scw2'); }
     };
@@ -822,7 +829,7 @@ class RaumCard extends HTMLElement {
     const vol = A.volume_level != null ? Math.round(A.volume_level * 100) : null, id = 'mv-' + e.replace(/\W/g, '');
     const KF = K.supported_features || 0, apps = x.sources === true ? (A.source_list || []) : (x.sources || []);
     const b = (ent, sv, ic, lb, cls = '') => `<button class="pb ${cls}" data-act="mp" data-sv="${sv}" data-e="${ent}" aria-label="${lb}">${R_icon(ic, cls.includes('big') ? 30 : 22)}</button>`;
-    return `<div class="tvc ${on ? 'on' : ''}"><div class="tvi" ${own ? `style="background:radial-gradient(120% 130% at 20% 10%,hsl(${hue} 55% 38%),hsl(${(hue + 40) % 360} 45% 14%) 70%)"` : ''}>${pic ? `<img src="${pic}" alt="">` : own ? `<div class="tvl">${R_esc(A.media_channel || '')}</div>` : `<div class="tvn">${R_icon(x.icon || 'mdi:television', 54)}</div>`}<div class="tvg"></div>
+    return `<div class="tvc ${on ? 'on' : ''}"><div class="tvi" ${own ? `style="background:radial-gradient(120% 130% at 20% 10%,hsl(${hue} 55% 38%),hsl(${(hue + 40) % 360} 45% 14%) 70%)"` : ''}>${pic ? `<div class="tvbg" style="background-image:url('${pic}')"></div><img src="${pic}" alt="">` : own ? `<div class="tvl">${R_esc(A.media_channel || '')}</div>` : `<div class="tvn">${R_icon(x.icon || 'mdi:television', 54)}</div>`}<div class="tvg"></div>
         <div class="tvt">${ch ? `<span class="tvch">${R_icon(kon ? 'mdi:satellite-variant' : 'mdi:television-classic', 14)}${R_esc(ch)}</span>` : ''}${kon && live ? '<span class="plive"><i></i>Live</span>' : kon ? `<span class="tvch">${kpl ? 'läuft' : 'pausiert'}</span>` : ''}</div>
         <div class="tvb"><div class="pti">${R_esc(title)}</div>${sub ? `<div class="par">${R_esc(sub)}</div>` : ''}${dur ? `<div class="ppg"><span>${new Date(Date.now() - pos * 1000).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</span><div class="pgb"><i style="width:${Math.round(pos / dur * 100)}%"></i></div><span>${new Date(Date.now() + (dur - pos) * 1000).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</span></div>` : ''}</div></div>
       <div class="tvc2"><div class="pct">${b(e, on ? 'turn_off' : 'turn_on', 'mdi:power', 'Fernseher ein/aus', on ? 'act' : '')}${k ? `${KF & 16 ? b(x.sky, 'media_previous_track', 'mdi:rewind', 'Zurück') : ''}${b(x.sky, 'media_play_pause', kpl ? 'mdi:pause' : 'mdi:play', 'Play/Pause', 'big')}${KF & 32 ? b(x.sky, 'media_next_track', 'mdi:fast-forward', 'Vor') : ''}${b(x.sky, kon ? 'turn_off' : 'turn_on', 'mdi:satellite-variant', 'Receiver ein/aus', kon ? 'act' : '')}` : on && !rm ? `${F & 16 ? b(e, 'media_previous_track', 'mdi:chevron-down', 'Programm zurück') : ''}<span class="tvp">P</span>${F & 32 ? b(e, 'media_next_track', 'mdi:chevron-up', 'Programm vor') : ''}` : ''}</div>
