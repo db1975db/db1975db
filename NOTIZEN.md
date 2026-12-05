@@ -254,6 +254,12 @@
 - Fehlerbehebung für alle: kein „unknown“-Szenenhinweis mehr.
 - HA-Hash e6b18409…, 118.810 Byte. Rückweg: Inhalt von Commit 3429c98~1 (v2.3.1, Hash a6bda06d…).
 
+### 2026-12-05 – raum-card v2.8.2 (EINGESPIELT, mit OK): Wall Display quadratisch
+- Rückmeldung (Foto iPad mini, Wohnzimmer): Wall Display wirkte hochkant statt quadratisch. Sonst alles sichtbar (TV mit Quellen, HomePod, Rollläden mit Schlitze).
+- Ursache: nur die Breite war gesetzt, die Höhe kam über `aspect-ratio:1` – Safari zieht das Display trotzdem in die Höhe (in Chromium nicht sichtbar).
+- Jetzt Breite und Höhe ausdrücklich gleich (`--wd`, normal 150 × 150 px), Inhalt wird abgeschnitten statt das Display zu vergrößern.
+- HA-Hash a016acae…, 122.245 Byte. Rückweg: Inhalt von Commit a6e1fde (v2.8.1, Hash 2dab604e…).
+
 ### 2026-12-04 – raum-card v2.8.1 (EINGESPIELT, mit OK): nichts mehr abgeschnitten
 - Rückmeldung zu v2.8.0 (Foto Wohnzimmer): unten alles abgeschnitten; Rollläden lieber als normale Rollläden-Bilder; Schlitze vermisst; Soundbar weg; Luftreiniger-Kachel anpassen.
 - Rollläden auf dem Tablet immer im Standard-Stil (auch bei `cover_style: scene`), ▲ ■ ▼ und Schlitze (20 %, leuchtet weiß) in einer Reihe. iPhone unverändert.
