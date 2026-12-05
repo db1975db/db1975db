@@ -1,4 +1,4 @@
-// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.8.2)
+// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.8.3)
 const R_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const R_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
 const R_esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -24,8 +24,10 @@ const R_CSS = `@media (min-width:1000px) and (max-height:900px){
 .pcm .tvc{display:flex;flex-direction:column;order:-1}
 .pcm .tvc .pct{padding:8px 10px 2px;gap:6px}.pcm .tvc .pb{width:36px;height:36px}.pcm .tvc .pb.big{width:46px;height:46px}
 .pcm .rmt{flex-wrap:nowrap;gap:8px;padding:4px 8px 2px;justify-content:center}.pcm .rpad{grid-template-columns:repeat(3,34px);grid-template-rows:repeat(3,34px);gap:2px;padding:6px}.pcm .rk{width:34px;height:34px}.pcm .rcol{grid-template-columns:repeat(2,34px);gap:6px}
-.pcm .pfv{flex-wrap:nowrap;padding:4px 10px 10px}.pcm .pvo{padding-top:2px;padding-bottom:2px}.pcm .tvc>.tvi{flex:1;min-height:92px;aspect-ratio:auto;max-height:none}
-.pcm .ply{display:flex;flex-direction:column;justify-content:center}
+.pcm .pfv{flex-wrap:nowrap;padding:4px 10px 10px;gap:6px}.pn.pw .pcm .pfv{flex-wrap:wrap;overflow:visible}.pcm .pvo{padding-top:2px;padding-bottom:2px}.pcm .tvc>.tvi{flex:1;min-height:92px;aspect-ratio:auto;max-height:none}
+.pcm .ply{display:flex;flex-direction:column;justify-content:space-evenly}
+.pcm .ply .pin{grid-template-columns:96px minmax(0,1fr);gap:12px;padding:12px 12px 4px}.pcm .ply .pcv{width:96px;height:96px;border-radius:16px}.pcm .ply .pti{font-size:16px}
+.pn.tk .pcm .ply .pin{grid-template-columns:72px minmax(0,1fr)}.pn.tk .pcm .ply .pcv{width:72px;height:72px}
 .pcp{display:flex;flex-direction:column}.pn .pcp>.ph{display:none}.pcp>#purifier{flex:1;min-height:0}
 .pn .ph{display:flex;align-items:center;gap:8px;min-height:30px;font-size:15px;font-weight:650;flex:none}
 .pn .ph+*{margin-top:-2px}.pn .ph:not(:first-child){margin-top:4px}
@@ -56,7 +58,7 @@ const R_CSS = `@media (min-width:1000px) and (max-height:900px){
 .pn #status{display:flex;flex-wrap:wrap;gap:6px}
 .pn #status .pill.ok,.pn #status:not(:has(.bad)){display:none}
 .pcl.scr{overflow-y:auto;flex:0 1 auto;min-height:0}
-.pn.tk .pcm .tvc>.tvi{min-height:58px;flex:0 0 58px}.pn.tk .tvt,.pn.tk .tvb .par,.pn.tk .tvb .ppg{display:none}.pn.tk .tvb{bottom:8px}.pn.tk .tvb .pti{font-size:16px;-webkit-line-clamp:1}
+.pn.tk .pcm .tvc>.tvi{min-height:58px;flex:1 1 58px}.pn.tk .tvt,.pn.tk .tvb .par,.pn.tk .tvb .ppg{display:none}.pn.tk .tvb{bottom:8px}.pn.tk .tvb .pti{font-size:16px;-webkit-line-clamp:1}
 .pn.tk .pcm .tvc .pct{padding:4px 8px 0}.pn.tk .pcm .tvc .pb{width:32px;height:32px}.pn.tk .pcm .tvc .pb.big{width:40px;height:40px}
 .pn.tk .pcm .rmt{padding:2px 6px 0;gap:6px}.pn.tk .pcm .rpad{grid-template-columns:repeat(3,30px);grid-template-rows:repeat(3,30px);padding:4px}.pn.tk .pcm .rk{width:30px;height:30px}.pn.tk .pcm .rcol{grid-template-columns:repeat(2,30px);gap:4px}
 .pn.tk .pcm .pvo{padding:0 10px}.pn.tk .pcm .pfv{padding:2px 10px 6px}.pn.tk .pcm .pfc{padding:4px 9px;font-size:12px}
@@ -420,10 +422,13 @@ class RaumCard extends HTMLElement {
       const nf = L.querySelectorAll('.fxi').length; pn.style.setProperty('--fcol', nf <= 4 ? Math.max(1, nf) : Math.ceil(nf / 2)); L.classList.remove('scr'); pn.classList.remove('scw2');
       // Licht-Leiste oben so hoch wie möglich, solange unten Musik, TV und Luftreiniger noch ganz hineinpassen
       const mc = (M.querySelector('.media') ? M.querySelector('.media').children.length : 0) + M.querySelectorAll('.pcp').length; const tv = !!M.querySelector('.tvc.on'), k = Math.max(1, Math.min(3, mc)); pn.style.setProperty('--mct', tv && k > 1 ? `minmax(0,1.45fr) repeat(${k - 1},minmax(0,1fr))` : `repeat(${k},minmax(0,1fr))`);
-      const fits = () => !M.children.length || (M.scrollHeight <= M.clientHeight + 1 && [...M.querySelectorAll('.ply,.tvc,.md,.pcp')].every(x => x.scrollHeight <= x.clientHeight + 1));
+      const fits = () => !M.children.length || (M.scrollHeight <= M.clientHeight + 1 && [...M.querySelectorAll('.ply,.tvc,.md,.pcp')].every(x => { const bt = x.getBoundingClientRect().bottom + 1; return [...x.children].every(k => getComputedStyle(k).position === 'absolute' || k.getBoundingClientRect().bottom <= bt); }));
+      // (Kinder einzeln messen: der unscharfe Hintergrund .pbg ragt absichtlich über den Rand und zählt nicht)
       // reicht es nicht, erst TV kompakter, dann Leuchten-Bilder bis 60 px; zuletzt scrollt die Karte statt abzuschneiden
-      pn.classList.remove('tk', 'tks'); let ok = false;
-      for (const [tk, fh] of [...[176, 164, 152, 140, 128, 116].map(f => [0, f]), ...[116, 104, 92, 80, 70, 60].map(f => [1, f])]) { pn.classList.toggle('tk', !!tk); pn.style.setProperty('--fh', fh + 'px'); if (fits()) { ok = true; break; } }
+      // Sender/Quellen möglichst umbrechen (pw), damit alle sichtbar sind; sonst eine wischbare Reihe
+      pn.classList.remove('tk', 'tks', 'pw'); let ok = false;
+      const H1 = [176, 164, 152, 140, 128, 116], H2 = [116, 104, 92, 80, 70, 60];
+      for (const [pw, tk, fh] of [...H1.map(f => [1, 0, f]), ...H2.slice(0, 3).map(f => [1, 1, f]), ...H1.map(f => [0, 0, f]), ...H2.map(f => [0, 1, f])]) { pn.classList.toggle('pw', !!pw); pn.classList.toggle('tk', !!tk); pn.style.setProperty('--fh', fh + 'px'); if (fits()) { ok = true; break; } }
       if (!ok) { pn.classList.add('tks'); if (L.scrollHeight > L.clientHeight + 1) L.classList.add('scr'); }
       else if (L.querySelector('.scw') && !pn.classList.contains('tk')) { pn.classList.add('scw2'); if (!fits()) pn.classList.remove('scw2'); }
     };
