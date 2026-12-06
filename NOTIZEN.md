@@ -533,3 +533,19 @@
 ### Repo-Abgleich wetterstation-garten-card (06.12.)
 - www/wetterstation-garten-card.js im Repo ist jetzt der Live-Stand v1.4.0 (Hash c1a42d2c…, 59.868 Byte), direkt aus HA übernommen.
 - Alter Repo-Stand v1.3.2 (Hash 92aa46ab…) steht in Commit 88f0098.
+
+### Strompreis-Diagramm füllt die Kartenbreite + größeres Waschmaschinen-Badge (handy-card v0.73, handy-schoner-extras v1.3.3, EINGESPIELT 06.12., mit OK)
+- Achtung: Zwischen 08:30 und 16:00 wurden handy-card, handy-schoner-extras und handy-blaetter in HA von woanders geändert (nicht von dieser Sitzung).
+  - Geändert wurden: P_fmt-Rundung, Regenrisiko-Text, Schoner-Zoom bis 0,44, 24-h-Temperaturkurve, DWD-Frost/Glätte im Schoner.
+  - Mein Patch ging zuerst wegen Hash-Abweichung nicht durch und wurde dann auf dem neuen Stand eingespielt.
+  - Alle drei Dateien sind jetzt im Repo = HA.
+- Strompreis (handy-card `priceChart`):
+  - Anlass: Auf dem SZ-Tablet (Android, 1097×686) war die Karte niedrig. Das SVG schrumpfte in der Höhe, behielt das Seitenverhältnis und wurde dadurch schmal und mittig.
+  - Neu: `.pcg`-Container (flex 1, aspect-ratio 4.5, min. 44 px), darin das SVG absolut mit `preserveAspectRatio="none"`. Die Balken füllen also immer die Breite.
+  - Stern (`.pcs`) und Uhrzeiten (`.pcx`, 4 Spalten) sind jetzt HTML statt SVG-Text, damit sie nicht verzerren.
+- Größe: handy-card hat jetzt 127.985 Byte (Grenze 128.000).
+  - Damit es passt, wurden 5 lange Kommentare gekürzt (Unterwegs-Ort, Ring-Anzeigen, wideFit, 2× Wallbox/evcc). Am Code selbst hat sich nichts geändert.
+  - Weitere Erweiterungen der handy-card nur noch in einer eigenen Datei.
+- Schoner-Badge `.hp.vp .vb`: 68 px (vorher 54) mit 4-px-Rand, Waschmaschine 44 px (vorher 34), Schrift 25 px.
+- Hashes: handy-card ed122736… (vorher 5582d175…), handy-schoner-extras 29a69809… (vorher d34c9ce5…), handy-blaetter (Fremdänderung) 0b2ac30e….
+- Rückweg: Edits rückwärts anwenden. Die Vorstände 5582d175/d34c9ce5 sind nicht im Repo, nur in HA-Fremdänderungen.

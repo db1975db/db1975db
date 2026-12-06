@@ -32,12 +32,16 @@ window.HandyBlaetter = function (P) {
   // Bildschirmschoner: Strompreis-Stufe relativ zum heutigen Tag (günstigste bis teuerste Stunde) und Tagesverlauf als Balken
   ssPrice(G, Rd) {
     const E = this.c.energy || {}, PS = this.s((this.c.price_chart || {}).entity || E.price), d0 = new Date(); d0.setHours(0, 0, 0, 0);
-    const PH = (((PS || {}).attributes || {}).outlook_hours || []).map(h => ({ t: new Date(h.start), v: h.price_mean ?? h.price_median })).filter(h => h.v != null && h.t >= d0 && h.t < new Date(+d0 + 864e5));
+    const QA = ((PS || {}).attributes || {}).outlook_quarters, QS = QA && QA.prices && QA.start ? +new Date(QA.start) : 0, QM = ((QA || {}).minutes || 15) * 6e4;
+    const PQ = QS ? QA.prices.map((v, i) => ({ t: new Date(QS + i * QM), v })).filter(h => h.v != null && h.t >= d0 && h.t < new Date(+d0 + 864e5)) : [];
+    const PH = PQ.length >= 48 ? PQ : (((PS || {}).attributes || {}).outlook_hours || []).map(h => ({ t: new Date(h.start), v: h.price_mean ?? h.price_median })).filter(h => h.v != null && h.t >= d0 && h.t < new Date(+d0 + 864e5)), isQ = PH === PQ;
     if (!PH.length) return {};
     const mn = Math.min(...PH.map(h => h.v)), mx = Math.max(...PH.map(h => h.v)), rel = (x) => mx - mn < .01 ? .5 : (x - mn) / (mx - mn);
     const lvl = (x) => { const r = rel(x); return r <= .2 ? [G, 'sehr günstig'] : r <= .4 ? [G, 'günstig'] : r <= .6 ? ['#e9edf3', 'normal'] : r <= .8 ? ['#ffb27a', 'teuer'] : [Rd, 'sehr teuer']; };
-    const f0 = (x) => Number(x).toLocaleString('de-DE', { maximumFractionDigits: 0 }), nH = new Date().getHours();
-    const html = PH.length < 12 ? '' : `<div class="pc"><div class="pch"><span>${P_icon('mdi:chart-bar', 16)}Strompreis heute</span><em>${f0(mn)}–${f0(mx)} ct</em></div><div class="pcb">${PH.map(h => `<i class="${h.t.getHours() === nH ? 'n' : h.t.getHours() < nH ? 'p' : ''}" style="height:${(18 + rel(h.v) * 82).toFixed(0)}%;background:${lvl(h.v)[0]}"></i>`).join('')}</div><div class="pcl"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 Uhr</span></div></div>`;
+    const GS = [[0, G], [.45, '#f4e285'], [.72, '#ffb27a'], [1, Rd]].map(([p, c]) => [p, [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16))]);
+    const gc = (x) => { const r = Math.max(0, Math.min(1, rel(x))); let k = 1; while (k < GS.length - 1 && r > GS[k][0]) k++; const [p0, a] = GS[k - 1], [p1, b] = GS[k], u = (r - p0) / (p1 - p0); return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * u)).join(',')})`; }; // fließender Farbverlauf grün → gelb → orange → rot
+    const f0 = (x) => Number(x).toLocaleString('de-DE', { maximumFractionDigits: 0 }), nH = new Date().getHours(), pN = parseFloat((this.s(E.price) || {}).state), nS = Date.now(), cur = (h) => isQ ? nS >= +h.t && nS < +h.t + QM : h.t.getHours() === nH, past = (h) => isQ ? +h.t + QM <= nS : h.t.getHours() < nH;
+    const html = PH.length < 12 ? '' : `<div class="pc"><style>.ss .pcb{margin-top:26px}.ss .pcb i{position:relative}.ss .pcb i.n{opacity:1;outline:3px solid #ff3b3b;outline-offset:2px;box-shadow:0 0 14px rgba(255,59,59,.7)}.ss .pcb i.n b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:7px;font-size:18px;font-weight:800;color:#ff6b6b;white-space:nowrap}.ss .pcb.q{gap:1px}.ss .pcb.q i{border-radius:2px 2px 0 0}.ss .pcb.q i.n{outline-width:3px;outline-offset:1px;z-index:1}</style><div class="pch"><span>${P_icon('mdi:chart-bar', 16)}Strompreis heute${isQ ? ' · je ¼ Std.' : ''}</span><em>${f0(mn)}–${f0(mx)} ct</em></div><div class="pcb${isQ ? ' q' : ''}">${PH.map(h => `<i class="${cur(h) ? 'n' : past(h) ? 'p' : ''}" style="height:${(18 + rel(h.v) * 82).toFixed(0)}%;background:${gc(h.v)}">${cur(h) ? `<b>${f0(isNaN(pN) ? h.v : pN)} ct</b>` : ''}</i>`).join('')}</div><div class="pcl"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 Uhr</span></div></div>`;
     return { lvl, html };
   },
   blCss() { if (!this.root.getElementById('blcss')) { const st = document.createElement('style'); st.id = 'blcss'; st.textContent = CSS; this.root.appendChild(st); } },
@@ -124,7 +128,7 @@ window.HandyBlaetter = function (P) {
   repCalc() {
     if (!this._hass) return null; const c = this.c, E = c.energy || {}, R = c.report || {}, n = (e) => this.n(e);
     const F = (v, d) => v == null ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
-    const kw = (w) => w == null ? '–' : Math.abs(w) >= 1000 ? F(w / 1000, 1) + ' kW' : F(w, 0) + ' W', kwh = (v) => F(v, 1) + ' kWh', eur = (v) => F(v, 2) + ' €', hh = (d) => d.getHours() + ' Uhr', mo = (e, x) => e ? `data-act="more" data-e="${e}"` : '';
+    const kw = (w) => w == null ? '–' : Math.abs(w) >= 1000 ? F(w / 1000, 1) + ' kW' : F(w, 0) + ' W', kwh = (v) => F(v, 1) + ' kWh', eur = (v) => F(v, 2) + ' €', hh = (d) => d.getHours() + (d.getMinutes() ? ':' + String(d.getMinutes()).padStart(2, '0') : '') + ' Uhr', mo = (e, x) => e ? `data-act="more" data-e="${e}"` : '';
     const pv = Math.max(0, n(E.pv) || 0), home = Math.max(0, n(E.home) || 0), imp = n(E.grid_import) || 0, exp = n(E.grid_export) || 0, soc = n(E.battery_soc), sur = pv - home;
     const use = n(R.consumption_today), gi = n(R.import_today), ge = n(R.export_today), pvd = n(E.pv_today), cost = n(R.cost_today), fM = n(E.forecast_tomorrow);
     const now = new Date(), day0 = new Date(now); day0.setHours(0, 0, 0, 0); const ms0 = new Date(now.getFullYear(), now.getMonth(), 1), d7 = new Date(day0); d7.setDate(d7.getDate() - 7);
@@ -149,10 +153,12 @@ window.HandyBlaetter = function (P) {
     const ddNow = cost != null && cyNow != null, dd = ddNow ? cost - cyNow : cost != null && cy != null ? cost - cy : null;
     // Größere Verbraucher: günstigstes 2-h-Fenster zwischen 7 und 22 Uhr (heute ab jetzt, sonst morgen)
     const PS = this.s((c.price_chart || {}).entity || E.price), lvl = (this.s(E.price_level) || {}).state, [h0, h1] = R.hours || [7, 22], wh = R.wash_hours || 2, wk = R.wash_kwh || 1;
-    const all = (((PS || {}).attributes || {}).outlook_hours || []).map(h => ({ t: new Date(h.start), v: h.price_mean ?? h.price_median })).filter(h => h.v != null);
-    const pNow = n(E.price) ?? ((all.find(h => +h.t <= +now && +h.t + 36e5 > +now) || {}).v);
+    const QA = ((PS || {}).attributes || {}).outlook_quarters, QM = ((QA || {}).minutes || 15) * 6e4, QS = QA && QA.prices && QA.start ? +new Date(QA.start) : 0, QQ = QS ? QA.prices.map((v, i) => ({ t: new Date(QS + i * QM), v })).filter(h => h.v != null) : [];
+    const S = QQ.length >= 48 ? QM : 36e5, ws = Math.max(1, Math.round(wh * 36e5 / S)); // Viertelstunden (Tibber rechnet je 15 Min. ab), sonst Stunden
+    const all = QQ.length >= 48 ? QQ : (((PS || {}).attributes || {}).outlook_hours || []).map(h => ({ t: new Date(h.start), v: h.price_mean ?? h.price_median })).filter(h => h.v != null);
+    const pNow = n(E.price) ?? ((all.find(h => +h.t <= +now && +h.t + S > +now) || {}).v);
     const dayH = (d) => all.filter(h => h.t.toDateString() === d.toDateString() && h.t.getHours() >= h0 && h.t.getHours() < h1);
-    const bestIn = (L) => { let b = null; for (let i = 0; i + wh <= L.length; i++) { const w = L.slice(i, i + wh); if (w.every((h, k) => !k || h.t - w[k - 1].t === 36e5) && +w[0].t + 36e5 > +now) { const m = w.reduce((a, h) => a + h.v, 0) / wh; if (!b || m < b.m) b = { m, a: w[0].t }; } } return b; };
+    const bestIn = (L) => { let b = null; for (let i = 0; i + ws <= L.length; i++) { const w = L.slice(i, i + ws); if (w.every((h, k) => !k || h.t - w[k - 1].t === S) && +w[0].t + S > +now) { const m = w.reduce((a, h) => a + h.v, 0) / ws; if (!b || m < b.m) b = { m, a: w[0].t }; } } return b; };
     const tom = new Date(day0); tom.setDate(tom.getDate() + 1);
     let Ld = dayH(now), best = now.getHours() < h1 - 1 ? bestIn(Ld) : null, tmr = false;
     if (!best) { Ld = dayH(tom); best = bestIn(Ld); tmr = true; }
@@ -163,7 +169,7 @@ window.HandyBlaetter = function (P) {
       vc = low ? '#3ddc97' : '#5aa9ff'; vt = low ? 'Jetzt ist ein guter Zeitpunkt' : `Bis ${h1} Uhr wird es nicht günstiger`; vp = pNow != null ? `jetzt ${F(pNow, 1)} ct` : ''; vs = pNow != null ? `Bis ${h1} Uhr wird es nicht deutlich günstiger (jetzt ${F(pNow, 1)} ct). Ein Waschgang kostet ca. ${eur(pNow * wk / 100)}.` : 'Kein Strompreis verfügbar.'; }
     if (fM != null && fM >= (R.sunny_kwh || 8) && vc !== '#3ddc97') vs += ` Morgen sind ${kwh(fM)} Sonne angesagt – mittags einschalten spart noch mehr.`;
     const pmx = Math.max(...Ld.map(h => h.v), 1), pmn = Math.min(...Ld.map(h => h.v), pmx), bi = best ? Ld.findIndex(h => +h.t === +best.a) : -1;
-    const pt = Ld.length ? `<div class="pt">${Ld.map((h, i) => `<i class="${i >= bi && i < bi + wh && bi > -1 ? 'b' : ''} ${+h.t <= +now && +h.t + 36e5 > +now ? 'n' : ''}" style="height:${(25 + (h.v - pmn) / Math.max(.01, pmx - pmn) * 75).toFixed(0)}%"></i>`).join('')}</div><div class="ptl"><span>${h0} Uhr</span><span>${tmr ? 'morgen' : 'heute'}</span><span>${h1} Uhr</span></div>` : '';
+    const pt = Ld.length ? `<div class="pt">${Ld.map((h, i) => `<i class="${i >= bi && i < bi + ws && bi > -1 ? 'b' : ''} ${+h.t <= +now && +h.t + S > +now ? 'n' : ''}" style="height:${(25 + (h.v - pmn) / Math.max(.01, pmx - pmn) * 75).toFixed(0)}%"></i>`).join('')}</div><div class="ptl"><span>${h0} Uhr</span><span>${tmr ? 'morgen' : 'heute'}</span><span>${h1} Uhr</span></div>` : '';
     // Woher kommt der Strom heute
     const sh = use ? Math.round(Math.min(own, use) / use * 100) : 0;
     return { ddNow, cyNow, c, E, R, F, kw, kwh, eur, mo, pv, home, imp, exp, soc, use, gi, ge, pvd, cost, fM, now, mon, cm, proj, cpm, cy, own, savD, savM, carD, carM, D7, m7, dd, vc, vt, vp, vs, pt, sh, pNow };
@@ -287,7 +293,7 @@ window.HandyBlaetter = function (P) {
     const c = this.c, W = c.weather || {}; if (!(c.wide_columns && window.innerWidth >= 1000) || W.more === false) return ''; this.blCss();
     const cn = this._hass && this._hass.connection;
     if (!this._ud && cn) { this._ud = 1; cn.subscribeMessage((m) => { this._fd = (m && m.forecast) || []; this._k = null; this.render(); }, { type: 'weather/subscribe_forecast', forecast_type: 'daily', entity_id: W.forecast || W.entity }).catch(() => null); }
-    const F = (v, d = 0) => v == null || isNaN(v) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const F = (v, d = 0) => v == null || isNaN(v) ? '–' : ((+Number(v).toFixed(d)) || 0).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
     const td = new Date().toDateString(), D = (this._fd || []).filter(f => new Date(f.datetime) >= new Date().setHours(0, 0, 0, 0)).slice(0, 4);
     const days = D.length ? `<div class="wxd">${D.map(f => { const d = new Date(f.datetime), p = f.precipitation_probability; return `<div>${this.wicon(f.condition, true)}<span>${d.toDateString() === td ? 'Heute' : d.toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', '')}${p >= 20 ? `<em>${F(p)}%</em>` : ''}</span><b>${F(f.temperature)}°<i>${F(f.templow)}°</i></b></div>`; }).join('')}</div>` : '';
     return days && `<div class="wxm">${days}</div>`;

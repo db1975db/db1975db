@@ -1,6 +1,6 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.72)
+// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.73)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
-const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : ((+Number(v).toFixed(d)) || 0).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
 const P_esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const P_FI = {"solar-power-variant":"M3.33 16H11V13H4L3.33 16M13 16H20.67L20 13H13V16M21.11 18H13V22H22L21.11 18M2 22H11V18H2.89L2 22M11 8H13V11H11V8M15.76 7.21L17.18 5.79L19.3 7.91L17.89 9.33L15.76 7.21M4.71 7.91L6.83 5.79L8.24 7.21L6.12 9.33L4.71 7.91M3 2H6V4H3V2M18 2H21V4H18V2M12 7C14.76 7 17 4.76 17 2H7C7 4.76 9.24 7 12 7Z","transmission-tower":"M8.28,5.45L6.5,4.55L7.76,2H16.23L17.5,4.55L15.72,5.44L15,4H9L8.28,5.45M18.62,8H14.09L13.3,5H10.7L9.91,8H5.38L4.1,10.55L5.89,11.44L6.62,10H17.38L18.1,11.45L19.89,10.56L18.62,8M17.77,22H15.7L15.46,21.1L12,15.9L8.53,21.1L8.3,22H6.23L9.12,11H11.19L10.83,12.35L12,14.1L13.16,12.35L12.81,11H14.88L17.77,22M11.4,15L10.5,13.65L9.32,18.13L11.4,15M14.68,18.12L13.5,13.64L12.6,15L14.68,18.12Z","home":"M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z","home-battery":"M12 20L5 20V12H2L12 3L14.78 5.5H14V7.17C12.84 7.58 12 8.7 12 10V20M15 9H16V7.5H20V9H21C21.55 9 22 9.45 22 10V21C22 21.55 21.55 22 21 22H15C14.45 22 14 21.55 14 21V10C14 9.45 14.45 9 15 9M16 11V14H20V11H16Z"};
@@ -110,7 +110,7 @@ const P_CSS = `
 .pc .ph{display:flex;align-items:center;justify-content:space-between}.pc .k{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:650;color:var(--p-fg2);text-transform:uppercase;letter-spacing:.02em}
 .pc .pt{display:flex;gap:3px;background:rgba(255,255,255,.06);border-radius:9px;padding:2px}.pc .pt button{font:inherit;font-size:11.5px;font-weight:650;border:none;border-radius:7px;padding:4px 10px;background:none;color:var(--p-fg2);cursor:pointer}.pc .pt button.on{background:rgba(255,255,255,.14);color:var(--p-fg)}
 .pc .pn{display:flex;align-items:baseline;gap:6px;margin:6px 0 2px;cursor:pointer}.pc .pn b{font-size:22px;font-weight:750}.pc .pn span{font-size:12px;color:var(--p-fg2)}
-.pc svg{width:100%;height:auto;display:block;margin-top:6px}.pc .pl2{display:flex;flex-direction:column;gap:4px;margin-top:8px}.pc .pl2 div{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--p-fg2)}.pc .pl2 div ha-icon{color:#3ddc97;flex:none}.pc .pl2 .pk ha-icon{color:#ef8a3c}.pc .pl2 b{margin-left:auto;color:var(--p-fg);font-weight:650;white-space:nowrap}
+.pc .pcg{position:relative;flex:1 1 auto;aspect-ratio:4.5;min-height:44px;margin-top:6px}.pc .pcg svg{position:absolute;inset:0;width:100%;height:100%}.pc .pcs{position:absolute;transform:translate(-50%,-100%);font-style:normal;font-size:10px;line-height:1;color:#3ddc97}.pc .pcx{display:grid;grid-template-columns:repeat(4,1fr);font-size:9px;color:var(--p-fg2);margin-top:2px}.pc .pl2{display:flex;flex-direction:column;gap:4px;margin-top:8px}.pc .pl2 div{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--p-fg2)}.pc .pl2 div ha-icon{color:#3ddc97;flex:none}.pc .pl2 .pk ha-icon{color:#ef8a3c}.pc .pl2 b{margin-left:auto;color:var(--p-fg);font-weight:650;white-space:nowrap}
 .cg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cg .t{cursor:pointer}.cg .k{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--p-fg2);margin-bottom:6px}.cg .v{font-size:18px;font-weight:750}.cg .v small{font-size:12px;font-weight:500;color:var(--p-fg2)}.cg .s{font-size:12px;color:var(--p-fg2);margin-top:2px}.cg .ring{height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:7px;overflow:hidden}.cg .ring i{display:block;height:100%}
 .cg .wb .s{display:flex;align-items:center;gap:3px;font-size:11.5px}.cg .wb .v{display:flex;align-items:center;gap:6px}.cg .wb .pls{width:8px;height:8px;border-radius:50%;background:var(--wc);animation:cvpl 1.2s infinite}
 :is(.cg,.cc) .wbm{display:flex;gap:4px;margin-top:8px}:is(.cg,.cc) .wbm button{flex:1;font:inherit;font-size:11px;font-weight:650;border:none;border-radius:8px;padding:6px 2px;background:rgba(255,255,255,.07);color:var(--p-fg);cursor:pointer}:is(.cg,.cc) .wbm button.on{background:var(--wc);color:#0c1a10}
@@ -332,7 +332,7 @@ class HandyCard extends HTMLElement {
       return `<div class="full hello hx"><div class="hgr"><div class="g">${g}${P_esc(u)}</div><div class="d">${d}</div></div><button class="mn" data-act="menu" aria-label="Menü">${P_icon('mdi:menu', 20)}</button>${this.c.header_persons ? (this._qt = this.c.info_bar && this.hBar ? '' : T.join(''), `<div class="qs qp">${this.hHead ? this.hHead() : this.persons(1)}</div>${this.c.info_bar && this.hBar ? this.hBar() : ''}`) : T.length ? `<div class="qs">${T.join('')}</div>` : ''}${list}</div>`; }
     return `<div class="full hello"><div><div class="g">${g}${P_esc(u)}</div><div class="d">${d}</div></div><div class="hb">${this.c.report ? `<button class="mn bl rpb" data-act="report" aria-label="Haus heute">${P_icon('mdi:home-analytics', 20)}${this.n(this.c.report.cost_today) != null ? `<b>${P_fmt(this.n(this.c.report.cost_today), 0)} €</b>` : ''}</button>` : ''}${hb}${cvb}${cb}${bell}<button class="mn" data-act="menu" aria-label="Menü">${P_icon('mdi:menu', 20)}</button></div>${list}</div>`;
   }
-  // Unterwegs: Ort (Stadt) aus dem „Geocoded Location“-Sensor der Companion App, Klammerzusatz weg („Frankfurt (Oder)“ → „Frankfurt“)
+  // Unterwegs: Stadt aus „Geocoded Location“, ohne Klammerzusatz
   geoE(p, s) { const src = s && s.attributes.source; return p.location || (src ? `sensor.${src.split('.')[1]}_geocoded_location` : null); }
   place(p, s) {
     const g = this.s(this.geoE(p, s)), a = g && g.attributes; if (!a || ['unknown', 'unavailable'].includes(g.state)) return '';
@@ -415,7 +415,7 @@ class HandyCard extends HTMLElement {
     let rtxt = '', ric = 'mdi:weather-cloudy', dry = false;
     if (fc.length) {
       if (nowRain || wet(fc[0])) { const e = fc.findIndex(f => !wet(f)), what = snowy(fc[0]) ? 'Schnee' : 'Regen'; ric = snowy(fc[0]) ? 'mdi:weather-snowy' : 'mdi:weather-pouring'; rtxt = e > 0 ? `${what} hört gegen ${hr(fc[e])} auf` : e === 0 ? `${what} hört bald auf` : `${what} in den nächsten ${fc.length} Std.`; }
-      else { const b = fc.findIndex(wet); if (b > 0) { const f = fc[b], what = snowy(f) ? 'Schnee' : 'Regen'; ric = snowy(f) ? 'mdi:weather-snowy' : 'mdi:umbrella'; rtxt = `${what} ab ca. ${hr(f)}${f.precipitation_probability ? ` (${f.precipitation_probability} %)` : ''}`; } else { dry = true; ric = 'mdi:umbrella-closed-outline'; rtxt = `Kein Regen in den nächsten ${fc.length} Stunden`; } }
+      else { const b = fc.findIndex(wet); if (b > 0) { const f = fc[b], what = snowy(f) ? 'Schnee' : 'Regen'; ric = snowy(f) ? 'mdi:weather-snowy' : 'mdi:umbrella'; rtxt = `${what} ab ca. ${hr(f)}${f.precipitation_probability ? ` (${f.precipitation_probability} %)` : ''}`; } else { dry = true; const mp = fc.reduce((m, f) => (f.precipitation_probability || 0) > (m.precipitation_probability || 0) ? f : m), pv = Math.round(mp.precipitation_probability || 0), sn = snowy(mp); ric = pv < 15 ? 'mdi:umbrella-closed-outline' : sn ? 'mdi:weather-partly-snowy' : 'mdi:weather-partly-rainy'; rtxt = pv < 15 ? `Kein Niederschlag in ${fc.length} Std.` : `Wenig ${sn ? 'Schnee' : 'Regen'}risiko – max. ${pv} % gegen ${hr(mp)}`; } }
     }
     const pt = this.n(W.pressure_trend), ms = [
       [W.humidity, 'mdi:water-percent', 'Feuchte', (v) => `${P_fmt(v, 0)}<small>%</small>`],
@@ -537,12 +537,12 @@ class HandyCard extends HTMLElement {
     const bars = L.map((h, i) => { const hr = h.t.getHours(), past = !sel && hr < now.getHours(), isNow = !sel && hr === now.getHours(), yy = y(h.v);
       return `<rect x="${(hr * bw + 1).toFixed(1)}" y="${yy.toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${(H - 14 - yy).toFixed(1)}" rx="2" fill="${col(h.v)}" opacity="${past ? .28 : 1}" ${isNow ? 'stroke="#fff" stroke-width="1.6"' : ''}/>`; }).join('');
     const band = best ? `<rect x="${(best.a.getHours() * bw).toFixed(1)}" y="0" width="${(blk * bw).toFixed(1)}" height="${H - 12}" rx="5" fill="#3ddc97" opacity=".13"/>` : '';
-    const star = cheap ? `<text x="${(cheap.t.getHours() * bw + bw / 2).toFixed(1)}" y="${(y(cheap.v) - 3).toFixed(1)}" text-anchor="middle" style="font-size:9px;fill:#3ddc97">★</text>` : '';
-    const ticks = [0, 6, 12, 18].map(h => `<text x="${(h * bw + 1).toFixed(1)}" y="${H - 2}" style="font-size:9px;fill:var(--p-fg2)">${h} Uhr</text>`).join('');
+    const star = cheap ? `<i class="pcs" style="left:${((cheap.t.getHours() + .5) / 24 * 100).toFixed(1)}%;top:${(y(cheap.v) / (H - 12) * 100).toFixed(1)}%">★</i>` : '';
+    const ticks = `<div class="pcx">${[0, 6, 12, 18].map(h => `<span>${h} Uhr</span>`).join('')}</div>`;
     const fc = (v) => P_fmt(v, 1) + ' ct';
     return `<div class="t full pc"><div class="ph"><div class="k">${P_icon('mdi:chart-bar', 14)}Strompreis</div>${hasTom ? `<div class="pt"><button class="${sel ? '' : 'on'}" data-act="pday" data-d="0">Heute</button><button class="${sel ? 'on' : ''}" data-act="pday" data-d="1">Morgen</button></div>` : ''}</div>
       ${!sel && cur != null ? `<div class="pn" data-act="more" data-e="${P.entity}"><b style="color:${col(cur)}">${fc(cur)}</b><span>jetzt</span></div>` : ''}
-      <svg viewBox="0 0 ${W} ${H}">${band}${bars}${star}${ticks}</svg>
+      <div class="pcg"><svg viewBox="0 0 ${W} ${H - 12}" preserveAspectRatio="none">${band}${bars}</svg>${star}</div>${ticks}
       <div class="pl2">${cheap ? `<div>${P_icon('mdi:star', 13)}<span>Günstigste Stunde${sel ? '' : ' (ab jetzt)'}</span><b>${fmt(cheap.t)}–${fmt(new Date(+cheap.t + 36e5))} Uhr · ${fc(cheap.v)}</b></div>` : ''}
         ${best ? `<div>${P_icon('mdi:washing-machine', 13)}<span>Beste ${blk} Std. am Stück</span><b>${fmt(best.a)}–${fmt(best.b)} Uhr · Ø ${fc(best.m)}</b></div>` : ''}
         ${peak ? `<div class="pk">${P_icon('mdi:arrow-up-bold', 13)}<span>Am teuersten</span><b>${fmt(peak.t)}–${fmt(new Date(+peak.t + 36e5))} Uhr · ${fc(peak.v)}</b></div>` : ''}</div></div>`;
@@ -598,7 +598,7 @@ class HandyCard extends HTMLElement {
       ${L.length ? `<div class="ln">${L.map(([ic, tx, c]) => `<div class="${c}">${P_icon(ic, 20)}${P_esc(tx)}</div>`).join('')}</div>` : ''}`;
     // Querformat (iPad): Sperrbildschirm-Stil – Uhr & Wetter, runde Statusanzeigen, Kosten, Jetzt-Werte
     const wide = window.innerWidth >= 900 && window.innerWidth > window.innerHeight; b.classList.toggle('wide', wide); if (wide) { b.innerHTML = this.ssWide(n, ws, cond, t, WS, L);
-      const fit = () => { b.style.setProperty('zoom', '1', 'important'); b.style.minHeight = ''; for (let z = 1.8; z > .6; z -= .02) { b.style.width = Math.round(innerWidth * .96 / z) + 'px'; if (b.offsetHeight * z <= innerHeight * .95) { b.style.setProperty('zoom', z.toFixed(3), 'important'); b.style.minHeight = Math.round(innerHeight * .95 / z) + 'px'; break; } } };
+      const fit = () => { b.style.setProperty('zoom', '1', 'important'); for (let z = 1.8; z > .44; z -= .02) { const H = innerHeight * .95 / z; b.style.width = Math.round(innerWidth * .96 / z) + 'px'; b.style.minHeight = Math.round(H) + 'px'; const k = [...b.children].filter(e => e.offsetHeight); if (k.reduce((s, e) => s + e.offsetHeight + 22, -22) <= H || z < .46) { b.style.setProperty('zoom', z.toFixed(3), 'important'); break; } } };
       fit(); setTimeout(fit, 700); setTimeout(fit, 2500); } else b.style.removeProperty('zoom');
   }
   ssWide(n, ws, cond, t, WS, L) {
@@ -609,7 +609,7 @@ class HandyCard extends HTMLElement {
     const wa = (this.s(W.warning) || {}).attributes || {}, pa = (this.s(W.prewarning) || {}).attributes || {}, act = +wa.warning_count > 0, src = act ? wa : pa;
     const warn = +src.warning_count > 0 ? `<div class="wn" style="background:${P_esc(src.warning_1_color || '#ffeb3b')}">${P_icon('mdi:alert', 16)}${act ? '' : 'Vorwarnung: '}${P_esc(src.warning_1_headline || src.warning_1_name || 'Wetterwarnung')}</div>` : '';
     const kw = (w) => w == null ? '–' : w >= 1000 ? F(w / 1000, 1) + ' kW' : F(w, 0) + ' W';
-    // Runde Anzeigen wie Sperrbildschirm-Widgets: Ring (Füllstand oder Status), innen Symbol/Wert, darunter Name und Zustand
+    // Runde Anzeigen im Stil der Sperrbildschirm-Widgets
     const ring = (p, col, inner, name, sub) => { const R = 38, U = 2 * Math.PI * R, q = Math.max(0, Math.min(100, p));
       return `<div class="rg"><div class="rc"><svg class="rs" viewBox="0 0 88 88"><circle cx="44" cy="44" r="${R}" class="rb"/>${q > 0 ? `<circle cx="44" cy="44" r="${R}" stroke="${col}" stroke-dasharray="${(q / 100 * U).toFixed(1)} ${U.toFixed(1)}" transform="rotate(-90 44 44)"/>` : ''}</svg><div class="ri" style="--c:${col}">${inner}</div></div><b>${name}</b><span>${sub}</span></div>`; };
     const G = '#7fe3b4', Y = '#ffc56b', Rd = '#ff8f8e', N = 'rgba(255,255,255,.35)', RW = [];
@@ -646,14 +646,14 @@ class HandyCard extends HTMLElement {
       ${JM.length ? `<div class="jz jm">${JM.map(x => `<span>${x}</span>`).join('')}</div>` : ''}
       ${H.length ? `<div class="hh">${H.join('')}</div>` : ''}`;
   }
-  // iPad: Spalte passt nicht in die Höhe → ganze Spalte leicht verkleinern (min. 75 %), damit nichts abgeschnitten wird
+  // iPad: Spalte zu hoch → ganze Spalte verkleinern (min. 75 %)
   wideFit() { cancelAnimationFrame(this._wf); clearTimeout(this._wt); const fit = () => this.root.querySelectorAll('.wcol').forEach(b => { b.style.zoom = ''; b.style.height = ''; b.style.alignSelf = ''; const H = b.clientHeight; b.style.alignSelf = 'start'; const N = b.offsetHeight; b.style.alignSelf = ''; if (N > H + 2) { const z = Math.max(0.75, H / N); b.style.zoom = z; b.style.height = (H / z) + 'px'; } });
     this._wf = requestAnimationFrame(fit); this._wt = setTimeout(fit, 1200); }
   carCard() {
     const C = this.c.car, WB = this.c.wallbox || {}, on = (e) => (this.s(e) || {}).state === 'on', n = (e) => this.n(e);
-    // An der Wallbox zählt evcc (CUPRA meldet sich oft nur alle paar Stunden und steht dann noch auf „lädt“)
+    // An der Wallbox zählt evcc (CUPRA meldet selten und verspätet)
     const atWB = on(WB.connected), chg = atWB && WB.charging ? on(WB.charging) : [].concat(C.charging || []).some(on) || on(WB.charging), plug = on(C.plug) || atWB, pw = n(WB.power), mode = (this.s(WB.mode) || {}).state;
-    // An der Wallbox: Akkustand/Reichweite von evcc (CUPRA-Integration meldet zwischendurch falsche Werte, z. B. 1 %)
+    // An der Wallbox: Akku/Reichweite von evcc (CUPRA meldet teils falsch)
     const alt = plug && n(C.soc_alt) != null, socE = alt ? C.soc_alt : C.soc;
     const soc = n(socE), re = alt && C.range_electric_alt ? n(C.range_electric_alt) : n(C.range_electric), fl = n(C.fuel_level), fr = n(C.fuel_range), rt = n(C.range), km = n(C.odometer), sv = n(C.service_days);
     const lk = C.locked && this.s(C.locked), unl = lk && lk.state === 'on', opn = [C.doors_open, C.windows_open].some(on);
