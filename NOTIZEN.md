@@ -509,3 +509,8 @@
   - Jetzt-Zeile `.jz` (Sonne · Haus · Netz): Schrift 22 px, Werte 30 px fett und weiß, Symbole 30 px.
   - Hinweis „Größere Verbraucher“ (`.hp[style]`): Schrift 20/22 px. Das Waschmaschinen-Symbol (`mdi:washing-machine`) sitzt groß (30 px) in einem runden 46-px-Kreis mit Rand in der Hinweisfarbe.
 - Rückweg: Hash a1736ee3… = `git show HEAD~1:www/handy-schoner-extras.js` plus die drei oben genannten Funktionen. Die Datei steht in diesem Commit; den Live-Stand v1.3.0 gibt es auch im Scratchpad als ext-live.js. Einfacher: die drei Edits rückwärts anwenden.
+
+### Repo-Abgleich handy-card (06.12.)
+- www/handy-card.js im Repo ist jetzt der Live-Stand v0.72 (Hash 4bb8227b…, 127.563 Byte), direkt aus HA übernommen.
+- Alter Repo-Stand v0.67 (Hash 11d6b21a…) steht in Commit a2e7f9b.
+- handy-blaetter ist im Repo weiterhin veraltet (live bb47e7ae…).
