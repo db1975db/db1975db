@@ -549,3 +549,12 @@
 - Schoner-Badge `.hp.vp .vb`: 68 px (vorher 54) mit 4-px-Rand, Waschmaschine 44 px (vorher 34), Schrift 25 px.
 - Hashes: handy-card ed122736… (vorher 5582d175…), handy-schoner-extras 29a69809… (vorher d34c9ce5…), handy-blaetter (Fremdänderung) 0b2ac30e….
 - Rückweg: Edits rückwärts anwenden. Die Vorstände 5582d175/d34c9ce5 sind nicht im Repo, nur in HA-Fremdänderungen.
+
+### iPhone: ein Rollladen über die volle Breite (raum-card v2.9.2, EINGESPIELT 06.12., mit OK)
+- Basis war der Live-Stand v2.9.1 („Lüfterrad am Wall Display“, Hash 0c64b127…, 126.726 Byte). Diese Version wurde in HA von woanders eingespielt, nicht von dieser Sitzung. Sie steht jetzt im Repo, zusammen mit meiner Änderung.
+- Neuer HA-Hash 4641f8ee…, 127.380 Byte (Grenze 128.000).
+- Neuer CSS-Block `@media (max-width:500px)` mit `.covers>.cvs:only-child`:
+  - Hat ein Raum nur einen Rollladen (Szenen-Stil), geht die Kachel über beide Spalten.
+  - Links das Fenster (118 px, max. 150 px hoch), Mitte Name/Zustand und Auf/Halb/Schlitze/Zu als 2×2-Raster, rechts ▲ ■ ▼ übereinander (44 px).
+- Betrifft Flur unten, WC, HWR, Speisekammer, Büro, Badezimmer und Flur oben. Räume mit 2 Rollläden und das Tablet sind unverändert.
+- Rückweg: den CSS-Block vor `@media (max-width:500px){.mwg{` entfernen und Kopfzeile wieder auf v2.9.1 setzen.

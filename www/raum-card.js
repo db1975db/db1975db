@@ -1,9 +1,26 @@
-// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.8.3)
+// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.9.2: ein Rollladen am iPhone über die volle Breite)
 const R_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const R_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
 const R_esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const R_hue = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 
+// Lüftung: kleines Lüfterrad neben dem Wall Display, dreht sich solange die Lüftung läuft
+const R_FAN = (sz) => `<svg viewBox="0 0 40 40" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="2" opacity=".55"/><g class="fbl">${[0, 72, 144, 216, 288].map(a => `<path transform="rotate(${a} 20 20)" d="M20 20C17 15 16.5 9 20 5.5C24.5 7 25 13 20 20Z" fill="currentColor"/>`).join('')}</g><circle cx="20" cy="20" r="3.2" fill="currentColor"/><circle cx="20" cy="20" r="1.3" fill="rgba(0,0,0,.35)"/></svg>`;
+const R_FCSS = `.wdw{position:relative}
+.fanb{position:absolute;right:calc(100% + 30px);top:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:0;background:none;font:inherit;color:#fff;cursor:pointer}
+.fanb .fc{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.16);color:#c9d1de;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);box-sizing:border-box}
+.fanb.on .fc{background:linear-gradient(150deg,#ffd27a,#f6a94a);border-color:transparent;color:#3a2400;box-shadow:0 6px 18px rgba(246,169,74,.45)}
+.fanb .fn{font-size:13px;font-weight:600;line-height:1;color:rgba(255,255,255,.85);white-space:nowrap}
+.fanb.na{opacity:.45}
+.fanb svg{width:70%!important;height:70%!important;max-width:none;margin:0;position:static;flex:none;display:block}
+.fanb .fbl{transform-box:view-box;transform-origin:20px 20px}
+.fanb.on .fbl{animation:rfspin 1.4s linear infinite}
+.fanb:focus-visible{outline:2px solid var(--r-acc);outline-offset:4px;border-radius:8px}
+@keyframes rfspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.fanb.on .fbl{animation-duration:6s}}
+@media (max-width:500px){.fanb{right:calc(100% + 24px)}.fanb .fc{width:38px;height:38px}.fanb .fn{font-size:12px}}
+.pnl .fanb{right:-10px;top:-10px;z-index:2}.pnl .fanb .fc{width:36px;height:36px}.pnl .fanb .fn{display:none}
+`;
 const R_CSS = `@media (min-width:1000px) and (max-height:900px){
 .wrap.pnl{display:grid;grid-template-columns:clamp(250px,25vw,300px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:12px;max-width:none;padding:0;height:var(--pnh,calc(100vh - 16px));align-items:stretch}
 .pnl [hidden]{display:none!important}
@@ -291,6 +308,7 @@ const R_CSS = `@media (min-width:1000px) and (max-height:900px){
 .mwset{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 #mowcare .aqt{color:var(--r-fg);border-color:var(--r-line);background:transparent;justify-content:flex-start}#mowcare .aqt span{flex:1;text-align:left}#mowcare .aqt.on{border-color:#2fd27a88;background:#2fd27a1a}#mowcare .aqt.on b{color:#2fd27a}
 #mowauto .pill{font:inherit;font-size:13px;font-weight:600;background:transparent;color:var(--r-fg2);cursor:pointer}#mowauto .pill.on{color:#2fd27a;border-color:#2fd27a88;background:#2fd27a1a}
+@media (max-width:500px){.covers>.cvs:only-child{grid-column:1/-1;grid-template-columns:118px minmax(0,1fr) auto;gap:14px;padding:14px;border-radius:22px}.covers>.cvs:only-child .cvw{grid-column:auto}.covers>.cvs:only-child .cvw svg{max-height:150px}.covers>.cvs:only-child .cvi .n{font-size:18px}.covers>.cvs:only-child .cvi .s{font-size:13px;margin-bottom:10px}.covers>.cvs:only-child .cvq{display:grid;grid-template-columns:1fr 1fr;gap:6px}.covers>.cvs:only-child .chq{font-size:13px;padding:7px 4px}.covers>.cvs:only-child .cvb{flex-direction:column;grid-column:auto;gap:10px}.covers>.cvs:only-child .ib2{width:44px;height:44px}}
 @media (max-width:500px){.mwg{grid-template-columns:110px 1fr;gap:12px}.mws{font-size:21px}.mwbs{gap:6px}.mwb{font-size:11px;min-height:58px}.mwset{grid-template-columns:1fr}}
 @media (min-width:1000px) and (max-height:900px){.wrap{gap:10px;padding-bottom:16px}.wrap.pad{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
 .hero{min-height:0;border-radius:22px}.hin{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:14px 14px 14px}.back{margin-bottom:6px;font-size:12.5px;padding:3px 10px 3px 4px}.loc{font-size:12.5px}
@@ -352,7 +370,7 @@ class RaumCard extends HTMLElement {
     this._k = {};
     this.root = this.attachShadow({ mode: 'open' });
     const c = this.c;
-    this.root.innerHTML = `<style>${R_CSS}</style><div class="wrap ${c.inset === 'ipad' && /iPad/.test(navigator.userAgent) ? 'pad' : ''}">
+    this.root.innerHTML = `<style>${R_CSS}${R_FCSS}</style><div class="wrap ${c.inset === 'ipad' && /iPad/.test(navigator.userAgent) ? 'pad' : ''}">
       <div class="hero full" id="hero"><div class="glow" id="glow"><i></i><i></i><i></i><i></i><i></i></div><div class="shade"></div><div class="hin" id="hin"></div></div>
       ${c.mower ? `<div class="blk full mw" id="mowmain"></div><div class="blk half"><div class="bh"><h2>${R_icon('mdi:calendar-clock', 20)}Zeitplan</h2><div id="mowauto"></div></div><div id="mowplan"></div></div><div class="blk half"><div class="bh"><h2>${R_icon('mdi:wrench-cog', 20)}Wartung & Einstellungen</h2></div><div id="mowcare"></div></div>` : ''}
       ${c.lights.length || c.switches.length ? `<div class="blk full"><div class="bh"><h2>${R_icon('mdi:lightbulb-group', 20)}Licht</h2><div id="lact"></div></div><div class="fx" id="fixtures"></div><div class="lights" id="lights"></div></div>` : ''}
@@ -492,7 +510,7 @@ class RaumCard extends HTMLElement {
     if (a.color_temp_kelvin) { const k = a.color_temp_kelvin; return k < 3000 ? [255, 180, 107] : k < 4500 ? [255, 214, 170] : [235, 240, 255]; }
     return [255, 196, 122];
   }
-  kHero() { const c = this.c; return this.ks([c.temperature, c.humidity, c.climate, c.scene_select, ...c.windows, ...c.lights.map(x => x.entity), ...c.switches.map(x => x.entity), ...c.media.map(x => x.entity), ...c.power.map(x => x.entity)]) + (this._tgt ?? ''); }
+  kHero() { const c = this.c; return this.ks([c.temperature, c.humidity, c.climate, c.scene_select, ...c.windows, ...c.lights.map(x => x.entity), ...c.switches.map(x => x.entity), ...c.media.map(x => x.entity), ...c.power.map(x => x.entity), ...(c.fan ? [c.fan.entity, c.fan.power] : [])]) + (this._tgt ?? ''); }
   r_hero() {
     const c = this.c, cl0 = this.s(c.climate), cl = cl0 && !['unavailable', 'unknown'].includes(cl0.state) ? cl0 : null, t = this.n(c.temperature) ?? (cl && cl.attributes.current_temperature), hum = this.n(c.humidity) ?? (cl && cl.attributes.current_humidity);
     const LL = [...c.lights, ...c.switches.filter(x => !x.keep)];
@@ -521,10 +539,12 @@ class RaumCard extends HTMLElement {
       const off = cl.state === 'off', at = ang(tgt), [kx, ky] = P(at, 80), [cx, cy] = P(ang(A.current_temperature), 80);
       const wd = this.c.climate_style ? this.c.climate_style === 'walldisplay' : /shellywalldisplay/.test(this.c.climate);
       if (wd) { const hu = this.s(this.c.humidity) ? R_fmt(+this.s(this.c.humidity).state, 0) : A.current_humidity != null ? R_fmt(A.current_humidity, 0) : null, ht = !off && A.hvac_action === 'heating', n = new Date();
-        dial = `<div class="dial wdp"><div class="wdf" data-act="more" data-e="${this.c.climate}" role="img" aria-label="Wall Display"><i class="wdc"></i><div class="wds">
+        const F = this.c.fan, fs = F && this.s(F.entity), fon = fs && fs.state === 'on', fw = F && this.n(F.power), fl = `${F && F.name || 'Lüftung'} ${fon ? 'läuft' : fs && fs.state === 'unavailable' ? 'nicht erreichbar' : 'aus'}${fon && fw != null ? ' · ' + R_fmt(fw, fw < 10 ? 1 : 0) + ' W' : ''}`;
+        const fan = fs ? `<button class="fanb ${fon ? 'on' : ''} ${fs.state === 'unavailable' ? 'na' : ''}" data-act="toggle" data-e="${F.entity}" title="${R_esc(fl)}" aria-label="${R_esc(fl)}" aria-pressed="${!!fon}"><span class="fc">${R_FAN(fon ? 30 : 28).replace('class="fbl"', `class="fbl" style="animation-delay:-${(Date.now() % 1400) / 1000}s"`)}</span><span class="fn">${R_esc(F.name || 'Lüfter')}</span></button>` : '';
+        dial = `<div class="dial wdp"><div class="wdw">${fan}<div class="wdf" data-act="more" data-e="${this.c.climate}" role="img" aria-label="Wall Display"><i class="wdc"></i><div class="wds">
         <b class="wdt">${n.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</b><span class="wdd">${n.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
         <em class="wdso ${off ? 'o' : ht ? 'h' : ''}">${off ? 'Heizung aus' : `${ht ? 'heizt · ' : ''}Soll ${R_fmt(tgt)}°`}</em>
-        <div class="wdb"><span>${R_fmt(A.current_temperature)}°</span>${hu != null ? `<span>${hu}%</span>` : ''}</div></div></div>
+        <div class="wdb"><span>${R_fmt(A.current_temperature)}°</span>${hu != null ? `<span>${hu}%</span>` : ''}</div></div></div></div>
         <div class="row"><b class="rsl">Soll ${R_fmt(tgt)}°${ht ? ' · heizt' : ''}</b><button class="rb" data-act="temp" data-d="-1" aria-label="Kälter">${R_icon('mdi:minus', 18)}</button><button class="rb ${off ? '' : 'on'}" data-act="hvac">${R_icon('mdi:power', 16)}${off ? 'Aus' : 'Heizen'}</button><button class="rb" data-act="temp" data-d="1" aria-label="Wärmer">${R_icon('mdi:plus', 18)}</button></div></div>`;
       } else
       dial = `<div class="dial"><svg viewBox="0 0 200 200" role="img" aria-label="Thermostat"><defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#5fb3ff"/><stop offset=".5" stop-color="#ffc25e"/><stop offset="1" stop-color="#ff5a3c"/></linearGradient></defs>
