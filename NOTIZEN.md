@@ -514,3 +514,12 @@
 - www/handy-card.js im Repo ist jetzt der Live-Stand v0.72 (Hash 4bb8227b…, 127.563 Byte), direkt aus HA übernommen.
 - Alter Repo-Stand v0.67 (Hash 11d6b21a…) steht in Commit a2e7f9b.
 - handy-blaetter ist im Repo weiterhin veraltet (live bb47e7ae…).
+
+### Korrektur Bildschirmschoner: Waschmaschinen-Badge (handy-schoner-extras v1.3.2, EINGESPIELT 06.12., mit OK)
+- HA-Hash: 43dc1d63… (vorher 20e8b1d2…).
+- Fehler in v1.3.1: Die Regel `.hp[style]>ha-icon:first-child` griff nicht. In handy-card v0.72 sitzt das Symbol in `<i class="vb">` (gelbes rundes Badge). Dafür hat sie die Schrift von `.hp.vp` von 24 auf 20 px verkleinert.
+- Jetzt:
+  - `.hp.vp` hat wieder 24 px Schrift, ohne Umbruch.
+  - Badge `.vb` 54 px (vorher 38) mit 3-px-Rand in der Hinweisfarbe.
+  - Waschmaschine 34 px (vorher 24).
+- Rückweg: Commit davor (v1.3.1) oder die 2 Edits rückwärts anwenden.
