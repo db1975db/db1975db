@@ -499,3 +499,13 @@
 - Spaltenhöhe: wieder die letzte Karte (CUPRA) mit `1fr`; `grow: <item>` pro Spalte möglich. Kein Zoom bei 1097×686 und 1133×744.
 - Verworfen: Badges mit Text als 2×3-Kacheln (gefiel nicht).
 - Rückweg: handy-blaetter v1.12.0 (Hash cc839d88) und handy-card v0.67-alt (Hash 9abc5597) aus Git-Commit 576ad09.
+
+### Bildschirmschoner Tablet: ohne „Sonne morgen“, größere PV-Zeile, Waschmaschinen-Symbol (handy-schoner-extras v1.3.1, EINGESPIELT 06.12., mit OK)
+- HA-Hash handy-schoner-extras: 20e8b1d2… (vorher a1736ee3…). handy-card und handy-blaetter wurden nicht angefasst.
+- Achtung, Repo hinkt hinterher: Live in HA laufen handy-card v0.72 (Hash 4bb8227b…, 127.563 Byte) und handy-blaetter (Hash bb47e7ae…). Im Repo liegen noch handy-card 11d6b21a… und handy-blaetter 8ad6c23e…. Den Live-Stand vor der nächsten Änderung an diesen Dateien erst ins Repo holen.
+- handy-schoner-extras ist im Repo jetzt wieder gleich mit HA. Der Live-Stand v1.3.0 enthielt `_HandySchonerWxAlt`, `HandySchonerMorgen` und `HandySchonerWx`, die vorher im Repo fehlten.
+- `HandySchonerMorgen`: Zeile „Sonne morgen … kWh“ entfernt. „Strom morgen am günstigsten …“ bleibt und erscheint, sobald die Preise für morgen da sind.
+- Die CSS steht im Style von `HandySchonerWx`:
+  - Jetzt-Zeile `.jz` (Sonne · Haus · Netz): Schrift 22 px, Werte 30 px fett und weiß, Symbole 30 px.
+  - Hinweis „Größere Verbraucher“ (`.hp[style]`): Schrift 20/22 px. Das Waschmaschinen-Symbol (`mdi:washing-machine`) sitzt groß (30 px) in einem runden 46-px-Kreis mit Rand in der Hinweisfarbe.
+- Rückweg: Hash a1736ee3… = `git show HEAD~1:www/handy-schoner-extras.js` plus die drei oben genannten Funktionen. Die Datei steht in diesem Commit; den Live-Stand v1.3.0 gibt es auch im Scratchpad als ext-live.js. Einfacher: die drei Edits rückwärts anwenden.

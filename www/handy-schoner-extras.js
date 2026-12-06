@@ -46,3 +46,68 @@ window.HandySchonerExtras = function (card, P_fmt, P_icon, P_WX) {
     if (news.length) out.push(`<div class="snw"><b>rbb24</b><span>${esc(news[Math.floor(Date.now() / 2e4) % news.length])}</span></div>`);
     return out.length ? `<style>${CSS}</style>` + out.join('') : '';
 };
+// Kopfzeile des Querformat-Schoners: Uhr links oben, rechts Wetter + Wetterstation, 5 Tage Vorschau, Sonne (v1.2.0)
+window._HandySchonerWxAlt = function (card, n, P_fmt, P_icon, P_WX, warn) {
+    const W = card.c.weather || {}, v = (e) => e ? card.n(e) : null, F = P_fmt, ws = card.s(W.entity), cond = ws && P_WX[ws.state];
+    const t = v(W.temperature) ?? (ws && ws.attributes.temperature), hi = v(W.max), lo = v(W.min), hm = (d) => new Date(d).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    const S = [], add = (ic, tx) => S.push(`<span>${P_icon(ic, 20)}${tx}</span>`);
+    const hu = v(W.humidity); if (hu != null) add('mdi:water-percent', `<b>${F(hu, 0)} %</b>`);
+    const wi = v(W.wind), gu = v(W.wind_gust), dg = v(W.wind_bearing);
+    if (wi != null) add('mdi:weather-windy', `<b>${F(wi, 0)} km/h</b>${dg != null ? ' ' + ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'][Math.round(dg / 45) % 8] : ''}${gu != null && gu > wi ? ` · Böen ${F(gu, 0)}` : ''}`);
+    const pr = v(W.pressure), pt = v(W.pressure_trend);
+    if (pr != null) add('mdi:gauge', `<b>${F(pr, 0)} hPa</b>${pt != null ? ` ${pt >= 1 ? '↗' : pt <= -1 ? '↘' : '→'}` : ''}`);
+    const R = [], rr = v(W.rain_rate), rd = v(W.rain_day), ry = v(W.rain_yesterday || 'sensor.wetterstation_niederschlag_gestern'), rm = v(W.rain_month || 'sensor.garten_wetterstation_niederschlag_monat');
+    if (rr > 0) R.push(`jetzt <b>${F(rr, 1)} mm/h</b>`);
+    if (rd != null) R.push(`heute <b>${F(rd, 1)}</b>`); if (ry != null) R.push(`gestern ${F(ry, 1)}`); if (rm != null) R.push(`Monat ${F(rm, 1)} mm`);
+    if (R.length) add(rr > 0 ? 'mdi:weather-pouring' : 'mdi:weather-rainy', R.join(' · '));
+    const dp = v(W.dew_point); if (dp != null) add('mdi:thermometer-water', `Taupunkt ${F(dp, 1)}°`);
+    const glatt = t != null && dp != null && t <= 1 && t - dp <= 2;
+    const end = new Date(); end.setHours(23, 59, 59, 999);
+    const fc = (card._ssFc || []).filter(f => new Date(f.datetime) > end).slice(0, 5);
+    const sun = (card.s('sun.sun') || {}).attributes || {};
+    const sr = sun.next_rising ? `<span>${P_icon('mdi:weather-sunset-up', 20)}${hm(sun.next_rising)}</span><span>${P_icon('mdi:weather-sunset-down', 20)}${hm(sun.next_setting)}</span>` : '';
+    const css = '<style>.ss .lh2{display:flex;align-items:center;justify-content:space-between;width:100%;gap:44px}.ss .lc{display:flex;flex-direction:column;align-items:flex-start}.ss .lc .tm{font-size:150px;line-height:.88;margin:0}.ss .lc .dt{margin:8px 0 0 4px;font-size:26px;color:#e9edf3}.ss .lw2{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding-left:40px;border-left:1px solid rgba(255,255,255,.16)}.ss .w1{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.ss .w1 b{font-size:40px;font-weight:600}.ss .w1 span{font-size:20px;color:#aeb6c4}.ss .w1>ha-icon{--mdc-icon-size:40px;color:#ffd36b}.ss .w2,.ss .w3{display:flex;flex-wrap:wrap;gap:8px 26px;font-size:18px;color:#aeb6c4}.ss .w2 span,.ss .w3 span{display:flex;align-items:center;gap:6px}.ss .w2 b,.ss .w3 b{color:#e9edf3;font-weight:600}.ss .w2 ha-icon{color:#8fb8ff}.ss .w3 ha-icon{color:#ffd36b}.ss .w3 i{font-style:normal;color:#8fb8ff;font-size:15px}.ss .gl{display:flex;align-items:center;gap:7px;padding:4px 12px;border-radius:999px;font-size:16px;font-weight:600;color:#0b2a4a;background:#9fd0ff}</style>';
+    return css + `<div class="lh2"><div class="lc"><div class="tm">${hm(n)}</div><div class="dt">${n.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</div></div><div class="lw2">
+      <div class="w1">${t != null ? `${P_icon(cond ? cond[1] : 'mdi:thermometer', 40)}<b>${F(t, 1)} °C</b>` : ''}<span>${cond ? cond[0] : ''}${hi != null && lo != null ? ` · 24 h ↑ ${F(hi, 1)}° ↓ ${F(lo, 1)}°` : ''}</span>${glatt ? `<div class="gl">${P_icon('mdi:snowflake-alert', 18)}Glättegefahr</div>` : ''}${warn || ''}</div>
+      ${S.length ? `<div class="w2">${S.join('')}</div>` : ''}
+      ${fc.length || sr ? `<div class="w3">${fc.map(f => { const c = P_WX[f.condition], p = f.precipitation_probability; return `<span>${new Date(f.datetime).toLocaleDateString('de-DE', { weekday: 'short' })} ${P_icon(c ? c[1] : 'mdi:weather-cloudy', 20)} <b>${Math.round(f.temperature)}°</b>/${Math.round(f.templow)}°${p >= 20 ? ` <i>${Math.round(p)} %</i>` : ''}</span>`; }).join('')}${sr}</div>` : ''}
+    </div></div>`;
+};
+// Morgen-Werte für die Jetzt-Zeile des Schoners: günstigste Strom-Stunde morgen (sobald die Preise da sind); Sonnenprognose entfernt (v1.3.1)
+window.HandySchonerMorgen = function (card, P_fmt, P_icon) {
+    const E = card.c.energy || {}, out = [], F = P_fmt;
+    const d1 = new Date(); d1.setHours(24, 0, 0, 0); const d2 = new Date(+d1 + 864e5);
+    const ps = card.s((card.c.price_chart || {}).entity || E.price), H = (((ps || {}).attributes || {}).outlook_hours || []).map(h => ({ t: new Date(h.start), v: h.price_mean ?? h.price_median })).filter(h => h.v != null && h.t >= d1 && h.t < d2);
+    if (H.length >= 20) { const m = H.reduce((a, b) => b.v < a.v ? b : a); out.push(`${P_icon('mdi:cash-clock', 18)}Strom morgen am günstigsten <b>${m.t.getHours()} Uhr</b> · ${F(m.v, 1)} ct`); }
+    return out;
+};
+// Kopfzeile des Querformat-Schoners im Stil des Dashboard-Tablets: Uhr links, Wetter + Wetterstation, 5 Tage, Frost/Glätte (v1.3.1)
+window.HandySchonerWx = function (card, n, P_fmt, P_icon, P_WX, warn) {
+    const W = card.c.weather || {}, v = (e) => e ? card.n(e) : null, F = P_fmt, ws = card.s(W.entity), cond = ws && P_WX[ws.state];
+    const t = v(W.temperature) ?? (ws && ws.attributes.temperature), hi = v(W.max), lo = v(W.min), hm = (d) => new Date(d).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    const C = [], col = (l, x, u = '') => C.push(`<div><span>${l}</span><b>${x}${u ? `<small>${u}</small>` : ''}</b></div>`);
+    const wi = v(W.wind), gu = v(W.wind_gust), dg = v(W.wind_bearing);
+    if (wi != null) col('Wind' + (dg != null ? ' ' + ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'][Math.round(dg / 45) % 8] : ''), F(wi, 0) + (gu != null && gu > wi ? `<i>–${F(gu, 0)}</i>` : ''), 'km/h');
+    const hu = v(W.humidity); if (hu != null) col('Luftfeuchte', F(hu, 0), '%');
+    const rr = v(W.rain_rate), rd = v(W.rain_day), ry = v(W.rain_yesterday || 'sensor.wetterstation_niederschlag_gestern'), rm = v(W.rain_month || 'sensor.garten_wetterstation_niederschlag_monat');
+    if (rr > 0) col('Regen jetzt', F(rr, 1), 'mm/h');
+    if (rd != null) col('Regen heute', F(rd, 1), 'l/m²'); if (ry != null) col('Gestern', F(ry, 1), 'l/m²'); if (rm != null) col('Monat', F(rm, 1), 'l/m²');
+    const sun = (card.s('sun.sun') || {}).attributes || {};
+    if (sun.next_rising) col('Sonne', `<em>↑</em>${hm(sun.next_rising)} <em>↓</em>${hm(sun.next_setting)}`);
+    const end = new Date(); end.setHours(23, 59, 59, 999);
+    const all = card._ssFc || [], fc = all.filter(f => new Date(f.datetime) > end).slice(0, 5);
+    // Frost/Glätte: Glätte wenn um 0 °C und Luft nahe Taupunkt, Frost wenn jetzt oder in der kommenden Nacht ≤ 0 °C
+    const dp = v(W.dew_point), P = [], pill = (ic, tx, c) => P.push(`<div class="fw" style="--c:${c}">${ic ? P_icon(ic, 18) : ''}${tx}</div>`);
+    const gl = t != null && dp != null && t <= 1 && t - dp <= 2, nl = fc.length ? fc[0].templow : (all[0] || {}).templow;
+    const fr = t != null && t <= 0 ? `Frost ${F(t, 1)}°` : nl != null && nl <= 0 ? `Nachtfrost bis ${F(nl, 0)}°` : '';
+    if (gl || fr) pill('', '⚠️ ' + [gl ? 'Glättegefahr' : '', fr].filter(Boolean).join(' · '), gl ? '#7cc8ff' : '#a9dcff');
+    const po = card.s('input_boolean.post_im_briefkasten');
+    if (po && po.state === 'on') P.unshift(`<div class="fw po">${P_icon('mdi:mailbox-up', 18)}Post ist da · ${hm(po.last_changed)}</div>`);
+    const css = '<style>.ss .lh2{display:flex;align-items:stretch;width:100%;gap:0;padding-bottom:20px;border-bottom:1px solid rgba(212,165,116,.45)}.ss .lc{display:flex;flex-direction:column;justify-content:center;padding-right:44px;border-right:1px solid rgba(212,165,116,.35)}.ss .lc .lo{margin-top:auto;font-size:15px;letter-spacing:.32em;font-weight:600;color:#d4a574}.ss .lc .tm{font-family:Georgia,"Times New Roman",serif;font-size:150px;font-weight:600;letter-spacing:-.02em;line-height:.95;margin:10px 0 6px}.ss .lc .tm i{font-style:normal;color:#d4a574}.ss .lc .dt{font-size:24px;margin:0;color:#d9c8b0}.ss .lw2{flex:1;display:flex;flex-direction:column;align-items:center;gap:14px;padding-left:44px}.ss .w1{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap}.ss .w1>ha-icon{--mdc-icon-size:84px;color:#d8dde6}.ss .w1 .tt{display:flex;flex-direction:column}.ss .w1 .tt b{font-family:Georgia,"Times New Roman",serif;font-size:76px;font-weight:600;line-height:1}.ss .w1 .tt span{font-size:21px;color:#e9edf3}.ss .w1 .tt em{font-style:normal;font-size:17px;color:#aeb6c4}.ss .fws{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:auto;padding-top:20px;margin-bottom:-8px}.ss .fw{display:flex;align-items:center;gap:10px;padding:8px 18px 8px 12px;border-radius:14px;font-size:20px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#04263f;background:linear-gradient(135deg,#e8f7ff,var(--c) 55%,#5fb8ff);border:1px solid rgba(255,255,255,.8);box-shadow:0 0 18px rgba(120,200,255,.55);animation:fwp 2.4s ease-in-out infinite}.ss .fw ha-icon{--mdc-icon-size:26px!important;color:#04263f}@keyframes fwp{50%{box-shadow:0 0 34px rgba(120,200,255,.95);transform:scale(1.03)}}.ss .fw.po{color:#3a2400;background:linear-gradient(135deg,#fff3d6,#f2c56b 55%,#d4a574);box-shadow:0 0 18px rgba(242,197,107,.55);animation-name:fwg}.ss .fw.po ha-icon{color:#3a2400}.ss .jz.jm{margin-top:-10px}.ss .jm ha-icon{color:#d4a574!important}@keyframes fwg{50%{box-shadow:0 0 34px rgba(242,197,107,.95);transform:scale(1.03)}}.ss .w2{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 40px}.ss .w2 div{display:flex;flex-direction:column;align-items:center;gap:4px}.ss .w2 span{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#cfd5de}.ss .w2 b{font-size:30px;font-weight:700}.ss .w2 small{font-size:15px;font-weight:500;margin-left:4px;color:#aeb6c4}.ss .w2 i{font-style:normal;font-size:18px;color:#aeb6c4}.ss .w2 em{font-style:normal;font-size:18px;color:#d4a574;margin:0 2px}.ss .w3{display:flex;justify-content:space-around;width:100%}.ss .w3 div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:17px}.ss .w3 span{color:#aeb6c4}.ss .w3 ha-icon{--mdc-icon-size:34px;color:#d8dde6}.ss .w3 b{font-size:21px}.ss .w3 small{color:#aeb6c4;font-size:18px;font-weight:500}.ss .w3 i{font-style:normal;color:#8fb8ff;font-size:14px}.ss .jz{gap:10px 46px;font-size:22px;color:#cfd5de}.ss .jz span{gap:10px}.ss .jz b{font-size:30px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}.ss .jz ha-icon{--mdc-icon-size:30px!important;width:30px!important;height:30px!important}.ss .hp[style]{gap:14px;padding:8px 24px 8px 8px;font-size:20px}.ss .hp[style] b{font-size:22px}.ss .hp[style]>ha-icon:first-child{display:flex;align-items:center;justify-content:center;flex:none;--mdc-icon-size:30px!important;width:46px!important;height:46px!important;border-radius:50%;background:color-mix(in srgb,var(--rc) 28%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--rc) 55%,transparent)}</style>';
+    const tm = hm(n).replace(':', '<i>:</i>');
+    return css + `<div class="lh2"><div class="lc"><div class="lo">${(W.name || 'Wetter').toUpperCase()} · HEUTE</div><div class="tm">${tm}</div><div class="dt">${n.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</div>${P.length || warn ? `<div class="fws">${P.join('')}${warn || ''}</div>` : ''}</div><div class="lw2">
+      <div class="w1">${P_icon(cond ? cond[1] : 'mdi:thermometer', 96)}<div class="tt">${t != null ? `<b>${F(t, 1)}°</b>` : ''}<span>${cond ? cond[0] : ''}</span>${hi != null && lo != null ? `<em>24 h ↑ ${F(hi, 1)}° ↓ ${F(lo, 1)}°</em>` : ''}</div></div>
+      ${C.length ? `<div class="w2">${C.join('')}</div>` : ''}
+      ${fc.length ? `<div class="w3">${fc.map(f => { const c = P_WX[f.condition], p = f.precipitation_probability; return `<div><span>${new Date(f.datetime).toLocaleDateString('de-DE', { weekday: 'short' })}</span>${P_icon(c ? c[1] : 'mdi:weather-cloudy', 34)}<b>${Math.round(f.temperature)}° <small>${Math.round(f.templow)}°</small></b>${p >= 20 ? `<i>${Math.round(p)} %</i>` : ''}</div>`; }).join('')}</div>` : ''}
+    </div></div>`;
+};
