@@ -528,4 +528,8 @@
 - www/handy-blaetter.js im Repo ist jetzt der Live-Stand v1.14.0 (Hash bb47e7ae…, 59.309 Byte), direkt aus HA übernommen.
 - Alter Repo-Stand v1.13.0 (Hash 8ad6c23e…) steht in Commit 4d4263e.
 - Stand 06.12.: Repo und HA stimmen überein bei raum-card, haus-card, raum-leuchten, handy-card, handy-blaetter, handy-energie und handy-schoner-extras.
-- Abweichung: wetterstation-garten-card (Repo 92aa46ab…, live c1a42d2c…).
+- wetterstation-garten-card: ebenfalls abgeglichen, siehe unten. Damit stimmen alle eigenen Karten im Repo mit HA überein.
+
+### Repo-Abgleich wetterstation-garten-card (06.12.)
+- www/wetterstation-garten-card.js im Repo ist jetzt der Live-Stand v1.4.0 (Hash c1a42d2c…, 59.868 Byte), direkt aus HA übernommen.
+- Alter Repo-Stand v1.3.2 (Hash 92aa46ab…) steht in Commit 88f0098.

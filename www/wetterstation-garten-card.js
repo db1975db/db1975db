@@ -1,4 +1,4 @@
-// Wetterstation Garten – eigene Lovelace-Karte (v1.3.2)
+// Wetterstation Garten – eigene Lovelace-Karte (v1.4.0)
 const DEF = {
   temp: 'sensor.garden_wetterstation_temperatur',
   tmax24: 'sensor.garten_wetterstation_temperatur_max_24h',
@@ -41,6 +41,30 @@ const trTxt = (t) => Math.abs(t) < 0.5 ? 'gleichbleibend' : t > 0 ? (t > 2 ? 'st
 const ROSENAMES = ['N', 'NNO', 'NO', 'ONO', 'O', 'OSO', 'SO', 'SSO', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
 const ROSECOL = ['#cfe3f7', '#93c0ec', '#5597dc', '#2f6cc0', '#1f3f86'];
 const ROSECLN = ['unter 6 km/h · Bft 0–1', '6–12 km/h · Bft 2', '12–20 km/h · Bft 3', '20–29 km/h · Bft 4', 'ab 29 km/h · Bft 5+'];
+const FCSRC = [
+  { entity: 'weather.lebus_3', name: 'DWD' },
+  { entity: 'weather.pirateweather', name: 'Pirate Weather' },
+  { entity: 'weather.wetter_lebus_home', name: 'met.no' },
+];
+const COND = {
+  'sunny': ['Sonnig', 'mdi:weather-sunny', '#f7b733', '#f57f2a'],
+  'clear-night': ['Klar', 'mdi:weather-night', '#283c86', '#4b5fbf'],
+  'partlycloudy': ['Teils bewölkt', 'mdi:weather-partly-cloudy', '#f0a93b', '#6f93c4'],
+  'cloudy': ['Bedeckt', 'mdi:weather-cloudy', '#8a99ab', '#5a6878'],
+  'fog': ['Nebel', 'mdi:weather-fog', '#a3adb8', '#6f7a87'],
+  'rainy': ['Regen', 'mdi:weather-rainy', '#4a90e2', '#2a5fb0'],
+  'pouring': ['Starkregen', 'mdi:weather-pouring', '#2f6fd0', '#1b3f8a'],
+  'snowy': ['Schnee', 'mdi:weather-snowy', '#8fc0ee', '#5583c9'],
+  'snowy-rainy': ['Schneeregen', 'mdi:weather-snowy-rainy', '#7fb0e6', '#4a72bc'],
+  'hail': ['Hagel', 'mdi:weather-hail', '#7a8fd6', '#4a5aa8'],
+  'lightning': ['Gewitter', 'mdi:weather-lightning', '#6b4fbf', '#2e2a6e'],
+  'lightning-rainy': ['Gewitter mit Regen', 'mdi:weather-lightning-rainy', '#5a4bb8', '#26306e'],
+  'windy': ['Windig', 'mdi:weather-windy', '#4fb0a5', '#2f7895'],
+  'windy-variant': ['Windig, wolkig', 'mdi:weather-windy-variant', '#62a2b6', '#46698c'],
+  'exceptional': ['Unwetter', 'mdi:alert-circle-outline', '#d8432f', '#8a1c2c'],
+};
+const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], WDL = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+const num = (v) => (v == null || v === '' || isNaN(v)) ? null : Number(v);
 const icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
 
 class Sky {
@@ -171,6 +195,32 @@ tbody tr:last-child td{border-bottom:none}
 .rnote{font-size:12px;color:var(--wg-fg2);margin-top:12px}
 .tip{position:fixed;z-index:99;pointer-events:none;background:rgba(20,25,31,.94);color:#fff;font-size:12px;line-height:1.45;padding:7px 10px;border-radius:9px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.3)}
 .hit{fill:transparent}.hit:hover{fill:var(--wg-line)}
+.fsum{display:flex;flex-wrap:wrap;gap:8px;margin:-2px 0 10px}
+.fsc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--wg-line);border-radius:999px;padding:5px 12px 5px 9px;font-size:12.5px;font-weight:600;color:var(--wg-fg)}
+.fsc ha-icon{color:var(--c,var(--wg-fg2))}
+.fl{display:flex;flex-direction:column}
+.fr{display:grid;grid-template-columns:92px 46px minmax(0,1.15fr) 86px 96px 40px minmax(70px,1.7fr) 40px 28px;align-items:center;gap:12px;padding:10px 8px;border-top:1px solid var(--wg-line)}
+.fr:first-child{border-top:0}
+.fr.today{background:linear-gradient(90deg,rgba(57,135,229,.10),rgba(57,135,229,0) 70%);border-radius:16px;border-top-color:transparent}
+.fr.today+.fr{border-top-color:transparent}
+.fd b{display:block;font-size:15px;font-weight:650}.fd span{font-size:12px;color:var(--wg-fg2)}
+.fi{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;color:#fff;box-shadow:0 5px 12px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.25)}
+.ft{font-size:14px;font-weight:550;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ft span{display:block;font-size:12px;color:var(--wg-fg2);font-weight:400;overflow:hidden;text-overflow:ellipsis}
+.fp,.fw{font-size:13.5px;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;line-height:1.3;white-space:nowrap}
+.fp b,.fw b{font-weight:600;display:inline-flex;align-items:center;gap:4px}
+.fp span,.fw span{font-size:12px;color:var(--wg-fg2)}
+.fp.wet b{color:var(--wg-rain)}.fp.dry b{color:var(--wg-fg2);font-weight:500}
+.fw svg{flex:none;color:var(--wg-fg2)}
+.flo,.fhi{font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}.flo{color:var(--wg-fg2);text-align:right}.fhi{font-weight:650}
+.fbar{position:relative;height:8px;border-radius:4px;background:var(--wg-line)}
+.fbar i{position:absolute;top:0;bottom:0;border-radius:4px;min-width:8px}
+.fbar em{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--wg-surface);border:3px solid var(--wg-fg);box-sizing:border-box;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.fq{display:flex;gap:2px;align-items:flex-end;height:16px;justify-content:center;cursor:help}
+.fq i{width:4px;border-radius:2px;background:var(--wg-line)}
+.fq i:nth-child(1){height:6px}.fq i:nth-child(2){height:11px}.fq i:nth-child(3){height:16px}
+.fq.l3 i{background:#1baf7a}.fq.l2 i:nth-child(-n+2){background:#eda100}.fq.l1 i:nth-child(1){background:#e34948}
+@media (max-width:900px){.fr{grid-template-columns:80px 42px minmax(0,1fr) 76px 36px minmax(50px,1.4fr) 36px 22px;gap:10px}.fw{display:none}.fi{width:42px;height:42px;border-radius:14px}}
+@media (max-width:560px){.fr{grid-template-columns:58px 36px 54px 30px minmax(36px,1fr) 30px 16px;gap:8px;padding:9px 4px}.ft{display:none}.fi{width:36px;height:36px;border-radius:12px}.fd b{font-size:14px}.flo,.fhi{font-size:15px}.fp{font-size:12.5px}}
 @media (max-width:640px){.hin{grid-template-columns:1fr;padding:20px 18px}.cmp{flex-direction:row;justify-content:flex-start;text-align:left}.cmp svg{width:110px;height:110px}.blk{padding:16px 14px}.rosebox{grid-template-columns:1fr;gap:16px}}
 `;
 
@@ -178,13 +228,14 @@ class WetterstationGartenCard extends HTMLElement {
   setConfig(c) { this.cfg = c || {}; this.e = { ...DEF, ...(c && c.entities || {}) }; }
   getCardSize() { return 20; }
   getGridOptions() { return { columns: 'full', rows: 'auto' }; }
-  connectedCallback() { if (this.sky) this.sky.start(); }
-  disconnectedCallback() { if (this.sky) this.sky.stop(); }
+  connectedCallback() { if (this.sky) this.sky.start(); if (this._hass) this.subFc(); }
+  disconnectedCallback() { if (this.sky) this.sky.stop(); this.unsubFc(); }
   st(k) { const s = this._hass && this._hass.states[this.e[k]]; return s ? s.state : undefined; }
   n(k) { const v = parseFloat(this.st(k)); return isNaN(v) ? null : v; }
   set hass(h) {
     this._hass = h;
     if (!this.root) this.build();
+    this.subFc();
     const key = Object.keys(DEF).map(k => this.st(k)).join('|') + new Date().getMinutes();
     if (key !== this._key) { this._key = key; this.renderHero(); }
     const now = Date.now();
@@ -194,6 +245,7 @@ class WetterstationGartenCard extends HTMLElement {
     this.root = this.attachShadow({ mode: 'open' });
     this.root.innerHTML = `<style>${CSS}</style><div class="wrap ${this.cfg.inset === 'ipad' && /iPad/.test(navigator.userAgent) ? 'pad' : ''}">
       <div class="hero" id="hero"><canvas id="sky"></canvas><div class="hin" id="hin"></div></div>
+      ${this.cfg.forecast === false ? '' : `<div class="blk" id="fcblk"><div class="bh"><div><h2>7-Tage-Vorschau</h2><p id="fcsub">Lade Vorhersage …</p></div><div class="seg" id="fcseg"></div></div><div class="fsum" id="fcsum"></div><div class="fl" id="fc"><div class="msg">Lade Vorhersage …</div></div><div class="rnote" id="fcnote"></div></div>`}
       <div class="blk"><div class="bh"><h2>Windrose</h2><div class="seg" id="roseseg"><button data-h="24">24 h</button><button data-h="72">3 Tage</button><button data-h="168" class="on">7 Tage</button><button data-h="240">10 Tage</button><button data-h="m">Monat</button><button data-h="y">Jahr</button><button data-h="all">Gesamt</button></div></div><div id="rose"><div class="msg">Lade Windverlauf …</div></div></div>
       <div class="blk"><div class="bh"><h2>Das Jahr in Farben</h2><p id="bandsub">Jeder Streifen ein Tag, gefärbt nach der Tagesmitteltemperatur</p></div><div id="band"><div class="msg">Lade Statistik …</div></div></div>
       <div class="blk"><div class="bh"><h2>Monate im Vergleich</h2><div class="legend"><span><i style="background:linear-gradient(${tcol(28)},${tcol(-2)})"></i>Spanne Min–Max</span><span><i style="background:var(--wg-fg);border-radius:50%"></i>Mittel</span><span><i style="background:var(--wg-rain)"></i>Niederschlag</span></div></div><div id="chart"></div></div>
@@ -220,6 +272,12 @@ class WetterstationGartenCard extends HTMLElement {
       const b = ev.target.closest('button[data-h]'); if (!b) return;
       this._roseH = isNaN(+b.dataset.h) ? b.dataset.h : +b.dataset.h; this.$('roseseg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); this.renderRose();
     });
+    if (this.$('fcseg')) this.$('fcseg').addEventListener('click', (ev) => {
+      const b = ev.target.closest('button[data-e]'); if (!b) return;
+      this._fcSel = b.dataset.e; try { localStorage.setItem('wg-fc-src', this._fcSel); } catch (e) {}
+      this.renderFc();
+    });
+    try { this._fcSel = localStorage.getItem('wg-fc-src') || null; } catch (e) {}
     this.$('hero').addEventListener('click', (ev) => { if (ev.target.closest('[data-back]')) { const b = this.cfg.back; let f = new URLSearchParams(location.search).get('from'); if (!f) try { const m = JSON.parse(sessionStorage.getItem('nav-from') || 'null'); if (m && m.to === location.pathname) f = m.from; } catch (e) {} const p = f && f.startsWith('/') ? f : b.startsWith('/') ? b : `${this.cfg.base_path || ''}/${b}`; history.pushState(null, '', p); window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } })); return; } this.dispatchEvent(new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId: this.e.temp } })); });
     this.sky.start();
   }
@@ -272,6 +330,101 @@ class WetterstationGartenCard extends HTMLElement {
         ${this.glass('mdi:calendar-star', 'Regen Jahr', fmt(this.n('rainYear'), 0), 'mm', String(now.getFullYear()))}
         ${this.glass('mdi:white-balance-sunny', 'UV · Licht', fmt(uv, 0), '', `${uvTxt(uv)} · ${lux >= 1000 ? fmt(lux / 1000, 0) + ' klx' : fmt(lux, 0) + ' lx'}`)}
       </div>`;
+    this.renderFc();
+  }
+  fcSrc() { return (this.cfg.forecast_sources || FCSRC).map(x => typeof x === 'string' ? { entity: x, name: x.replace(/^weather\./, '') } : x); }
+  subFc() {
+    if (this._fcOn || !this._hass || !this._hass.connection || this.cfg.forecast === false || !this.root) return;
+    this._fcOn = true; this.fc = this.fc || {};
+    const gen = this._fcGen = (this._fcGen || 0) + 1; this._fcUnsub = [];
+    this.fcSrc().forEach(s => {
+      if (!this._hass.states[s.entity]) { this.fc[s.entity] = { err: 'nicht vorhanden' }; return; }
+      this._hass.connection.subscribeMessage((ev) => { this.fc[s.entity] = { list: (ev && ev.forecast) || [], at: Date.now() }; this.renderFc(); },
+        { type: 'weather/subscribe_forecast', forecast_type: 'daily', entity_id: s.entity })
+        .then(u => { if (gen === this._fcGen && this._fcOn) this._fcUnsub.push(u); else u(); })
+        .catch(err => { this.fc[s.entity] = { err: (err && err.message) || String(err) }; this.renderFc(); });
+    });
+    clearTimeout(this._fcTo); this._fcTo = setTimeout(() => this.renderFc(), 8000);
+  }
+  unsubFc() { this._fcOn = false; this._fcGen = (this._fcGen || 0) + 1; clearTimeout(this._fcTo); (this._fcUnsub || []).forEach(u => { try { u(); } catch (e) {} }); this._fcUnsub = []; }
+  renderFc() {
+    const el = this.$ && this.$('fc'); if (!el || !this.fc) return;
+    const all = this.fcSrc(), srcs = all.filter(s => this.fc[s.entity] && this.fc[s.entity].list && this.fc[s.entity].list.length);
+    if (!srcs.length) {
+      const errs = all.filter(s => this.fc[s.entity] && this.fc[s.entity].err);
+      if (errs.length === all.length || Object.keys(this.fc).length >= all.length) el.innerHTML = `<div class="msg">Keine Vorhersage verfügbar${errs.length ? ': ' + errs.map(s => `${s.name} (${this.fc[s.entity].err})`).join(', ') : ''}.</div>`;
+      return;
+    }
+    const sel = srcs.find(s => s.entity === this._fcSel) || srcs[0];
+    const dk = (t) => `${t.getFullYear()}-${t.getMonth()}-${t.getDate()}`;
+    const idx = {};
+    srcs.forEach(s => { const o = {}; this.fc[s.entity].list.forEach(f => { const t = new Date(f.datetime); if (!isNaN(t)) { const k = dk(t); if (!o[k]) o[k] = f; } }); idx[s.entity] = o; });
+    const now = new Date(), N = this.cfg.forecast_days || 7, days = [];
+    for (let i = 0; i < N + 1 && days.length < N; i++) {
+      const t = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i), k = dk(t);
+      let src = sel, f = idx[sel.entity][k];
+      if (!f) { src = srcs.find(s => idx[s.entity][k]); f = src && idx[src.entity][k]; }
+      if (!f) continue;
+      const others = srcs.map(s => [s, idx[s.entity][k]]).filter(x => x[1]);
+      const hi = num(f.temperature), lo = num(f.templow), pr = num(f.precipitation);
+      let pp = num(f.precipitation_probability), ppFrom = null;
+      if (pp == null) { const o = others.find(x => num(x[1].precipitation_probability) != null); if (o) { pp = num(o[1].precipitation_probability); ppFrom = o[0].name; } }
+      const his = others.map(x => num(x[1].temperature)).filter(x => x != null), los = others.map(x => num(x[1].templow)).filter(x => x != null);
+      const wets = others.map(x => num(x[1].precipitation)).filter(x => x != null).map(x => x >= 0.5);
+      let lvl = 0;
+      if (his.length >= 2) {
+        const sp = Math.max(Math.max(...his) - Math.min(...his), los.length >= 2 ? Math.max(...los) - Math.min(...los) : 0);
+        const agree = wets.every(x => x === wets[0]);
+        lvl = sp <= 2 && agree ? 3 : sp <= 4 && (agree || sp <= 2) ? 2 : 1;
+      }
+      const tip = `<b>${WDL[t.getDay()]}, ${t.getDate()}. ${MONL[t.getMonth()]}</b>` + others.map(([s, x]) => `<br>${s.name}: ${fmt(num(x.temperature))}° / ${fmt(num(x.templow))}° · ${fmt(num(x.precipitation))} mm${num(x.precipitation_probability) != null ? ' · ' + fmt(num(x.precipitation_probability), 0) + ' %' : ''}`).join('') + `<br><i>${lvl === 3 ? 'Modelle stimmen gut überein' : lvl === 2 ? 'Modelle weichen etwas ab' : lvl === 1 ? 'Modelle uneinig – unsicher' : 'nur eine Quelle'}</i>`;
+      days.push({ t, k, f, src, hi, lo, pr, pp, ppFrom, lvl, tip, wind: num(f.wind_speed), gust: num(f.wind_gust_speed), dir: num(f.wind_bearing), cloud: num(f.cloud_coverage), hum: num(f.humidity) });
+    }
+    if (!days.length) { el.innerHTML = '<div class="msg">Die Vorhersage enthält keine Tage ab heute.</div>'; return; }
+    const cur = this.n('temp');
+    const vals = days.flatMap(d => [d.hi, d.lo]).filter(x => x != null); if (cur != null) vals.push(cur);
+    const L = Math.floor(Math.min(...vals)), H = Math.ceil(Math.max(...vals)), span = Math.max(H - L, 1), pc = (v) => ((v - L) / span * 100).toFixed(1);
+    const dayName = (d, i) => i === 0 ? 'Heute' : i === 1 ? 'Morgen' : WD[d.t.getDay()];
+    const arrow = (b) => `<svg viewBox="0 0 24 24" width="13" height="13" style="transform:rotate(${b + 180}deg)"><path d="M12 2l6.5 18-6.5-4.2L5.5 20z" fill="currentColor"/></svg>`;
+    el.innerHTML = days.map((d, i) => {
+      const c = COND[d.f.condition] || [d.f.condition || '–', 'mdi:weather-cloudy', '#8a99ab', '#5a6878'];
+      const subs = [];
+      if (d.lo != null && d.lo < 0) subs.push('Frost in der Nacht'); else if (d.cloud != null) subs.push(`Wolken ${fmt(d.cloud, 0)} %`); else if (d.hum != null) subs.push(`Feuchte ${fmt(d.hum, 0)} %`);
+      if (d.src !== sel) subs.push(d.src.name);
+      const wet = (d.pr != null && d.pr >= 0.2) || (d.pp != null && d.pp >= 40);
+      const rain = d.pp != null ? `<b>${icon('mdi:water', 14)}${fmt(d.pp, 0)} %</b><span>${d.pr != null ? fmt(d.pr) + ' mm' : ''}</span>` : `<b>${icon('mdi:water', 14)}${fmt(d.pr)} mm</b><span>${wet ? 'Niederschlag' : 'trocken'}</span>`;
+      const bar = d.lo != null && d.hi != null ? `<i style="left:${pc(d.lo)}%;width:${(pc(d.hi) - pc(d.lo)).toFixed(1)}%;background:linear-gradient(90deg,${tcol(d.lo)},${tcol(d.hi)})"></i>` : '';
+      const dot = i === 0 && cur != null && d.t.getDate() === now.getDate() ? `<em style="left:${pc(cur)}%" data-tip="Jetzt im Garten: ${fmt(cur)} °C"></em>` : '';
+      return `<div class="fr${i === 0 ? ' today' : ''}">
+        <div class="fd"><b>${dayName(d, i)}</b><span>${i < 2 ? WD[d.t.getDay()] + ' ' : ''}${d.t.getDate()}.${d.t.getMonth() + 1}.</span></div>
+        <div class="fi" style="background:linear-gradient(135deg,${c[2]},${c[3]})" title="${c[0]}">${icon(c[1], 26)}</div>
+        <div class="ft">${c[0]}<span>${subs.join(' · ')}</span></div>
+        <div class="fp ${wet ? 'wet' : 'dry'}"${d.ppFrom ? ` data-tip="Regenwahrscheinlichkeit von ${d.ppFrom}"` : ''}>${rain}</div>
+        <div class="fw"><b>${d.dir != null ? arrow(d.dir) : ''}${fmt(d.wind, 0)} km/h</b><span>${d.gust != null ? 'Böen ' + fmt(d.gust, 0) : d.dir != null ? 'aus ' + ROSENAMES[Math.round(((d.dir % 360) + 360) % 360 / 22.5) % 16] : ''}</span></div>
+        <div class="flo">${fmt(d.lo, 0)}°</div>
+        <div class="fbar">${bar}${dot}</div>
+        <div class="fhi">${fmt(d.hi, 0)}°</div>
+        <div class="fq l${d.lvl}" data-tip="${d.tip.replace(/"/g, '&quot;')}"><i></i><i></i><i></i></div>
+      </div>`;
+    }).join('');
+    // Zusammenfassung
+    const chips = [], chip = (i, col, s) => chips.push(`<span class="fsc" style="--c:${col}">${icon(i, 16)}${s}</span>`);
+    const wetDay = (d) => (d.pr != null && d.pr >= 0.5) || (d.pp != null && d.pp >= 50) || /rain|pouring|snow|hail|lightning/.test(d.f.condition || '');
+    const fw = days.findIndex(wetDay);
+    if (fw < 0) chip('mdi:weather-sunny', '#eda100', `${days.length} Tage trocken`);
+    else if (fw === 0) chip('mdi:umbrella', 'var(--wg-rain)', `Heute Niederschlag möglich`);
+    else chip('mdi:umbrella-closed', 'var(--wg-rain)', `Trocken bis ${fw === 1 ? 'heute Abend' : WDL[days[fw - 1].t.getDay()]}, ${fw === 1 ? 'morgen' : WDL[days[fw].t.getDay()]} Niederschlag`);
+    const rsum = days.reduce((a, d) => a + (d.pr || 0), 0); if (rsum >= 0.5) chip('mdi:water', 'var(--wg-rain)', `${fmt(rsum)} mm in ${days.length} Tagen`);
+    const fr = days.filter(d => d.lo != null && d.lo < 0).length; if (fr) chip('mdi:snowflake', '#4b5fd1', `${fr} ${fr === 1 ? 'Frostnacht' : 'Frostnächte'}`);
+    if (days.some(d => /snow/.test(d.f.condition || ''))) chip('mdi:weather-snowy-heavy', '#5583c9', 'Schnee möglich');
+    const warm = days.reduce((a, d) => d.hi != null && (!a || d.hi > a.hi) ? d : a, null); if (warm) chip('mdi:thermometer-high', tcol(Math.max(warm.hi, 18)), `Wärmster Tag: ${WDL[warm.t.getDay()]} ${fmt(warm.hi, 0)}°`);
+    const gst = days.reduce((a, d) => d.gust != null && (!a || d.gust > a.gust) ? d : a, null); if (gst && gst.gust >= 39) chip('mdi:weather-windy', '#6250d6', `Böen bis ${fmt(gst.gust, 0)} km/h am ${WDL[gst.t.getDay()]}`);
+    this.$('fcsum').innerHTML = chips.join('');
+    const seg = this.$('fcseg');
+    seg.innerHTML = srcs.length > 1 ? srcs.map(s => `<button data-e="${s.entity}" class="${s === sel ? 'on' : ''}">${s.name}</button>`).join('') : '';
+    const at = this.fc[sel.entity].at, att = this._hass.states[sel.entity] && this._hass.states[sel.entity].attributes.attribution;
+    this.$('fcsub').textContent = `Quelle ${sel.name}${srcs.length > 1 ? ` · abgeglichen mit ${srcs.filter(s => s !== sel).map(s => s.name).join(' und ')}` : ''} · Stand ${new Date(at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr`;
+    this.$('fcnote').innerHTML = `Die Balken rechts zeigen, wie gut die Wettermodelle übereinstimmen: <b style="color:#1baf7a">3</b> gut, <b style="color:#eda100">2</b> leichte Abweichung, <b style="color:#e34948">1</b> unsicher. Der Punkt im heutigen Balken ist die aktuelle Temperatur im Garten. Die Vorhersage aktualisiert sich automatisch.${att ? ' ' + att + '.' : ''}`;
   }
   glass(i, l, v, u, h) { return `<div class="g"><span class="l">${icon(i, 14)}${l}</span><span class="v">${v}<small>${u}</small></span><span class="h">${h}</span></div>`; }
   async load() {
