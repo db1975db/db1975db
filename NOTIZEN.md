@@ -577,3 +577,12 @@
 - `dashboards/kueche.yaml` bleibt (Quelle für `haus.yaml`). Sicherung des Live-Stands: `dashboards/kueche-dashboard-sicherung.yaml`. Wiederherstellen: url_path `dashboard-kuche`, Titel „Küche“, Symbol `mdi:silverware-fork-knife`.
 - **Pool bleibt:** Das Dashboard „Pool“ (`/dashboard-pool`) will Dennis behalten, also nicht löschen. Es ist derzeit nicht in der Seitenleiste (`show_in_sidebar: false`).
 - **Alle übrigen Dashboards bleiben** (Stand 07.12.2026, Dennis): Karte, Pool, Mähroboter, Hunter-Bewässerung, Tablets, Tablet Nacht, Wetterstation, Zuhause (neu), Zuhause (iPhone). Gelöscht wurden nur Wohnzimmer und Küche.
+
+## 2026-12-07 – Dashboards umbenannt (nur Name und Symbol, Adressen unverändert)
+| Adresse | vorher | jetzt | Symbol |
+|---|---|---|---|
+| `/dashboard-haus` | Zuhause (neu), `mdi:home-heart` | **Tablets** | `mdi:tablet-dashboard` |
+| `/dashboard-handy` | Zuhause (iPhone), `mdi:cellphone` | **iPhone** | `mdi:cellphone-text` |
+| `/ipad-mini` | Tablets, `mdi:tablet-dashboard` | **Tablets (alt)** | `mdi:tablet` |
+- Ab jetzt in den Notizen mit „Tablets“ das Dashboard `/dashboard-haus` meinen, mit „Tablets (alt)“ `/ipad-mini`.
+- Weck-Automation, browser_mod-Navigation und Links laufen über die Adressen und sind nicht betroffen.
