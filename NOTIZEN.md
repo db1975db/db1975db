@@ -575,3 +575,4 @@
 - Auf Dennis' Wunsch entfernt, aus demselben Grund wie das Wohnzimmer: Die Küche steckt als Ansicht in „Zuhause (neu)“ und im Dashboard „Tablets“.
 - Vorher geprüft: Keine Automation, kein Skript, keine Szene, kein Helfer und keine Karte verweist auf `/dashboard-kuche`.
 - `dashboards/kueche.yaml` bleibt (Quelle für `haus.yaml`). Sicherung des Live-Stands: `dashboards/kueche-dashboard-sicherung.yaml`. Wiederherstellen: url_path `dashboard-kuche`, Titel „Küche“, Symbol `mdi:silverware-fork-knife`.
+- **Pool bleibt:** Das Dashboard „Pool“ (`/dashboard-pool`) will Dennis behalten, also nicht löschen. Es ist derzeit nicht in der Seitenleiste (`show_in_sidebar: false`).
