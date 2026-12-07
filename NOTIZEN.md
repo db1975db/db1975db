@@ -564,3 +564,9 @@
 - **Lösung:** `mode: restart` → `mode: parallel` (config_hash danach 79dd5bb91353318c). Sonst nichts geändert.
 - **Rückweg:** Mode wieder auf `restart` setzen.
 - Tablet um 12:41 manuell geweckt (Laden an → screen_on → Auto-Helligkeit → navigate `/dashboard-haus/start`). Danach visible und auf der Startseite.
+
+## 2026-12-07 – Dashboard „Wohnzimmer“ (`/dashboard-wohnzimmer`) gelöscht
+- Auf Dennis' Wunsch entfernt. Es war doppelt: Das Wohnzimmer steckt als Ansicht in „Zuhause (neu)“ und im Dashboard „Tablets“.
+- Vorher geprüft: Keine Automation, kein Skript, keine Szene, kein Helfer und keine Karte verweist auf `/dashboard-wohnzimmer`.
+- Die Raum-Karte bleibt (wird weiter genutzt), ebenso `dashboards/wohnzimmer.yaml` (Quelle für `haus.yaml`).
+- Sicherung des Live-Stands: `dashboards/wohnzimmer-dashboard-sicherung.yaml`. Wiederherstellen: neues Dashboard mit url_path `dashboard-wohnzimmer`, Titel „Wohnzimmer“, Symbol `mdi:sofa` anlegen und diese Konfiguration einspielen.
