@@ -694,3 +694,10 @@
 - Aktiv geblieben: WLAN 2,4 GHz, WLAN 5 GHz, Gast-WLAN.
 - Wieder aktivieren: Einstellungen → Entitäten → Filter "deaktiviert" → Schalter wählen → aktivieren.
 - iPhone-Tracker Dennis/Carlo/Ricarda danach weiterhin `home`.
+
+## 2026-12-07 – Restliche tote Einträge aufgeräumt
+
+- **Gelöscht (41):** 22 fremde iBeacons (smartVehicle195 ×4, DriveDot ×2, Leapmotor-Key, NIU KQi, CARe, RBTL20, Ooono – Tracker + "Geschätzte Entfernung"), 8 alte CUPRA-Sensoren (vag_connect/cupra_eu_data_act: 12V-Batterie, Ext. Stromversorgung, Letzte Abfrage ohne Daten, Reichweite kombiniert, Restladedauer, 12V-Spannung, Außentemperatur, Inspektionsdistanz), BTHome D867 "Küche Terrasse" (4), Browser Mod Tablet Schlafzimmer (2), Music Assistant `media_player.kuche_3` + Favoriten-Button, Tibber "Anzahl der Netzphasen", Reolink "Infrarotlicht im Nachtmodus" Garten + Holzregal.
+- **Deaktiviert (2):** `switch.pc_192_168_178_183_internetzugang` (Mova), `switch.samsung_internet_access`.
+- Verbleibend tot (bewusst): `device_tracker.pc_192_168_178_183` (Mova, Winterschlaf), `device_tracker.samsung` (Fernseher aus).
+- **TODO vor Bewässerungssaison:** `script.bewasserung_sequenz` existiert nicht mehr, wird aber von `automation.bewasserung_sequenz_starten_2` aufgerufen. Dazu tot: `sensor.bewasserung_laufzeit_heute/_woche`.
