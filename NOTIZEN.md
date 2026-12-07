@@ -606,3 +606,15 @@
 - Die andere Sitzung hatte v2.9.3/v2.9.4 eingespielt: Fenster und Türen mit 1 oder 2 Flügeln (`panes`), Lüfterrad neben dem Wall Display, eine einzelne Leuchte am iPhone über die volle Breite.
 - `www/raum-card.js` entspricht jetzt exakt dem Live-Stand: 127.942 Bytes, sha256 8b6d904c….
 - Entwurf v2.10.0 mit optionalem `link`-Knopf neben „Zurück“ (für Pool, Mähroboter und Bewässerung) liegt zur Freigabe bei Dennis und ist noch nicht eingespielt.
+
+## 2026-12-07 – Raum-Karte v2.10.0: Link zu den ausführlichen Garten-Dashboards
+- Neue optionale Einstellung `link: {path, label, icon}`. Sie zeigt einen Knopf im Stil von „Zurück“ direkt daneben. Beide Knöpfe stehen in `.rbr` und brechen bei Platzmangel um.
+- Die CSS-Klasse heißt `rlk`, weil `.lk` und `.lkb` in der Karte schon belegt sind.
+- Beim Antippen wird per pushState zu `link.path` navigiert.
+- Damit die Datei unter 128 KB bleibt, sind 8 Kommentare gekürzt. Jetzt 127.954 Bytes, sha256 ee8e4559…, live = Repo geprüft.
+- In „Tablets“ (`/dashboard-haus`) eingetragen:
+  - Pool → `/dashboard-pool` („Pool-Steuerung“)
+  - Bewässerung → `/hunter-bewasserung` („Zeitpläne & Zonen“)
+  - Mähroboter → `/dashboard-mahroboter` („Robi-Details“)
+- `dashboards/haus.yaml` ist jetzt ein direkter Export des Live-Stands (config_hash 7d147cbf40d914e6). Der alte Erzeuger-Weg über `haus-start.yaml` und die übrigen Quelldateien war ohnehin nicht mehr aktuell. Künftig gilt: Live exportieren statt erzeugen.
+- Wege jetzt: Garten → Raum-Seite → Link → ausführliches Dashboard → „zurück“ → Garten (iPhone bzw. Tablet je nach Breite).

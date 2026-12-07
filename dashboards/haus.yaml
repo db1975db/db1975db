@@ -1,22 +1,10 @@
+# Live-Stand des Dashboards „Tablets“ (/dashboard-haus), aus Home Assistant exportiert am 07.12.2026 (config_hash 7d147cbf40d914e6).
 kiosk_mode:
   hide_header: '{{ "iPad" in user_agent or "iPhone" in user_agent or "T65" in user_agent }}'
 views:
-- title: Start
-  path: start
-  icon: mdi:home-heart
-  type: panel
-  cards:
+- cards:
   - type: custom:handy-card
     base_path: /dashboard-haus
-    greeting_name: Familie
-    header_persons: true
-    tiles_text: true
-    person_chips: true
-    info_bar: true
-    info_style: badges
-    info_look: real
-    screensaver:
-      timeout: 120
     order:
     - hints
     - persons
@@ -133,16 +121,14 @@ views:
       block: 3
     persons_style: compact
     waste_style: compact
-    wide_columns:
-    - items: [persons, weather, car]
-      w: 1.08
-    - items: [security, waste]
-      w: 1
-    - items: [energy, price]
-      w: 0.85
-    car_style: card
     car:
       name: Cupra Formentor
+      soc: sensor.carport_cupra_formentor_akkustand
+      range_electric: sensor.carport_cupra_formentor_elektrische_reichweite
+      range: sensor.carport_cupra_formentor_reichweite
+      charging:
+      - binary_sensor.carport_cupra_formentor_laden
+      - binary_sensor.evcc_carport_charging_2
       fuel_level: sensor.carport_cupra_formentor_tankfullstand
       fuel_range: sensor.carport_cupra_formentor_kraftstoff_reichweite
       odometer: sensor.carport_cupra_formentor_kilometerstand
@@ -154,12 +140,6 @@ views:
       updated: sensor.carport_cupra_080037_fahrzeug_zuletzt_gemeldet
       soc_alt: sensor.evcc_carport_vehicle_soc_2
       range_electric_alt: sensor.evcc_carport_vehicle_range_2
-      soc: sensor.carport_cupra_formentor_akkustand
-      range_electric: sensor.carport_cupra_formentor_elektrische_reichweite
-      range: sensor.carport_cupra_formentor_reichweite
-      charging:
-      - binary_sensor.carport_cupra_formentor_laden
-      - binary_sensor.evcc_carport_charging_2
     wallbox:
       name: Wallbox
       mode: select.evcc_carport_mode_2
@@ -181,10 +161,8 @@ views:
     - light.aqara_led_deckenspots
     - light.aqara_kuchentisch
     - light.aqara_led_decke
-    - light.flur_unten_aqara_flur_led_1
-    - light.flur_unten_aqara_flur_led_2
-    - light.flur_unten_aqara_flur_led_3
-    - light.flur_unten_aqara_flur_led_4
+    - light.spots_flur_eingang
+    - light.wandlampen_eingang
     - light.licht
     - switch.shelly1pmmini_348518e06610
     - light.nachtisch_links
@@ -193,12 +171,16 @@ views:
     - switch.shellyplus1pm_90380c37bf1c_deckenlampe
     - light.kinderzimmer_licht
     - light.buro
-    - light.badezimmer
+    - light.hue_surimu_panel_1
     - light.hue_sauna
     - light.badezimmer_aqara_taster_badezimmer
     - light.wohnzimmer_aqara_sofa_1
     - light.wohnzimmer_aqara_sofa_2
     - light.wohnzimmer_aqara_sofa_3
+    - light.carport
+    - light.wandlampen_terrasse
+    - switch.terrassenlicht_2
+    - switch.shellyplus1_a8032ab921fc
     hints_style: bell
     hints:
       battery_limit: 15
@@ -288,15 +270,6 @@ views:
       lights: all
       lock: true
       alarm: away
-    header_style: tiles
-    report:
-      consumption_today: sensor.hausverbrauch_tag
-      import_today: sensor.netzbezug_tag
-      export_today: sensor.netzeinspeisung_tag
-      cost_today: sensor.stromkosten_haus_tag
-      cost_month: sensor.stromkosten_haus_monat
-      consumption_month: sensor.stadtvilla_monatlicher_nettoverbrauch
-      car_cost: sensor.evcc_cstotal_cupra_formentor_charging_sessions_vehicle_cost
     security: true
     quick_in_security: true
     live_cam:
@@ -357,15 +330,15 @@ views:
         - light.flur_unten_aqara_flur_led_2
         - light.flur_unten_aqara_flur_led_3
         - light.flur_unten_aqara_flur_led_4
+        '6':
+        - switch.shellyplus1pm_d4d4da7cb368
+        '7':
+        - switch.shelly1pmmini_348518e06610
         '8':
         - light.flur_unten_aqara_flur_led_1
         - light.flur_unten_aqara_flur_led_2
         - light.flur_unten_aqara_flur_led_3
         - light.flur_unten_aqara_flur_led_4
-        '6':
-        - switch.shellyplus1pm_d4d4da7cb368
-        '7':
-        - switch.shelly1pmmini_348518e06610
       pv: sensor.pv_produktion_aktuell
       home: sensor.hausverbrauch_aktuell
       grid_import: sensor.netzbezug_aktuell
@@ -415,6 +388,72 @@ views:
     - name: Garten
       icon: mdi:flower
       path: garten
+    wide_columns:
+    - items:
+      - persons
+      - weather
+      - car
+      w: 1.08
+    - items:
+      - security
+      - waste
+      w: 1
+    - items:
+      - energy
+      - price
+      w: 0.85
+    car_style: card
+    greeting_name: Familie
+    screensaver:
+      timeout: 120
+    report:
+      consumption_today: sensor.hausverbrauch_tag
+      import_today: sensor.netzbezug_tag
+      export_today: sensor.netzeinspeisung_tag
+      cost_today: sensor.stromkosten_haus_tag
+      cost_month: sensor.stromkosten_haus_monat
+      consumption_month: sensor.stadtvilla_monatlicher_nettoverbrauch
+      car_cost: sensor.evcc_cstotal_cupra_formentor_charging_sessions_vehicle_cost
+    header_style: tiles
+    header_persons: true
+    tiles_text: true
+    person_chips: true
+    info_bar: true
+    info_style: badges
+    info_look: real
+    light_names:
+      light.sofa: Wohnzimmer · Sofa
+      light.tisch_2: Wohnzimmer · Esstisch oben
+      light.tisch: Wohnzimmer · Esstisch unten
+      light.laterne: Wohnzimmer · Laterne
+      switch.wohnzimmer_stern: Wohnzimmer · Stern
+      light.aqara_led_deckenspots: Küche · Deckenspots
+      light.aqara_kuchentisch: Küche · Küchentisch
+      light.aqara_led_decke: Küche · Kleiner Flur
+      light.spots_flur_eingang: Flur unten · Spots
+      light.wandlampen_eingang: Eingang · Wandlampen
+      light.licht: Speisekammer · Licht
+      switch.shelly1pmmini_348518e06610: HWR · Licht
+      light.nachtisch_links: Schlafzimmer · Nachttisch links
+      light.nachtisch_rechts: Schlafzimmer · Nachttisch rechts
+      light.hue_go_1: Schlafzimmer · Hue Go
+      switch.shellyplus1pm_90380c37bf1c_deckenlampe: Schlafzimmer · Deckenlampe
+      light.kinderzimmer_licht: Kinderzimmer · Decke
+      light.buro: Büro · Deckenpanel
+      light.hue_surimu_panel_1: Bad · Deckenpanel
+      light.hue_sauna: Bad · Sauna
+      light.badezimmer_aqara_taster_badezimmer: Bad · Spiegel
+      light.wohnzimmer_aqara_sofa_1: Flur oben · Deckenlampe
+      light.wohnzimmer_aqara_sofa_2: Flur oben · Wandlampe 1
+      light.wohnzimmer_aqara_sofa_3: Flur oben · Wandlampe 2
+      light.carport: Carport · Licht
+      light.wandlampen_terrasse: Terrasse · Wandlampen
+      switch.shellyplus1_a8032ab921fc: Terrasse · Lichterkette
+      switch.terrassenlicht_2: Terrasse · Spots
+  icon: mdi:home-heart
+  path: start
+  title: Start
+  type: panel
 - title: Wetter
   path: wetter
   icon: mdi:weather-partly-cloudy
@@ -427,11 +466,7 @@ views:
     back_label: Übersicht
     base_path: /dashboard-haus
     inset: ipad
-- title: Erdgeschoss
-  path: erdgeschoss
-  icon: mdi:home-floor-0
-  type: panel
-  subview: true
+- back_path: /dashboard-haus/start
   cards:
   - type: custom:handy-floor
     title: Erdgeschoss
@@ -530,7 +565,11 @@ views:
     - name: Garten
       icon: mdi:flower
       path: garten
-  back_path: /dashboard-haus/start
+  icon: mdi:home-floor-0
+  path: erdgeschoss
+  subview: true
+  title: Erdgeschoss
+  type: panel
 - title: Obergeschoss
   path: obergeschoss
   icon: mdi:home-floor-1
@@ -701,7 +740,6 @@ views:
   cards:
   - type: custom:raum-card
     name: Eingang
-    cover_style: scene
     floor: Erdgeschoss
     icon: mdi:door
     back: erdgeschoss
@@ -711,14 +749,6 @@ views:
     temperature: sensor.shelly_blu_h_t_42d4_temperature
     humidity: sensor.shelly_blu_h_t_42d4_humidity
     climate: climate.shellywalldisplay_000822e3235e
-    fixtures:
-    - type: door
-      name: Wandlampen
-      entity: light.wandlampen_eingang
-      socket: switch.shelly1pmmini_348518df06e4
-      bulbs:
-      - light.eingang_links_2
-      - light.eingang_rechts_2
     lights:
     - entity: light.wandlampen_eingang
       name: Wandlampen
@@ -728,6 +758,7 @@ views:
       name: Außenbeleuchtung
       icon: mdi:outdoor-lamp
       power: sensor.shelly1pmmini_348518df06e4_power
+      keep: true
     locks:
     - entity: lock.eingang_aqara_smart_lock_u200
       name: Haustür
@@ -735,8 +766,7 @@ views:
     covers:
     - entity: cover.shellyplus2pm_e86beae58e64_rollladen
       name: Eingang
-    - entity: cover.shellyplus2pm_d48afc423e9c
-      name: Alle (Zentral)
+      panes: 1
     windows:
     - entity: binary_sensor.multi_state_sensor_p100_tur
       name: Haustür
@@ -754,6 +784,15 @@ views:
       name: Briefkasten
     - entity: sensor.eingang_bewegung_klingel_hexe_batterie
       name: Bewegung Klingel
+    cover_style: scene
+    fixtures:
+    - type: door
+      name: Wandlampen
+      entity: light.wandlampen_eingang
+      socket: switch.shelly1pmmini_348518df06e4
+      bulbs:
+      - light.eingang_links_2
+      - light.eingang_rechts_2
 - title: Flur unten
   path: flur-unten
   icon: mdi:floor-plan
@@ -763,7 +802,6 @@ views:
   cards:
   - type: custom:raum-card
     name: Flur unten
-    cover_style: scene
     floor: Erdgeschoss
     icon: mdi:floor-plan
     back: erdgeschoss
@@ -772,15 +810,6 @@ views:
     inset: ipad
     temperature: sensor.flur_unten_aqara_presence_multisensor_fp300_temperatur
     humidity: sensor.flur_unten_aqara_presence_multisensor_fp300_luftfeuchtigkeit
-    fixtures:
-    - type: spots
-      name: Spots Flur
-      entity: light.spots_flur_eingang
-      bulbs:
-      - light.flur_unten_aqara_flur_led_1
-      - light.flur_unten_aqara_flur_led_2
-      - light.flur_unten_aqara_flur_led_3
-      - light.flur_unten_aqara_flur_led_4
     lights:
     - entity: light.flur_unten_aqara_flur_led_1
       name: Flur LED 1
@@ -802,11 +831,22 @@ views:
     covers:
     - entity: cover.shellyplus2pm_b8d61a8abd40_rollladen_treppe
       name: Treppe
+      panes: 1
     batteries:
     - entity: sensor.flur_unten_aqara_presence_multisensor_fp300_batterie
       name: Präsenzmelder
     - entity: sensor.shelly_blu_motion_2d3d_battery
       name: Bewegungsmelder
+    cover_style: scene
+    fixtures:
+    - type: spots
+      name: Spots Flur
+      entity: light.spots_flur_eingang
+      bulbs:
+      - light.flur_unten_aqara_flur_led_1
+      - light.flur_unten_aqara_flur_led_2
+      - light.flur_unten_aqara_flur_led_3
+      - light.flur_unten_aqara_flur_led_4
 - title: WC
   path: wc
   icon: mdi:toilet
@@ -816,7 +856,6 @@ views:
   cards:
   - type: custom:raum-card
     name: WC
-    cover_style: scene
     floor: Erdgeschoss
     icon: mdi:toilet
     back: erdgeschoss
@@ -834,6 +873,7 @@ views:
     covers:
     - entity: cover.shellyplus2pm_e86beae708b0
       name: WC
+      panes: 1
     windows:
     - entity: binary_sensor.shelly_blu_door_window_45b9_window
       name: Fenster
@@ -846,6 +886,7 @@ views:
       name: Präsenzmelder
     - entity: sensor.bthome_sensor_8649_battery
       name: Bewegungsmelder
+    cover_style: scene
 - title: HWR
   path: hwr
   icon: mdi:washing-machine
@@ -855,7 +896,6 @@ views:
   cards:
   - type: custom:raum-card
     name: HWR
-    cover_style: scene
     floor: Erdgeschoss
     icon: mdi:washing-machine
     back: erdgeschoss
@@ -881,6 +921,7 @@ views:
     covers:
     - entity: cover.shellyplus2pm_e86beae5a6bc
       name: HWR
+      panes: 1
     windows:
     - entity: binary_sensor.bthome_sensor_cc6a_window
       name: Fenster
@@ -906,6 +947,7 @@ views:
       name: Wassersensor
     - entity: sensor.shelly_blu_motion_7c97_battery
       name: Bewegungsmelder
+    cover_style: scene
 - title: Speisekammer
   path: speisekammer
   icon: mdi:fridge-outline
@@ -915,7 +957,6 @@ views:
   cards:
   - type: custom:raum-card
     name: Speisekammer
-    cover_style: scene
     floor: Erdgeschoss
     icon: mdi:fridge-outline
     back: erdgeschoss
@@ -931,11 +972,13 @@ views:
     covers:
     - entity: cover.shellyplus2pm_d48afc777a40
       name: Speisekammer
+      panes: 1
     batteries:
     - entity: sensor.shelly_blu_h_t_d061_battery
       name: Klimasensor
     - entity: sensor.motion_2_battery
       name: Bewegungsmelder
+    cover_style: scene
 - title: Schlafzimmer
   path: schlafzimmer
   icon: mdi:bed-king-outline
@@ -945,7 +988,6 @@ views:
   cards:
   - type: custom:raum-card
     name: Schlafzimmer
-    cover_style: scene
     floor: Obergeschoss
     icon: mdi:bed-king-outline
     back: obergeschoss
@@ -955,19 +997,6 @@ views:
     temperature: sensor.shelly_blu_h_t_3914_temperature
     humidity: sensor.shelly_blu_h_t_3914_humidity
     climate: climate.shellywalldisplay_000822ffbd78
-    fixtures:
-    - type: nightstands
-      name: Nachttische
-      bulbs:
-      - light.nachtisch_links
-      - light.nachtisch_rechts
-    - type: go
-      name: Hue Go
-      entity: light.hue_go_1
-    - type: ceiling
-      name: Deckenlampe
-      entity: switch.shellyplus1pm_90380c37bf1c_deckenlampe
-      power: sensor.shellyplus1pm_90380c37bf1c_deckenlampe_power
     lights:
     - entity: light.schlafzimmer
       name: Ambiente
@@ -990,8 +1019,10 @@ views:
     covers:
     - entity: cover.rollladen_gross_schlafzimmer_grosser_rollladen
       name: Großes Fenster
+      panes: 2
     - entity: cover.rollladen_klein_schlafzimmer_kleiner_rollladen
       name: Kleines Fenster
+      panes: 1
     media:
     - entity: media_player.samsung_2
       name: Fernseher
@@ -1022,7 +1053,7 @@ views:
     - entity: switch.tablet_schlafzimmer_laden
       name: Tablet laden
       icon: mdi:tablet
-      power: sensor.flur_oben_schneeflocke_leistung
+      power: sensor.tablet_schlafzimmer_laden_leistung
     windows:
     - entity: binary_sensor.shelly_blu_door_window_3729_window
       name: Großes Fenster
@@ -1045,6 +1076,24 @@ views:
       name: 4-Fach-Taster
     - entity: sensor.schlafzimmer_rauchmelder_batterie
       name: Rauchmelder
+    cover_style: scene
+    fixtures:
+    - bulbs:
+      - light.nachtisch_links
+      - light.nachtisch_rechts
+      name: Nachttische
+      type: nightstands
+    - entity: light.hue_go_1
+      name: Hue Go
+      type: go
+    - entity: switch.shellyplus1pm_90380c37bf1c_deckenlampe
+      name: Deckenlampe
+      power: sensor.shellyplus1pm_90380c37bf1c_deckenlampe_power
+      type: ceiling
+    fan:
+      entity: switch.buro_lufter
+      power: sensor.buro_lufter_leistung
+      name: Lüfter
 - title: Kinderzimmer
   path: kinderzimmer
   icon: mdi:teddy-bear
@@ -1054,7 +1103,6 @@ views:
   cards:
   - type: custom:raum-card
     name: Kinderzimmer
-    cover_style: scene
     floor: Obergeschoss
     icon: mdi:teddy-bear
     back: obergeschoss
@@ -1064,22 +1112,6 @@ views:
     temperature: sensor.shelly_blu_h_t_7675_temperature
     humidity: sensor.shelly_blu_h_t_7675_humidity
     climate: climate.shellywalldisplay_000822f97f83
-    fixtures:
-    - type: spotbar
-      name: Decke
-      entity: light.kinderzimmer_licht
-      bulbs:
-      - light.kinderzimmer_kinderzimmer_led_1
-      - light.kinderzimmer_kinderzimmer_led_2
-      - light.kinderzimmer_kinderzimmer_led_3
-    - type: dart
-      name: Dartscheibe
-      entity: switch.dartscheibe
-      power: sensor.dartscheibe_leistung
-    - type: ledframe
-      name: LED
-      entity: switch.shellyplusplugs_80646fd676ec_led
-      power: sensor.shellyplusplugs_80646fd676ec_led_power
     lights:
     - entity: light.kinderzimmer_licht
       name: Decke
@@ -1096,8 +1128,10 @@ views:
     covers:
     - entity: cover.shellyplus2pm_b48a0a2223ec_grosser_rollladen
       name: Großes Fenster
+      panes: 2
     - entity: cover.shelly2pmg3_b08184e89350
       name: Kleines Fenster
+      panes: 1
     media:
     - entity: media_player.kinderzimmer_kinderzimmer
       name: HomePod
@@ -1135,6 +1169,27 @@ views:
       name: Kleines Fenster
     - entity: sensor.kinderzimmer_rauchmelder_batterie
       name: Rauchmelder
+    cover_style: scene
+    fixtures:
+    - type: spotbar
+      name: Decke
+      entity: light.kinderzimmer_licht
+      bulbs:
+      - light.kinderzimmer_kinderzimmer_led_1
+      - light.kinderzimmer_kinderzimmer_led_2
+      - light.kinderzimmer_kinderzimmer_led_3
+    - type: dart
+      name: Dartscheibe
+      entity: switch.dartscheibe
+      power: sensor.dartscheibe_leistung
+    - type: ledframe
+      name: LED
+      entity: switch.shellyplusplugs_80646fd676ec_led
+      power: sensor.shellyplusplugs_80646fd676ec_led_power
+    fan:
+      entity: switch.buro_lufter
+      power: sensor.buro_lufter_leistung
+      name: Lüfter
 - title: Büro
   path: buero
   icon: mdi:desk
@@ -1144,7 +1199,6 @@ views:
   cards:
   - type: custom:raum-card
     name: Büro
-    cover_style: scene
     floor: Obergeschoss
     icon: mdi:desk
     back: obergeschoss
@@ -1154,11 +1208,6 @@ views:
     temperature: sensor.shelly_blu_h_t_6215_temperature
     humidity: sensor.shelly_blu_h_t_6215_humidity
     climate: climate.shellywalldisplay_000822d8f919
-    fixtures:
-    - type: panel
-      shape: square
-      name: Deckenpanel
-      entity: light.hue_aurelle_panel_1
     lights:
     - entity: light.buro
       name: Ambiente
@@ -1171,10 +1220,12 @@ views:
       name: Taster-Beleuchtung
       icon: mdi:light-switch
       power: sensor.shelly1pmminig3_84fce6391768_power
+      keep: true
     scene_select: select.buro_buro_scenen_szene
     covers:
     - entity: cover.shellyplus2pm_b48a0a224fe8_rollladen
       name: Büro
+      panes: 1
     media:
     - entity: media_player.buro_buro
       name: HomePod
@@ -1202,6 +1253,16 @@ views:
       name: Fensterkontakt
     - entity: sensor.hue_dimmer_buro_batterie
       name: Hue-Dimmer
+    cover_style: scene
+    fixtures:
+    - entity: light.hue_aurelle_panel_1
+      name: Deckenpanel
+      shape: square
+      type: panel
+    fan:
+      entity: switch.buro_lufter
+      power: sensor.buro_lufter_leistung
+      name: Lüfter
 - title: Badezimmer
   path: badezimmer
   icon: mdi:shower-head
@@ -1211,7 +1272,6 @@ views:
   cards:
   - type: custom:raum-card
     name: Badezimmer
-    cover_style: scene
     floor: Obergeschoss
     icon: mdi:shower-head
     back: obergeschoss
@@ -1221,13 +1281,6 @@ views:
     temperature: sensor.shelly_blu_h_t_1eca_temperature
     humidity: sensor.shelly_blu_h_t_1eca_humidity
     climate: climate.shellywalldisplay_000822acf8f5
-    fixtures:
-    - type: mirror
-      name: Spiegel
-      entity: light.badezimmer_aqara_taster_badezimmer
-    - type: panel
-      name: Decke
-      entity: light.hue_surimu_panel_1
     lights:
     - entity: light.hue_surimu_panel_1
       name: Decke
@@ -1246,10 +1299,12 @@ views:
       name: Taster-Sauna
       icon: mdi:light-switch
       power: sensor.shelly1pmmini_543204aa8fbc_power
+      keep: true
     scene_select: select.badezimmer_scenen_badezimmer_szene
     covers:
     - entity: cover.shelly2pmg3_28372f203808
       name: Bad
+      panes: 1
     media:
     - entity: media_player.bad_bad
       name: HomePod
@@ -1269,6 +1324,18 @@ views:
       name: Präsenzmelder
     - entity: sensor.shelly_blu_motion_e6b6_battery
       name: Bewegung Sauna
+    cover_style: scene
+    fixtures:
+    - entity: light.badezimmer_aqara_taster_badezimmer
+      name: Spiegel
+      type: mirror
+    - entity: light.hue_surimu_panel_1
+      name: Decke
+      type: panel
+    fan:
+      entity: switch.badezimmer_lufter
+      power: sensor.badezimmer_lufter_leistung
+      name: Lüfter
 - title: Flur oben
   path: flur-oben
   icon: mdi:stairs
@@ -1278,28 +1345,12 @@ views:
   cards:
   - type: custom:raum-card
     name: Flur oben
-    cover_style: scene
     floor: Obergeschoss
     icon: mdi:stairs
     back: obergeschoss
     back_label: Obergeschoss
     base_path: /dashboard-haus
     inset: ipad
-    fixtures:
-    - type: slats
-      name: Deckenlampe
-      entity: light.wohnzimmer_aqara_sofa_1
-    - type: sconce
-      name: Wandlampe 1
-      entity: light.wohnzimmer_aqara_sofa_2
-    - type: sconce
-      name: Wandlampe 2
-      entity: light.wohnzimmer_aqara_sofa_3
-      side: right
-    - type: stairs
-      name: Treppenlicht
-      entity: switch.shelly1pmg3_dcda0ce02460
-      power: sensor.shelly1pmg3_dcda0ce02460_power
     lights:
     - entity: light.wohnzimmer_aqara_sofa_1
       name: Deckenlampe
@@ -1318,11 +1369,28 @@ views:
     covers:
     - entity: cover.shelly2pmg3_b08184e878ec
       name: Flur oben
+      panes: 1
     batteries:
     - entity: sensor.shelly_blu_motion_2cfd_battery
       name: Bewegungsmelder
     - entity: sensor.hue_smart_button_1_batterie
       name: Hue-Button
+    cover_style: scene
+    fixtures:
+    - type: slats
+      name: Deckenlampe
+      entity: light.wohnzimmer_aqara_sofa_1
+    - type: sconce
+      name: Wandlampe 1
+      entity: light.wohnzimmer_aqara_sofa_2
+    - type: sconce
+      name: Wandlampe 2
+      entity: light.wohnzimmer_aqara_sofa_3
+      side: right
+    - type: stairs
+      name: Treppenlicht
+      entity: switch.shelly1pmg3_dcda0ce02460
+      power: sensor.shelly1pmg3_dcda0ce02460_power
 - title: Terrasse
   path: terrasse
   icon: mdi:balcony
@@ -1378,14 +1446,12 @@ views:
     - entity: light.carport
       name: Carport
       icon: mdi:outdoor-lamp
-    - entity: light.hue_outdoor_carport
-      name: Hue Outdoor
-      icon: mdi:coach-lamp
     switches:
     - entity: switch.shelly1pmmini_348518df1370
       name: Taster-Licht
       icon: mdi:light-switch
       power: sensor.shelly1pmmini_348518df1370_power
+      keep: true
     scene_select: select.carport_carport_scenen_szene
     sockets_title: Geräte
     sockets_icon: mdi:ev-station
@@ -1402,6 +1468,10 @@ views:
       name: Wallbox
     - entity: sensor.shelly1pmmini_348518df1370_power
       name: Licht
+    fixtures:
+    - type: nyro
+      name: Nyro Wandleuchte
+      entity: light.carport
 - title: Pool
   path: pool
   icon: mdi:pool
@@ -1446,6 +1516,10 @@ views:
       name: Poolbefüllung
     - entity: sensor.0xa4c138049fdbffff_battery
       name: Poolthermometer
+    link:
+      path: /dashboard-pool
+      label: Pool-Steuerung
+      icon: mdi:pool
 - title: Bewässerung
   path: bewaesserung
   icon: mdi:sprinkler-variant
@@ -1504,9 +1578,6 @@ views:
       name: Nebeneingang
       icon: mdi:sprinkler-variant
     switches: []
-    power:
-    - entity: sensor.shelly_1pm_gen4_leistung
-      name: Brunnenpumpe
     batteries:
     - entity: sensor.garden_wetterstation_batterie
       name: Wetterstation
@@ -1514,6 +1585,13 @@ views:
       name: Sensor Holzregal
     - entity: sensor.shelly_blu_button1_f719_battery
       name: Taster Brunnenpumpe
+    power:
+    - entity: sensor.shelly_1pm_gen4_leistung
+      name: Brunnenpumpe
+    link:
+      path: /hunter-bewasserung
+      label: Zeitpläne & Zonen
+      icon: mdi:sprinkler-variant
 - title: Mähroboter
   path: mahroboter
   icon: mdi:robot-mower
@@ -1598,35 +1676,121 @@ views:
     batteries:
     - entity: sensor.garden_wetterstation_batterie
       name: Wetterstation
-- title: Wohnzimmer
-  path: wohnzimmer
-  icon: mdi:sofa
-  type: panel
-  subview: true
-  back_path: /dashboard-haus/erdgeschoss
+    link:
+      path: /dashboard-mahroboter
+      label: Robi-Details
+      icon: mdi:robot-mower
+- back_path: /dashboard-haus/erdgeschoss
   cards:
-  - type: custom:raum-card
-    name: Wohnzimmer
-    cover_style: scene
-    floor: Erdgeschoss
-    icon: mdi:sofa
-    temperature: sensor.bthome_sensor_86a9_temperatur
-    humidity: sensor.bthome_sensor_86a9_luftfeuchtigkeit
+  - back: erdgeschoss
+    back_label: Erdgeschoss
+    base_path: /dashboard-haus
+    batteries:
+    - entity: sensor.bthome_sensor_86a9_batterie
+      name: Klimasensor
+    - entity: sensor.multi_state_sensor_p100_batterie_4
+      name: Fensterkontakt
+    - entity: sensor.fensterkontakt_batterie
+      name: Terrassentür-Sensor
     climate: climate.shellywalldisplay_000822196d2a
+    covers:
+    - entity: cover.shellyplus2pm_30c9228035fc_kleiner_rollladen
+      name: Kleines Fenster
+      panes: 1
+    - entity: cover.shellyplus2pm_30c922817678_grosser_rollladen
+      name: Terrassentür
+      panes: 2
+    floor: Erdgeschoss
+    humidity: sensor.bthome_sensor_86a9_luftfeuchtigkeit
+    icon: mdi:sofa
     lights:
     - entity: light.sofa
-      name: Sofa
       icon: mdi:sofa
+      name: Sofa
     - entity: light.tisch_2
-      name: Esstisch oben
       icon: mdi:ceiling-light
+      name: Esstisch oben
     - entity: light.tisch
-      name: Esstisch unten
       icon: mdi:floor-lamp
+      name: Esstisch unten
     - entity: light.laterne
-      name: Laterne
       icon: mdi:coach-lamp
+      name: Laterne
       socket: switch.shellyplusplugs_e465b893b740
+    media:
+    - entity: media_player.samsung
+      icon: mdi:television
+      name: Fernseher
+      sources:
+      - TV
+      - HDMI
+      - Sky Q
+      - Netflix
+      - Prime Video
+      - Disney+
+      - YouTube
+      - ARD Mediathek – Streaming für alle
+      - ZDF
+      - Spotify – Musik und Podcasts
+      style: tv
+      sky: media_player.sky_q
+      sky_remote: remote.192_168_178_63
+    - entity: media_player.av_samsung_soundbar_q80r
+      name: Soundbar
+      icon: mdi:soundbar
+      power: false
+      tablet: false
+    - entity: media_player.wohnzimmer_4
+      name: HomePod
+      icon: mdi:speaker
+      style: player
+      stations:
+      - name: Fritz
+        url: https://dispatcher.rndfnk.com/rbb/fritz/live/mp3/mid
+      - name: rbb24 Inforadio
+        url: https://dispatcher.rndfnk.com/rbb/inforadio/live/mp3/mid
+      - name: BB Radio
+        url: https://streambbr.ir-media-tec.com/live/mp3-128/dmhubweb/play.mp3
+      - name: Chillout Lounge
+        url: https://stream.epic-lounge.com/chillout-lounge
+    name: Wohnzimmer
+    power:
+    - entity: sensor.shellyplusplugs_e465b893fb00_power
+      name: Fernseher & Co.
+    - entity: sensor.wohnzimmer_aqara_taster_wohnzimmer_leistung
+      name: Aqara Taster
+    - entity: sensor.shellyplusplugs_e465b893b740_power
+      name: Laterne
+    - entity: sensor.wohnzimmer_stern_leistung
+      name: Stern
+    - entity: sensor.wohnzimmer_lufter_leistung
+      name: Lüftung
+    scene_favorites:
+    - Entspannen
+    - Lesen
+    - Konzentrieren
+    - Energie tanken
+    - Nachtlicht
+    - Sonnenuntergang
+    scene_select: select.wohnzimmer_wohnzimmer_scenen_szene
+    sockets:
+    - entity: switch.shellyplusplugs_e465b893b740
+      icon: mdi:coach-lamp
+      name: Laterne
+      power: sensor.shellyplusplugs_e465b893b740_power
+    - entity: switch.shellyplusplugs_e465b893fb00
+      icon: mdi:television
+      name: TV
+      power: sensor.shellyplusplugs_e465b893fb00_power
+    - entity: light.neo_3
+      name: Ambilight
+      icon: mdi:television-ambient-light
+    temperature: sensor.bthome_sensor_86a9_temperatur
+    type: custom:raum-card
+    windows:
+    - entity: binary_sensor.multi_state_sensor_p100_tur_3
+      name: Terrassentür
+    inset: ipad
     fixtures:
     - type: globes
       name: Sofa
@@ -1652,120 +1816,86 @@ views:
       name: Stern
       entity: switch.wohnzimmer_stern
       power: sensor.wohnzimmer_stern_leistung
+    cover_style: scene
     switches:
     - entity: switch.wohnzimmer_stern
       name: Stern
       icon: mdi:star-four-points
       power: sensor.wohnzimmer_stern_leistung
-    scene_select: select.wohnzimmer_wohnzimmer_scenen_szene
-    scene_favorites:
-    - Entspannen
-    - Lesen
-    - Konzentrieren
-    - Energie tanken
-    - Nachtlicht
-    - Sonnenuntergang
-    covers:
-    - entity: cover.shellyplus2pm_30c9228035fc_kleiner_rollladen
-      name: Kleines Fenster
-    - entity: cover.shellyplus2pm_30c922817678_grosser_rollladen
-      name: Terrassentür
-    media:
-    - entity: media_player.samsung
-      name: Fernseher
-      icon: mdi:television
-      style: tv
-      sky: media_player.sky_q
-      sky_remote: remote.192_168_178_63
-      sources:
-      - TV
-      - HDMI
-      - Sky Q
-      - Netflix
-      - Prime Video
-      - Disney+
-      - YouTube
-      - ARD Mediathek – Streaming für alle
-      - ZDF
-      - Spotify – Musik und Podcasts
-    - entity: media_player.av_samsung_soundbar_q80r
-      name: Soundbar
-      icon: mdi:soundbar
-      power: false
-      tablet: false
-    - entity: media_player.wohnzimmer_4
-      name: HomePod
-      icon: mdi:speaker
-      style: player
-      stations:
-      - name: Fritz
-        url: https://dispatcher.rndfnk.com/rbb/fritz/live/mp3/mid
-      - name: rbb24 Inforadio
-        url: https://dispatcher.rndfnk.com/rbb/inforadio/live/mp3/mid
-      - name: BB Radio
-        url: https://streambbr.ir-media-tec.com/live/mp3-128/dmhubweb/play.mp3
-      - name: Chillout Lounge
-        url: https://stream.epic-lounge.com/chillout-lounge
-    power:
-    - entity: sensor.shellyplusplugs_e465b893fb00_power
-      name: Fernseher & Co.
-    - entity: sensor.wohnzimmer_aqara_taster_wohnzimmer_leistung
-      name: Aqara Taster
-    - entity: sensor.shellyplusplugs_e465b893b740_power
-      name: Laterne
-    - entity: sensor.wohnzimmer_stern_leistung
-      name: Stern
-    windows:
-    - entity: binary_sensor.multi_state_sensor_p100_tur_3
-      name: Terrassentür
-    batteries:
-    - entity: sensor.bthome_sensor_86a9_batterie
-      name: Klimasensor
-    - entity: sensor.multi_state_sensor_p100_batterie_4
-      name: Fensterkontakt
-    - entity: sensor.fensterkontakt_batterie
-      name: Terrassentür-Sensor
-    sockets:
-    - entity: switch.shellyplusplugs_e465b893b740
-      name: Laterne
-      icon: mdi:coach-lamp
-      power: sensor.shellyplusplugs_e465b893b740_power
-    - entity: switch.shellyplusplugs_e465b893fb00
-      name: TV
-      icon: mdi:television
-      power: sensor.shellyplusplugs_e465b893fb00_power
-    - entity: light.neo_3
-      name: Ambilight
-      icon: mdi:television-ambient-light
-    back: erdgeschoss
+    fan:
+      entity: switch.wohnzimmer_lufter
+      power: sensor.wohnzimmer_lufter_leistung
+      name: Lüfter
+  icon: mdi:sofa
+  path: wohnzimmer
+  subview: true
+  title: Wohnzimmer
+  type: panel
+- back_path: /dashboard-haus/erdgeschoss
+  cards:
+  - back: erdgeschoss
     back_label: Erdgeschoss
     base_path: /dashboard-haus
-    inset: ipad
-- title: Küche
-  path: kueche
-  icon: mdi:silverware-fork-knife
-  type: panel
-  subview: true
-  back_path: /dashboard-haus/erdgeschoss
-  cards:
-  - type: custom:raum-card
-    name: Küche
-    cover_style: scene
-    floor: Erdgeschoss
-    icon: mdi:silverware-fork-knife
-    temperature: sensor.bthome_sensor_28a8_temperatur
-    humidity: sensor.bthome_sensor_28a8_luftfeuchtigkeit
+    batteries:
+    - entity: sensor.bthome_sensor_28a8_batterie
+      name: Klimasensor
+    - entity: sensor.kuche_aqara_presence_multisensor_fp300_batterie
+      name: Präsenzmelder
+    - entity: sensor.kuche_fensterkontakt_batterie
+      name: Fensterkontakt
+    - entity: sensor.kuche_rauchmelder_kuche_batterie
+      name: Rauchmelder
+    - entity: sensor.taster_kuche_batterie
+      name: Hue-Dimmer
+    - entity: sensor.kuche_taster_kleiner_flur_kuche_batterie
+      name: Taster kleiner Flur
     climate: climate.shellywalldisplay_000822de33c9
+    covers:
+    - entity: cover.shellyplus2pm_a0a3b3ba2688_kleiner_rollladen
+      name: Fenster
+      panes: 1
+    - entity: cover.shellyplus2pm_e86beae5aaa4_grosser_rollladen
+      name: Terrassentür
+      panes: 2
+    floor: Erdgeschoss
+    humidity: sensor.bthome_sensor_28a8_luftfeuchtigkeit
+    icon: mdi:silverware-fork-knife
     lights:
     - entity: light.aqara_led_deckenspots
-      name: Deckenspots
       icon: mdi:light-recessed
+      name: Deckenspots
     - entity: light.aqara_kuchentisch
-      name: Küchentisch
       icon: mdi:table-chair
+      name: Küchentisch
     - entity: light.aqara_led_decke
-      name: Kleiner Flur
       icon: mdi:ceiling-light
+      name: Kleiner Flur
+    media:
+    - entity: media_player.sonos_era_100
+      icon: mdi:speaker
+      name: Sonos
+      style: player
+    - entity: media_player.bravia_kdl_32w706b
+      icon: mdi:television
+      name: Fernseher
+      style: tv
+      remote: remote.bravia_kdl_32w706b
+      sources: true
+    name: Küche
+    power:
+    - entity: sensor.kuche_aqara_taster_kuche_leistung
+      name: Deckenlicht (Aqara Taster)
+    - entity: sensor.shellyplusplugs_e465b8b601f0_power
+      name: Kühlschrank
+    - entity: sensor.shelly1pmmini_543204acd164_power
+      name: iPad-Ladung
+    sockets: []
+    temperature: sensor.bthome_sensor_28a8_temperatur
+    type: custom:raum-card
+    windows:
+    - entity: binary_sensor.kuche_fensterkontakt_tur
+      name: Fenster
+    inset: ipad
     fixtures:
     - type: spots
       name: Deckenspots
@@ -1789,22 +1919,7 @@ views:
       bulbs:
       - light.kuche_aqara_led_decke_1
       - light.kuche_aqara_led_decke_2
-    covers:
-    - entity: cover.shellyplus2pm_a0a3b3ba2688_kleiner_rollladen
-      name: Fenster
-    - entity: cover.shellyplus2pm_e86beae5aaa4_grosser_rollladen
-      name: Terrassentür
-    media:
-    - entity: media_player.sonos_era_100
-      name: Sonos
-      icon: mdi:speaker
-      style: player
-    - entity: media_player.bravia_kdl_32w706b
-      name: Fernseher
-      icon: mdi:television
-      style: tv
-      remote: remote.bravia_kdl_32w706b
-      sources: true
+    cover_style: scene
     purifier:
       entity: fan.switchbot_air_purifier
       air_quality: sensor.luftreiniger_luftqualitatsstufe
@@ -1814,30 +1929,12 @@ views:
       light: light.kuche_luftreiniger_leuchte
       child_lock: switch.luftreiniger_kindersicherung
       charging: switch.luftreiniger_kabelloses_laden
-    power:
-    - entity: sensor.kuche_aqara_taster_kuche_leistung
-      name: Deckenlicht (Aqara Taster)
-    - entity: sensor.shellyplusplugs_e465b8b601f0_power
-      name: Kühlschrank
-    - entity: sensor.shelly1pmmini_543204acd164_power
-      name: iPad-Ladung
-    windows:
-    - entity: binary_sensor.kuche_fensterkontakt_tur
-      name: Fenster
-    batteries:
-    - entity: sensor.bthome_sensor_28a8_batterie
-      name: Klimasensor
-    - entity: sensor.kuche_aqara_presence_multisensor_fp300_batterie
-      name: Präsenzmelder
-    - entity: sensor.kuche_fensterkontakt_batterie
-      name: Fensterkontakt
-    - entity: sensor.kuche_rauchmelder_kuche_batterie
-      name: Rauchmelder
-    - entity: sensor.taster_kuche_batterie
-      name: Hue-Dimmer
-    - entity: sensor.kuche_taster_kleiner_flur_kuche_batterie
-      name: Taster kleiner Flur
-    back: erdgeschoss
-    back_label: Erdgeschoss
-    base_path: /dashboard-haus
-    inset: ipad
+    fan:
+      entity: switch.wohnzimmer_lufter
+      power: sensor.wohnzimmer_lufter_leistung
+      name: Lüfter
+  icon: mdi:silverware-fork-knife
+  path: kueche
+  subview: true
+  title: Küche
+  type: panel

@@ -1,4 +1,4 @@
-// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.9.4: Fenster und Türen mit 1 oder 2 Flügeln)
+// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.10.0: optionaler Link-Knopf neben Zurück)
 const R_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const R_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
 const R_esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -122,7 +122,7 @@ const R_CSS = `@media (min-width:1000px) and (max-height:900px){
 .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,24,.15),rgba(6,10,24,.55))}
 .hin{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;padding:24px 26px 22px}
 .loc{font-size:14px;opacity:.9;font-weight:500;display:flex;align-items:center;gap:6px}
-.back{font:inherit;display:inline-flex;align-items:center;gap:2px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:999px;padding:5px 13px 5px 6px;font-size:13.5px;font-weight:600;cursor:pointer;backdrop-filter:blur(6px);margin-bottom:10px}
+.rbr{display:flex;flex-wrap:wrap;column-gap:6px}.back.rlk{padding:5px 6px 5px 11px;gap:5px}.back{font:inherit;display:inline-flex;align-items:center;gap:2px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:999px;padding:5px 13px 5px 6px;font-size:13.5px;font-weight:600;cursor:pointer;backdrop-filter:blur(6px);margin-bottom:10px}
 .title{font-size:clamp(30px,5vw,44px);font-weight:650;letter-spacing:-.02em;margin:4px 0 2px}
 .big{font-size:clamp(56px,9vw,92px);font-weight:200;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .big small{font-size:.34em;font-weight:400;letter-spacing:0;opacity:.85;margin-left:6px;vertical-align:.9em}
@@ -415,7 +415,7 @@ class RaumCard extends HTMLElement {
     const ro = new ResizeObserver(() => { const el = this.$('spark'); if (el && this._hist && Math.abs(el.clientWidth - (this._sw || 0)) > 8) this.r_hist(); });
     if (this.$('spark')) ro.observe(this.$('spark'));
   }
-  // Tablet quer: links die Raumtafel mit Wall Display, rechts EIN Bedienfeld mit gleich großen Kacheln (Licht, Szenen, Rollläden, Medien)
+  // Tablet quer: links Raumtafel, rechts ein Bedienfeld
   dash() {
     const R = this.root, w = R.querySelector('.wrap'), $ = (id) => R.getElementById(id), c = this.c;
     this._pn = 1; w.classList.add('pnl');
@@ -438,27 +438,27 @@ class RaumCard extends HTMLElement {
     [...w.children].forEach(x => { if (!x.classList.contains('hero')) x.remove(); }); w.appendChild(pn);
     // Wall Display und Leuchten-Bilder so groß wie möglich, ohne dass links etwas scrollt
     const fit = () => {
-      // Wall Display klein halten, damit die Rollläden darunter groß werden (mind. 84 px je Rollladen)
+      // Wall Display klein, Rollläden mind. 84 px
       if (hero.classList.contains('hp')) { const kl = hero.querySelector('.kl'), n = kl.querySelectorAll('.cvs,.cv').length, need = kl.firstChild.offsetHeight + 18 + n * 98; for (const wd of [150, 140, 130, 120, 110, 100]) { w.style.setProperty('--wd', wd + 'px'); if ($('hin').getBoundingClientRect().bottom + need <= hero.getBoundingClientRect().bottom) break; } }
       const top = Math.max(0, w.getBoundingClientRect().top), H = innerHeight - top - 8; w.style.setProperty('--pnh', H + 'px');
       const nf = L.querySelectorAll('.fxi').length; pn.style.setProperty('--fcol', nf <= 4 ? Math.max(1, nf) : Math.ceil(nf / 2)); L.classList.remove('scr'); pn.classList.remove('scw2');
-      // Licht-Leiste oben so hoch wie möglich, solange unten Musik, TV und Luftreiniger noch ganz hineinpassen
+      // Licht-Leiste so hoch wie möglich, Rest muss passen
       const mc = (M.querySelector('.media') ? M.querySelector('.media').children.length : 0) + M.querySelectorAll('.pcp').length; const tv = !!M.querySelector('.tvc.on'), k = Math.max(1, Math.min(3, mc)); pn.style.setProperty('--mct', tv && k > 1 ? `minmax(0,1.45fr) repeat(${k - 1},minmax(0,1fr))` : `repeat(${k},minmax(0,1fr))`);
       let tvMin = 0; const tvOk = () => { const ti = M.querySelector('.tvc.on .tvi'); return !ti || ti.offsetHeight >= tvMin; };
       const fits = () => !M.children.length || tvOk() && (M.scrollHeight <= M.clientHeight + 1 && [...M.querySelectorAll('.ply,.tvc,.md,.pcp')].every(x => { const bt = x.getBoundingClientRect().bottom + 1; return [...x.children].every(k => getComputedStyle(k).position === 'absolute' || k.getBoundingClientRect().bottom <= bt); }));
-      // (Kinder einzeln messen: der unscharfe Hintergrund .pbg ragt absichtlich über den Rand und zählt nicht)
-      // reicht es nicht, erst TV kompakter, dann Leuchten-Bilder bis 60 px; zuletzt scrollt die Karte statt abzuschneiden
-      // Sender/Quellen möglichst umbrechen (pw), damit alle sichtbar sind; sonst eine wischbare Reihe
+      // Kinder einzeln messen (.pbg zählt nicht)
+      // sonst TV kompakter, Leuchten bis 60 px, zuletzt scrollen
+      // Sender umbrechen (pw), sonst wischbare Reihe
       pn.classList.remove('tk', 'tks', 'pw'); let ok = false;
       const H1 = [176, 164, 152, 140, 128, 116], H2 = [116, 104, 92, 80, 70, 60];
-      // Vorschaubild des TV soll mind. 110 px hoch bleiben – erst ganz zuletzt kleiner
+      // TV-Vorschau mind. 110 px
       for (const [pw, tk, fh, mn] of [...H1.map(f => [1, 0, f, 110]), ...H2.slice(0, 3).map(f => [1, 1, f, 110]), ...H1.map(f => [0, 0, f, 110]), ...H2.map(f => [0, 1, f, 110]), ...H2.map(f => [0, 1, f, 0])]) { tvMin = mn; pn.classList.toggle('pw', !!pw); pn.classList.toggle('tk', !!tk); pn.style.setProperty('--fh', fh + 'px'); if (fits()) { ok = true; break; } }
       if (!ok) { pn.classList.add('tks'); if (L.scrollHeight > L.clientHeight + 1) L.classList.add('scr'); }
       else if (L.querySelector('.scw') && !pn.classList.contains('tk')) { pn.classList.add('scw2'); if (!fits()) pn.classList.remove('scw2'); }
     };
     this._fit = fit; requestAnimationFrame(fit); setTimeout(fit, 700); window.addEventListener('resize', () => { clearTimeout(this._fitT); this._fitT = setTimeout(fit, 200); });
   }
-  // iPad quer: halbe Kacheln auf 3 Spalten verteilen (jeweils in die kürzeste), sonst normal im Raster
+  // iPad quer: halbe Kacheln auf 3 Spalten verteilen
   hLay() {
     const b = this.root.querySelector('.hc3'); if (!b) return; const cols = [...b.children], grid = getComputedStyle(b).display === 'grid';
     let asg; if (grid) { const H = [0, 0, 0]; asg = this._hs.map(h => { const i = H.indexOf(Math.min(...H)); H[i] += h.offsetHeight + 10; return i; }); } else asg = this._hs.map(() => 0);
@@ -469,6 +469,7 @@ class RaumCard extends HTMLElement {
     const t = ev.target.closest('[data-act]'); if (!t || t.tagName === 'INPUT' || t.tagName === 'SELECT') return;
     if (ev.target.closest('input,select')) return;
     const a = t.dataset.act, e = t.dataset.e;
+    if (a === 'link') { history.pushState(null, '', this.c.link.path); window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } })); return; }
     if (a === 'back') { let f = new URLSearchParams(location.search).get('from'); if (!f) try { const m = JSON.parse(sessionStorage.getItem('nav-from') || 'null'); if (m && m.to === location.pathname) f = m.from; } catch (e) {} const p = f && f.startsWith('/') ? f : this.c.back.startsWith('/') ? this.c.back : `${this.c.base_path || ''}/${this.c.back}`; history.pushState(null, '', p); window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } })); return; }
     if (this._lp && Date.now() - this._lp < 800) { this._lp = 0; return; }
     const ids = e && e.includes(',') ? e.split(',') : e;
@@ -557,7 +558,7 @@ class RaumCard extends HTMLElement {
         <div class="row"><button class="rb" data-act="temp" data-d="-1" aria-label="Kälter">${R_icon('mdi:minus', 18)}</button><button class="rb ${off ? '' : 'on'}" data-act="hvac">${R_icon('mdi:power', 16)}${off ? 'Aus' : 'Heizen'}</button><button class="rb" data-act="temp" data-d="1" aria-label="Wärmer">${R_icon('mdi:plus', 18)}</button></div></div>`;
     }
     this.$('hin').innerHTML = `<div>
-      ${c.back ? `<button class="back" data-act="back">${R_icon('mdi:chevron-left', 20)}${R_esc(c.back_label || 'Zurück')}</button>` : ''}
+      <div class="rbr">${c.back ? `<button class="back" data-act="back">${R_icon('mdi:chevron-left', 20)}${R_esc(c.back_label || 'Zurück')}</button>` : ''}${c.link && c.link.path ? `<button class="back rlk" data-act="link">${R_icon(c.link.icon || 'mdi:open-in-new', 16)}${R_esc(c.link.label || 'Mehr')}${R_icon('mdi:chevron-right', 18)}</button>` : ''}</div>
       <div class="loc">${R_icon(c.icon || 'mdi:sofa', 16)}${R_esc(c.floor || 'Raum')}</div>
       <div class="title">${R_esc(c.name || 'Raum')}</div>
       <div class="big">${R_fmt(t)}<small>°C</small></div>
