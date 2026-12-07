@@ -654,3 +654,16 @@
   - „Haustür – Abends abschließen“: Die WLAN-Absicherung wirkt nur noch für Ricarda (`device_tracker.iphone`).
   - Diese Einträge (plus Internetzugang-Schalter) bleiben, bis die Automationen repariert sind.
 - Weitere Idee für schnelleren Start: die rund 100 aktiven „Internetzugang“-Schalter der FRITZ!Box deaktivieren (FRITZ!Box-Start 26 s).
+
+## 2026-12-07 – Haustür-Automationen repariert (tote iPhone-Tracker)
+- Vorher Sicherung „Vor Haustür-Reparatur 2026-12-07“ angelegt (ID 1252686a).
+- Ursache: Die FRITZ!Box-Integration legt neue WLAN-Geräte inzwischen deaktiviert an („disabled_by: integration“). Die iPhones bekamen Anfang Dezember neue Adressen, die alten Tracker waren damit tot. Neue, deaktivierte Kandidaten: `iphone_5` (20:84:5F:27:D8:41), `iphone_6` (C2:65:A6:BE:A5:E3), `iphone_7` (2A:60:FE:DC:4F:5E).
+- `device_tracker.iphone` (62:3B:C3:DE:94:39) ist in Wahrheit **Dennis' iPhone**, laut Screenshot mit privater Adresse „Statisch“. Es hieß fälschlich „iPhone von Ricarda“ und heißt jetzt „iPhone von Dennis (WLAN)“; die entity_id ist unverändert.
+  - Achtung: Die FRITZ!Box meldet das iPhone im Ruhezustand oft als not_home. Als „ist zuhause“-Bestätigung taugt es nur bedingt.
+- „Haustür – Abschließen wenn niemand zuhause v4“ (neuer Hash 95e46380bd48605f):
+  - Die drei Bedingungen „iphone_2/iphone/iphone_3 not_home seit 3 Min“ sind ersetzt durch: `not` + state `home` mit `match: any` über iphone (Dennis WLAN), iphone_von_dennis, carlo_s_iphone und iphone_von_ricarda_bohme.
+  - Tote Tracker oder Zonennamen (z. B. „Sportschule“) blockieren das Abschließen dadurch nicht mehr.
+  - Getestet: Bei Dennis zuhause ergibt die Bedingung false, es wird also korrekt nicht abgeschlossen.
+- „Haustür – Abends abschließen“ (neuer Hash 5533db3eb34541ae): Die WLAN-Absicherung prüft nur noch `device_tracker.iphone` (Dennis). Die Beschreibung ist angepasst.
+- Gelöscht: `device_tracker.iphone_2`, `iphone_3`, `iphone_von_carlo` und `switch.iphone_internet_access_2/_3/_4`.
+- Offen: WLAN-Adressen von Ricarda und Carlo (iPhone: Einstellungen → WLAN → (i) → „WLAN-Adresse“, dazu „Private WLAN-Adresse: Statisch“). Danach den passenden deaktivierten FRITZ-Tracker einschalten und in beide Automationen aufnehmen.
