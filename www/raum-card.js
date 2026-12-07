@@ -1,10 +1,9 @@
-// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.9.2: ein Rollladen am iPhone über die volle Breite)
+// Raum-Karte – eigene Lovelace-Karte im Stil der Wetterstation (v2.9.4: Fenster und Türen mit 1 oder 2 Flügeln)
 const R_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const R_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
 const R_esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const R_hue = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 
-// Lüftung: kleines Lüfterrad neben dem Wall Display, dreht sich solange die Lüftung läuft
 const R_FAN = (sz) => `<svg viewBox="0 0 40 40" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="2" opacity=".55"/><g class="fbl">${[0, 72, 144, 216, 288].map(a => `<path transform="rotate(${a} 20 20)" d="M20 20C17 15 16.5 9 20 5.5C24.5 7 25 13 20 20Z" fill="currentColor"/>`).join('')}</g><circle cx="20" cy="20" r="3.2" fill="currentColor"/><circle cx="20" cy="20" r="1.3" fill="rgba(0,0,0,.35)"/></svg>`;
 const R_FCSS = `.wdw{position:relative}
 .fanb{position:absolute;right:calc(100% + 30px);top:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:0;background:none;font:inherit;color:#fff;cursor:pointer}
@@ -19,7 +18,7 @@ const R_FCSS = `.wdw{position:relative}
 @keyframes rfspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.fanb.on .fbl{animation-duration:6s}}
 @media (max-width:500px){.fanb{right:calc(100% + 24px)}.fanb .fc{width:38px;height:38px}.fanb .fn{font-size:12px}}
-.pnl .fanb{right:-10px;top:-10px;z-index:2}.pnl .fanb .fc{width:36px;height:36px}.pnl .fanb .fn{display:none}
+.pnl .wdw{display:flex;align-items:center;justify-content:center;gap:10px}.pnl .fanb{position:static;flex:none;gap:5px}.pnl .fanb .fc{width:40px;height:40px;background:rgba(0,0,0,.32);border-color:rgba(255,255,255,.4);color:#fff}.pnl .fanb.on .fc{background:linear-gradient(150deg,#ffd27a,#f6a94a);border-color:transparent;color:#3a2400}.pnl .fanb .fn{font-size:11.5px}.pnl .dial .wdw .wdf{width:min(var(--wd,236px),180px,calc(100vh - 400px));height:min(var(--wd,236px),180px,calc(100vh - 400px))}
 `;
 const R_CSS = `@media (min-width:1000px) and (max-height:900px){
 .wrap.pnl{display:grid;grid-template-columns:clamp(250px,25vw,300px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:12px;max-width:none;padding:0;height:var(--pnh,calc(100vh - 16px));align-items:stretch}
@@ -263,7 +262,7 @@ const R_CSS = `@media (min-width:1000px) and (max-height:900px){
 @media (max-width:900px){.half{grid-column:1/-1}}
 @media (max-width:640px){.hin{grid-template-columns:1fr;padding:20px 18px}.dial svg{width:170px;height:170px}.blk{padding:16px 14px}.lights{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* iPhone (schmal): kompaktere Kacheln, damit ein Raum nicht zu lang wird */
-@media (max-width:500px){.wrap{gap:10px;padding-bottom:16px}.wrap.pad{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+@media (max-width:500px){.fx>.fxi:only-child{grid-column:1/-1}.fx>.fxi:only-child .fxs{height:150px}.wrap{gap:10px;padding-bottom:16px}.wrap.pad{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
 .hero{min-height:0;border-radius:22px}.hin{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:14px 14px 14px}.back{margin-bottom:6px;font-size:12.5px;padding:3px 10px 3px 4px}.loc{font-size:12.5px}
 .title{font-size:24px;margin:2px 0 0}.big{font-size:46px}.sub{font-size:13px;gap:2px 10px;margin-top:4px}.chips{gap:4px;margin-top:8px}.chip{font-size:11px;padding:3px 8px}
 .dial{align-self:center;gap:4px}.dial svg{width:118px;height:118px}.dial .row{gap:4px}.dial .rb{min-width:32px;height:32px;padding:0 10px;font-size:13px}
@@ -338,7 +337,7 @@ const R_CSS = `@media (min-width:1000px) and (max-height:900px){
 @media (min-width:1000px) and (max-height:900px){.mwg{grid-template-columns:110px 1fr;gap:12px}.mws{font-size:21px}.mwbs{gap:6px}.mwb{font-size:11px;min-height:58px}.mwset{grid-template-columns:1fr}}
 .wdf{position:relative;box-sizing:border-box;background:#efede8;border:1px solid rgba(0,0,0,.25);border-radius:8%;padding:7.5%;container-type:inline-size;cursor:pointer}.wdc{position:absolute;left:3.6%;top:48.7%;width:2.6%;height:2.6%;border-radius:50%;background:#15171c}
 .wds{height:100%;box-sizing:border-box;background:#05070d;border-radius:2px;color:#dbe6ff;display:flex;flex-direction:column;align-items:center;padding:9cqw 5cqw 6cqw;line-height:1;font-weight:800;text-align:center}.wdt{font-size:22cqw;font-weight:800}.wdd{font-size:5.9cqw;font-weight:600;margin-top:3cqw}
-.dial .wdf{width:200px;height:200px}@media (max-width:640px){.dial .wdf{width:170px;height:170px}}@media (max-width:500px){.dial .wdf{width:118px;height:118px}}@media (min-width:1000px) and (max-height:900px){.dial .wdf{width:112px;height:112px}}
+.dial .wdf{width:200px;height:200px}@media (max-width:640px){.dial .wdf{width:170px;height:170px}}@media (max-width:500px){.dial .wdf{width:118px;height:118px}.dial.wdp{align-self:start}.dial.wdp>.row{display:none}.back+.loc{display:none}}@media (min-width:1000px) and (max-height:900px){.dial .wdf{width:112px;height:112px}}
 .wdso{font-style:normal;font-size:8.6cqw;font-weight:700;margin-top:auto;white-space:nowrap}.wdso.h{color:#ffb25e}.wdso.o{color:#8a94a3}.wdb{display:flex;justify-content:space-between;width:100%;margin-top:auto;font-size:12.3cqw}
 `;
 
@@ -657,7 +656,7 @@ class RaumCard extends HTMLElement {
   coverScene(x, s, p) {
     const door = x.kind ? x.kind === 'door' : /tür/i.test(x.name || ''), day = (this.s('sun.sun') || {}).state !== 'below_horizon';
     const canPos = ((s.attributes.supported_features || 0) & 4) > 0;
-    const W = 120, H = door ? 176 : 128, gy = 16, gh = H - gy - 6, id = x.entity.replace(/\W/g, ''), sh = Math.round(gh * (100 - p) / 100);
+    const pn = x.panes || (door ? 1 : 2), W = door && pn > 1 ? 184 : 120, H = door ? (pn > 1 ? 196 : 176) : 128, gy = 16, gh = H - gy - 6, id = x.entity.replace(/\W/g, ''), sh = Math.round(gh * (100 - p) / 100);
     const mv = s.state === 'opening' ? 'fährt hoch' : s.state === 'closing' ? 'fährt runter' : s.state === 'unavailable' ? 'nicht erreichbar' : p >= 99 ? 'offen' : p <= 1 ? 'geschlossen' : 'teilweise offen';
     const stars = day ? '' : [[20, 30], [44, 22], [88, 34], [70, 48], [100, 24], [30, 56]].map(([a, b]) => `<circle cx="${a}" cy="${b + gy}" r="1" fill="#fff" opacity=".8"/>`).join('');
     const sl = Array.from({ length: Math.ceil(gh / 6) }, (_, i) => `<rect x="6" y="${gy + i * 6}" width="${W - 12}" height="5" fill="${day ? '#9aa4b2' : '#4a5263'}"/>`).join('');
@@ -666,9 +665,9 @@ class RaumCard extends HTMLElement {
       <rect x="0" y="0" width="${W}" height="${H}" rx="6" fill="#2a2f3b"/>
       <g clip-path="url(#${id}cl)"><rect x="6" y="${gy}" width="${W - 12}" height="${gh}" fill="url(#${id}sky)"/>${stars}
         ${day ? `<circle cx="${W - 30}" cy="${gy + 26}" r="11" fill="#ffe38a"/><circle cx="${W - 30}" cy="${gy + 26}" r="18" fill="#ffe38a" opacity=".25"/>` : `<circle cx="${W - 32}" cy="${gy + 24}" r="9" fill="#f3f0dc"/><circle cx="${W - 28}" cy="${gy + 21}" r="8" fill="#0d1636"/>`}
-        <path d="M6,${H - 6 - gh * .28} C30,${H - 6 - gh * .36} 50,${H - 6 - gh * .22} 74,${H - 6 - gh * .32} S110,${H - 6 - gh * .26} ${W - 6},${H - 6 - gh * .3} L${W - 6},${H - 6} L6,${H - 6} Z" fill="${day ? '#3f8a52' : '#13281c'}"/>
-        <rect x="${W / 2 - 1.5}" y="${gy}" width="3" height="${gh}" fill="#e9edf2" opacity="${door ? 0 : .9}"/>
-        ${door ? `<rect x="${W - 22}" y="${gy + gh * .5}" width="4" height="16" rx="2" fill="#e9edf2"/>` : ''}
+        <path d="M6,${H - 6 - gh * .28} C${W * .25},${H - 6 - gh * .36} ${W * .42},${H - 6 - gh * .22} ${W * .62},${H - 6 - gh * .32} S${W * .92},${H - 6 - gh * .26} ${W - 6},${H - 6 - gh * .3} L${W - 6},${H - 6} L6,${H - 6} Z" fill="${day ? '#3f8a52' : '#13281c'}"/>
+        <rect x="${W / 2 - 1.5}" y="${gy}" width="3" height="${gh}" fill="#e9edf2" opacity="${pn > 1 ? .9 : 0}"/>
+        <rect x="${pn > 1 ? W / 2 + 4 : door ? W - 22 : 12}" y="${gy + gh * .5}" width="4" height="16" rx="2" fill="#e9edf2"/>
         <g class="cvsh" style="transition:transform .9s" transform="translate(0 ${sh - gh})"><rect x="6" y="${gy}" width="${W - 12}" height="${gh}" fill="${day ? '#6c7686' : '#2b313d'}"/>${sl}<rect x="6" y="${gy + gh - 4}" width="${W - 12}" height="4" fill="#3a4150"/></g></g>
       <rect x="0" y="0" width="${W}" height="${gy}" rx="6" fill="#1b1f29"/><rect x="0" y="${gy - 3}" width="${W}" height="3" fill="#11141b"/>
       <rect x="6" y="${gy}" width="${W - 12}" height="${gh}" fill="none" stroke="#e9edf2" stroke-width="2.5"/></svg>`;

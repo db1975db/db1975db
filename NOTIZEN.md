@@ -601,3 +601,8 @@
 - Neue config_hashes: Pool 80fd38ffc671e6f6, Mähroboter 0c0f0af317d03fa6, Hunter-Bewässerung 043ffc96b96ac420. Das card_mod des Pool-Knopfs ist an beiden Badges übernommen.
 - Geprüft: Außerhalb von `/ipad-mini` selbst verweist kein Dashboard mehr auf `/ipad-mini`.
 - Offen (Idee): Im neuen „Tablets“ fehlt ein Weg zu den ausführlichen Dashboards Pool, Mähroboter und Bewässerung, sie sind derzeit nur über die Seitenleiste erreichbar.
+
+## 2026-12-07 – Raum-Karte: Live-Stand v2.9.4 ins Repo geholt
+- Die andere Sitzung hatte v2.9.3/v2.9.4 eingespielt: Fenster und Türen mit 1 oder 2 Flügeln (`panes`), Lüfterrad neben dem Wall Display, eine einzelne Leuchte am iPhone über die volle Breite.
+- `www/raum-card.js` entspricht jetzt exakt dem Live-Stand: 127.942 Bytes, sha256 8b6d904c….
+- Entwurf v2.10.0 mit optionalem `link`-Knopf neben „Zurück“ (für Pool, Mähroboter und Bewässerung) liegt zur Freigabe bei Dennis und ist noch nicht eingespielt.
