@@ -722,3 +722,9 @@
 - **Deaktiviert (15):** 9 Govee-Status-Sensoren (scenic_dreamview1, wandlampen_terrasse, terrasse_links, terrasse_rechts, terrasse, eingang_rechts, eingang_links, wandlampen_eingang, eingang) + 6 BLE-Paket-ID-Sensoren (shelly_blu_h_t_6215, bthome_sensor_8649, shelly_blu_h_t_d061, motion_2, shelly_blu_motion_7400, sbws_90cm_c601_paket_id). Nirgends verwendet; Govee-Lampen (`light.*`) laufen weiter.
 - Alte Daten verschwinden mit dem 10-Tage-Purge; Datei schrumpft erst nach Repack (`recorder.purge` mit `repack: true`) – noch offen.
 - Weitere Kandidaten (noch nicht angefasst): Screensaver-Automationen (`automation.screensaver_daten_bundeln` 61k Zustände, `input_text.screensaver_daten`), `sensor.sbws_90cm_c601_signalstarke` (69k), `sensor.evcc_forecast_solar` (30 MB).
+
+## 2026-12-07 – Datenbank-Komprimierung für heute Nacht geplant
+
+- Neue einmalige Automation `automation.system_datenbank_einmalig_komprimieren` (Hash 4e802f9d5fe8ff21): 02:30 → Push an Dennis → `recorder.purge` (keep_days 10, repack true) → schaltet sich selbst ab.
+- Zeit gewählt wegen: Recorder-Auto-Purge ~04:12, automatisches Backup täglich 04:45 (Dauer ~9 min, letzte Größe 1,75 GB).
+- TODO 8.12.: DB-Größe prüfen (vorher 3,58 GB), Automation danach löschen.
