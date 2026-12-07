@@ -592,3 +592,12 @@
 - `automation.tablet_sz_nach_neustart_auf_ipad_mini` heißt jetzt „Tablet SZ - Nach Neustart auf Tablets“, die Beschreibung ist angepasst. Ablauf unverändert, die Entitäts-ID bleibt.
 - „Tablet SZ - Aufwecken per Antippen“ erkennt beide Ziele und bleibt unverändert.
 - Offen: Die Zurück-Knöpfe in Pool, Mähroboter und Hunter-Bewässerung führen noch auf `/ipad-mini/...`.
+
+## 2026-12-07 – Zurück-Knöpfe in Pool, Mähroboter und Bewässerung
+- Bisher führte der Knopf „zurück“ auf „Tablets (alt)“: Pool auf `/ipad-mini/pool`, Mähroboter und Hunter-Bewässerung auf `/ipad-mini/garten`.
+- Jetzt gibt es je zwei gleich aussehende Shortcut-Badges mit `visibility: screen`. Sichtbar ist immer nur einer:
+  - `(max-width: 767px)` (iPhone) → `/dashboard-handy/garten`
+  - `(min-width: 768px)` (Tablet/iPad) → `/dashboard-haus/garten`
+- Neue config_hashes: Pool 80fd38ffc671e6f6, Mähroboter 0c0f0af317d03fa6, Hunter-Bewässerung 043ffc96b96ac420. Das card_mod des Pool-Knopfs ist an beiden Badges übernommen.
+- Geprüft: Außerhalb von `/ipad-mini` selbst verweist kein Dashboard mehr auf `/ipad-mini`.
+- Offen (Idee): Im neuen „Tablets“ fehlt ein Weg zu den ausführlichen Dashboards Pool, Mähroboter und Bewässerung, sie sind derzeit nur über die Seitenleiste erreichbar.
