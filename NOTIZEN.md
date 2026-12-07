@@ -714,3 +714,11 @@
 - SQLite 3,67 GB bei ~10 Tagen Verlauf (ältester Lauf 26.11.) → ~350 MB/Tag, deutlich zu viel.
 - Analyse pro Entität über MCP bricht nach 60 s ab → Screenshot aus Einstellungen → System → Speicher abwarten, dann Recorder-Ausschlüsse vorschlagen.
 - Startzeiten (vor Aufräumen): fritz 25,9 s, dwd_weather_warnings 24,0 s, reolink 12,0 s, kostal_plenticore 11,5 s, tibber 10,8 s, upnp 8,6 s.
+
+## 2026-12-07 – Datenbank: Dauerschreiber deaktiviert
+
+- Analyse (Einstellungen → System → Speicher, 20:05): 3,58 GB; state_attributes 1,57 GB, states 1,19 GB, statistics 412 MB, short_term 196 MB.
+- Größte Entitäten: Govee-to-MQTT-Status-Sensoren `sensor.eingang_links_status` 264 MB, `terrasse_links_status` 207 MB, `terrasse_rechts_status` 206 MB, `eingang_rechts_status` 205 MB (~4,5 KB Attribute `platform_metadata` je Änderung, ~alle 15 s).
+- **Deaktiviert (15):** 9 Govee-Status-Sensoren (scenic_dreamview1, wandlampen_terrasse, terrasse_links, terrasse_rechts, terrasse, eingang_rechts, eingang_links, wandlampen_eingang, eingang) + 6 BLE-Paket-ID-Sensoren (shelly_blu_h_t_6215, bthome_sensor_8649, shelly_blu_h_t_d061, motion_2, shelly_blu_motion_7400, sbws_90cm_c601_paket_id). Nirgends verwendet; Govee-Lampen (`light.*`) laufen weiter.
+- Alte Daten verschwinden mit dem 10-Tage-Purge; Datei schrumpft erst nach Repack (`recorder.purge` mit `repack: true`) – noch offen.
+- Weitere Kandidaten (noch nicht angefasst): Screensaver-Automationen (`automation.screensaver_daten_bundeln` 61k Zustände, `input_text.screensaver_daten`), `sensor.sbws_90cm_c601_signalstarke` (69k), `sensor.evcc_forecast_solar` (30 MB).
