@@ -628,3 +628,11 @@
 - Wiederherstellen: `www/haus-card.js` als Inline-Ressource (module) neu anlegen.
 - Jetzt 49 Ressourcen, 7 davon inline.
 - Nächster Schritt (nur nach Freigabe): ungenutzte Fremdkarten im Marketplace deinstallieren, vorher Sicherung anlegen.
+
+## 2026-12-07 – Aufräumen Schritt 2: 23 ungenutzte Marketplace-Karten deinstalliert
+- Vorher Sicherung „Vor Karten-Aufräumen 2026-12-07“ angelegt (ID 4ab4dc06, ohne Datenbank, ca. 467 MB).
+- Deinstalliert: swipe-card, universal-remote-card, room-summary-card, decluttering-card, power-flow-card-plus, Ultra-Card, layout-card, vehicle-status-card, search-card, vertical-stack-in-card, lovelace-html-card, calendar-card-pro, solar-bar-card, stack-in-card, card-tools, power-distribution-card, hass-evcc-card, lumina-energy-card, navbar-card, Bubble-Card, circle-sensor-card, weather-chart-card, simon42-dashboard-strategy.
+- Behalten (15): Mushroom, button-card, card-mod, apexcharts, mini-graph, Kiosk Mode, WallPanel, Clock Weather, Helios, HTML Jinja2 Template card, Weather Radar, Weather Forecast, Advanced Camera, Hass Hue Icons, TrashCard (Müllkalender).
+- Ressourcen: 49 → 26. Davon sind 7 inline; dazu kommen browser_mod, webrtc, zigbee2mqtt-manager und dreame-mower.
+- Danach geprüft: Alle Kartentypen aller Dashboards gehören zu noch installierten Karten bzw. zu eigenen Karten. Auch die eigenen JS-Karten verweisen auf keine entfernte Karte.
+- Zurückholen: einzelne Karte im Marketplace neu installieren oder die Sicherung 4ab4dc06 wiederherstellen.
