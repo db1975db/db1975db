@@ -618,3 +618,13 @@
   - Mähroboter → `/dashboard-mahroboter` („Robi-Details“)
 - `dashboards/haus.yaml` ist jetzt ein direkter Export des Live-Stands (config_hash 7d147cbf40d914e6). Der alte Erzeuger-Weg über `haus-start.yaml` und die übrigen Quelldateien war ohnehin nicht mehr aktuell. Künftig gilt: Live exportieren statt erzeugen.
 - Wege jetzt: Garten → Raum-Seite → Link → ausführliches Dashboard → „zurück“ → Garten (iPhone bzw. Tablet je nach Breite).
+
+## 2026-12-07 – Aufräumen Schritt 1: haus-card-Ressource entfernt
+- Die Inline-Ressource `0e363120356147f5a4a40e85bcafc8be` (haus-card v0.8.5, 63.396 Bytes, sha256 44d8030a…) ist gelöscht.
+- Vorher geprüft:
+  - Keine Karte vom Typ `custom:haus-card` in irgendeinem Dashboard.
+  - Keine andere eigene Karte greift auf die haus-card zu.
+  - `www/haus-card.js` im Repo ist bytegleich mit dem Live-Stand.
+- Wiederherstellen: `www/haus-card.js` als Inline-Ressource (module) neu anlegen.
+- Jetzt 49 Ressourcen, 7 davon inline.
+- Nächster Schritt (nur nach Freigabe): ungenutzte Fremdkarten im Marketplace deinstallieren, vorher Sicherung anlegen.
