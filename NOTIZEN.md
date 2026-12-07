@@ -676,3 +676,13 @@
 - Offen:
   - Ricardas WLAN-Adresse.
   - Kosmetik: Die Geräte der FRITZ-Tracker heißen noch „iPhone von Ricarda“ (bei Dennis) bzw. „PC-2A-60-FE-DC-4F-5E“ (bei Carlo). Der angezeigte Name setzt sich daraus zusammen, z. B. „iPhone von Ricarda iPhone von Dennis (WLAN)“.
+
+## 2026-12-07 – Outdoor-Repeater raus, Ricarda-WLAN-Tracker
+
+- FRITZ!Repeater 1600 Outdoor (192.168.178.30) ausgesteckt; Config-Eintrag `01KXWMKB98TCY5EA34FGS495NM` in HA **deaktiviert** (nicht gelöscht – zum Reaktivieren: Eintrag aktivieren + Stecker rein).
+  Grund: Der Outdoor-Eintrag "besaß" 16 Tracker und meldete Geräte im Haus als `not_home`.
+- FRITZ!Box 7590 (`01KMAE8TTGEP51SAY9MCHDWDB0`) neu geladen → hat alle Tracker übernommen, alle melden `home`; entity_ids und Räume unverändert.
+- Ricarda: `device_tracker.iphone_6` (MAC C2:65:A6:BE:A5:E3) aktiviert → `device_tracker.iphone_ricarda_wlan`.
+- Namen: Geräte "iPhone von Dennis" (`device_tracker.iphone`), "iPhone von Carlo" (`device_tracker.iphone_carlo_wlan`), "iPhone von Ricarda" (`device_tracker.iphone_ricarda_wlan`); Entität jeweils "WLAN".
+- Haustür-Automationen: Ricarda-WLAN in die `not`-Liste (abschließen wenn niemand da, Hash cd4b9f5afab96411) und in die OR-Liste (abends, Hash 71e81088ad4ca0f7) aufgenommen, Beschreibungen angepasst.
+- Offen: 13 Tracker mit `restored` (u. a. Pool, saisonal) – bleiben.
