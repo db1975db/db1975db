@@ -667,3 +667,12 @@
 - „Haustür – Abends abschließen“ (neuer Hash 5533db3eb34541ae): Die WLAN-Absicherung prüft nur noch `device_tracker.iphone` (Dennis). Die Beschreibung ist angepasst.
 - Gelöscht: `device_tracker.iphone_2`, `iphone_3`, `iphone_von_carlo` und `switch.iphone_internet_access_2/_3/_4`.
 - Offen: WLAN-Adressen von Ricarda und Carlo (iPhone: Einstellungen → WLAN → (i) → „WLAN-Adresse“, dazu „Private WLAN-Adresse: Statisch“). Danach den passenden deaktivierten FRITZ-Tracker einschalten und in beide Automationen aufnehmen.
+
+## 2026-12-07 – Carlos iPhone als WLAN-Absicherung ergänzt
+- Carlos WLAN-Adresse 2A:60:FE:DC:4F:5E (laut Screenshot, „Statisch“) gehört zu `device_tracker.iphone_7`. Der Eintrag war von der Integration deaktiviert.
+- Er ist jetzt eingeschaltet, heißt „iPhone von Carlo (WLAN)“ und hat die entity_id `device_tracker.iphone_carlo_wlan`. Er läuft (not_home, IP .133).
+- „Haustür – Abschließen wenn niemand zuhause v4“ (Hash 100e680867537fc3): `iphone_carlo_wlan` ist in die „keiner ist home“-Liste aufgenommen.
+- „Haustür – Abends abschließen“ (Hash 9042aca991150102): Die WLAN-Absicherung prüft jetzt iphone (Dennis) ODER iphone_carlo_wlan. Die Beschreibung ist angepasst.
+- Offen:
+  - Ricardas WLAN-Adresse.
+  - Kosmetik: Die Geräte der FRITZ-Tracker heißen noch „iPhone von Ricarda“ (bei Dennis) bzw. „PC-2A-60-FE-DC-4F-5E“ (bei Carlo). Der angezeigte Name setzt sich daraus zusammen, z. B. „iPhone von Ricarda iPhone von Dennis (WLAN)“.
