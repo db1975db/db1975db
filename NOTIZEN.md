@@ -728,3 +728,10 @@
 - Neue einmalige Automation `automation.system_datenbank_einmalig_komprimieren` (Hash 4e802f9d5fe8ff21): 02:30 → Push an Dennis → `recorder.purge` (keep_days 10, repack true) → schaltet sich selbst ab.
 - Zeit gewählt wegen: Recorder-Auto-Purge ~04:12, automatisches Backup täglich 04:45 (Dauer ~9 min, letzte Größe 1,75 GB).
 - TODO 8.12.: DB-Größe prüfen (vorher 3,58 GB), Automation danach löschen.
+
+## 2026-12-07 – Govee Wandlampen: WLAN-Aussetzer
+
+- Govee H7075 (Wandlampe Eingang, MAC D0:C9:07:36:A5:F6, `device_tracker.d0c90736a5f6`, IP .195) heute 07:59–12:29 offline (`light.wandlampen_eingang` unavailable, FRITZ ebenfalls not_home) – vor dem Ausstecken des Outdoor-Repeaters.
+- LAN-Steuerung ist an und wird von govee2mqtt genutzt ("LAN API"); LAN = lokales WLAN, kein Kabel.
+- Alle 4 Govee (D0:C9:07:…: C2:25:96 .117, C1:83:BE .64, 36:A5:F6 .195, 3B:5D:B6 .196) hängen an einem FRITZ-Repeater (nicht Outdoor).
+- Outdoor-Repeater bleibt im Winter aus (Dennis). Empfehlungen: fester 2,4-GHz-Kanal (1/6/11), feste IPs, Mesh-Ansicht prüfen.
