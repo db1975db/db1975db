@@ -701,3 +701,16 @@
 - **Deaktiviert (2):** `switch.pc_192_168_178_183_internetzugang` (Mova), `switch.samsung_internet_access`.
 - Verbleibend tot (bewusst): `device_tracker.pc_192_168_178_183` (Mova, Winterschlaf), `device_tracker.samsung` (Fernseher aus).
 - **TODO vor Bewässerungssaison:** `script.bewasserung_sequenz` existiert nicht mehr, wird aber von `automation.bewasserung_sequenz_starten_2` aufgerufen. Dazu tot: `sensor.bewasserung_laufzeit_heute/_woche`.
+
+## 2026-12-07 – UPnP/IGD deaktiviert
+
+- Alle 4 UPnP-Config-Einträge **deaktiviert** (nicht gelöscht): FRITZ!Box 7590 doppelt (`01K83CMQHTYZKHWZK32A1Z6K66`, `01K83CNAS8F31WWYQV3XZMZWAF`), Outdoor-Repeater doppelt (`01KXKHETAS26NQNRX04VSYNRKJ`, `01KXKHFQYN21TTRZ1E6ZMYG2SG`).
+- 14 Entitäten (WAN-Status, Externe IP, Down-/Upload) waren nirgends verwendet; FRITZ!Box Tools liefert das ebenfalls.
+- Startzeit UPnP vorher 8,6 s. `binary_sensor.fritz_box_7590_verbindung` (FRITZ!Box Tools, genutzt von der Start-Reload-Automation) weiterhin `on`.
+- UPnP auf der FRITZ!Box selbst bleibt an.
+
+## 2026-12-07 – Datenbank-Stand
+
+- SQLite 3,67 GB bei ~10 Tagen Verlauf (ältester Lauf 26.11.) → ~350 MB/Tag, deutlich zu viel.
+- Analyse pro Entität über MCP bricht nach 60 s ab → Screenshot aus Einstellungen → System → Speicher abwarten, dann Recorder-Ausschlüsse vorschlagen.
+- Startzeiten (vor Aufräumen): fritz 25,9 s, dwd_weather_warnings 24,0 s, reolink 12,0 s, kostal_plenticore 11,5 s, tibber 10,8 s, upnp 8,6 s.
