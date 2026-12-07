@@ -686,3 +686,11 @@
 - Namen: Geräte "iPhone von Dennis" (`device_tracker.iphone`), "iPhone von Carlo" (`device_tracker.iphone_carlo_wlan`), "iPhone von Ricarda" (`device_tracker.iphone_ricarda_wlan`); Entität jeweils "WLAN".
 - Haustür-Automationen: Ricarda-WLAN in die `not`-Liste (abschließen wenn niemand da, Hash cd4b9f5afab96411) und in die OR-Liste (abends, Hash 71e81088ad4ca0f7) aufgenommen, Beschreibungen angepasst.
 - Offen: 13 Tracker mit `restored` (u. a. Pool, saisonal) – bleiben.
+
+## 2026-12-07 – FRITZ "Internetzugang"-Schalter deaktiviert
+
+- 103 `switch.*_internet_access` / `*_internetzugang` der FRITZ!Box-Integration im Entity-Registry **deaktiviert** (nicht gelöscht). Das sind die Kindersicherungs-Schalter (Internet pro Gerät sperren) – nicht genutzt in Automationen, Skripten, Szenen oder Dashboards (geprüft).
+- Ziel: weniger Abfragen der FRITZ!Box, schnellerer Start, kleinere Datenbank. Geräte bleiben online.
+- Aktiv geblieben: WLAN 2,4 GHz, WLAN 5 GHz, Gast-WLAN.
+- Wieder aktivieren: Einstellungen → Entitäten → Filter "deaktiviert" → Schalter wählen → aktivieren.
+- iPhone-Tracker Dennis/Carlo/Ricarda danach weiterhin `home`.
