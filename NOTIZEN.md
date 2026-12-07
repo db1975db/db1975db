@@ -636,3 +636,21 @@
 - Ressourcen: 49 → 26. Davon sind 7 inline; dazu kommen browser_mod, webrtc, zigbee2mqtt-manager und dreame-mower.
 - Danach geprüft: Alle Kartentypen aller Dashboards gehören zu noch installierten Karten bzw. zu eigenen Karten. Auch die eigenen JS-Karten verweisen auf keine entfernte Karte.
 - Zurückholen: einzelne Karte im Marketplace neu installieren oder die Sicherung 4ab4dc06 wiederherstellen.
+
+## 2026-12-07 – Aufräumen Schritt 3d: 52 FRITZ!Box-Geister-Einträge gelöscht
+- Vorher Sicherung „Vor FRITZ-Geister-Aufräumen 2026-12-07“ angelegt (ID 1e706470, ohne Datenbank).
+- Gelöscht wurden Einträge, die HA nur noch wiederherstellt („restored“), ohne dass die Integration sie liefert. Jeder einzelne ist geprüft: keine Verwendung in Automationen, Skripten, Szenen oder Dashboards.
+  - 8 abgeschaffte FRITZ!-Knöpfe (Firmware-Update/Aufräumen für 7590, 2400, 3000, 1750E) und „Externe IP“ des Repeaters 1600 Outdoor (upnp)
+  - Doppelte Netzwerk-Technik: 3× fritz.repeater, 2× fritz.powerline, AVM1220E, AVM1220, fritz-repeater1600outdoor (je Tracker + Internetzugang)
+  - Weg oder umbenannt: Küche (alt), TV-Schlafzimmer, Samsung SZ, Thermomix, PS5, DESKTOP-RVT1C05, ST-FF-NB082, PC-.152 (je Tracker + Internetzugang)
+  - Alte Uhren und iPhones: 2× Watch, iphone_10, PC-.160, PC-7A-35-C0-FE-33-49, 2 einzelne iPhone-Internetzugang-Schalter
+- Bewusst behalten:
+  - Pool (Poolpumpe, Elektrolyse, Wärmepumpe/Steckdose-Stern)
+  - esp_5804a4 = WLAN-Modul der Pool-Wärmepumpe (gleiche Kennung wie LocalTuya)
+  - PC-.123 (Tuya, unklar)
+  - Mova-Lidax-Ultra-1600 (Mähroboter im Winterschlaf)
+- ⚠️ OFFEN: `device_tracker.iphone_2` (Dennis), `iphone_3` und `iphone_von_carlo` (Carlo) sind tot, wahrscheinlich wegen neuer privater WLAN-Adresse. Sie werden aber in zwei Automationen benutzt:
+  - „Haustür – Abschließen wenn niemand zuhause v4“: Der Weg „alle weg“ verlangt iphone_2/iphone_3 = not_home für 3 Minuten und schließt daher nie ab. Es greift nur der Weg über die Präsenzmelder.
+  - „Haustür – Abends abschließen“: Die WLAN-Absicherung wirkt nur noch für Ricarda (`device_tracker.iphone`).
+  - Diese Einträge (plus Internetzugang-Schalter) bleiben, bis die Automationen repariert sind.
+- Weitere Idee für schnelleren Start: die rund 100 aktiven „Internetzugang“-Schalter der FRITZ!Box deaktivieren (FRITZ!Box-Start 26 s).
