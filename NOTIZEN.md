@@ -570,3 +570,8 @@
 - Vorher geprüft: Keine Automation, kein Skript, keine Szene, kein Helfer und keine Karte verweist auf `/dashboard-wohnzimmer`.
 - Die Raum-Karte bleibt (wird weiter genutzt), ebenso `dashboards/wohnzimmer.yaml` (Quelle für `haus.yaml`).
 - Sicherung des Live-Stands: `dashboards/wohnzimmer-dashboard-sicherung.yaml`. Wiederherstellen: neues Dashboard mit url_path `dashboard-wohnzimmer`, Titel „Wohnzimmer“, Symbol `mdi:sofa` anlegen und diese Konfiguration einspielen.
+
+## 2026-12-07 – Dashboard „Küche“ (`/dashboard-kuche`) gelöscht
+- Auf Dennis' Wunsch entfernt, aus demselben Grund wie das Wohnzimmer: Die Küche steckt als Ansicht in „Zuhause (neu)“ und im Dashboard „Tablets“.
+- Vorher geprüft: Keine Automation, kein Skript, keine Szene, kein Helfer und keine Karte verweist auf `/dashboard-kuche`.
+- `dashboards/kueche.yaml` bleibt (Quelle für `haus.yaml`). Sicherung des Live-Stands: `dashboards/kueche-dashboard-sicherung.yaml`. Wiederherstellen: url_path `dashboard-kuche`, Titel „Küche“, Symbol `mdi:silverware-fork-knife`.

@@ -1,0 +1,75 @@
+# Sicherung: Live-Stand des Dashboards „Küche“ (/dashboard-kuche, Titel Küche, Symbol mdi:silverware-fork-knife)
+# vor dem Löschen am 07.12.2026 (config_hash c2990a8e6813cdf2).
+views:
+- cards:
+  - batteries:
+    - entity: sensor.bthome_sensor_28a8_batterie
+      name: Klimasensor
+    - entity: sensor.kuche_aqara_presence_multisensor_fp300_batterie
+      name: Präsenzmelder
+    - entity: sensor.kuche_fensterkontakt_batterie
+      name: Fensterkontakt
+    - entity: sensor.kuche_rauchmelder_kuche_batterie
+      name: Rauchmelder
+    - entity: sensor.taster_kuche_batterie
+      name: Hue-Dimmer
+    - entity: sensor.kuche_taster_kleiner_flur_kuche_batterie
+      name: Taster kleiner Flur
+    climate: climate.shellywalldisplay_000822de33c9
+    covers:
+    - entity: cover.shellyplus2pm_a0a3b3ba2688_kleiner_rollladen
+      name: Fenster
+      panes: 1
+    - entity: cover.shellyplus2pm_e86beae5aaa4_grosser_rollladen
+      name: Terrassentür
+      panes: 2
+    floor: Erdgeschoss
+    humidity: sensor.bthome_sensor_28a8_luftfeuchtigkeit
+    icon: mdi:silverware-fork-knife
+    lights:
+    - entity: light.aqara_led_deckenspots
+      icon: mdi:light-recessed
+      name: Deckenspots
+    - entity: light.aqara_kuchentisch
+      icon: mdi:table-chair
+      name: Küchentisch
+    - entity: light.aqara_led_decke
+      icon: mdi:ceiling-light
+      name: Kleiner Flur
+    media:
+    - entity: media_player.sonos_era_100
+      icon: mdi:speaker
+      name: Sonos
+      sources: true
+    - entity: media_player.bravia_kdl_32w706b
+      icon: mdi:television
+      name: Fernseher
+      play: false
+    name: Küche
+    power:
+    - entity: sensor.kuche_aqara_taster_kuche_leistung
+      name: Deckenlicht (Aqara Taster)
+    - entity: sensor.shellyplusplugs_e465b8b601f0_power
+      name: Kühlschrank
+    - entity: sensor.shelly1pmmini_543204acd164_power
+      name: iPad-Ladung
+    sockets:
+    - entity: fan.switchbot_air_purifier
+      icon: mdi:air-purifier
+      name: Luftreiniger
+    sockets_icon: mdi:devices
+    sockets_title: Geräte
+    temperature: sensor.bthome_sensor_28a8_temperatur
+    type: custom:raum-card
+    windows:
+    - entity: binary_sensor.kuche_fensterkontakt_tur
+      name: Fenster
+    fan:
+      entity: switch.wohnzimmer_lufter
+      power: sensor.wohnzimmer_lufter_leistung
+      name: Lüfter
+    cover_style: scene
+  icon: mdi:silverware-fork-knife
+  path: kuche
+  title: Küche
+  type: panel
