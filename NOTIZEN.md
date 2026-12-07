@@ -586,3 +586,9 @@
 | `/ipad-mini` | Tablets, `mdi:tablet-dashboard` | **Tablets (alt)** | `mdi:tablet` |
 - Ab jetzt in den Notizen mit „Tablets“ das Dashboard `/dashboard-haus` meinen, mit „Tablets (alt)“ `/ipad-mini`.
 - Weck-Automation, browser_mod-Navigation und Links laufen über die Adressen und sind nicht betroffen.
+
+## 2026-12-07 – SZ-Tablet: Nachtansicht führt jetzt auf „Tablets“
+- Nachtansicht `/tablet-nacht`: Der unsichtbare Knopf führte beim Antippen auf `/ipad-mini` (Tablets alt). Jetzt führt er auf `/dashboard-haus/start` (config_hash danach 7821922857a914dc). Rückweg: Ziel wieder `/ipad-mini`.
+- `automation.tablet_sz_nach_neustart_auf_ipad_mini` heißt jetzt „Tablet SZ - Nach Neustart auf Tablets“, die Beschreibung ist angepasst. Ablauf unverändert, die Entitäts-ID bleibt.
+- „Tablet SZ - Aufwecken per Antippen“ erkennt beide Ziele und bleibt unverändert.
+- Offen: Die Zurück-Knöpfe in Pool, Mähroboter und Hunter-Bewässerung führen noch auf `/ipad-mini/...`.
