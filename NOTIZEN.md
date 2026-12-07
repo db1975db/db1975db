@@ -558,3 +558,9 @@
   - Links das Fenster (118 px, max. 150 px hoch), Mitte Name/Zustand und Auf/Halb/Schlitze/Zu als 2×2-Raster, rechts ▲ ■ ▼ übereinander (44 px).
 - Betrifft Flur unten, WC, HWR, Speisekammer, Büro, Badezimmer und Flur oben. Räume mit 2 Rollläden und das Tablet sind unverändert.
 - Rückweg: den CSS-Block vor `@media (max-width:500px){.mwg{` entfernen und Kopfzeile wieder auf v2.9.1 setzen.
+
+## 2026-12-07 – SZ-Tablet morgens dunkel: Nachtmodus-Automation auf `parallel`
+- **Problem:** `automation.tablet_sz_nachtmodus` hat um 07:00 die Aufweck-Sequenz („tag“) gestartet. Die Sequenz schaltet das Laden ein, dadurch kommt browser_mod wieder online. Das löste um 07:00:06 den Trigger „verbunden“ aus (`browser_visibility` wechselt von `unavailable`). Wegen `mode: restart` wurde der laufende Aufweck-Lauf abgebrochen. Der Zweig „verbunden“ prüft das Zeitfenster 21:30–07:00, die Prüfung schlug fehl, und `command_screen_on` wurde nie gesendet.
+- **Lösung:** `mode: restart` → `mode: parallel` (config_hash danach 79dd5bb91353318c). Sonst nichts geändert.
+- **Rückweg:** Mode wieder auf `restart` setzen.
+- Tablet um 12:41 manuell geweckt (Laden an → screen_on → Auto-Helligkeit → navigate `/dashboard-haus/start`). Danach visible und auf der Startseite.
