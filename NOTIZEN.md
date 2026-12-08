@@ -788,3 +788,11 @@
 - „Lock register“ ist jetzt aus und bleibt vorerst aus (Verdacht Bug in 3.5.0).
 - Am iPad mini Profil → Diese Mobile-App → „Hintergrund-Verbindungen aussetzen“ ausgeschaltet (schließt sonst die Verbindung nach 5 min im Hintergrund). Am SZ-Tablet noch offen.
 - Backup-Restore wurde erwogen und verworfen (letztes Backup 04:45, Tagesänderungen wären verloren).
+
+## 2026-12-08 – Walldisplay WZ: eigenes Dashboard „Wand“ + wand-card
+
+- **Neu:** `www/wand-card.js` (14.392 B, sha256 4f697c30…b7b3) als Inline-Resource `4c527eff4d324cca88aaeba3943f1d31`. Custom Element `wand-card`: Thermostat-Bogen (15–28 °C, weißer Strich = Soll, −/+ mit 0,9 s Entprellung), Lichter (Tippen toggle, Halten 0,55 s = more-info; `bulbs` zeigt echte Hue-Farben als Punkte), Rollos (▲/▼, ■ während Fahrt, Füllung = Stellung). Rendert nur neu, wenn sich eine beobachtete Entität ändert. Ohne Blur.
+- Bildschirmschoner in der Karte: nach `screensaver` Sek. (120) ohne Bedienung; große Uhr, Datum, Raumtemperatur → Soll (Bogen), unten Außentemperatur mit Wettersymbol; Nacht = Sternenhimmel, Tag = blauer Verlauf, 22–6 Uhr gedimmt. Antippen weckt.
+- **Neu:** Dashboard `/dashboard-wand` („Wand“, Sidebar), `kiosk_mode.hide_header: true`, eine Panel-Ansicht `wohnzimmer` (Hash a83b13c998a16ba2). Entitäten: climate.shellywalldisplay_000822196d2a, sensor.garden_wetterstation_temperatur, sensor.bthome_sensor_86a9_luftfeuchtigkeit, weather.lebus_3, light.sofa (+hue_color_lamp_1-3), light.esstisch_lampen, light.laterne, switch.wohnzimmer_stern, beide WZ-Rollos.
+- Walldisplay per `browser_mod.navigate` auf `/dashboard-wand/wohnzimmer` geschickt (20:57). Dauerhaft: am Display Profil → Dashboard = „Wand“.
+- Tablets-Dashboard unverändert. Später weitere Räume als eigene Views im Wand-Dashboard möglich.
