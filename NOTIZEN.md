@@ -780,3 +780,11 @@
 - Browser Mod: Display registriert als `browser_mod_b748043d_f0958295`, Gerät „Walldisplay WZ“ (Bereich Wohnzimmer), **verbindet sich aber nie** (alle 13 Entitäten unavailable seit 20:06) → WebView unterstützt Browser Mod nicht. Kandidat zum Entfernen (nach Rückfrage).
 - Beim Registrieren (Lock register aus/an) gingen 20:07:49 SZ-Tablet und iPad mini in Browser Mod auf unavailable → prüfen, ob sie sich beim Aufwachen wieder verbinden (SZ-Wecken 07:01!).
 - Idee offen: schlanke Wohnzimmer-Ansicht ohne Blur/Animationen fürs Walldisplay.
+
+## 2026-12-08 abends – Browser Mod hing (gelöst durch HA-Neustart)
+
+- 20:07:49 gingen SZ-Tablet und iPad mini gleichzeitig (Server-seitig, ms-genau) in Browser Mod auf unavailable; keine Logeinträge. Zeitlich passend zum Wieder-Einschalten von „Lock register“ nach Registrierung des Walldisplays. Reload der Integration (`homeassistant.reload_config_entry` 01K984Y4SDFNC2DJKN6Q0XDN2C) half nicht; App-Neustart am iPad auch nicht.
+- Dennis hat HA um ~20:38 neu gestartet → 20:39 SZ-Tablet, iPad mini **und Walldisplay WZ** wieder verbunden, alle auf `/dashboard-haus/start`. Walldisplay funktioniert also doch mit Browser Mod (Eintrag behalten, nicht löschen).
+- „Lock register“ ist jetzt aus und bleibt vorerst aus (Verdacht Bug in 3.5.0).
+- Am iPad mini Profil → Diese Mobile-App → „Hintergrund-Verbindungen aussetzen“ ausgeschaltet (schließt sonst die Verbindung nach 5 min im Hintergrund). Am SZ-Tablet noch offen.
+- Backup-Restore wurde erwogen und verworfen (letztes Backup 04:45, Tagesänderungen wären verloren).
