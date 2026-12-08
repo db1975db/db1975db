@@ -796,3 +796,9 @@
 - **Neu:** Dashboard `/dashboard-wand` („Wand“, Sidebar), `kiosk_mode.hide_header: true`, eine Panel-Ansicht `wohnzimmer` (Hash a83b13c998a16ba2). Entitäten: climate.shellywalldisplay_000822196d2a, sensor.garden_wetterstation_temperatur, sensor.bthome_sensor_86a9_luftfeuchtigkeit, weather.lebus_3, light.sofa (+hue_color_lamp_1-3), light.esstisch_lampen, light.laterne, switch.wohnzimmer_stern, beide WZ-Rollos.
 - Walldisplay per `browser_mod.navigate` auf `/dashboard-wand/wohnzimmer` geschickt (20:57). Dauerhaft: am Display Profil → Dashboard = „Wand“.
 - Tablets-Dashboard unverändert. Später weitere Räume als eigene Views im Wand-Dashboard möglich.
+
+### 08.12.2026 – Wand-Karte v2 live (Walldisplay WZ)
+- Ressource `4c527eff…` (inline, 21.798 Byte, Hash f9995e95…) = `www/wand-card.js` v2.
+- Dashboard `dashboard-wand` (Hash af711e2f…): Rollläden entfernt, Leuchten mit `symbol` (pendant/lantern/star), neu `warning` (DWD MOL) und `weather_sensors` (Wind, Feuchte, Max/Min 24 h).
+- Schoner = reine Wetterübersicht (keine Heizung): Szene nach Tageszeit (Sonne/Dämmerung/Mond+Sterne) und Wetter (Wolken, Regen, Schnee, Nebel); bei Frost funkelnde Sterne; 23–5 Uhr gedimmt.
+- Vorschau: `vorschau/wand-wz-v2-*.png`.
