@@ -749,3 +749,11 @@
 - Fix: Beginnt die Warnung erst später, zeigt die Karte "Frost ab 20:00 (+1)" (ab morgen/Wochentag analog); läuft sie, weiter "bis …".
 - Größe: 127.985 → 127.998 Bytes (Limit 128.000!). Platz geschaffen durch Kürzen von 3 Kommentarzeilen. **Für die nächste Änderung muss vorher Code ausgelagert/gekürzt werden.**
 - Live-Hash vorher ed122736…, nachher 876081687fa07f9656014ae6b2e5c2877a73877dde6a0031260b27a8f05c6fae = lokale Datei.
+
+## 2026-12-08 – Tablets nach HA-Neustart immer auf „Tablets“
+
+- Anlass: HA-Neustart 11:46. iPad mini verband sich 11:47 neu und landete auf `/home/0` (Standard-Übersicht der App); `automation.tablets_seite_nach_ha_neustart_neu_laden` lädt nur neu (Pfad bleibt). Erst 14:51 manuell zurück.
+- SZ-Tablet heute 07:01 korrekt geweckt und automatisch auf `/dashboard-haus/start` (Fix `parallel` vom 07.12. wirkt).
+- **Neu:** `automation.tablet_ipad_mini_nach_neustart_auf_tablets` (Hash 5d9b8dd36d1e6c26): Trigger `sensor.ipad_mini_browser_visibility` from unavailable → `wait_template` (30 s) auf Pfad in [/, /home, /home/0, /lovelace, /lovelace/0, /dashboard-handy(/start), /dashboard-iphone/iphone, /dashboard-g1/home] → `browser_mod.navigate` „iPad mini“ → `/dashboard-haus/start`. Ganztägig. wait_template bewusst (Pfad kann schon gesetzt sein).
+- **Geändert:** `automation.tablet_sz_nach_neustart_auf_ipad_mini` (Hash 09d999b36c01d0b5): Pfadliste um /, /home, /home/0, /lovelace, /lovelace/0 ergänzt.
+- Korrektur 08.12.: Die WLAN-Tracker gingen um 11:47:12 alle gleichzeitig auf not_home wegen des HA-Neustarts, nicht weil alle zusammen losgefahren sind.
