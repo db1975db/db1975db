@@ -807,3 +807,7 @@
 - `wand-card.js` nutzt jetzt `window.RaumLeuchten.draw` (Ressource raum-leuchten, wird global geladen), wenn ein Licht `fixture:` hat; sonst Fallback auf `symbol`.
 - Ressource `4c527eff…` = 23.508 Byte, Hash 539026a5…; Dashboard `dashboard-wand` Hash abde135c…
 - Fixtures wie in der Raum-Karte WZ: Sofa globes (Hue 1–3), Esstisch bar (oben tisch_2 / unten tisch), Laterne lantern (ShellyVintage 1–3, Steckdose switch.shellyplusplugs_e465b893b740 – bei Steckdose aus schaltet Antippen die Steckdose), Stern star.
+
+### 08.12.2026 – Wand-Karte v2.2
+- Mond mit echter Phase aus `sensor.moon_phase` (Option `moon:`), Neumond = schwache Scheibe; Sterne nicht über Uhr/Temperatur/Mond; Nachthimmel dunkler (Display übersättigt Blau); „-0°“ → „0°“; Warnung 12 px tiefer.
+- Ressource `4c527eff…` = 25.006 Byte, Hash 6c7cec51…; Dashboard `dashboard-wand` Hash abde135c…, Schoner wieder 120 s.
