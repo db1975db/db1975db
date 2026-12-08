@@ -1,4 +1,4 @@
-// wand-card v2 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
+// wand-card v2.1 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
 // Ohne Blur; rendert nur neu, wenn sich eine beobachtete Entität ändert. Schoner-Szene je nach Wetter und Tageszeit.
 const WC_WX = { 'clear-night': ['Klar', 'mdi:weather-night'], sunny: ['Sonnig', 'mdi:weather-sunny'], partlycloudy: ['Teils bewölkt', 'mdi:weather-partly-cloudy'], cloudy: ['Bewölkt', 'mdi:weather-cloudy'], fog: ['Nebel', 'mdi:weather-fog'], rainy: ['Regen', 'mdi:weather-rainy'], pouring: ['Starkregen', 'mdi:weather-pouring'], snowy: ['Schnee', 'mdi:weather-snowy'], 'snowy-rainy': ['Schneeregen', 'mdi:weather-snowy-rainy'], hail: ['Hagel', 'mdi:weather-hail'], lightning: ['Gewitter', 'mdi:weather-lightning'], 'lightning-rainy': ['Gewitter', 'mdi:weather-lightning-rainy'], windy: ['Windig', 'mdi:weather-windy'], 'windy-variant': ['Windig', 'mdi:weather-windy-variant'], exceptional: ['Unwetter', 'mdi:alert-circle-outline'] };
 const wcF = (x, d = 1) => x == null || isNaN(x) ? '–' : Number(x).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -19,7 +19,7 @@ class WandCard extends HTMLElement {
   getCardSize() { return 6; }
   set hass(h) {
     this._hass = h; const c = this.c, W = c.weather_sensors || {};
-    const ids = [c.climate, c.outdoor, c.weather, c.humidity, c.warning, 'sun.sun', ...Object.values(W), ...(c.lights || []).flatMap(l => [l.entity, ...(l.bulbs || [])])].filter(Boolean);
+    const ids = [c.climate, c.outdoor, c.weather, c.humidity, c.warning, 'sun.sun', ...Object.values(W), ...(c.lights || []).flatMap(l => { const f = l.fixture || {}; return [l.entity, ...(l.bulbs || []), ...(f.bulbs || []), f.up, f.down, f.socket]; })].filter(Boolean);
     const sig = ids.map(e => { const s = h.states[e]; return s ? s.last_updated : '-'; }).join('|');
     if (!this.root) this.build();
     if (sig !== this._sig) { this._sig = sig; this.draw(); if (this._ssOn) this.ssDraw(); }
@@ -46,6 +46,7 @@ class WandCard extends HTMLElement {
 .l.on{background:linear-gradient(140deg,rgba(255,170,70,.32),rgba(255,120,40,.08) 70%);border-color:rgba(255,180,90,.5)}
 .l .n{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.l .st{font-size:13px;color:#a7a39b}.l.on .st{color:#ffd29a}
 .l svg{width:44px;height:44px;display:block;overflow:visible}
+.l.fx{padding:0 14px 10px;justify-content:flex-end}.l .fxs{flex:1;min-height:0;margin:0 -14px;pointer-events:none}.l .fxs svg{width:100%;height:100%;overflow:hidden}
 .l svg .k{fill:none;stroke:#6d6a64;stroke-width:2;stroke-linecap:round}.l svg .m{fill:#55524c}.l svg .g{fill:#3b3a37}.l svg .r{fill:none;stroke:transparent;stroke-width:2;stroke-linecap:round}.l svg .f{fill:#4a4844}.l svg .s{fill:#2f2e2b}
 .l.on svg .k{stroke:#b8a58a}.l.on svg .m{fill:#c9b08a}.l.on svg .g{fill:#ffc061;filter:drop-shadow(0 0 7px rgba(255,170,60,.9))}.l.on svg .r{stroke:rgba(255,190,100,.7)}.l.on svg .f{fill:#fff3c4;filter:drop-shadow(0 0 6px #ffb347)}.l.on svg .s{fill:#fff1c9}
 .dots{display:flex;gap:7px;height:44px;align-items:center}.dot{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5a5853,#2c2b28)}
@@ -107,7 +108,14 @@ class WandCard extends HTMLElement {
   draw() {
     const c = this.c, cl = this.s(c.climate), A = cl ? cl.attributes : {}, cur = A.current_temperature, tgt = this._tgt != null ? this._tgt : A.temperature, heat = A.hvac_action === 'heating', off = cl && cl.state === 'off';
     const out = this.n(c.outdoor), hum = this.n(c.humidity) != null ? this.n(c.humidity) : A.current_humidity;
-    const L = (c.lights || []).map(l => { const s = this.s(l.entity), on = s && s.state === 'on', br = s && s.attributes.brightness, nm = l.name || (s && s.attributes.friendly_name) || l.entity;
+    const RL = window.RaumLeuchten;
+    if (!RL && (c.lights || []).some(l => l.fixture) && !this._rlw) { this._rlw = 1; window.addEventListener('raum-leuchten', () => this.draw(), { once: true }); }
+    const L = (c.lights || []).map(l => { let s = this.s(l.entity), on = s && s.state === 'on', br = s && s.attributes.brightness, nm = l.name || (s && s.attributes.friendly_name) || l.entity, tg = l.entity, sOff = false;
+      if (l.fixture && RL) { // Zeichnung wie auf dem Handy (raum-leuchten.js)
+        const f = { name: nm, entity: l.entity, ...l.fixture }, d = RL.draw(f, (e) => this.s(e), (e) => (this.s(e) || {}).state === 'on', (e) => this.lcol(this.s(e)), (e) => { const x = this.s(e); return x && x.state === 'on' ? 0.35 + 0.65 * ((x.attributes.brightness || 255) / 255) : 0; }, (cc, a) => `rgba(${cc.join(',')},${a.toFixed(2)})`, 'w' + (l.entity || '').replace(/\W/g, ''));
+        if (d) { sOff = !!d.f._sOff; if (sOff) { tg = f.socket; on = false; }
+          const stx = sOff ? 'Steckdose aus' : !s || s.state === 'unavailable' ? 'nicht erreichbar' : on ? 'an' + (br ? ' · ' + Math.round(br / 2.55) + ' %' : '') : 'aus';
+          return `<div class="l fx ${on ? 'on' : ''}" data-act="tog" data-id="${wcE(tg)}" data-more="${wcE(l.entity)}"><div class="fxs">${d.svg}</div><div><div class="n">${wcE(nm)}</div><div class="st">${stx}</div></div></div>`; } }
       const top = l.bulbs ? `<div class="dots">${l.bulbs.map(b => { const bs = this.s(b), rgb = bs && bs.state === 'on' && bs.attributes.rgb_color; return `<i class="dot" style="${rgb ? `background:radial-gradient(circle at 35% 30%,#fff,rgb(${rgb}) 55%);box-shadow:0 0 16px 3px rgba(${rgb},.8)` : ''}"></i>`; }).join('')}</div>` : (WC_IC[l.symbol] || WC_IC.bulb);
       return `<div class="l ${on ? 'on' : ''}" data-act="tog" data-id="${wcE(l.entity)}" data-more="${wcE(l.entity)}">${top}<div><div class="n">${wcE(nm)}</div><div class="st">${!s || s.state === 'unavailable' ? 'nicht erreichbar' : on ? 'an' + (br ? ' · ' + Math.round(br / 2.55) + ' %' : '') : 'aus'}</div></div></div>`; }).join('');
     this._w.innerHTML = `${cl ? `<div class="top"><div class="ring" data-more="${wcE(c.climate)}"><svg viewBox="0 0 128 128">${this.arc(55, cur, tgt, 9, 4)}</svg><div class="v"><b>${wcF(cur)}<small>°</small></b><span>${off ? 'Heizung aus' : 'Soll ' + wcF(tgt, tgt % 1 ? 1 : 0) + '°'}</span></div></div>
@@ -115,6 +123,7 @@ class WandCard extends HTMLElement {
       <div class="ctl"><div data-act="tm">−</div><div data-act="tp">+</div><div class="t ${heat ? 'h' : ''}">${off ? 'aus' : heat ? 'heizt' : 'Heizung ruht'}</div></div></div></div>` : ''}
       <div class="g">${L}</div>`;
   }
+  lcol(s) { if (!s || s.state !== 'on') return null; const a = s.attributes; if (a.rgb_color) return a.rgb_color; if (a.color_temp_kelvin) { const k = a.color_temp_kelvin; return k < 3000 ? [255, 180, 107] : k < 4500 ? [255, 214, 170] : [235, 240, 255]; } return [255, 196, 122]; }
   // ---------- Bildschirmschoner ----------
   ssArm() { clearTimeout(this._ssT); this._ssT = setTimeout(() => this.ssShow(), ((this.c && this.c.screensaver) || 120) * 1000); }
   ssShow() { if (!this.isConnected || !this._hass) return this.ssArm(); this._ssOn = true; this._ss.classList.add('on'); this.fcSub(); this._scene = ''; this.ssDraw(); clearInterval(this._ssI); this._ssI = setInterval(() => this.ssDraw(), 20000); }
