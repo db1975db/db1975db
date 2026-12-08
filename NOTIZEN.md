@@ -735,3 +735,10 @@
 - LAN-Steuerung ist an und wird von govee2mqtt genutzt ("LAN API"); LAN = lokales WLAN, kein Kabel.
 - Alle 4 Govee (D0:C9:07:…: C2:25:96 .117, C1:83:BE .64, 36:A5:F6 .195, 3B:5D:B6 .196) hängen an einem FRITZ-Repeater (nicht Outdoor).
 - Outdoor-Repeater bleibt im Winter aus (Dennis). Empfehlungen: fester 2,4-GHz-Kanal (1/6/11), feste IPs, Mesh-Ansicht prüfen.
+
+## 2026-12-08 – Ergebnis Datenbank-Komprimierung
+
+- Automation lief um 02:30, hat sich abgeschaltet; danach gelöscht.
+- DB (geschätzt laut Recorder): 3670 MiB → 3202 MiB (−468 MiB, ~−13 %). Ältester Lauf jetzt 27.11.
+- Backup 04:45: 1,75 GB → 1,56 GB. Belegter Speicher Pi: 35,6 → 35,1 GB.
+- Die Govee-Status-Daten der letzten 9 Tage liegen noch drin und fallen bis ~17.12. durch den 10-Tage-Purge raus → erwartet danach deutlich unter 3 GB (grob 2,3–2,6 GB); Datei wird ab dann intern wiederverwendet, kein erneuter Repack nötig.
