@@ -1,4 +1,4 @@
-// wand-card v2.6 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
+// wand-card v2.7 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
 // Ohne Blur; rendert nur neu, wenn sich eine beobachtete Entität ändert. Schoner-Szene je nach Wetter und Tageszeit.
 const WC_WX = { 'clear-night': ['Klar', 'mdi:weather-night'], sunny: ['Sonnig', 'mdi:weather-sunny'], partlycloudy: ['Teils bewölkt', 'mdi:weather-partly-cloudy'], cloudy: ['Bewölkt', 'mdi:weather-cloudy'], fog: ['Nebel', 'mdi:weather-fog'], rainy: ['Regen', 'mdi:weather-rainy'], pouring: ['Starkregen', 'mdi:weather-pouring'], snowy: ['Schnee', 'mdi:weather-snowy'], 'snowy-rainy': ['Schneeregen', 'mdi:weather-snowy-rainy'], hail: ['Hagel', 'mdi:weather-hail'], lightning: ['Gewitter', 'mdi:weather-lightning'], 'lightning-rainy': ['Gewitter', 'mdi:weather-lightning-rainy'], windy: ['Windig', 'mdi:weather-windy'], 'windy-variant': ['Windig', 'mdi:weather-windy-variant'], exceptional: ['Unwetter', 'mdi:alert-circle-outline'] };
 const wcF = (x, d = 1) => x == null || isNaN(x) ? '–' : (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : Number(x)).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -13,6 +13,18 @@ const wcMoon = (ph) => { const v = WC_MP[ph] != null ? (WC_MP[ph] || .08) : 1, k
   return `<svg viewBox="0 0 72 72"><defs><radialGradient id="wmL" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fffbe8"/><stop offset=".6" stop-color="#e9e3c8"/><stop offset="1" stop-color="#cfc8a8"/></radialGradient><radialGradient id="wmG"><stop offset=".45" stop-color="rgba(255,250,220,${(.12 + .2 * k).toFixed(2)})"/><stop offset="1" stop-color="rgba(255,250,220,0)"/></radialGradient></defs>
     ${k > .01 ? `<circle cx="36" cy="36" r="${(40 + 30 * k).toFixed(0)}" fill="url(#wmG)"/>` : ''}<circle cx="36" cy="36" r="36" fill="url(#wmL)" opacity=".2"/><circle cx="36" cy="36" r="35.5" fill="none" stroke="rgba(240,235,215,.22)" stroke-width="1"/>${lit}
     ${k > .01 ? `<g fill="rgba(0,0,0,.07)"><circle cx="20" cy="48" r="6"/><circle cx="44" cy="32" r="5"/><circle cx="33" cy="18" r="3.5"/></g>` : ''}</svg>`; };
+
+// Farbige Wettersymbole für die Vorschau (eigene Zeichnung, 40×32)
+const wcWi = (c, k) => { const g = `wi${k}`, sun = (x, y, r) => `<g><circle cx="${x}" cy="${y}" r="${r + 5}" fill="url(#${g}s)" opacity=".5"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => { const q = a * Math.PI / 180; return `<line x1="${(x + Math.cos(q) * (r + 2)).toFixed(1)}" y1="${(y + Math.sin(q) * (r + 2)).toFixed(1)}" x2="${(x + Math.cos(q) * (r + 5)).toFixed(1)}" y2="${(y + Math.sin(q) * (r + 5)).toFixed(1)}" stroke="#ffc94a" stroke-width="2" stroke-linecap="round"/>`; }).join('')}<circle cx="${x}" cy="${y}" r="${r}" fill="#ffc94a"/></g>`;
+  const cl = (x, y, s, f) => `<path transform="translate(${x} ${y}) scale(${s})" d="M6 20h22a6 6 0 0 0 0-12a9 9 0 0 0-17-2a7 7 0 0 0-5 14z" fill="${f}"/>`;
+  const drops = (n, col) => [0, 1, 2].slice(0, n).map(i => `<line x1="${14 + i * 7}" y1="25" x2="${12 + i * 7}" y2="30" stroke="${col}" stroke-width="2.2" stroke-linecap="round"/>`).join('');
+  const flakes = [0, 1, 2].map(i => `<circle cx="${13 + i * 7}" cy="${27 + (i % 2) * 2}" r="1.8" fill="#fff"/>`).join('');
+  const D = `<defs><radialGradient id="${g}s"><stop offset=".4" stop-color="rgba(255,201,74,.7)"/><stop offset="1" stop-color="rgba(255,201,74,0)"/></radialGradient></defs>`;
+  const body = c === 'sunny' || c === 'clear-night' ? sun(20, 16, 8) : c === 'partlycloudy' ? sun(14, 11, 6) + cl(8, 6, .95, '#eef1f6') : c === 'cloudy' ? cl(2, 2, .8, '#9aa4b4') + cl(8, 7, .95, '#dfe4ec') : c === 'fog' ? cl(4, 2, .9, '#c9cfd8') + '<path d="M6 26h28M10 30h22" stroke="#c9cfd8" stroke-width="2" stroke-linecap="round"/>'
+    : c === 'rainy' ? cl(4, 0, .95, '#c3cad6') + drops(3, '#6fb6ff') : c === 'pouring' ? cl(4, 0, .95, '#9aa4b4') + drops(3, '#4f9dff') + '<line x1="17" y1="25" x2="15" y2="31" stroke="#4f9dff" stroke-width="2.2" stroke-linecap="round" transform="translate(3 0)"/>'
+    : c === 'snowy' ? cl(4, 0, .95, '#e6ebf2') + flakes : c === 'snowy-rainy' ? cl(4, 0, .95, '#d2d8e2') + '<line x1="14" y1="25" x2="12" y2="30" stroke="#6fb6ff" stroke-width="2.2" stroke-linecap="round"/><circle cx="21" cy="28" r="1.8" fill="#fff"/><line x1="28" y1="25" x2="26" y2="30" stroke="#6fb6ff" stroke-width="2.2" stroke-linecap="round"/>'
+    : /lightning/.test(c) ? cl(4, 0, .95, '#8f99aa') + '<path d="M21 21l-5 7h4l-2 5 7-8h-4l2-4z" fill="#ffd23f"/>' : c === 'hail' ? cl(4, 0, .95, '#b4bcc8') + flakes : /windy/.test(c) ? '<path d="M4 12h22a4 4 0 1 0-4-4M4 19h28a4 4 0 1 1-4 4M8 26h12" fill="none" stroke="#dfe4ec" stroke-width="2.2" stroke-linecap="round"/>' : cl(8, 7, .95, '#dfe4ec');
+  return `<svg class="wi" viewBox="0 0 40 32">${D}${body}</svg>`; };
 
 const WC_IC = {
   pendant: `<svg viewBox="0 0 48 48"><path class="k" d="M24 2v12"/><path class="m" d="M8 26c0-7 7-12 16-12s16 5 16 12z"/><ellipse class="g" cx="24" cy="28" rx="13" ry="3.5"/><path class="r" d="M14 33l-3 6M24 34v7M34 33l3 6"/></svg>`,
@@ -67,9 +79,11 @@ class WandCard extends HTMLElement {
 .ss .now b{display:block;font-size:84px;font-weight:200;line-height:1;letter-spacing:-.04em;text-shadow:0 2px 14px rgba(0,0,0,.35)}.ss .now b small{font-size:40px;vertical-align:top;margin-left:2px}
 .ss .now span{display:block;font-size:20px;font-weight:500;margin-top:4px}.ss .now em{display:block;font-style:normal;font-size:14px;opacity:.8;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:416px}
 .ss .wn{position:absolute;left:24px;right:24px;top:304px;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;color:#111;width:max-content;max-width:calc(100% - 72px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ss .wn ha-icon{--mdc-icon-size:16px}
-.ss .fc{position:absolute;left:16px;right:16px;bottom:16px;display:flex;gap:8px}
-.ss .fc div{flex:1;text-align:center;padding:10px 4px 8px;border-radius:18px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.12)}
-.ss .fc b{display:block;font-size:14px;font-weight:600}.ss .fc ha-icon{--mdc-icon-size:30px;display:block;margin:4px auto;color:#ffe1a1}.ss .fc span{font-size:14px}.ss .fc span i{font-style:normal;opacity:.65;margin-left:4px}
+.ss .fc{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:6px}
+.ss .fc>div{flex:1;min-width:0;text-align:center;padding:7px 2px 6px;border-radius:16px;background:linear-gradient(180deg,rgba(12,18,32,.30),rgba(12,18,32,.45));border:1px solid rgba(255,255,255,.14)}
+.ss .fc b{display:block;font-size:13px;font-weight:600;letter-spacing:.02em}.ss .fc svg.wi{display:block;width:40px;height:32px;margin:3px auto 2px;overflow:visible}.ss .fc span{display:block;font-size:14px;font-weight:600}.ss .fc span i{font-style:normal;font-weight:400;opacity:.6;margin-left:4px}
+.ss .fc .tb{position:relative;height:4px;margin:5px 8px 0;border-radius:2px;background:rgba(255,255,255,.12)}.ss .fc .tb i{position:absolute;top:0;bottom:0;border-radius:2px;background:linear-gradient(90deg,#7cc4ff,#ffd27a,#ff9a5a)}
+.ss .fc em{display:block;font-style:normal;font-size:11px;margin-top:4px;color:#a9d4ff;font-weight:600;height:13px}
 .ss.dim .wrap{filter:brightness(.55)}
 .ss .sun{position:absolute;right:34px;top:42px;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,#fff7d1 0%,#ffd45a 45%,#ffb52e 70%,rgba(255,181,46,0) 71%);box-shadow:0 0 60px 20px rgba(255,200,80,.45)}
 .ss .ray{position:absolute;right:-6px;top:2px;width:176px;height:176px;border-radius:50%;background:repeating-conic-gradient(rgba(255,230,150,.16) 0 8deg,transparent 8deg 22deg);animation:wcSpin 120s linear infinite}
@@ -88,9 +102,9 @@ class WandCard extends HTMLElement {
 @keyframes wcDrift{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
 @keyframes wcRain{to{transform:translateY(500px)}}
 @keyframes wcSnow{to{transform:translate(30px,490px)}}
-.ss .ro{position:absolute;left:300px;top:156px;width:136px;height:136px}.ss .ro svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ss .ro{position:absolute;left:306px;top:146px;width:124px;height:124px}.ss .ro svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .ss .ro .nd{position:absolute;inset:0}.ss .ro .nd>div{position:absolute;inset:0;animation:wcWob 3.2s ease-in-out infinite}
-.ss .rl{position:absolute;left:278px;width:180px;top:298px;text-align:center;font-size:13px;line-height:1.35}.ss .rl b{display:block;font-size:15px;font-weight:600}.ss .rl span{opacity:.7}
+.ss .rl{position:absolute;left:278px;width:180px;top:276px;text-align:center;font-size:13px;line-height:1.35}.ss .rl b{display:block;font-size:15px;font-weight:600}.ss .rl span{opacity:.7}
 @keyframes wcWob{0%,100%{transform:rotate(calc(var(--wa) * -1))}50%{transform:rotate(var(--wa))}}
 </style><div class="w"></div><div class="ss"></div>`;
     this._w = this.root.querySelector('.w'); this._ss = this.root.querySelector('.ss');
@@ -180,7 +194,7 @@ class WandCard extends HTMLElement {
     const cond = WC_WX[st] || [st, 'mdi:weather-cloudy'], frost = t != null && t <= 0;
     const fc = (this._fc || []), d0 = new Date(); d0.setHours(23, 59, 0, 0);
     const today = fc.find(f => new Date(f.datetime) <= d0), hi = this.n(W.max) != null && !today ? this.n(W.max) : today && today.temperature, lo = this.n(W.min) != null && !today ? this.n(W.min) : today && today.templow;
-    const nx = fc.filter(f => new Date(f.datetime) > d0).slice(0, 3);
+    const nx = fc.filter(f => new Date(f.datetime) > d0).slice(0, 5), tA = Math.min(...nx.map(f => f.templow)), tZ = Math.max(...nx.map(f => f.temperature)), tS = Math.max(1, tZ - tA);
     const wind = this.n(W.wind), hum = this.n(W.humidity), wa = (this.s(c.warning) || {}).attributes || {}, wb = this.n(W.wind_bearing);
     const sc = this.scene(st, t, day, tw); if (sc != null) { this._ss.innerHTML = `${sc}<div class="wrap"></div>`; }
     this._ss.classList.toggle('dim', h >= 23 || h < 5);
@@ -189,7 +203,8 @@ class WandCard extends HTMLElement {
       ${+wa.warning_count > 0 ? '' : c.ss_extra === 'rose' ? this.rose(wind, wb, this.n(W.gust)) : ''}
       <div class="now"><b>${wcF(t)}<small>°</small></b><span>${wcE(cond[0])}${frost ? ' · Frost' : ''}</span>${ex ? `<em>${ex}</em>` : ''}</div>
       ${+wa.warning_count > 0 ? `<div class="wn" style="background:${wcE(wa.warning_1_color || '#ffeb3b')}"><ha-icon icon="mdi:alert"></ha-icon>${wcE(wa.warning_1_headline || wa.warning_1_name || 'Wetterwarnung')}</div>` : ''}
-      ${nx.length ? `<div class="fc">${nx.map(f => { const d = new Date(f.datetime), w = WC_WX[f.condition] || ['', 'mdi:weather-cloudy']; return `<div><b>${d.toLocaleDateString('de-DE', { weekday: 'short' })}</b><ha-icon icon="${w[1] === 'mdi:weather-night' ? 'mdi:weather-sunny' : w[1]}"></ha-icon><span>${wcF(f.temperature, 0)}°<i>${wcF(f.templow, 0)}°</i></span></div>`; }).join('')}</div>` : ''}`;
+      ${nx.length ? `<div class="fc">${nx.map((f, i) => { const d = new Date(f.datetime), l = (f.templow - tA) / tS * 100, r = (f.temperature - tA) / tS * 100;
+        return `<div><b>${d.toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', '')}</b>${wcWi(f.condition, i)}<span>${wcF(f.temperature, 0)}°<i>${wcF(f.templow, 0)}°</i></span><div class="tb"><i style="left:${l.toFixed(0)}%;width:${Math.max(6, r - l).toFixed(0)}%"></i></div><em>${f.precipitation >= .2 ? wcF(f.precipitation, f.precipitation < 10 ? 1 : 0) + ' mm' : ''}</em></div>`; }).join('')}</div>` : ''}`;
   }
 }
 if (!customElements.get('wand-card')) customElements.define('wand-card', WandCard);
