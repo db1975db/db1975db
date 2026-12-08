@@ -766,3 +766,17 @@
 - Getestet (Logik): /home/0, /dashboard-haus/start, /dashboard-haus/badezimmer → umleiten; /dashboard-handy/start, /config/…, /browser-mod-config → bleiben.
 - Offen: Ricarda und Carlo sind nicht in Browser Mod registriert → bei Bedarf registrieren und Automation erweitern.
 - Hinweis: Weiterer HA-Neustart heute 15:53; iPad mini landete korrekt auf Tablets.
+
+## 2026-12-08 – Wohnzimmer-Farbszenen (getestet, verworfen)
+
+- Zwei Runden per `scene.apply` live getestet, nichts gespeichert. Runde 1 (Kaminfeuer, Weihnachtszauber, Ostsee-Abend, Lounge, Kinoabend) „zu kitschig“, Runde 2 (Abendlicht, Bernstein, Sandstein, Essen, Film; warmweiß mit kleinen Akzenten) ebenfalls abgelehnt.
+- Vorgaben für künftige Szenen: **Ambilight (`light.neo_3`) und Laterne (`light.wohnzimmer_shellyvintage_1-3` = `light.laterne`) nie einbeziehen.** Nur Sofa 1–3 (`light.hue_color_lamp_1-3`) und Esstisch oben/unten (`light.tisch_2`/`light.tisch`). Bestehende ~30 Hue-Szenen bleiben.
+
+## 2026-12-08 – Walldisplay Wohnzimmer (Shelly Wall Display)
+
+- Gerät: Shelly Wall Display WZ = `climate.shellywalldisplay_000822196d2a`, IP 192.168.178.191, FW 2.8.6, hängt am Repeater. Im Haus 8 Shelly Wall Displays (je ein Thermostat pro Raum).
+- HA läuft dort im Shelly-**Dashboard-Modus** (eingebauter WebView, alt/schwach → ruckelt).
+- Die URL `…:8123/dashboard-haus/start` wird vom Shelly nicht angenommen (404 / funktioniert nicht). Lösung: Shelly-URL `http://192.168.178.74:8123/` und im HA-Profil auf dem Display **Dashboard = Tablets** (gilt nur für diesen Browser). Landet jetzt auf `/dashboard-haus/start`.
+- Browser Mod: Display registriert als `browser_mod_b748043d_f0958295`, Gerät „Walldisplay WZ“ (Bereich Wohnzimmer), **verbindet sich aber nie** (alle 13 Entitäten unavailable seit 20:06) → WebView unterstützt Browser Mod nicht. Kandidat zum Entfernen (nach Rückfrage).
+- Beim Registrieren (Lock register aus/an) gingen 20:07:49 SZ-Tablet und iPad mini in Browser Mod auf unavailable → prüfen, ob sie sich beim Aufwachen wieder verbinden (SZ-Wecken 07:01!).
+- Idee offen: schlanke Wohnzimmer-Ansicht ohne Blur/Animationen fürs Walldisplay.
