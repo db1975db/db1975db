@@ -1,4 +1,4 @@
-// wand-card v2.2 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
+// wand-card v2.4 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
 // Ohne Blur; rendert nur neu, wenn sich eine beobachtete Entität ändert. Schoner-Szene je nach Wetter und Tageszeit.
 const WC_WX = { 'clear-night': ['Klar', 'mdi:weather-night'], sunny: ['Sonnig', 'mdi:weather-sunny'], partlycloudy: ['Teils bewölkt', 'mdi:weather-partly-cloudy'], cloudy: ['Bewölkt', 'mdi:weather-cloudy'], fog: ['Nebel', 'mdi:weather-fog'], rainy: ['Regen', 'mdi:weather-rainy'], pouring: ['Starkregen', 'mdi:weather-pouring'], snowy: ['Schnee', 'mdi:weather-snowy'], 'snowy-rainy': ['Schneeregen', 'mdi:weather-snowy-rainy'], hail: ['Hagel', 'mdi:weather-hail'], lightning: ['Gewitter', 'mdi:weather-lightning'], 'lightning-rainy': ['Gewitter', 'mdi:weather-lightning-rainy'], windy: ['Windig', 'mdi:weather-windy'], 'windy-variant': ['Windig', 'mdi:weather-windy-variant'], exceptional: ['Unwetter', 'mdi:alert-circle-outline'] };
 const wcF = (x, d = 1) => x == null || isNaN(x) ? '–' : (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : Number(x)).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -65,7 +65,8 @@ class WandCard extends HTMLElement {
 .ss .dt{position:absolute;left:27px;top:92px;font-size:16px;opacity:.85}
 .ss .now{position:absolute;left:24px;top:150px}
 .ss .now b{display:block;font-size:84px;font-weight:200;line-height:1;letter-spacing:-.04em;text-shadow:0 2px 14px rgba(0,0,0,.35)}.ss .now b small{font-size:40px;vertical-align:top;margin-left:2px}
-.ss .now span{display:block;font-size:20px;font-weight:500;margin-top:4px}.ss .now em{display:block;font-style:normal;font-size:14px;opacity:.8;margin-top:6px}
+.ss .now span{display:block;font-size:20px;font-weight:500;margin-top:4px}.ss .now em{display:block;font-style:normal;font-size:14px;opacity:.8;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:416px}
+.ss .ch{position:absolute;left:20px;right:16px;top:300px;display:flex;gap:8px;flex-wrap:nowrap}.ss .ch span{display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);font-size:13px;font-weight:500;white-space:nowrap}.ss .ch ha-icon{--mdc-icon-size:16px;color:#ffd590}
 .ss .wn{position:absolute;left:24px;right:24px;top:304px;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;color:#111;width:max-content;max-width:calc(100% - 72px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ss .wn ha-icon{--mdc-icon-size:16px}
 .ss .fc{position:absolute;left:16px;right:16px;bottom:16px;display:flex;gap:8px}
 .ss .fc div{flex:1;text-align:center;padding:10px 4px 8px;border-radius:18px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.12)}
@@ -164,12 +165,17 @@ class WandCard extends HTMLElement {
     const fc = (this._fc || []), d0 = new Date(); d0.setHours(23, 59, 0, 0);
     const today = fc.find(f => new Date(f.datetime) <= d0), hi = this.n(W.max) != null && !today ? this.n(W.max) : today && today.temperature, lo = this.n(W.min) != null && !today ? this.n(W.min) : today && today.templow;
     const nx = fc.filter(f => new Date(f.datetime) > d0).slice(0, 3);
-    const wind = this.n(W.wind), hum = this.n(W.humidity), wa = (this.s(c.warning) || {}).attributes || {};
+    const wind = this.n(W.wind), hum = this.n(W.humidity), wa = (this.s(c.warning) || {}).attributes || {}, wb = this.n(W.wind_bearing), pr = this.n(W.pressure), pt = this.n(W.pressure_trend), rd = this.n(W.rain_day);
+    const hm = (x) => x ? new Date(x).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : null, SA = sun ? sun.attributes : {};
+    const chips = [SA.next_rising ? `<span><ha-icon icon="mdi:weather-sunset-up"></ha-icon>${hm(SA.next_rising)}<ha-icon icon="mdi:weather-sunset-down"></ha-icon>${hm(SA.next_setting)}</span>` : '',
+      pr != null ? `<span><ha-icon icon="mdi:gauge"></ha-icon>${Math.round(pr)} hPa ${pt == null ? '' : pt > .5 ? '↗' : pt < -.5 ? '↘' : '→'}</span>` : '',
+      rd != null ? `<span><ha-icon icon="mdi:water"></ha-icon>${wcF(rd, 1)} mm</span>` : ''].filter(Boolean).join('');
     const sc = this.scene(st, t, day, tw); if (sc != null) { this._ss.innerHTML = `${sc}<div class="wrap"></div>`; }
     this._ss.classList.toggle('dim', h >= 23 || h < 5);
-    const ex = [hi != null || lo != null ? `↑ ${wcF(hi, 0)}°  ↓ ${wcF(lo, 0)}°` : '', wind != null ? `Wind ${wcF(wind, 0)} km/h` : '', hum != null ? `${wcF(hum, 0)} % Feuchte` : ''].filter(Boolean).join('  ·  ');
+    const ex = [hi != null || lo != null ? `↑ ${wcF(hi, 0)}°  ↓ ${wcF(lo, 0)}°` : '', wind != null ? `Wind ${wcF(wind, 0)} km/h${wb != null && wind >= 1 ? ' ' + ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'][Math.round(wb / 45) % 8] : ''}` : '', hum != null ? `${wcF(hum, 0)} % Feuchte` : ''].filter(Boolean).join('  ·  ');
     this._ss.querySelector('.wrap').innerHTML = `<div class="tm">${n.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</div><div class="dt">${n.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
       <div class="now"><b>${wcF(t)}<small>°</small></b><span>${wcE(cond[0])}${frost ? ' · Frost' : ''}</span>${ex ? `<em>${ex}</em>` : ''}</div>
+      ${chips && !(+wa.warning_count > 0) ? `<div class="ch">${chips}</div>` : ''}
       ${+wa.warning_count > 0 ? `<div class="wn" style="background:${wcE(wa.warning_1_color || '#ffeb3b')}"><ha-icon icon="mdi:alert"></ha-icon>${wcE(wa.warning_1_headline || wa.warning_1_name || 'Wetterwarnung')}</div>` : ''}
       ${nx.length ? `<div class="fc">${nx.map(f => { const d = new Date(f.datetime), w = WC_WX[f.condition] || ['', 'mdi:weather-cloudy']; return `<div><b>${d.toLocaleDateString('de-DE', { weekday: 'short' })}</b><ha-icon icon="${w[1] === 'mdi:weather-night' ? 'mdi:weather-sunny' : w[1]}"></ha-icon><span>${wcF(f.temperature, 0)}°<i>${wcF(f.templow, 0)}°</i></span></div>`; }).join('')}</div>` : ''}`;
   }
