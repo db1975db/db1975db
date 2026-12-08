@@ -742,3 +742,10 @@
 - DB (geschätzt laut Recorder): 3670 MiB → 3202 MiB (−468 MiB, ~−13 %). Ältester Lauf jetzt 27.11.
 - Backup 04:45: 1,75 GB → 1,56 GB. Belegter Speicher Pi: 35,6 → 35,1 GB.
 - Die Govee-Status-Daten der letzten 9 Tage liegen noch drin und fallen bis ~17.12. durch den 10-Tage-Purge raus → erwartet danach deutlich unter 3 GB (grob 2,3–2,6 GB); Datei wird ab dann intern wiederverwendet, kein erneuter Repack nötig.
+
+## 2026-12-08 – Handy-Karte v0.74: Wetterwarnung mit Beginnzeit
+
+- Problem: Warnung (DWD Frost + Glätte, gültig 20:00–05:00) wurde schon nachmittags als "Frost bis morgen 05:00 (+1)" angezeigt → wirkte bei 6,2 °C/sonnig falsch.
+- Fix: Beginnt die Warnung erst später, zeigt die Karte "Frost ab 20:00 (+1)" (ab morgen/Wochentag analog); läuft sie, weiter "bis …".
+- Größe: 127.985 → 127.998 Bytes (Limit 128.000!). Platz geschaffen durch Kürzen von 3 Kommentarzeilen. **Für die nächste Änderung muss vorher Code ausgelagert/gekürzt werden.**
+- Live-Hash vorher ed122736…, nachher 876081687fa07f9656014ae6b2e5c2877a73877dde6a0031260b27a8f05c6fae = lokale Datei.

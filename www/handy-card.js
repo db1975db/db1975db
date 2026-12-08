@@ -1,4 +1,4 @@
-// Handy-Karte – kompakte Startseite fürs iPhone im Stil der Haus- und Raum-Karte (v0.73)
+// Handy-Karte – Startseite fürs iPhone (v0.74)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : ((+Number(v).toFixed(d)) || 0).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -404,8 +404,8 @@ class HandyCard extends HTMLElement {
       const ev = String(src.warning_1_name || (src.warning_1_headline || '').replace(/^.*vor\s+/i, '') || 'Wetterwarnung'), evt = ev.charAt(0) + ev.slice(1).toLowerCase();
       const all = [...Array(n)].map((_, i) => ({ nm: src[`warning_${i + 1}_name`], end: src[`warning_${i + 1}_end`] })), same = all.filter(w => w.end && w.nm === src.warning_1_name);
       const end = same.reduce((m, w) => !m || new Date(w.end) > new Date(m) ? w.end : m, src.warning_1_end), others = n - Math.max(1, same.length);
-      const dd = end ? Math.round((new Date(new Date(end).toDateString()) - new Date(new Date().toDateString())) / 864e5) : 0;
-      const bis = !end ? '' : ` bis ${dd === 1 ? 'morgen ' : dd > 1 ? new Date(end).toLocaleDateString('de-DE', { weekday: 'short' }) + ' ' : ''}${tm(end)}`;
+      const dl = (d) => { const x = Math.round((new Date(new Date(d).toDateString()) - new Date(new Date().toDateString())) / 864e5); return x == 1 ? 'morgen ' : x > 1 ? new Date(d).toLocaleDateString('de-DE', { weekday: 'short' }) + ' ' : ''; };
+      const st = src.warning_1_start, bis = st && new Date(st) > Date.now() ? ` ab ${dl(st)}${tm(st)}` : end ? ` bis ${dl(end)}${tm(end)}` : '';
       warn = `<div class="warn" style="background:${col}" data-act="more" data-e="${wc ? W.warning : W.prewarning}">${P_icon('mdi:alert', 15)}${wc ? '' : 'Vorwarnung: '}${P_esc(evt)}${bis}${others > 0 ? ` (+${others})` : ''}</div>`;
     }
     const fc = (this._fc || []).filter(f => new Date(f.datetime) > Date.now() - 36e5).slice(0, 12);
@@ -569,7 +569,7 @@ class HandyCard extends HTMLElement {
     if (G.length) out.push(`<div class="t" data-act="${this.c.garden_path ? 'nav' : 'more'}" ${this.c.garden_path ? `data-p="${P_esc(this.c.garden_path)}"` : `data-e="${G[0].entity}"`}><div class="k">${P_icon('mdi:flower', 15)}Garten</div>${G.map(g => `<div class="s" style="display:flex;align-items:center;gap:5px;color:var(--p-fg);font-size:13px;margin-top:3px">${P_icon(g.icon || 'mdi:circle-small', 15)}${P_esc(g.name)} <b style="margin-left:auto">${isNaN(parseFloat(g.st.state)) ? P_esc(g.st.state) : P_fmt(parseFloat(g.st.state), g.digits ?? 0)}${g.unit || g.st.attributes.unit_of_measurement ? ' ' + P_esc(g.unit || g.st.attributes.unit_of_measurement) : ''}</b></div>`).join('')}</div>`);
     return out.length ? `<div class="full cg" ${out.length === 1 ? 'style="grid-template-columns:1fr"' : ''}>${out.join('')}</div>` : '';
   }
-  // Bildschirmschoner (nur mit screensaver: {timeout: Sek.}): Uhr, Datum, Wetter + nur Wichtiges; Tippen, Klingel, Rauch/Wasser/Alarm wecken auf
+  // Bildschirmschoner (screensaver: {timeout: Sek.}): Uhr, Wetter, Wichtiges; Tippen/Klingel/Alarme wecken
   ssInit() {
     const o = document.createElement('div'); o.className = 'ss'; if ((this.c.screensaver || {}).night != null) o.style.setProperty('--ssd', this.c.screensaver.night); o.innerHTML = '<div class="sb"></div>'; this.root.appendChild(o); this._ss = o;
     o.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.ssHide(); });
@@ -596,7 +596,7 @@ class HandyCard extends HTMLElement {
       ${this.reportMini ? this.reportMini() : ''}
       ${WS.length ? `<div class="sbns">${WS.map(([w, dd]) => `<div class="sbn">${w.image ? `<img src="${P_esc(this._hass.hassUrl ? this._hass.hassUrl(w.image) : w.image)}" alt="">` : P_icon(w.icon || 'mdi:delete', 64)}<div><b>${dd ? 'Morgen' : 'Heute'}: ${P_esc(w.name)}</b><span>${dd ? 'heute Abend rausstellen' : 'wird heute abgeholt'}</span></div></div>`).join('')}</div>` : ''}
       ${L.length ? `<div class="ln">${L.map(([ic, tx, c]) => `<div class="${c}">${P_icon(ic, 20)}${P_esc(tx)}</div>`).join('')}</div>` : ''}`;
-    // Querformat (iPad): Sperrbildschirm-Stil – Uhr & Wetter, runde Statusanzeigen, Kosten, Jetzt-Werte
+    // Querformat (iPad): Sperrbildschirm – Uhr, Wetter, Status-Ringe, Kosten, Jetzt-Werte
     const wide = window.innerWidth >= 900 && window.innerWidth > window.innerHeight; b.classList.toggle('wide', wide); if (wide) { b.innerHTML = this.ssWide(n, ws, cond, t, WS, L);
       const fit = () => { b.style.setProperty('zoom', '1', 'important'); for (let z = 1.8; z > .44; z -= .02) { const H = innerHeight * .95 / z; b.style.width = Math.round(innerWidth * .96 / z) + 'px'; b.style.minHeight = Math.round(H) + 'px'; const k = [...b.children].filter(e => e.offsetHeight); if (k.reduce((s, e) => s + e.offsetHeight + 22, -22) <= H || z < .46) { b.style.setProperty('zoom', z.toFixed(3), 'important'); break; } } };
       fit(); setTimeout(fit, 700); setTimeout(fit, 2500); } else b.style.removeProperty('zoom');
