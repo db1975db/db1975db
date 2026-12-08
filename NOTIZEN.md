@@ -811,3 +811,4 @@
 ### 08.12.2026 – Wand-Karte v2.2
 - Mond mit echter Phase aus `sensor.moon_phase` (Option `moon:`), Neumond = schwache Scheibe; Sterne nicht über Uhr/Temperatur/Mond; Nachthimmel dunkler (Display übersättigt Blau); „-0°“ → „0°“; Warnung 12 px tiefer.
 - Ressource `4c527eff…` = 25.006 Byte, Hash 6c7cec51…; Dashboard `dashboard-wand` Hash df584a62…, Schoner nach 30 s (Dennis’ Wunsch).
+- v2.3: Neumond als hauchdünne Sichel, dunkle Mondseite mit Erdschein (20 %). Ressource 25.062 Byte, Hash 648c4ea6….
