@@ -8,10 +8,10 @@ const wcR = (n, a, b, s = 1) => Array.from({ length: n }, (_, i) => { const v = 
 // Leuchten-Symbole (SVG), leuchten warm, wenn an
 // Mond mit echter Phase (sensor.moon_phase); zunehmend rechts beleuchtet (Nordhalbkugel)
 const WC_MP = { new_moon: 0, waxing_crescent: .25, first_quarter: .5, waxing_gibbous: .75, full_moon: 1, waning_gibbous: -.75, last_quarter: -.5, waning_crescent: -.25 };
-const wcMoon = (ph) => { const v = WC_MP[ph] != null ? WC_MP[ph] : 1, k = Math.abs(v), r = 36, rx = (r * Math.abs(1 - 2 * k)).toFixed(1);
+const wcMoon = (ph) => { const v = WC_MP[ph] != null ? (WC_MP[ph] || .08) : 1, k = Math.abs(v), r = 36, rx = (r * Math.abs(1 - 2 * k)).toFixed(1);
   const lit = k >= .99 ? `<circle cx="36" cy="36" r="36" fill="url(#wmL)"/>` : k > .01 ? `<path d="M36 0A36 36 0 0 1 36 72A${rx} 36 0 0 ${k > .5 ? 1 : 0} 36 0Z" fill="url(#wmL)"${v < 0 ? ' transform="matrix(-1 0 0 1 72 0)"' : ''}/>` : '';
   return `<svg viewBox="0 0 72 72"><defs><radialGradient id="wmL" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fffbe8"/><stop offset=".6" stop-color="#e9e3c8"/><stop offset="1" stop-color="#cfc8a8"/></radialGradient><radialGradient id="wmG"><stop offset=".45" stop-color="rgba(255,250,220,${(.12 + .2 * k).toFixed(2)})"/><stop offset="1" stop-color="rgba(255,250,220,0)"/></radialGradient></defs>
-    ${k > .01 ? `<circle cx="36" cy="36" r="${(40 + 30 * k).toFixed(0)}" fill="url(#wmG)"/>` : ''}<circle cx="36" cy="36" r="36" fill="rgba(160,170,200,.07)" stroke="rgba(200,210,235,.18)" stroke-width="1"/>${lit}
+    ${k > .01 ? `<circle cx="36" cy="36" r="${(40 + 30 * k).toFixed(0)}" fill="url(#wmG)"/>` : ''}<circle cx="36" cy="36" r="36" fill="url(#wmL)" opacity=".2"/><circle cx="36" cy="36" r="35.5" fill="none" stroke="rgba(240,235,215,.22)" stroke-width="1"/>${lit}
     ${k > .01 ? `<g fill="rgba(0,0,0,.07)"><circle cx="20" cy="48" r="6"/><circle cx="44" cy="32" r="5"/><circle cx="33" cy="18" r="3.5"/></g>` : ''}</svg>`; };
 
 const WC_IC = {
