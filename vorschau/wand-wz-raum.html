@@ -1,0 +1,35 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}body{width:464px;height:459px;background:radial-gradient(120% 90% at 20% 0%,#1d2a4a 0%,#0b1020 60%,#07090f 100%);font-family:Roboto,system-ui,sans-serif;color:#e9edf3;padding:14px;overflow:hidden}
+.top{display:flex;align-items:center;gap:14px}
+.ring{position:relative;width:132px;height:132px;flex:none}.ring svg{position:absolute;inset:0}
+.ring .v{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .v b{font-size:34px;font-weight:300;letter-spacing:-.02em}.ring .v b small{font-size:16px}.ring .v span{font-size:12px;color:#ffb27a;font-weight:600;margin-top:2px}
+.ttl{flex:1}.ttl h1{font-size:24px;font-weight:600}.ttl .s{font-size:13px;color:#9aa6bb;margin-top:2px}
+.ctl{display:flex;gap:8px;margin-top:10px}.ctl div{width:52px;height:40px;border-radius:14px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:300}
+.ctl .t{width:auto;padding:0 12px;font-size:15px;font-weight:600;color:#9aa6bb}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.l{height:84px;border-radius:20px;padding:10px 12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06);position:relative;overflow:hidden}
+.l.on{background:linear-gradient(135deg,rgba(255,190,110,.20),rgba(255,140,60,.06));border-color:rgba(255,190,110,.35)}
+.l .n{font-size:15px;font-weight:600;margin-top:6px}.l .st{font-size:12px;color:#9aa6bb}.l.on .st{color:#ffd8a8}
+.dots{display:flex;gap:6px}.dot{width:22px;height:22px;border-radius:50%;box-shadow:0 0 14px 2px currentColor}
+.ic{font-size:26px;line-height:22px;height:22px}
+.off .ic{filter:grayscale(1);opacity:.5}
+.cv{grid-column:span 1;height:66px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06);padding:9px 12px;position:relative;overflow:hidden}
+.cv .fill{position:absolute;left:0;right:0;top:0;background:rgba(120,160,255,.14)}
+.cv .n{position:relative;font-size:14px;font-weight:600}.cv .st{position:relative;font-size:12px;color:#9aa6bb}
+.cv .b{position:absolute;right:10px;top:14px;display:flex;gap:6px}.cv .b span{width:30px;height:30px;border-radius:10px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:12px}
+</style></head><body>
+<div class="top">
+ <div class="ring"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="56" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9" stroke-dasharray="264 352" transform="rotate(135 66 66)" stroke-linecap="round"/><circle cx="66" cy="66" r="56" fill="none" stroke="url(#gr)" stroke-width="9" stroke-dasharray="190 352" transform="rotate(135 66 66)" stroke-linecap="round"/><defs><linearGradient id="gr"><stop offset="0" stop-color="#ff8a3d"/><stop offset="1" stop-color="#5aa9ff"/></linearGradient></defs><circle cx="66" cy="66" r="56" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 350" stroke-dashoffset="-182" transform="rotate(135 66 66)"/></svg>
+ <div class="v"><b>22,6<small>°</small></b><span>Soll 22°</span></div></div>
+ <div class="ttl"><h1>Wohnzimmer</h1><div class="s">Außen 0,8 °C · 48 % Luftfeuchte</div>
+ <div class="ctl"><div>−</div><div>+</div><div class="t">Heizung ruht</div></div></div>
+</div>
+<div class="g">
+ <div class="l on"><div class="dots"><i class="dot" style="color:#ff9a3c;background:#ff9a3c"></i><i class="dot" style="color:#ffb347;background:#ffb347"></i><i class="dot" style="color:#ff6a2c;background:#ff6a2c"></i></div><div class="n">Sofa</div><div class="st">an · 45 %</div></div>
+ <div class="l off"><div class="ic">💡</div><div class="n">Esstisch</div><div class="st">aus</div></div>
+ <div class="l on"><div class="ic">🏮</div><div class="n">Laterne</div><div class="st">an · 20 %</div></div>
+ <div class="l on"><div class="ic">⭐</div><div class="n">Stern</div><div class="st">an</div></div>
+ <div class="cv"><div class="fill" style="height:100%"></div><div class="n">Kl. Fenster</div><div class="st">zu</div><div class="b"><span>▲</span><span>▼</span></div></div>
+ <div class="cv"><div class="fill" style="height:0%"></div><div class="n">Terrassentür</div><div class="st">offen</div><div class="b"><span>▲</span><span>▼</span></div></div>
+</div></body></html>
