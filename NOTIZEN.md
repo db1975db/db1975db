@@ -757,3 +757,12 @@
 - **Neu:** `automation.tablet_ipad_mini_nach_neustart_auf_tablets` (Hash 5d9b8dd36d1e6c26): Trigger `sensor.ipad_mini_browser_visibility` from unavailable → `wait_template` (30 s) auf Pfad in [/, /home, /home/0, /lovelace, /lovelace/0, /dashboard-handy(/start), /dashboard-iphone/iphone, /dashboard-g1/home] → `browser_mod.navigate` „iPad mini“ → `/dashboard-haus/start`. Ganztägig. wait_template bewusst (Pfad kann schon gesetzt sein).
 - **Geändert:** `automation.tablet_sz_nach_neustart_auf_ipad_mini` (Hash 09d999b36c01d0b5): Pfadliste um /, /home, /home/0, /lovelace, /lovelace/0 ergänzt.
 - Korrektur 08.12.: Die WLAN-Tracker gingen um 11:47:12 alle gleichzeitig auf not_home wegen des HA-Neustarts, nicht weil alle zusammen losgefahren sind.
+
+## 2026-12-08 – iPhone Dennis nach Neuverbinden auf iPhone-Dashboard
+
+- Anlass: Nach HA-Neustart landete Dennis' iPhone auf der Übersicht. Dennis hat das iPhone heute 15:15 in Browser Mod registriert (`browser_id` „iPhone Dennis“, Sensoren `sensor.iphone_dennis_browser_*`).
+- Wunsch Dennis: immer auf das neue Dashboard, auch von Raumseiten.
+- **Neu:** `automation.iphone_dennis_nach_neuverbinden_auf_iphone_dashboard` (Hash 3605f031bbb3c45f, mode restart): Trigger `sensor.iphone_dennis_browser_visibility` from unavailable → 3 s → wenn Pfad nicht `/dashboard-handy…` und nicht Einstellungen (`/config`, `/browser-mod-config`, `/developer-tools`) → `browser_mod.navigate` → `/dashboard-handy/start`. Ganztägig. Template-Bedingung bewusst (Präfix-Vergleich).
+- Getestet (Logik): /home/0, /dashboard-haus/start, /dashboard-haus/badezimmer → umleiten; /dashboard-handy/start, /config/…, /browser-mod-config → bleiben.
+- Offen: Ricarda und Carlo sind nicht in Browser Mod registriert → bei Bedarf registrieren und Automation erweitern.
+- Hinweis: Weiterer HA-Neustart heute 15:53; iPad mini landete korrekt auf Tablets.
