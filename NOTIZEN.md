@@ -813,3 +813,4 @@
 - Ressource `4c527eff…` = 25.006 Byte, Hash 6c7cec51…; Dashboard `dashboard-wand` Hash df584a62…, Schoner nach 30 s (Dennis’ Wunsch).
 - v2.3: Neumond als hauchdünne Sichel, dunkle Mondseite mit Erdschein (20 %). Ressource 25.062 Byte, Hash 648c4ea6….
 - v2.6: Frostwarnung im Wand-Dashboard entfernt (Handy unverändert), stattdessen Windrose rechts (`ss_extra: rose`, weather_sensors wind_bearing = sensor.garden_wetterstation_richtung, gust = …_geschwindigkeit_2). Sonnenbogen/Temperaturkurve/Infochips verworfen und wieder entfernt. Ressource 28.900 Byte, Hash 88f29d48…; Dashboard Hash 160dab8e….
+- v2.7: Vorschau unten 5 Tage mit eigenen farbigen Wettersymbolen (`wcWi`), Max/Min, Temperaturbalken (gemeinsame Skala) und Regenmenge; Windrose etwas kleiner/höher. Ressource 32.323 Byte, Hash 048c71a8….
