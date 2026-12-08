@@ -1,4 +1,4 @@
-// wand-card v2.5 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
+// wand-card v2.6 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
 // Ohne Blur; rendert nur neu, wenn sich eine beobachtete Entität ändert. Schoner-Szene je nach Wetter und Tageszeit.
 const WC_WX = { 'clear-night': ['Klar', 'mdi:weather-night'], sunny: ['Sonnig', 'mdi:weather-sunny'], partlycloudy: ['Teils bewölkt', 'mdi:weather-partly-cloudy'], cloudy: ['Bewölkt', 'mdi:weather-cloudy'], fog: ['Nebel', 'mdi:weather-fog'], rainy: ['Regen', 'mdi:weather-rainy'], pouring: ['Starkregen', 'mdi:weather-pouring'], snowy: ['Schnee', 'mdi:weather-snowy'], 'snowy-rainy': ['Schneeregen', 'mdi:weather-snowy-rainy'], hail: ['Hagel', 'mdi:weather-hail'], lightning: ['Gewitter', 'mdi:weather-lightning'], 'lightning-rainy': ['Gewitter', 'mdi:weather-lightning-rainy'], windy: ['Windig', 'mdi:weather-windy'], 'windy-variant': ['Windig', 'mdi:weather-windy-variant'], exceptional: ['Unwetter', 'mdi:alert-circle-outline'] };
 const wcF = (x, d = 1) => x == null || isNaN(x) ? '–' : (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : Number(x)).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -90,6 +90,10 @@ class WandCard extends HTMLElement {
 @keyframes wcDrift{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
 @keyframes wcRain{to{transform:translateY(500px)}}
 @keyframes wcSnow{to{transform:translate(30px,490px)}}
+.ss .ro{position:absolute;left:300px;top:156px;width:136px;height:136px}.ss .ro svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ss .ro .nd{position:absolute;inset:0}.ss .ro .nd>div{position:absolute;inset:0;animation:wcWob 3.2s ease-in-out infinite}
+.ss .rl{position:absolute;left:278px;width:180px;top:298px;text-align:center;font-size:13px;line-height:1.35}.ss .rl b{display:block;font-size:15px;font-weight:600}.ss .rl span{opacity:.7}
+@keyframes wcWob{0%,100%{transform:rotate(calc(var(--wa) * -1))}50%{transform:rotate(var(--wa))}}
 </style><div class="w"></div><div class="ss"></div>`;
     this._w = this.root.querySelector('.w'); this._ss = this.root.querySelector('.ss');
     this._w.addEventListener('click', (e) => this.onTap(e));
@@ -133,6 +137,19 @@ class WandCard extends HTMLElement {
       <div class="g">${L}</div>`;
   }
   lcol(s) { if (!s || s.state !== 'on') return null; const a = s.attributes; if (a.rgb_color) return a.rgb_color; if (a.color_temp_kelvin) { const k = a.color_temp_kelvin; return k < 3000 ? [255, 180, 107] : k < 4500 ? [255, 214, 170] : [235, 240, 255]; } return [255, 196, 122]; }
+  rose(v, b, g) { // Windrose: Pfeil zeigt, wohin der Wind weht; wippt je nach Stärke
+    if (v == null) return ''; const C = 65, P = (a, r) => [(C + Math.sin(a * Math.PI / 180) * r).toFixed(1), (C - Math.cos(a * Math.PI / 180) * r).toFixed(1)];
+    let tk = ''; for (let i = 0; i < 32; i++) { const a = i * 11.25, l = i % 8 === 0 ? 9 : i % 2 === 0 ? 6 : 3, [x1, y1] = P(a, 60), [x2, y2] = P(a, 60 - l); tk += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(255,255,255,${i % 8 === 0 ? .7 : .3})" stroke-width="${i % 8 === 0 ? 1.6 : 1}"/>`; }
+    const star = (r1, r2, rot, op) => `<polygon points="${[0, 1, 2, 3, 4, 5, 6, 7].map(i => P(rot + i * 45, i % 2 ? r2 : r1).join(',')).join(' ')}" fill="rgba(255,255,255,${op})"/>`;
+    const lt = [['N', 0], ['O', 90], ['S', 180], ['W', 270]].map(([t, a]) => { const [x, y] = P(a, 40); return `<text x="${x}" y="${(+y + 4.5).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="${t === 'N' ? 700 : 500}" fill="${t === 'N' ? '#ffcf7a' : 'rgba(255,255,255,.75)'}">${t}</text>`; }).join('');
+    const calm = v < 1, bf = [[1, 'Windstille'], [6, 'leiser Zug'], [12, 'leichte Brise'], [20, 'schwache Brise'], [29, 'mäßige Brise'], [39, 'frische Brise'], [50, 'starker Wind'], [62, 'steifer Wind'], [75, 'stürmischer Wind'], [89, 'Sturm'], [103, 'schwerer Sturm'], [118, 'orkanartiger Sturm'], [1e9, 'Orkan']].find(x => v < x[0])[1];
+    const dir = b == null ? '' : ['Nord', 'Nordost', 'Ost', 'Südost', 'Süd', 'Südwest', 'West', 'Nordwest'][Math.round(b / 45) % 8], wa = calm ? 0 : Math.min(14, 2 + v / 4);
+    const needle = calm || b == null ? '' : `<div class="nd" style="transform:rotate(${(b + 180) % 360}deg)"><div style="--wa:${wa.toFixed(1)}deg"><svg viewBox="0 0 130 130"><defs><linearGradient id="wrn" gradientUnits="userSpaceOnUse" x1="65" y1="108" x2="65" y2="30"><stop offset="0" stop-color="rgba(255,207,122,.15)"/><stop offset="1" stop-color="#ffcf7a"/></linearGradient></defs>
+      <path d="M65 108L65 30" stroke="url(#wrn)" stroke-width="3" stroke-linecap="round"/><path d="M65 18L74 36L65 31L56 36Z" fill="#ffcf7a" style="filter:drop-shadow(0 0 4px rgba(255,190,90,.8))"/>
+      <path d="M65 100L58 110M65 94L58 104M65 100L72 110M65 94L72 104" stroke="rgba(255,207,122,.55)" stroke-width="1.6" stroke-linecap="round"/></svg></div></div>`;
+    return `<div class="ro"><svg viewBox="0 0 130 130"><circle cx="65" cy="65" r="62" fill="rgba(0,0,0,.18)" stroke="rgba(255,255,255,.18)"/>${tk}${star(30, 7, 0, .1)}${star(20, 5, 45, .07)}${lt}</svg>${needle}<svg viewBox="0 0 130 130"><circle cx="65" cy="65" r="5" fill="#1b1f2a" stroke="#ffcf7a" stroke-width="1.5"/></svg></div>
+      <div class="rl"><b>${calm ? 'Windstill' : `${wcF(v, 0)} km/h${dir ? ' aus ' + dir : ''}`}</b><span>${calm ? '' : bf}${g != null && g >= 1 ? `${calm ? '' : ' · '}Böen ${wcF(g, 0)}` : ''}</span></div>`;
+  }
   sunArc(SA, n) { // Sonnenbogen: Aufgang → Untergang, Sonne wandert mit
     if (!SA.next_rising || !SA.next_setting) return ''; let ri = new Date(SA.next_rising), se = new Date(SA.next_setting); if (ri > se) ri = new Date(ri - 864e5);
     const f = Math.max(0, Math.min(1, (n - ri) / (se - ri))), up = n >= ri && n <= se, B = (t, a, b, c2) => (1 - t) * (1 - t) * a + 2 * (1 - t) * t * b + t * t * c2;
@@ -174,7 +191,7 @@ class WandCard extends HTMLElement {
       : clear ? 'linear-gradient(180deg,#2f7fd6 0%,#5aa6ea 55%,#9fd0f5 100%)' : wet ? 'linear-gradient(180deg,#3c4655 0%,#56606e 60%,#6f7783 100%)' : snow ? 'linear-gradient(180deg,#6f8297 0%,#9aaabb 60%,#c9d3de 100%)' : 'linear-gradient(180deg,#5d7895 0%,#86a0b8 60%,#b2c3d2 100%)';
     let fx = '';
     if (!day || tw === 'dawn') { const X = wcR(60, 8, 456, 1), Y = wcR(60, 6, 330, 2), O = wcR(60, .25, .9, 3), D = wcR(60, 0, 3, 4);
-      const free = (x, y) => !((x < 300 && y < 125) || (x < 330 && y > 135 && y < 335) || (x > 300 && x < 440 && y > 20 && y < 140)); // nicht über Uhr, Temperatur, Mond
+      const ro = this.c.ss_extra === 'rose', free = (x, y) => !((x < 300 && y < 125) || (x < 330 && y > 135 && y < 335) || (x > 300 && x < 440 && y > 20 && y < 140) || (ro && x > 290 && y > 140)); // nicht über Uhr, Temperatur, Mond
       const I = X.map((x, i) => i).filter(i => free(X[i], Y[i])).slice(0, 26);
       fx += I.map(i => [X[i], i]).map(([x, i]) => `<i class="st${frost && i % 3 === 0 ? ' tw' : ''}${frost && i % 7 === 0 ? ' x tw' : ''}" style="left:${x.toFixed(0)}px;top:${Y[i].toFixed(0)}px;opacity:${clear ? O[i].toFixed(2) : (O[i] * .3).toFixed(2)};animation-delay:${D[i].toFixed(1)}s"></i>`).join('');
       if (clear || /partly/.test(st)) fx += `<div class="moon">${wcMoon(mp)}</div>`; }
@@ -200,10 +217,10 @@ class WandCard extends HTMLElement {
       rd != null ? `<span><ha-icon icon="mdi:water"></ha-icon>${wcF(rd, 1)} mm</span>` : ''].filter(Boolean).join('');
     const sc = this.scene(st, t, day, tw); if (sc != null) { this._ss.innerHTML = `${sc}<div class="wrap"></div>`; }
     this._ss.classList.toggle('dim', h >= 23 || h < 5);
-    const ex = [hi != null || lo != null ? `↑ ${wcF(hi, 0)}°  ↓ ${wcF(lo, 0)}°` : '', wind != null ? `Wind ${wcF(wind, 0)} km/h${wb != null && wind >= 1 ? ' ' + ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'][Math.round(wb / 45) % 8] : ''}` : '', hum != null ? `${wcF(hum, 0)} % Feuchte` : ''].filter(Boolean).join('  ·  ');
+    const ex = [hi != null || lo != null ? `↑ ${wcF(hi, 0)}°  ↓ ${wcF(lo, 0)}°` : '', wind != null && c.ss_extra !== 'rose' ? `Wind ${wcF(wind, 0)} km/h${wb != null && wind >= 1 ? ' ' + ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'][Math.round(wb / 45) % 8] : ''}` : '', hum != null ? `${wcF(hum, 0)} % Feuchte` : ''].filter(Boolean).join('  ·  ');
     this._ss.querySelector('.wrap').innerHTML = `<div class="tm">${n.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</div><div class="dt">${n.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
       <div class="now"><b>${wcF(t)}<small>°</small></b><span>${wcE(cond[0])}${frost ? ' · Frost' : ''}</span>${ex ? `<em>${ex}</em>` : ''}</div>
-      ${+wa.warning_count > 0 ? '' : c.ss_extra === 'sun' ? this.sunArc(SA, n) : c.ss_extra === 'hourly' ? this.hourly(n) : chips ? `<div class="ch">${chips}</div>` : ''}
+      ${+wa.warning_count > 0 ? '' : c.ss_extra === 'rose' ? this.rose(wind, wb, this.n(W.gust)) : c.ss_extra === 'sun' ? this.sunArc(SA, n) : c.ss_extra === 'hourly' ? this.hourly(n) : chips ? `<div class="ch">${chips}</div>` : ''}
       ${+wa.warning_count > 0 ? `<div class="wn" style="background:${wcE(wa.warning_1_color || '#ffeb3b')}"><ha-icon icon="mdi:alert"></ha-icon>${wcE(wa.warning_1_headline || wa.warning_1_name || 'Wetterwarnung')}</div>` : ''}
       ${nx.length ? `<div class="fc">${nx.map(f => { const d = new Date(f.datetime), w = WC_WX[f.condition] || ['', 'mdi:weather-cloudy']; return `<div><b>${d.toLocaleDateString('de-DE', { weekday: 'short' })}</b><ha-icon icon="${w[1] === 'mdi:weather-night' ? 'mdi:weather-sunny' : w[1]}"></ha-icon><span>${wcF(f.temperature, 0)}°<i>${wcF(f.templow, 0)}°</i></span></div>`; }).join('')}</div>` : ''}`;
   }
