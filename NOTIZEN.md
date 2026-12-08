@@ -812,3 +812,4 @@
 - Mond mit echter Phase aus `sensor.moon_phase` (Option `moon:`), Neumond = schwache Scheibe; Sterne nicht über Uhr/Temperatur/Mond; Nachthimmel dunkler (Display übersättigt Blau); „-0°“ → „0°“; Warnung 12 px tiefer.
 - Ressource `4c527eff…` = 25.006 Byte, Hash 6c7cec51…; Dashboard `dashboard-wand` Hash df584a62…, Schoner nach 30 s (Dennis’ Wunsch).
 - v2.3: Neumond als hauchdünne Sichel, dunkle Mondseite mit Erdschein (20 %). Ressource 25.062 Byte, Hash 648c4ea6….
+- v2.6: Frostwarnung im Wand-Dashboard entfernt (Handy unverändert), stattdessen Windrose rechts (`ss_extra: rose`, weather_sensors wind_bearing = sensor.garden_wetterstation_richtung, gust = …_geschwindigkeit_2). Sonnenbogen/Temperaturkurve/Infochips verworfen und wieder entfernt. Ressource 28.900 Byte, Hash 88f29d48…; Dashboard Hash 160dab8e….
