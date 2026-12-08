@@ -1,14 +1,25 @@
-// wand-card – schlanke Raumkarte + Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
-// Bewusst ohne Blur/Animationen; rendert nur neu, wenn sich eine beobachtete Entität ändert.
-const WC_WX = { 'clear-night': 'mdi:weather-night', sunny: 'mdi:weather-sunny', partlycloudy: 'mdi:weather-partly-cloudy', cloudy: 'mdi:weather-cloudy', fog: 'mdi:weather-fog', rainy: 'mdi:weather-rainy', pouring: 'mdi:weather-pouring', snowy: 'mdi:weather-snowy', 'snowy-rainy': 'mdi:weather-snowy-rainy', hail: 'mdi:weather-hail', lightning: 'mdi:weather-lightning', 'lightning-rainy': 'mdi:weather-lightning-rainy', windy: 'mdi:weather-windy', 'windy-variant': 'mdi:weather-windy-variant', exceptional: 'mdi:alert-circle-outline' };
+// wand-card v2 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
+// Ohne Blur; rendert nur neu, wenn sich eine beobachtete Entität ändert. Schoner-Szene je nach Wetter und Tageszeit.
+const WC_WX = { 'clear-night': ['Klar', 'mdi:weather-night'], sunny: ['Sonnig', 'mdi:weather-sunny'], partlycloudy: ['Teils bewölkt', 'mdi:weather-partly-cloudy'], cloudy: ['Bewölkt', 'mdi:weather-cloudy'], fog: ['Nebel', 'mdi:weather-fog'], rainy: ['Regen', 'mdi:weather-rainy'], pouring: ['Starkregen', 'mdi:weather-pouring'], snowy: ['Schnee', 'mdi:weather-snowy'], 'snowy-rainy': ['Schneeregen', 'mdi:weather-snowy-rainy'], hail: ['Hagel', 'mdi:weather-hail'], lightning: ['Gewitter', 'mdi:weather-lightning'], 'lightning-rainy': ['Gewitter', 'mdi:weather-lightning-rainy'], windy: ['Windig', 'mdi:weather-windy'], 'windy-variant': ['Windig', 'mdi:weather-windy-variant'], exceptional: ['Unwetter', 'mdi:alert-circle-outline'] };
 const wcF = (x, d = 1) => x == null || isNaN(x) ? '–' : Number(x).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const wcE = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const wcR = (n, a, b, s = 1) => Array.from({ length: n }, (_, i) => { const v = Math.sin((i + 1) * 12.9898 + s * 78.233) * 43758.5453; return a + (v - Math.floor(v)) * (b - a); }); // feste Pseudozufallswerte
+
+// Leuchten-Symbole (SVG), leuchten warm, wenn an
+const WC_IC = {
+  pendant: `<svg viewBox="0 0 48 48"><path class="k" d="M24 2v12"/><path class="m" d="M8 26c0-7 7-12 16-12s16 5 16 12z"/><ellipse class="g" cx="24" cy="28" rx="13" ry="3.5"/><path class="r" d="M14 33l-3 6M24 34v7M34 33l3 6"/></svg>`,
+  ceiling: `<svg viewBox="0 0 48 48"><path class="k" d="M24 2v8M12 10h24"/><path class="m" d="M9 22h30l-5-12H14z"/><ellipse class="g" cx="24" cy="24" rx="12" ry="3"/><path class="r" d="M12 30l-3 5M24 31v6M36 30l3 5"/></svg>`,
+  lantern: `<svg viewBox="0 0 48 48"><path class="k" d="M24 2v5M18 7h12"/><path class="m" d="M16 13h16l-2-6H18zM15 40h18v4H15z"/><rect class="g" x="17" y="13" width="14" height="27" rx="2"/><path class="k" d="M17 13v27M31 13v27M24 13v27"/><circle class="f" cx="24" cy="28" r="4"/></svg>`,
+  star: `<svg viewBox="0 0 48 48"><path class="k" d="M24 0v6"/><path class="g" d="M24 6l4.5 11.5L40 22l-11.5 4.5L24 38l-4.5-11.5L8 22l11.5-4.5z"/><path class="g s" d="M24 14l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg>`,
+  bulb: `<svg viewBox="0 0 48 48"><path class="g" d="M24 6a13 13 0 0 0-8 23c2 2 3 4 3 6h10c0-2 1-4 3-6a13 13 0 0 0-8-23z"/><path class="m" d="M19 38h10v3H19zM20 43h8v2h-8z"/></svg>`,
+};
 
 class WandCard extends HTMLElement {
-  setConfig(c) { if (!c || !c.climate) throw new Error('wand-card: climate fehlt'); this.c = c; this._sig = ''; }
+  setConfig(c) { if (!c) throw new Error('wand-card: Konfiguration fehlt'); this.c = c; this._sig = ''; }
   getCardSize() { return 6; }
   set hass(h) {
-    this._hass = h; const c = this.c, ids = [c.climate, c.outdoor, c.weather, c.humidity, 'sun.sun', ...(c.lights || []).flatMap(l => [l.entity, ...(l.bulbs || [])]), ...(c.covers || []).map(v => v.entity)].filter(Boolean);
+    this._hass = h; const c = this.c, W = c.weather_sensors || {};
+    const ids = [c.climate, c.outdoor, c.weather, c.humidity, c.warning, 'sun.sun', ...Object.values(W), ...(c.lights || []).flatMap(l => [l.entity, ...(l.bulbs || [])])].filter(Boolean);
     const sig = ids.map(e => { const s = h.states[e]; return s ? s.last_updated : '-'; }).join('|');
     if (!this.root) this.build();
     if (sig !== this._sig) { this._sig = sig; this.draw(); if (this._ssOn) this.ssDraw(); }
@@ -21,36 +32,54 @@ class WandCard extends HTMLElement {
     this.root = this.attachShadow({ mode: 'open' });
     this.root.innerHTML = `<style>
 :host{display:block;height:100%}
-.w{box-sizing:border-box;min-height:100vh;height:100%;padding:12px 14px;background:radial-gradient(120% 90% at 20% 0%,#1d2a4a 0%,#0b1020 60%,#07090f 100%);color:#e9edf3;font-family:Roboto,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.w{box-sizing:border-box;min-height:100vh;height:100%;padding:14px 14px;background:radial-gradient(120% 80% at 15% 0%,#22252e 0%,#121318 55%,#08080a 100%);color:#f1efe9;font-family:Roboto,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column}
 .top{display:flex;align-items:center;gap:14px}
 .ring{position:relative;width:128px;height:128px;flex:none}.ring svg{position:absolute;inset:0;width:100%;height:100%}
 .ring .v{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.ring .v b{font-size:34px;font-weight:300;letter-spacing:-.02em}.ring .v b small{font-size:16px}.ring .v span{font-size:13px;color:#ffb27a;font-weight:600;margin-top:2px}
-.ttl{flex:1;min-width:0}.ttl h1{margin:0;font-size:24px;font-weight:600}.ttl .s{font-size:13px;color:#9aa6bb;margin-top:2px}
+.ring .v b{font-size:34px;font-weight:300;letter-spacing:-.02em}.ring .v b small{font-size:16px}.ring .v span{font-size:13px;color:#ffae5c;font-weight:600;margin-top:2px}
+.ttl{flex:1;min-width:0}.ttl h1{margin:0;font-size:24px;font-weight:600}.ttl .s{font-size:13px;color:#a7a39b;margin-top:2px}
 .ctl{display:flex;gap:8px;margin-top:10px}.ctl div{width:52px;height:42px;border-radius:14px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:300;cursor:pointer}
-.ctl div:active,.l:active,.cv span:active{background:rgba(255,255,255,.16)}
-.ctl .t{width:auto;padding:0 12px;font-size:14px;font-weight:600;color:#9aa6bb;cursor:default;background:rgba(255,255,255,.05)}.ctl .t.h{color:#ffb27a;background:rgba(255,140,60,.12)}
-.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.l{height:82px;box-sizing:border-box;border-radius:20px;padding:10px 12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06);cursor:pointer;overflow:hidden}
-.l.on{background:linear-gradient(135deg,rgba(255,190,110,.20),rgba(255,140,60,.06));border-color:rgba(255,190,110,.35)}
-.l .n{font-size:15px;font-weight:600;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.l .st{font-size:12px;color:#9aa6bb}.l.on .st{color:#ffd8a8}
-.dots{display:flex;gap:6px;height:22px}.dot{width:22px;height:22px;border-radius:50%;background:#3a4152}
-.l ha-icon{--mdc-icon-size:24px;color:#6b7487;height:22px;display:block}.l.on ha-icon{color:#ffc36b;filter:drop-shadow(0 0 6px rgba(255,180,90,.7))}
-.cv{height:64px;box-sizing:border-box;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06);padding:9px 12px;position:relative;overflow:hidden}
-.cv .fill{position:absolute;left:0;right:0;top:0;background:rgba(120,160,255,.14)}
-.cv .n{position:relative;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56%}.cv .st{position:relative;font-size:12px;color:#9aa6bb}
-.cv .b{position:absolute;right:9px;top:13px;display:flex;gap:6px}.cv .b span{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;cursor:pointer}.cv .b ha-icon{--mdc-icon-size:20px}
-.ss{position:fixed;inset:0;z-index:99;display:none;overflow:hidden;color:#e9edf3;font-family:Roboto,system-ui,sans-serif;background:radial-gradient(90% 70% at 50% 110%,#2a1b4a 0%,#0c0f22 55%,#03040a 100%)}
-.ss.on{display:block}.ss.day{background:radial-gradient(90% 70% at 50% 110%,#2c5a8c 0%,#15294a 55%,#0a1222 100%)}
-.ss i.st{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.45}.ss.day i.st{display:none}
-.ss svg{position:absolute;top:calc(50% - 186px);left:50%;margin-left:-150px;width:300px;height:300px}
-.ss .c{position:absolute;left:0;right:0;top:calc(50% - 36px);transform:translateY(-50%);display:flex;flex-direction:column;align-items:center}
-.ss .tm{font-size:96px;font-weight:200;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
-.ss .dt{font-size:17px;color:#aab3c5;margin-top:6px}
-.ss .in{margin-top:14px;display:flex;align-items:baseline;gap:8px}.ss .in b{font-size:22px;font-weight:500}.ss .in span{font-size:15px;color:#ffb27a}
-.ss .bot{position:absolute;bottom:20px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:center;font-size:15px;color:#aab3c5}
-.ss .bot b{font-size:22px;color:#e9edf3;font-weight:500;margin-left:6px}.ss .bot ha-icon{--mdc-icon-size:24px;margin-right:6px;color:#ffd36b}
-.ss.dim{filter:brightness(.6)}
+.ctl div:active,.l:active{background:rgba(255,255,255,.16)}
+.ctl .t{width:auto;padding:0 12px;font-size:14px;font-weight:600;color:#a7a39b;cursor:default;background:rgba(255,255,255,.05)}.ctl .t.h{color:#ffae5c;background:rgba(255,140,50,.16)}
+.g{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:10px;margin-top:12px;max-height:300px}
+.l{box-sizing:border-box;border-radius:22px;padding:12px 14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);cursor:pointer;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.l.on{background:linear-gradient(140deg,rgba(255,170,70,.32),rgba(255,120,40,.08) 70%);border-color:rgba(255,180,90,.5)}
+.l .n{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.l .st{font-size:13px;color:#a7a39b}.l.on .st{color:#ffd29a}
+.l svg{width:44px;height:44px;display:block;overflow:visible}
+.l svg .k{fill:none;stroke:#6d6a64;stroke-width:2;stroke-linecap:round}.l svg .m{fill:#55524c}.l svg .g{fill:#3b3a37}.l svg .r{fill:none;stroke:transparent;stroke-width:2;stroke-linecap:round}.l svg .f{fill:#4a4844}.l svg .s{fill:#2f2e2b}
+.l.on svg .k{stroke:#b8a58a}.l.on svg .m{fill:#c9b08a}.l.on svg .g{fill:#ffc061;filter:drop-shadow(0 0 7px rgba(255,170,60,.9))}.l.on svg .r{stroke:rgba(255,190,100,.7)}.l.on svg .f{fill:#fff3c4;filter:drop-shadow(0 0 6px #ffb347)}.l.on svg .s{fill:#fff1c9}
+.dots{display:flex;gap:7px;height:44px;align-items:center}.dot{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5a5853,#2c2b28)}
+/* ---------- Bildschirmschoner ---------- */
+.ss{position:fixed;inset:0;z-index:99;display:none;overflow:hidden;color:#fff;font-family:Roboto,system-ui,sans-serif}
+.ss.on{display:block}.ss .bg{position:absolute;inset:0}.ss .fx{position:absolute;inset:0;pointer-events:none}
+.ss .tm{position:absolute;left:24px;top:20px;font-size:68px;font-weight:200;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.ss .dt{position:absolute;left:27px;top:92px;font-size:16px;opacity:.85}
+.ss .now{position:absolute;left:24px;top:150px}
+.ss .now b{display:block;font-size:84px;font-weight:200;line-height:1;letter-spacing:-.04em;text-shadow:0 2px 14px rgba(0,0,0,.35)}.ss .now b small{font-size:40px;vertical-align:top;margin-left:2px}
+.ss .now span{display:block;font-size:20px;font-weight:500;margin-top:4px}.ss .now em{display:block;font-style:normal;font-size:14px;opacity:.8;margin-top:6px}
+.ss .wn{position:absolute;left:24px;right:24px;top:292px;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;color:#111;width:max-content;max-width:calc(100% - 72px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ss .wn ha-icon{--mdc-icon-size:16px}
+.ss .fc{position:absolute;left:16px;right:16px;bottom:16px;display:flex;gap:8px}
+.ss .fc div{flex:1;text-align:center;padding:10px 4px 8px;border-radius:18px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.12)}
+.ss .fc b{display:block;font-size:14px;font-weight:600}.ss .fc ha-icon{--mdc-icon-size:30px;display:block;margin:4px auto;color:#ffe1a1}.ss .fc span{font-size:14px}.ss .fc span i{font-style:normal;opacity:.65;margin-left:4px}
+.ss.dim .wrap{filter:brightness(.55)}
+.ss .sun{position:absolute;right:34px;top:42px;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,#fff7d1 0%,#ffd45a 45%,#ffb52e 70%,rgba(255,181,46,0) 71%);box-shadow:0 0 60px 20px rgba(255,200,80,.45)}
+.ss .ray{position:absolute;right:-6px;top:2px;width:176px;height:176px;border-radius:50%;background:repeating-conic-gradient(rgba(255,230,150,.16) 0 8deg,transparent 8deg 22deg);animation:wcSpin 120s linear infinite}
+.ss .moon{position:absolute;right:46px;top:44px;width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fffbe8,#e9e3c8 60%,#cfc8a8);box-shadow:0 0 40px 10px rgba(255,250,220,.25)}
+.ss .moon::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 20% 70%,rgba(0,0,0,.08) 0 10%,transparent 11%),radial-gradient(circle at 60% 45%,rgba(0,0,0,.07) 0 8%,transparent 9%),radial-gradient(circle at 45% 25%,rgba(0,0,0,.06) 0 6%,transparent 7%)}
+.ss .st{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff}
+.ss .st.tw{animation:wcTw 3s ease-in-out infinite}
+.ss .st.x{width:9px;height:9px;background:none}.ss .st.x::before,.ss .st.x::after{content:'';position:absolute;left:4px;top:0;width:1px;height:9px;background:#e8f4ff}.ss .st.x::after{transform:rotate(90deg)}
+.ss .cl{position:absolute;width:200px;height:60px;border-radius:60px;background:rgba(255,255,255,.85)}.ss .cl::before,.ss .cl::after{content:'';position:absolute;border-radius:50%;background:inherit}.ss .cl::before{width:90px;height:90px;left:30px;top:-45px}.ss .cl::after{width:70px;height:70px;left:100px;top:-30px}
+.ss .cl.d{background:rgba(120,128,142,.9)}.ss .cl.n{background:rgba(70,78,98,.85)}
+.ss .cl.mv{animation:wcDrift 90s linear infinite}
+.ss .dr{position:absolute;top:-20px;width:2px;height:18px;border-radius:2px;background:rgba(180,210,255,.6);animation:wcRain 1.1s linear infinite}
+.ss .fl{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.9;animation:wcSnow 9s linear infinite}
+.ss .fog{position:absolute;left:-20%;width:140%;height:50px;border-radius:50px;background:rgba(220,225,235,.22);animation:wcDrift 60s ease-in-out infinite alternate}
+@keyframes wcTw{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.25)}}
+@keyframes wcSpin{to{transform:rotate(360deg)}}
+@keyframes wcDrift{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
+@keyframes wcRain{to{transform:translateY(500px)}}
+@keyframes wcSnow{to{transform:translate(30px,490px)}}
 </style><div class="w"></div><div class="ss"></div>`;
     this._w = this.root.querySelector('.w'); this._ss = this.root.querySelector('.ss');
     this._w.addEventListener('click', (e) => this.onTap(e));
@@ -64,16 +93,13 @@ class WandCard extends HTMLElement {
     if (this._held) { this._held = false; return; }
     const t = e.target.closest('[data-act]'); if (!t) return; const a = t.dataset.act, id = t.dataset.id;
     if (a === 'tog') this.call('homeassistant', 'toggle', { entity_id: id });
-    else if (a === 'up') this.call('cover', 'open_cover', { entity_id: id });
-    else if (a === 'dn') this.call('cover', 'close_cover', { entity_id: id });
-    else if (a === 'stop') this.call('cover', 'stop_cover', { entity_id: id });
     else if (a === 'tp' || a === 'tm') { const cl = this.s(this.c.climate); if (!cl) return; const A = cl.attributes, st = A.target_temp_step || 0.5;
       this._tgt = Math.min(A.max_temp || 30, Math.max(A.min_temp || 5, (this._tgt != null ? this._tgt : A.temperature) + (a === 'tp' ? st : -st)));
       this.draw(); clearTimeout(this._tt); this._tt = setTimeout(() => { this.call('climate', 'set_temperature', { entity_id: this.c.climate, temperature: this._tgt }); setTimeout(() => { this._tgt = null; }, 3000); }, 900); }
   }
   arc(R, cur, tgt, w, mw) { // 270°-Bogen, 15–28 °C
     const U = 2 * Math.PI * R, L = U * .75, p = (x) => Math.max(0, Math.min(1, ((x == null ? 15 : x) - 15) / 13)), cx = R + w;
-    return `<defs><linearGradient id="wg"><stop offset="0" stop-color="#ff8a3d"/><stop offset="1" stop-color="#5aa9ff"/></linearGradient></defs>
+    return `<defs><linearGradient id="wg"><stop offset="0" stop-color="#ff8a2a"/><stop offset="1" stop-color="#6fb2ff"/></linearGradient></defs>
       <circle cx="${cx}" cy="${cx}" r="${R}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="${w}" stroke-dasharray="${L.toFixed(1)} ${U.toFixed(1)}" transform="rotate(135 ${cx} ${cx})" stroke-linecap="round"/>
       ${cur != null ? `<circle cx="${cx}" cy="${cx}" r="${R}" fill="none" stroke="url(#wg)" stroke-width="${w}" stroke-dasharray="${(L * p(cur)).toFixed(1)} ${U.toFixed(1)}" transform="rotate(135 ${cx} ${cx})" stroke-linecap="round"/>` : ''}
       ${tgt != null ? `<circle cx="${cx}" cy="${cx}" r="${R}" fill="none" stroke="#fff" stroke-width="${mw}" stroke-dasharray="2 ${(U - 2).toFixed(1)}" stroke-dashoffset="${(-(L * p(tgt)) + 1).toFixed(1)}" transform="rotate(135 ${cx} ${cx})"/>` : ''}`;
@@ -82,31 +108,53 @@ class WandCard extends HTMLElement {
     const c = this.c, cl = this.s(c.climate), A = cl ? cl.attributes : {}, cur = A.current_temperature, tgt = this._tgt != null ? this._tgt : A.temperature, heat = A.hvac_action === 'heating', off = cl && cl.state === 'off';
     const out = this.n(c.outdoor), hum = this.n(c.humidity) != null ? this.n(c.humidity) : A.current_humidity;
     const L = (c.lights || []).map(l => { const s = this.s(l.entity), on = s && s.state === 'on', br = s && s.attributes.brightness, nm = l.name || (s && s.attributes.friendly_name) || l.entity;
-      const top = l.bulbs ? `<div class="dots">${l.bulbs.map(b => { const bs = this.s(b), rgb = bs && bs.state === 'on' && bs.attributes.rgb_color; return `<i class="dot" style="${rgb ? `background:rgb(${rgb});box-shadow:0 0 12px 2px rgba(${rgb},.75)` : ''}"></i>`; }).join('')}</div>` : `<ha-icon icon="${wcE(l.icon || 'mdi:lightbulb')}"></ha-icon>`;
-      return `<div class="l ${on ? 'on' : ''}" data-act="tog" data-id="${wcE(l.entity)}" data-more="${wcE(l.entity)}">${top}<div class="n">${wcE(nm)}</div><div class="st">${!s || s.state === 'unavailable' ? 'nicht erreichbar' : on ? 'an' + (br ? ' · ' + Math.round(br / 2.55) + ' %' : '') : 'aus'}</div></div>`; }).join('');
-    const V = (c.covers || []).map(v => { const s = this.s(v.entity), pos = s ? s.attributes.current_position : null, mv = s && /ing$/.test(s.state);
-      const st = !s ? '–' : s.state === 'opening' ? 'fährt hoch' : s.state === 'closing' ? 'fährt runter' : pos == null ? (s.state === 'open' ? 'offen' : 'zu') : pos >= 99 ? 'offen' : pos <= 1 ? 'zu' : pos + ' % offen';
-      return `<div class="cv" data-more="${wcE(v.entity)}"><div class="fill" style="height:${pos == null ? (s && s.state === 'closed' ? 100 : 0) : 100 - pos}%"></div><div class="n">${wcE(v.name || v.entity)}</div><div class="st">${st}</div>
-        <div class="b"><span data-act="up" data-id="${wcE(v.entity)}"><ha-icon icon="mdi:arrow-up"></ha-icon></span>${mv ? `<span data-act="stop" data-id="${wcE(v.entity)}"><ha-icon icon="mdi:stop"></ha-icon></span>` : ''}<span data-act="dn" data-id="${wcE(v.entity)}"><ha-icon icon="mdi:arrow-down"></ha-icon></span></div></div>`; }).join('');
-    this._w.innerHTML = `<div class="top"><div class="ring" data-more="${wcE(c.climate)}"><svg viewBox="0 0 128 128">${this.arc(55, cur, tgt, 9, 4)}</svg><div class="v"><b>${wcF(cur)}<small>°</small></b><span>${off ? 'Heizung aus' : 'Soll ' + wcF(tgt, tgt % 1 ? 1 : 0) + '°'}</span></div></div>
+      const top = l.bulbs ? `<div class="dots">${l.bulbs.map(b => { const bs = this.s(b), rgb = bs && bs.state === 'on' && bs.attributes.rgb_color; return `<i class="dot" style="${rgb ? `background:radial-gradient(circle at 35% 30%,#fff,rgb(${rgb}) 55%);box-shadow:0 0 16px 3px rgba(${rgb},.8)` : ''}"></i>`; }).join('')}</div>` : (WC_IC[l.symbol] || WC_IC.bulb);
+      return `<div class="l ${on ? 'on' : ''}" data-act="tog" data-id="${wcE(l.entity)}" data-more="${wcE(l.entity)}">${top}<div><div class="n">${wcE(nm)}</div><div class="st">${!s || s.state === 'unavailable' ? 'nicht erreichbar' : on ? 'an' + (br ? ' · ' + Math.round(br / 2.55) + ' %' : '') : 'aus'}</div></div></div>`; }).join('');
+    this._w.innerHTML = `${cl ? `<div class="top"><div class="ring" data-more="${wcE(c.climate)}"><svg viewBox="0 0 128 128">${this.arc(55, cur, tgt, 9, 4)}</svg><div class="v"><b>${wcF(cur)}<small>°</small></b><span>${off ? 'Heizung aus' : 'Soll ' + wcF(tgt, tgt % 1 ? 1 : 0) + '°'}</span></div></div>
       <div class="ttl"><h1>${wcE(c.name || 'Raum')}</h1><div class="s">Außen ${wcF(out)} °C${hum != null ? ` · ${wcF(hum, 0)} % Luftfeuchte` : ''}</div>
-      <div class="ctl"><div data-act="tm">−</div><div data-act="tp">+</div><div class="t ${heat ? 'h' : ''}">${off ? 'aus' : heat ? 'heizt' : 'Heizung ruht'}</div></div></div></div>
-      <div class="g">${L}${V}</div>`;
+      <div class="ctl"><div data-act="tm">−</div><div data-act="tp">+</div><div class="t ${heat ? 'h' : ''}">${off ? 'aus' : heat ? 'heizt' : 'Heizung ruht'}</div></div></div></div>` : ''}
+      <div class="g">${L}</div>`;
   }
+  // ---------- Bildschirmschoner ----------
   ssArm() { clearTimeout(this._ssT); this._ssT = setTimeout(() => this.ssShow(), ((this.c && this.c.screensaver) || 120) * 1000); }
-  ssShow() { if (!this.isConnected || !this._hass) return this.ssArm(); this._ssOn = true; this._ss.classList.add('on'); this.ssDraw(); clearInterval(this._ssI); this._ssI = setInterval(() => this.ssDraw(), 20000); }
+  ssShow() { if (!this.isConnected || !this._hass) return this.ssArm(); this._ssOn = true; this._ss.classList.add('on'); this.fcSub(); this._scene = ''; this.ssDraw(); clearInterval(this._ssI); this._ssI = setInterval(() => this.ssDraw(), 20000); }
   ssHide() { this._ssOn = false; clearInterval(this._ssI); this._ss.classList.remove('on'); this.ssArm(); }
+  fcSub() { if (this._fcU || !this.c.weather || !this._hass.connection) return; this._fcU = true;
+    this._hass.connection.subscribeMessage((m) => { this._fc = m.forecast || []; if (this._ssOn) this.ssDraw(); }, { type: 'weather/subscribe_forecast', forecast_type: 'daily', entity_id: this.c.weather }).then(u => { this._fcU = u; }).catch(() => { this._fcU = null; }); }
+  scene(st, t, day, tw) { // Hintergrund + Effekte; nur neu bauen, wenn sich die Szene ändert
+    const key = `${st}|${day}|${t != null && t <= 0}|${tw}`; if (key === this._scene) return null; this._scene = key;
+    const frost = t != null && t <= 0, wet = /rain|pouring|lightning|hail/.test(st), snow = /snow/.test(st), cloudy = /cloudy|fog|rain|pouring|snow|lightning|hail|exceptional/.test(st), clear = !cloudy;
+    const bg = tw === 'dawn' ? 'linear-gradient(180deg,#2b3a6b 0%,#8a5a8c 55%,#f29a6b 100%)'
+      : !day ? (clear ? 'linear-gradient(180deg,#050a1f 0%,#0d1838 55%,#1d2550 100%)' : 'linear-gradient(180deg,#0b0f1a 0%,#171d2b 60%,#232a3a 100%)')
+      : clear ? 'linear-gradient(180deg,#2f7fd6 0%,#5aa6ea 55%,#9fd0f5 100%)' : wet ? 'linear-gradient(180deg,#3c4655 0%,#56606e 60%,#6f7783 100%)' : snow ? 'linear-gradient(180deg,#6f8297 0%,#9aaabb 60%,#c9d3de 100%)' : 'linear-gradient(180deg,#5d7895 0%,#86a0b8 60%,#b2c3d2 100%)';
+    let fx = '';
+    if (!day || tw === 'dawn') { const X = wcR(28, 8, 456, 1), Y = wcR(28, 6, 300, 2), O = wcR(28, .25, .9, 3), D = wcR(28, 0, 3, 4);
+      fx += X.map((x, i) => `<i class="st${frost && i % 3 === 0 ? ' tw' : ''}${frost && i % 7 === 0 ? ' x tw' : ''}" style="left:${x.toFixed(0)}px;top:${Y[i].toFixed(0)}px;opacity:${clear ? O[i].toFixed(2) : (O[i] * .3).toFixed(2)};animation-delay:${D[i].toFixed(1)}s"></i>`).join('');
+      if (clear || /partly/.test(st)) fx += '<div class="moon"></div>'; }
+    else if (clear || /partly/.test(st)) fx += '<div class="ray"></div><div class="sun"></div>';
+    if (cloudy) { const k = day ? (wet ? 'd' : '') : 'n'; fx += `<div class="cl mv ${k}" style="right:-40px;top:70px;transform:scale(1.1)"></div><div class="cl mv ${k}" style="left:-80px;top:120px;opacity:.8;animation-duration:120s"></div>${/partly/.test(st) ? '' : `<div class="cl mv ${k}" style="left:160px;top:24px;opacity:.7;animation-duration:150s"></div>`}`; }
+    if (/fog/.test(st)) fx += [90, 200, 310].map((y, i) => `<div class="fog" style="top:${y}px;animation-duration:${50 + i * 15}s"></div>`).join('');
+    if (wet) { const X = wcR(26, 0, 464, 5), D = wcR(26, 0, 1.1, 6); fx += X.map((x, i) => `<i class="dr" style="left:${x.toFixed(0)}px;animation-delay:${D[i].toFixed(2)}s"></i>`).join(''); }
+    if (snow) { const X = wcR(24, -20, 440, 7), D = wcR(24, 0, 9, 8), Z = wcR(24, 3, 8, 9); fx += X.map((x, i) => `<i class="fl" style="left:${x.toFixed(0)}px;width:${Z[i].toFixed(0)}px;height:${Z[i].toFixed(0)}px;animation-delay:-${D[i].toFixed(1)}s;animation-duration:${(7 + Z[i]).toFixed(0)}s"></i>`).join(''); }
+    return `<div class="bg" style="background:${bg}"></div><div class="fx">${fx}</div>`;
+  }
   ssDraw() {
-    const c = this.c, n = new Date(), cl = this.s(c.climate), A = cl ? cl.attributes : {}, sun = this.s('sun.sun'), day = sun ? sun.state === 'above_horizon' : n.getHours() >= 8 && n.getHours() < 17;
-    const ws = this.s(c.weather), ic = ws ? WC_WX[ws.state] : null, out = this.n(c.outdoor) != null ? this.n(c.outdoor) : ws && ws.attributes.temperature, h = n.getHours();
-    this._ss.classList.toggle('day', day); this._ss.classList.toggle('dim', h >= 22 || h < 6);
-    if (!this._stars) this._stars = Array.from({ length: 9 }, () => `<i class="st" style="left:${Math.round(Math.random() * 440 + 10)}px;top:${Math.round(Math.random() * 420 + 10)}px;opacity:${(Math.random() * .4 + .15).toFixed(2)}"></i>`).join('');
-    const heat = A.hvac_action === 'heating';
-    this._ss.innerHTML = `${this._stars}<svg viewBox="0 0 288 288">${this.arc(138, A.current_temperature, A.temperature, 6, 12)}</svg>
-      <div class="c"><div class="tm">${n.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</div><div class="dt">${n.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
-      <div class="in"><b>${wcF(A.current_temperature)} °C</b><span>${cl && cl.state === 'off' ? 'Heizung aus' : `→ ${wcF(A.temperature, A.temperature % 1 ? 1 : 0)}°${heat ? ' · heizt' : ''}`}</span></div></div>
-      <div class="bot"><div>${ic ? `<ha-icon icon="${ic}"></ha-icon>` : ''}Außen<b>${wcF(out)} °C</b></div><div>${wcE(c.name || '')}</div></div>`;
+    const c = this.c, n = new Date(), ws = this.s(c.weather), st = ws ? ws.state : 'cloudy', sun = this.s('sun.sun'), el = sun ? sun.attributes.elevation : null;
+    const day = sun ? sun.state === 'above_horizon' : n.getHours() >= 8 && n.getHours() < 16, tw = el != null && el > -6 && el < 4 ? 'dawn' : '';
+    const t = this.n(c.outdoor) != null ? this.n(c.outdoor) : ws && ws.attributes.temperature, W = c.weather_sensors || {}, h = n.getHours();
+    const cond = WC_WX[st] || [st, 'mdi:weather-cloudy'], frost = t != null && t <= 0;
+    const fc = (this._fc || []), d0 = new Date(); d0.setHours(23, 59, 0, 0);
+    const today = fc.find(f => new Date(f.datetime) <= d0), hi = this.n(W.max) != null && !today ? this.n(W.max) : today && today.temperature, lo = this.n(W.min) != null && !today ? this.n(W.min) : today && today.templow;
+    const nx = fc.filter(f => new Date(f.datetime) > d0).slice(0, 3);
+    const wind = this.n(W.wind), hum = this.n(W.humidity), wa = (this.s(c.warning) || {}).attributes || {};
+    const sc = this.scene(st, t, day, tw); if (sc != null) { this._ss.innerHTML = `${sc}<div class="wrap"></div>`; }
+    this._ss.classList.toggle('dim', h >= 23 || h < 5);
+    const ex = [hi != null || lo != null ? `↑ ${wcF(hi, 0)}°  ↓ ${wcF(lo, 0)}°` : '', wind != null ? `Wind ${wcF(wind, 0)} km/h` : '', hum != null ? `${wcF(hum, 0)} % Feuchte` : ''].filter(Boolean).join('  ·  ');
+    this._ss.querySelector('.wrap').innerHTML = `<div class="tm">${n.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</div><div class="dt">${n.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+      <div class="now"><b>${wcF(t)}<small>°</small></b><span>${wcE(cond[0])}${frost ? ' · Frost' : ''}</span>${ex ? `<em>${ex}</em>` : ''}</div>
+      ${+wa.warning_count > 0 ? `<div class="wn" style="background:${wcE(wa.warning_1_color || '#ffeb3b')}"><ha-icon icon="mdi:alert"></ha-icon>${wcE(wa.warning_1_headline || wa.warning_1_name || 'Wetterwarnung')}</div>` : ''}
+      ${nx.length ? `<div class="fc">${nx.map(f => { const d = new Date(f.datetime), w = WC_WX[f.condition] || ['', 'mdi:weather-cloudy']; return `<div><b>${d.toLocaleDateString('de-DE', { weekday: 'short' })}</b><ha-icon icon="${w[1] === 'mdi:weather-night' ? 'mdi:weather-sunny' : w[1]}"></ha-icon><span>${wcF(f.temperature, 0)}°<i>${wcF(f.templow, 0)}°</i></span></div>`; }).join('')}</div>` : ''}`;
   }
 }
 if (!customElements.get('wand-card')) customElements.define('wand-card', WandCard);
-window.customCards = window.customCards || []; window.customCards.push({ type: 'wand-card', name: 'Wand-Karte', description: 'Raumkarte mit Bildschirmschoner für Shelly Wall Displays' });
+window.customCards = window.customCards || []; window.customCards.push({ type: 'wand-card', name: 'Wand-Karte', description: 'Raumkarte mit Wetter-Bildschirmschoner für Shelly Wall Displays' });
