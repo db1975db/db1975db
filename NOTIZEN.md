@@ -802,3 +802,8 @@
 - Dashboard `dashboard-wand` (Hash af711e2f…): Rollläden entfernt, Leuchten mit `symbol` (pendant/lantern/star), neu `warning` (DWD MOL) und `weather_sensors` (Wind, Feuchte, Max/Min 24 h).
 - Schoner = reine Wetterübersicht (keine Heizung): Szene nach Tageszeit (Sonne/Dämmerung/Mond+Sterne) und Wetter (Wolken, Regen, Schnee, Nebel); bei Frost funkelnde Sterne; 23–5 Uhr gedimmt.
 - Vorschau: `vorschau/wand-wz-v2-*.png`.
+
+### 08.12.2026 – Wand-Karte v2.1: Leuchten-Zeichnungen
+- `wand-card.js` nutzt jetzt `window.RaumLeuchten.draw` (Ressource raum-leuchten, wird global geladen), wenn ein Licht `fixture:` hat; sonst Fallback auf `symbol`.
+- Ressource `4c527eff…` = 23.508 Byte, Hash 539026a5…; Dashboard `dashboard-wand` Hash abde135c…
+- Fixtures wie in der Raum-Karte WZ: Sofa globes (Hue 1–3), Esstisch bar (oben tisch_2 / unten tisch), Laterne lantern (ShellyVintage 1–3, Steckdose switch.shellyplusplugs_e465b893b740 – bei Steckdose aus schaltet Antippen die Steckdose), Stern star.
