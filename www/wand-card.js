@@ -1,4 +1,4 @@
-// wand-card v2.22 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
+// wand-card v2.23 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
 // Ohne Blur; rendert nur neu, wenn sich eine beobachtete Entität ändert. Schoner-Szene je nach Wetter und Tageszeit.
 const WC_WX = { 'clear-night': ['Klar', 'mdi:weather-night'], sunny: ['Sonnig', 'mdi:weather-sunny'], partlycloudy: ['Teils bewölkt', 'mdi:weather-partly-cloudy'], cloudy: ['Bewölkt', 'mdi:weather-cloudy'], fog: ['Nebel', 'mdi:weather-fog'], rainy: ['Regen', 'mdi:weather-rainy'], pouring: ['Starkregen', 'mdi:weather-pouring'], snowy: ['Schnee', 'mdi:weather-snowy'], 'snowy-rainy': ['Schneeregen', 'mdi:weather-snowy-rainy'], hail: ['Hagel', 'mdi:weather-hail'], lightning: ['Gewitter', 'mdi:weather-lightning'], 'lightning-rainy': ['Gewitter', 'mdi:weather-lightning-rainy'], windy: ['Windig', 'mdi:weather-windy'], 'windy-variant': ['Windig', 'mdi:weather-windy-variant'], exceptional: ['Unwetter', 'mdi:alert-circle-outline'] };
 const wcF = (x, d = 1) => x == null || isNaN(x) ? '–' : (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : Number(x)).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -87,6 +87,7 @@ class WandCard extends HTMLElement {
 .top{display:flex;align-items:center;gap:14px}
 .ring{position:relative;width:128px;height:128px;flex:none}.ring svg{position:absolute;inset:0;width:100%;height:100%}
 .ring .v{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.top.ro .ring{width:112px;height:96px}
 .ring .v b{font-size:34px;font-weight:300;letter-spacing:-.02em}.ring .v b small{font-size:16px}.ring .v span{font-size:13px;color:#ffae5c;font-weight:600;margin-top:2px}
 .ttl{flex:1;min-width:0}.ttl h1{margin:0;font-size:24px;font-weight:600}.ttl .s{font-size:13px;color:#a7a39b;margin-top:2px}
 .ctl{display:flex;gap:8px;margin-top:10px}.ctl div{width:52px;height:42px;border-radius:14px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:300;cursor:pointer}
@@ -176,7 +177,7 @@ class WandCard extends HTMLElement {
       ${tgt != null ? `<circle cx="${cx}" cy="${cx}" r="${R}" fill="none" stroke="#fff" stroke-width="${mw}" stroke-dasharray="2 ${(U - 2).toFixed(1)}" stroke-dashoffset="${(-(L * p(tgt)) + 1).toFixed(1)}" transform="rotate(135 ${cx} ${cx})"/>` : ''}`;
   }
   draw() {
-    const c = this.c, cl = this.s(c.climate), A = cl ? cl.attributes : {}, cur = A.current_temperature, tgt = this._tgt != null ? this._tgt : A.temperature, heat = A.hvac_action === 'heating', off = cl && cl.state === 'off';
+    const c = this.c, cl = this.s(c.climate), A = cl ? cl.attributes : {}, cur = A.current_temperature, tgt = this._tgt != null ? this._tgt : A.temperature, heat = A.hvac_action === 'heating', off = cl && cl.state === 'off', ro = c.thermostat === false; // thermostat:false → nur Raumtemperatur anzeigen, keine Regler
     const out = this.n(c.outdoor), hum = this.n(c.humidity) != null ? this.n(c.humidity) : A.current_humidity;
     const RL = window.RaumLeuchten;
     if (!RL && (c.lights || []).some(l => l.fixture) && !this._rlw) { this._rlw = 1; window.addEventListener('raum-leuchten', () => this.draw(), { once: true }); }
@@ -189,9 +190,9 @@ class WandCard extends HTMLElement {
       const top = l.bulbs ? `<div class="dots">${l.bulbs.map(b => { const bs = this.s(b), rgb = bs && bs.state === 'on' && bs.attributes.rgb_color; return `<i class="dot" style="${rgb ? `background:radial-gradient(circle at 35% 30%,#fff,rgb(${rgb}) 55%);box-shadow:0 0 16px 3px rgba(${rgb},.8)` : ''}"></i>`; }).join('')}</div>` : (WC_IC[l.symbol] || WC_IC.bulb);
       return `<div class="l ${on ? 'on' : ''}" data-act="tog" data-id="${wcE(l.entity)}" data-more="${wcE(l.entity)}">${top}<div><div class="n">${wcE(nm)}</div><div class="st">${!s || s.state === 'unavailable' ? 'nicht erreichbar' : on ? 'an' + (br ? ' · ' + Math.round(br / 2.55) + ' %' : '') : 'aus'}</div></div></div>`; }).join('');
     this._w.className = 'w' + (c.camera && c.camera.edge && !cl ? ' edge' : '');
-    this._w.innerHTML = `${cl ? `<div class="top"><div class="ring" data-more="${wcE(c.climate)}"><svg viewBox="0 0 128 128">${this.arc(55, cur, tgt, 9, 4)}</svg><div class="v"><b>${wcF(cur)}<small>°</small></b><span>${off ? 'Heizung aus' : 'Soll ' + wcF(tgt, tgt % 1 ? 1 : 0) + '°'}</span></div></div>
+    this._w.innerHTML = `${cl ? `<div class="top${ro ? ' ro' : ''}"><div class="ring"${ro ? '' : ` data-more="${wcE(c.climate)}"`}>${ro ? '' : `<svg viewBox="0 0 128 128">${this.arc(55, cur, tgt, 9, 4)}</svg>`}<div class="v"><b>${wcF(cur)}<small>°</small></b>${ro ? '' : `<span>${off ? 'Heizung aus' : 'Soll ' + wcF(tgt, tgt % 1 ? 1 : 0) + '°'}</span>`}</div></div>
       <div class="ttl"><h1>${wcE(c.name || 'Raum')}</h1><div class="s">Außen ${wcF(out)} °C${hum != null ? ` · ${wcF(hum, 0)} % Luftfeuchte` : ''}</div>
-      <div class="ctl"><div data-act="tm">−</div><div data-act="tp">+</div><div class="t ${heat ? 'h' : ''}">${off ? 'aus' : heat ? 'heizt' : 'Heizung ruht'}</div></div></div></div>` : ''}
+      ${ro ? '' : `<div class="ctl"><div data-act="tm">−</div><div data-act="tp">+</div><div class="t ${heat ? 'h' : ''}">${off ? 'aus' : heat ? 'heizt' : 'Heizung ruht'}</div></div>`}</div></div>` : ''}
       <div class="g${cl ? '' : ' full'}">${c.camera ? `<div class="l cam"${c.camera.live ? '' : ' data-act="live"'}><img class="cs"${c.camera.fit || c.camera.position ? ` style="object-fit:${wcE(c.camera.fit || 'cover')};object-position:${wcE(c.camera.position || 'center')}"` : ''} src="${wcE((c.camera.live && this._camLast) || this.camSrc())}">${c.camera.name === false ? '' : `<div class="cn">${wcE(c.camera.name || 'Kamera')}</div>`}${c.camera.live ? '' : '<div class="pl">▶ Live</div>'}</div>` : ''}${L}</div>`;
     this.camRun();
   }

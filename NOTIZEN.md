@@ -943,3 +943,10 @@
   - f5e39920_ca4fb62a → „Wanddisplay Kinderzimmer“ (Kinderzimmer)
 - Offline/unbekannt, unverändert gelassen: f0982117_7d3b95da, 69d3a740_d5e57b82 (vermutlich alte Sitzungen).
 - Nachtrag (mit OK): die beiden alten Einträge f0982117_7d3b95da und 69d3a740_d5e57b82 per `browser_mod/unregister` gelöscht. Browser Mod hat jetzt 7 Geräte: 4 Wanddisplays, Tablet Schlafzimmer, iPhone Dennis, iPad mini.
+
+### 09.12.2026 – Wanddisplays: Thermostat-Regler entfernt (wand-card v2.23, mit OK)
+- Dennis: Heizung wird woanders gesteuert, Regler auf den Displays nicht nötig; auch die Beschriftung „Raum“ soll weg.
+- Karte: neue Option `thermostat: false` → oben nur noch Raumtemperatur (ohne Ring, ohne Soll), Raumname, Außen + Luftfeuchte; keine −/+-Knöpfe, kein Heizungsstatus, Tippen öffnet kein Heizungsfenster.
+- Dashboard `dashboard-wand`: `thermostat: false` bei Wohnzimmer, Küche, Kinderzimmer (Eingang hat keins). Hash 6e99657761aa36d9 → 497b21e6b6b044ae.
+- Resource-Hash 88bc0c89…, 47.532 Bytes. Displays per browser_mod.refresh neu geladen. Vorschau: `vorschau/wand-ohne-thermostat.png`.
+- Weiße/nicht erreichbare Displays WZ + Küche um ~17:50–18:10: gleichzeitig viele verspätete Shelly-Antworten im WLAN → vermutlich Netz. Dennis: neuen Himmel behalten und beobachten.
