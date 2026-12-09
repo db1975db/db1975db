@@ -895,3 +895,10 @@
 - KZ-Display meldet sich nicht bei browser_mod (Diagnose: keine neue Browser-ID; f0982117 zuletzt 07:30 gesehen, offline; Navigate dorthin ohne Wirkung). Dennis soll Ansicht am Display selbst öffnen / Foto schicken.
 - ✅ Dennis hat KZ-Ansicht am Display selbst geöffnet, funktioniert. (browser_mod-ID des KZ-Displays weiter unbekannt.)
 - KZ-Display neu laden: per `button.shellywalldisplay_000822f97f83_reboot` (Dennis' Wahl, statt browser_mod).
+
+### 09.12.2026 – wand-card v2.21: Display merkt sich seine Ansicht (mit OK)
+- Anlass: KZ-Display zeigte wieder Wohnzimmer. Ursache: Shelly lädt `…:8123/` → Profil-Dashboard „Wand“ → erste Ansicht (WZ); die Displays laden etwa alle 30 min neu.
+- Neu `wcView()` (in `set hass`): speichert die aktuelle `/dashboard-wand/<ansicht>` in localStorage `wand-view` (pro Display). Beim ersten Aufruf nach dem Laden der Seite → `history.replaceState` + `location-changed` auf die gemerkte Ansicht, aber **nur**, wenn die geladene Adresse keine konkrete Wand-Ansicht war (Navigation-Timing-URL, z. B. `/` oder `/dashboard-wand`). Direkte Adressen und browser_mod.navigate werden respektiert und neu gemerkt.
+- Getestet (Mock-Server, t30.js): Start „/“ → gemerkte KZ; direkte WZ-Adresse bleibt WZ; andere Dashboards unberührt.
+- Hash 40f9b748890059ffed8dd641600e6202a91d5c4900e1200c13c7f506b948603d (44.106 Bytes). WZ/Küche/Eingang per browser_mod.refresh, KZ per Neustart-Knopf neu geladen (12:59).
+- Dennis muss am KZ-Display die Kinderzimmer-Ansicht einmal von Hand öffnen, danach bleibt sie.

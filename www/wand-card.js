@@ -1,4 +1,4 @@
-// wand-card v2.20 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
+// wand-card v2.21 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
 // Ohne Blur; rendert nur neu, wenn sich eine beobachtete Entität ändert. Schoner-Szene je nach Wetter und Tageszeit.
 const WC_WX = { 'clear-night': ['Klar', 'mdi:weather-night'], sunny: ['Sonnig', 'mdi:weather-sunny'], partlycloudy: ['Teils bewölkt', 'mdi:weather-partly-cloudy'], cloudy: ['Bewölkt', 'mdi:weather-cloudy'], fog: ['Nebel', 'mdi:weather-fog'], rainy: ['Regen', 'mdi:weather-rainy'], pouring: ['Starkregen', 'mdi:weather-pouring'], snowy: ['Schnee', 'mdi:weather-snowy'], 'snowy-rainy': ['Schneeregen', 'mdi:weather-snowy-rainy'], hail: ['Hagel', 'mdi:weather-hail'], lightning: ['Gewitter', 'mdi:weather-lightning'], 'lightning-rainy': ['Gewitter', 'mdi:weather-lightning-rainy'], windy: ['Windig', 'mdi:weather-windy'], 'windy-variant': ['Windig', 'mdi:weather-windy-variant'], exceptional: ['Unwetter', 'mdi:alert-circle-outline'] };
 const wcF = (x, d = 1) => x == null || isNaN(x) ? '–' : (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : Number(x)).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -41,11 +41,17 @@ const WC_IC = {
   bulb: `<svg viewBox="0 0 48 48"><path class="g" d="M24 6a13 13 0 0 0-8 23c2 2 3 4 3 6h10c0-2 1-4 3-6a13 13 0 0 0-8-23z"/><path class="m" d="M19 38h10v3H19zM20 43h8v2h-8z"/></svg>`,
 };
 
+// Ansicht merken (pro Display, localStorage): nach Neuladen zurück auf die zuletzt offene Ansicht
+const wcView = () => { try { const p = location.pathname; if (p === wcView.p) return; wcView.p = p; if (!/^\/dashboard-wand\/[^/]+$/.test(p)) return; const k = 'wand-view', sv = localStorage.getItem(k);
+  if (!wcView.d) { wcView.d = 1; const n = performance.getEntriesByType && performance.getEntriesByType('navigation')[0], np = n && n.name ? new URL(n.name).pathname : ''; // nur wenn HA die Startansicht gewählt hat (Shelly lädt …:8123/)
+    if (sv && sv !== p && !/^\/dashboard-wand\/[^/]+$/.test(np) && /^\/dashboard-wand\/[^/]+$/.test(sv)) { history.replaceState(history.state, '', sv); window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: true } })); return; } }
+  if (sv !== p) localStorage.setItem(k, p); } catch (e) {} };
+
 class WandCard extends HTMLElement {
   setConfig(c) { if (!c) throw new Error('wand-card: Konfiguration fehlt'); this.c = c; this._sig = ''; }
   getCardSize() { return 6; }
   set hass(h) {
-    this._hass = h; const c = this.c, W = c.weather_sensors || {};
+    wcView(); this._hass = h; const c = this.c, W = c.weather_sensors || {};
     const cm = c.camera && (c.camera.entity || c.camera), db = c.doorbell || {};
     const ids = [cm, c.climate, c.outdoor, c.weather, c.humidity, c.warning, c.moon || 'sensor.moon_phase', 'sun.sun', ...Object.values(W), ...(c.lights || []).flatMap(l => { const f = l.fixture || {}; return [l.entity, ...(l.bulbs || []), ...(f.bulbs || []), f.up, f.down, f.socket]; })].filter(Boolean);
     const sig = ids.map(e => { const s = h.states[e]; return s ? s.last_updated : '-'; }).join('|');
