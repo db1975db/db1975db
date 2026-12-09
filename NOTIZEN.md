@@ -892,3 +892,4 @@
 - Leuchten: Decke `light.kinderzimmer_licht` (spotbar, LED 1–3), LED `switch.shellyplusplugs_80646fd676ec_led` (ledframe), Dartscheibe `switch.dartscheibe` (dart). Steckdosen/Rollläden bewusst weggelassen.
 - Klingel wie Küche (Frigate, snap 150 ms, fill). Dashboard Hash 6e996577….
 - Display KZ (Shelly 000822f97f83) ist noch nicht bei browser_mod angemeldet → Dennis muss dort einmal die HA-Seite öffnen, dann navigate auf /dashboard-wand/kinderzimmer.
+- KZ-Display meldet sich nicht bei browser_mod (Diagnose: keine neue Browser-ID; f0982117 zuletzt 07:30 gesehen, offline; Navigate dorthin ohne Wirkung). Dennis soll Ansicht am Display selbst öffnen / Foto schicken.
