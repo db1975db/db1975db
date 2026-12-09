@@ -1075,6 +1075,8 @@ async function viewRoom(id){
           </div>
           ${(r.wandTeile||[]).length && wandLaengen(r) ? `<label class="f" style="margin:0 0 6px"><span>Liegt in Wand</span><select data-abz-wand="${i}">
               <option value="">übrige Wände</option>${wandLaengen(r).map((len,j)=>`<option value="${j}" ${a.wand!=null&&a.wand!==''&&+a.wand===j?'selected':''}>Wand ${j+1}${len!=null?` (${fmt(len)} m)`:''}</option>`).join('')}</select></label>` : ''}
+          ${!F && r.arbeiten.includes('Tapeten-Eckprofile') && hatEckprofil(a) ? `<div class="seg" style="margin:0 0 6px">
+            ${[[3,'Eckprofil 3 Seiten'],[2,'2 Seiten'],[0,'keine']].map(([v,t])=>`<button data-eck="${i}:${v}" class="${(a.eck==null||a.eck===''?3:+a.eck)===v?'on':''}">${t}</button>`).join('')}</div>` : ''}
           <div class="muted" style="font-size:14px" id="abzinfo-${i}">${oeffnungInfo(a)}</div></div>`).join('')}
         <div class="chips" style="margin:0 0 4px">
           ${abzSchnell().map(a=>`<button class="chip" data-addabz="${a}">+ ${a}</button>`).join('')}
@@ -1254,6 +1256,7 @@ async function viewRoom(id){
     $$('[data-abz-art]').forEach(s=>s.onchange=()=>{ r.abzuege[+s.dataset.abzArt].art=s.value; persist(); });
     $$('[data-abz-n]').forEach(s=>s.oninput=()=>{ r.abzuege[+s.dataset.abzN].n=s.value; persist(); refreshResults(); });
     $$('[data-abz-s]').forEach(s=>s.onchange=()=>{ r.abzuege[+s.dataset.abzS].seiten=+s.value; persist(); refreshResults(); });
+    $$('[data-eck]').forEach(b=>b.onclick=()=>{ const [i,v]=b.dataset.eck.split(':').map(Number); r.abzuege[i].eck=v; persist(); render(); });
     $$('[data-abz-wand]').forEach(s=>s.onchange=()=>{ r.abzuege[+s.dataset.abzWand].wand = s.value===''?null:+s.value; persist(); refreshResults(); });
     // Abweichende Wände
     const addWt = $('#addWandteil');
@@ -1364,7 +1367,7 @@ async function viewRoom(id){
       const a=b.dataset.chip, i=r.arbeiten.indexOf(a);
       if (i>=0) r.arbeiten.splice(i,1); else r.arbeiten.push(a);
       b.classList.toggle('on'); persist(); refreshSums();
-      if (a==='Fenster lackieren') render();
+      if (a==='Fenster lackieren' || a==='Tapeten-Eckprofile') render();
     });
     const addChip=()=>{ const v=$('#newChip').value.trim(); if(!v) return; if(!r.arbeiten.includes(v)) r.arbeiten.push(v); persist(); render(); };
     $('#addChip').onclick=addChip;
@@ -1632,10 +1635,13 @@ function flaechenLeistungen(titel, f, menge){
 const flaecheAbz = (r, filter) => (r.abzuege||[]).filter(filter)
   .reduce((s,a)=>{ const b=num(a.b), h=num(a.h); return s + (b!=null&&h!=null ? b*h*(num(a.n)??1) : 0); }, 0);
 // Leibungskanten für Tapeten-Eckprofile: Fenster, Balkontür, Dachfenster, Durchgang
-// 3 Seiten = 2 × Höhe + Breite, 4 Seiten = 2 × Höhe + 2 × Breite (je Stück); Türen haben eine Zarge
-const eckKanten = r => (r.abzuege||[]).filter(a=>/fenster|balkontür|durchgang/i.test(a.art))
+// 3 Seiten = links + rechts + oben (2 × Höhe + Breite), 2 Seiten = nur senkrecht (2 × Höhe), nie unten.
+// Türen haben eine Zarge und bekommen keine Eckprofile.
+const hatEckprofil = a => /fenster|balkontür|durchgang/i.test(a.art||'');
+const eckKanten = r => (r.abzuege||[]).filter(hatEckprofil)
   .reduce((s,a)=>{ const b=num(a.b), h=num(a.h); if (b==null||h==null) return s;
-    return s + (a.seiten==4 ? 2*h+2*b : 2*h+b) * (num(a.n)??1); }, 0);
+    const e = a.eck==null || a.eck==='' ? 3 : +a.eck;
+    return s + (e===3 ? 2*h+b : e===2 ? 2*h : 0) * (num(a.n)??1); }, 0);
 // Mengen für sonstige Arbeiten
 function mengeFuer(arbeit, r){
   const treffer = re => migrateRoom(r).pos.filter(x=>re.test(x.label||''));
