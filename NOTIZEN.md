@@ -951,3 +951,8 @@
 - Resource-Hash 88bc0c89…, 47.532 Bytes. Displays per browser_mod.refresh neu geladen. Vorschau: `vorschau/wand-ohne-thermostat.png`.
 - Weiße/nicht erreichbare Displays WZ + Küche um ~17:50–18:10: gleichzeitig viele verspätete Shelly-Antworten im WLAN → vermutlich Netz. Dennis: neuen Himmel behalten und beobachten.
 - Nachtrag 18:46 (mit OK): **WZ-Display hat neue browser_mod-ID `browser_mod_cea2e52e_0038b34f`** (nach dem weißen Bildschirm neu angemeldet). Alte ID b748043d_f0958295 per `browser_mod/unregister` gelöscht (von keiner Automation/keinem Skript benutzt), neue als „Wanddisplay Wohnzimmer“ (Raum Wohnzimmer) benannt. Für browser_mod.refresh künftig die neue ID verwenden.
+
+### 09.12.2026 – wand-card v2.24 (mit OK): Schoner-Tipp schaltet nichts mehr, Schoner sofort nach Neuladen
+- Fehler behoben: Tipp auf den Schoner beendete ihn und schaltete zugleich die Lampe darunter. Jetzt werden Klicks bis 800 ms nach dem Aufwecken ignoriert.
+- 30-min-Neuladen der Shelly-App (nicht abstellbar, keine Einstellung am Display gefunden): Karte merkt sich die letzte Berührung in localStorage (`wand-touch`). Nach dem Laden: keine Berührung innerhalb der Schoner-Zeit → Schoner nach 1,5 s; sonst Restzeit.
+- Resource-Hash 11fc8c88…, 48.221 Bytes; vier Displays per browser_mod.refresh neu geladen (WZ = cea2e52e_0038b34f). Lokal getestet (Playwright): alle 5 Fälle ok.

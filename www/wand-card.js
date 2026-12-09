@@ -1,4 +1,4 @@
-// wand-card v2.23 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
+// wand-card v2.24 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
 // Ohne Blur; rendert nur neu, wenn sich eine beobachtete Entität ändert. Schoner-Szene je nach Wetter und Tageszeit.
 const WC_WX = { 'clear-night': ['Klar', 'mdi:weather-night'], sunny: ['Sonnig', 'mdi:weather-sunny'], partlycloudy: ['Teils bewölkt', 'mdi:weather-partly-cloudy'], cloudy: ['Bewölkt', 'mdi:weather-cloudy'], fog: ['Nebel', 'mdi:weather-fog'], rainy: ['Regen', 'mdi:weather-rainy'], pouring: ['Starkregen', 'mdi:weather-pouring'], snowy: ['Schnee', 'mdi:weather-snowy'], 'snowy-rainy': ['Schneeregen', 'mdi:weather-snowy-rainy'], hail: ['Hagel', 'mdi:weather-hail'], lightning: ['Gewitter', 'mdi:weather-lightning'], 'lightning-rainy': ['Gewitter', 'mdi:weather-lightning-rainy'], windy: ['Windig', 'mdi:weather-windy'], 'windy-variant': ['Windig', 'mdi:weather-windy-variant'], exceptional: ['Unwetter', 'mdi:alert-circle-outline'] };
 const wcF = (x, d = 1) => x == null || isNaN(x) ? '–' : (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : Number(x)).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -156,12 +156,13 @@ class WandCard extends HTMLElement {
     this._w.addEventListener('click', (e) => this.onTap(e));
     this._w.addEventListener('pointerdown', (e) => { const t = e.target.closest('[data-more]'); clearTimeout(this._ht); this._held = false; if (t) this._ht = setTimeout(() => { this._held = true; this.more(t.dataset.more); }, 550); });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => this._w.addEventListener(ev, () => clearTimeout(this._ht)));
-    this._ss.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.ssHide(); });
-    const reset = () => { if (!this._ssOn) this.ssArm(); };['pointerdown', 'touchstart', 'keydown'].forEach(ev => window.addEventListener(ev, reset, { passive: true, capture: true }));
-    this.ssArm();
+    this._ss.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this._wake = Date.now(); this.ssHide(); }); // Tipp weckt nur auf, schaltet nichts
+    const reset = () => { try { localStorage.setItem('wand-touch', String(Date.now())); } catch (e) {} if (!this._ssOn) this.ssArm(); }; /* letzte Berührung merken (überlebt das Neuladen der Seite) */['pointerdown', 'touchstart', 'keydown'].forEach(ev => window.addEventListener(ev, reset, { passive: true, capture: true }));
+    this.ssArm(true);
   }
   onTap(e) {
     if (this._held) { this._held = false; return; }
+    if (this._wake && Date.now() - this._wake < 800) return; // derselbe Tipp, der den Schoner beendet hat
     const t = e.target.closest('[data-act]'); if (!t) return; const a = t.dataset.act, id = t.dataset.id;
     if (a === 'live') this.bellShow(false);
     else if (a === 'tog') this.call('homeassistant', 'toggle', { entity_id: id });
@@ -234,8 +235,10 @@ class WandCard extends HTMLElement {
     clearTimeout(this._dbT); this._dbT = setTimeout(() => this.bellHide(), (ring ? db.seconds || 90 : db.live_seconds || 60) * 1000); }
   bellHide() { clearTimeout(this._dbT); this._dbOn = false; this._dbEl = null; this._db.className = 'db'; this._db.innerHTML = ''; this.ssArm(); this.camRun(); } // Element weg = Stream aus
   // ---------- Bildschirmschoner ----------
-  ssArm() { clearTimeout(this._ssT); this._ssT = setTimeout(() => this.ssShow(), ((this.c && this.c.screensaver) || 120) * 1000); }
-  ssShow() { if (this._dbOn) return; if (!this.isConnected || !this._hass) return this.ssArm(); this._ssOn = true; this._ss.classList.add('on'); this.fcSub(); this._scene = ''; this.ssDraw(); clearInterval(this._ssI); this._ssI = setInterval(() => this.ssDraw(), 20000); }
+  ssArm(first) { clearTimeout(this._ssT); const ms = ((this.c && this.c.screensaver) || 120) * 1000; let d = ms;
+    if (first) { let lt = 0; try { lt = +localStorage.getItem('wand-touch') || 0; } catch (e) {} const ago = Date.now() - lt; d = ago >= ms ? 1500 : ms - ago; } // nach Neuladen (Shelly alle 30 min): niemand hat getippt → gleich wieder Schoner
+    this._ssT = setTimeout(() => this.ssShow(), d); }
+  ssShow() { if (this._dbOn) return; if (!this.isConnected) return this.ssArm(); if (!this._hass) { clearTimeout(this._ssT); this._ssT = setTimeout(() => this.ssShow(), 1000); return; } this._ssOn = true; this._ss.classList.add('on'); this.fcSub(); this._scene = ''; this.ssDraw(); clearInterval(this._ssI); this._ssI = setInterval(() => this.ssDraw(), 20000); }
   ssHide() { this._ssOn = false; clearInterval(this._ssI); this._ss.classList.remove('on'); this.ssArm(); this.camRun(); }
   fcSub() { if (this._fcU || !this.c.weather || !this._hass.connection) return; this._fcU = true;
     this._hass.connection.subscribeMessage((m) => { this._fc = m.forecast || []; if (this._ssOn) this.ssDraw(); }, { type: 'weather/subscribe_forecast', forecast_type: 'daily', entity_id: this.c.weather }).then(u => { this._fcU = u; }).catch(() => { this._fcU = null; }); }
