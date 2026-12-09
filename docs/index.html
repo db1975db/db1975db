@@ -1475,7 +1475,8 @@ async function viewReport(id){
   const photos=(await byIdx('photos','projectId',id)).sort((a,b)=>a.created-b.created);
   const ri = innen(rooms), rf = fassaden(rooms);
   const {liste} = await leistungen(id);
-  setHeader('Übersicht', {back:true, action:{label:'PDF', fn:()=>window.print()}});
+  const pdfName = `Aufmass_${dateiName(p.kunde)}_${(p.datum||'').slice(0,10)}.pdf`;
+  setHeader('Übersicht', {back:true, action:{label:'PDF', fn:()=>pdfTeilen($('.report'), pdfName)}});
 
   let sW=0,sD=0,sF=0,sS=0;
   ri.forEach(r=>{ const c=calc(r); sW+=c.wand||0; sD+=c.decke||0; });
@@ -1553,16 +1554,64 @@ async function viewReport(id){
     </details>
   </div>
   <div class="noprint" style="margin-bottom:12px">
-    <button class="btn block" id="rpdf" style="margin-bottom:10px">PDF / Drucken</button>
+    <button class="btn block" id="rpdf" style="margin-bottom:10px">📄 PDF – drucken, sichern, senden</button>
     <div class="row"><button class="btn sec" id="roffer">📄 Angebot</button>
     <button class="btn sec" id="rshare">Als Text teilen</button></div>
-    <p class="muted" style="font-size:13px">Im PDF erscheinen Details &amp; Fotos nur, wenn sie aufgeklappt sind.</p>
+    <p class="muted" style="font-size:13px">Danach öffnet sich das Teilen-Menü: <b>Drucken</b>, <b>In Dateien sichern</b> oder per Mail/WhatsApp senden. Details &amp; Fotos kommen nur ins PDF, wenn sie aufgeklappt sind.</p>
   </div>`;
   const det = $('.rdet'); det.addEventListener('toggle', ()=>{ try{ localStorage.setItem('sec:details', det.open?'1':'0'); }catch{} });
   bindHinweis();
-  $('#rpdf').onclick = ()=>window.print();
+  $('#rpdf').onclick = ()=>pdfTeilen($('.report'), pdfName);
   $('#roffer').onclick = ()=>{ location.hash='#/angebot/'+id; };
   $('#rshare').onclick = async ()=>shareText(await projectText(id));
+}
+
+/* =========================================================
+   PDF erzeugen (ohne Druckfunktion des Browsers)
+   ========================================================= */
+function ladeSkript(src){
+  return new Promise((res, rej)=>{
+    if (window.html2pdf) return res();
+    const sc = document.createElement('script'); sc.src = src;
+    sc.onload = () => res(); sc.onerror = () => rej(new Error('PDF-Modul konnte nicht geladen werden'));
+    document.head.appendChild(sc);
+  });
+}
+const dateiName = t => String(t||'').replace(/[\\/:*?"<>|]/g,'').trim().replace(/\s+/g,'_') || 'Aufmass';
+async function pdfTeilen(el, name){
+  const knopf = $('#rpdf'); if (knopf){ knopf.disabled = true; knopf.textContent = 'PDF wird erstellt …'; }
+  try{
+    await ladeSkript('lib/html2pdf.bundle.min.js');
+    // Kopie in fester A4-Breite, unabhängig von Bildschirmbreite und Scroll-Position
+    const box = document.createElement('div');
+    box.style.cssText = 'position:absolute;left:-10000px;top:0;width:680px;background:#fff';
+    const kopie = el.cloneNode(true);
+    kopie.style.cssText = 'margin:0;border:0;box-shadow:none;border-radius:0;padding:0;background:#fff;color:#111';
+    kopie.querySelectorAll('.rdet > summary').forEach(x=>x.remove());
+    box.appendChild(kopie); document.body.appendChild(box);
+    let blob;
+    try{
+      blob = await html2pdf().set({
+        margin: [12, 12, 14, 12],
+        image: {type:'jpeg', quality:0.9},
+        html2canvas: {scale:2, backgroundColor:'#ffffff', useCORS:true, logging:false, scrollX:0, scrollY:0, windowWidth:680},
+        jsPDF: {unit:'mm', format:'a4', orientation:'portrait'},
+        pagebreak: {mode:['css','legacy'], avoid:['.room','tr','.kpis','.rtop','.rhead']}
+      }).from(kopie).outputPdf('blob');
+    } finally { box.remove(); }
+    const file = new File([blob], name, {type:'application/pdf'});
+    if (navigator.canShare && navigator.canShare({files:[file]})){
+      try{ await navigator.share({files:[file], title:name}); return; }
+      catch(e){ if (e.name==='AbortError') return; }
+    }
+    // Falls Teilen nicht geht: PDF direkt anzeigen (dort über das Teilen-Symbol drucken/sichern)
+    const url = URL.createObjectURL(file);
+    const w = window.open(url, '_blank'); if (!w) location.href = url;
+  }catch(e){
+    console.error(e); alert('PDF konnte nicht erstellt werden: ' + e.message);
+  }finally{
+    if (knopf){ knopf.disabled = false; knopf.textContent = '📄 PDF – drucken, sichern, senden'; }
+  }
 }
 
 /* =========================================================
