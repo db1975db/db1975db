@@ -846,3 +846,13 @@
 - Ressource `4c527eff…` 35.555 Byte, Hash bc8d143a…. Rückweg: Commit mit v2.11 (Hash 2cccb74f…) bzw. die zwei CSS-Regeln `.ss .sun`/`.ss .ray` zurücksetzen.
 - Vorschau: `vorschau/schoner-sonne-ecke.png`, `schoner-teils-bewoelkt-ecke.png`.
 - v2.13 (eingespielt, mit OK): Dämmerung bei Tag (Sonne über Horizont, Elevation < 4) und klar/teils bewölkt → tiefe orangerote Sonne (`.sun.lo`/`.ray.lo`) statt Mond+Sterne; nach Sonnenuntergang (Elevation −6…0) weiter Mond+Sterne. Ressource 35.894 Byte, Hash fef8c881…. Rückweg: v2.12 (Hash bc8d143a…). Vorschau `vorschau/schoner-daemmerung-*.png`. Idee offen: Wolken in der Dämmerung rosa-grau tönen.
+
+### 09.12.2026 – Wand-Karte v2.14 (EINGESPIELT, mit OK): Eingang mit Klingel-Kamera
+- Neue Optionen der wand-card:
+  - `camera: {entity, name}` → große Kachel (volle Breite) mit Standbild (entity_picture, alle 10 s neu); Antippen = Live-Bild.
+  - `doorbell: {sensor, camera, name, seconds}` → wechselt `sensor` auf `on`, ploppt das Live-Bild bildschirmfüllend auf (auch über dem Schoner): „🔔 Es klingelt · Haustür“, pulsierender oranger Rahmen, Knopf „Schließen“, schließt nach `seconds` (90) selbst; danach wieder Schoner-Timer. Kein Popup beim Seitenladen, nur bei Wechsel auf `on`.
+  - Video über `webrtc-camera` (Modus webrtc,mse,hls,mjpeg, stumm), darunter sofort das Standbild; ohne webrtc-camera MJPEG-Fallback (`/api/camera_proxy_stream`). Element wird beim Schließen entfernt → Stream aus.
+- Dashboard `dashboard-wand`: neue Ansicht `eingang` (mdi:door): Klima `climate.shellywalldisplay_000822e3235e`, Feuchte `sensor.shellywalldisplay_000822e3235e_humidity`, Schoner wie WZ, kein Licht, Kamera `camera.192_168_178_113_2`, Klingel `binary_sensor.turklingel_belegung`. **Popup nur am Eingang** (Dennis' Wunsch), WZ/Küche ohne `doorbell`. Dashboard Hash cb8aa4da….
+- Ressource `4c527eff…` 40.645 Byte, Hash ca20810f…. Rückweg: v2.13 (Hash fef8c881…), Commit davor.
+- Eingangs-Display ist nicht bei browser_mod online (vermutlich `browser_mod_33979f25…` oder `f0982117…`, beide unavailable) → URL `/dashboard-wand/eingang` muss Dennis selbst einstellen. Shelly-Bildschirm wird durch die Karte nicht aufgeweckt, falls er dunkel ist.
+- Vorschau: `vorschau/wand-eingang-start.png`, `wand-eingang-klingel.png` (Kamerabild dort nur Platzhalter).

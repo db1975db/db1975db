@@ -1,4 +1,4 @@
-// wand-card v2.8 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
+// wand-card v2.14 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
 // Ohne Blur; rendert nur neu, wenn sich eine beobachtete Entität ändert. Schoner-Szene je nach Wetter und Tageszeit.
 const WC_WX = { 'clear-night': ['Klar', 'mdi:weather-night'], sunny: ['Sonnig', 'mdi:weather-sunny'], partlycloudy: ['Teils bewölkt', 'mdi:weather-partly-cloudy'], cloudy: ['Bewölkt', 'mdi:weather-cloudy'], fog: ['Nebel', 'mdi:weather-fog'], rainy: ['Regen', 'mdi:weather-rainy'], pouring: ['Starkregen', 'mdi:weather-pouring'], snowy: ['Schnee', 'mdi:weather-snowy'], 'snowy-rainy': ['Schneeregen', 'mdi:weather-snowy-rainy'], hail: ['Hagel', 'mdi:weather-hail'], lightning: ['Gewitter', 'mdi:weather-lightning'], 'lightning-rainy': ['Gewitter', 'mdi:weather-lightning-rainy'], windy: ['Windig', 'mdi:weather-windy'], 'windy-variant': ['Windig', 'mdi:weather-windy-variant'], exceptional: ['Unwetter', 'mdi:alert-circle-outline'] };
 const wcF = (x, d = 1) => x == null || isNaN(x) ? '–' : (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : Number(x)).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -46,10 +46,13 @@ class WandCard extends HTMLElement {
   getCardSize() { return 6; }
   set hass(h) {
     this._hass = h; const c = this.c, W = c.weather_sensors || {};
-    const ids = [c.climate, c.outdoor, c.weather, c.humidity, c.warning, c.moon || 'sensor.moon_phase', 'sun.sun', ...Object.values(W), ...(c.lights || []).flatMap(l => { const f = l.fixture || {}; return [l.entity, ...(l.bulbs || []), ...(f.bulbs || []), f.up, f.down, f.socket]; })].filter(Boolean);
+    const cm = c.camera && (c.camera.entity || c.camera), db = c.doorbell || {};
+    const ids = [cm, c.climate, c.outdoor, c.weather, c.humidity, c.warning, c.moon || 'sensor.moon_phase', 'sun.sun', ...Object.values(W), ...(c.lights || []).flatMap(l => { const f = l.fixture || {}; return [l.entity, ...(l.bulbs || []), ...(f.bulbs || []), f.up, f.down, f.socket]; })].filter(Boolean);
     const sig = ids.map(e => { const s = h.states[e]; return s ? s.last_updated : '-'; }).join('|');
     if (!this.root) this.build();
     if (sig !== this._sig) { this._sig = sig; this.draw(); if (this._ssOn) this.ssDraw(); }
+    if (db.sensor) { const b = h.states[db.sensor], v = b ? b.state : '-'; if (v === 'on' && this._bellSt && this._bellSt !== 'on') this.bellShow(true); this._bellSt = v; } // Klingel: Live-Bild aufploppen
+    if (this._dbEl) this._dbEl.hass = h;
   }
   s(e) { return e && this._hass ? this._hass.states[e] : undefined; }
   n(e) { const s = this.s(e), v = s ? parseFloat(s.state) : NaN; return isNaN(v) ? null : v; }
@@ -115,8 +118,19 @@ class WandCard extends HTMLElement {
 .ss .ro .nd{position:absolute;inset:0}.ss .ro .nd>div{position:absolute;inset:0;animation:wcWob 3.2s ease-in-out infinite}
 .ss .rl{position:absolute;left:278px;width:180px;top:276px;text-align:center;font-size:13px;line-height:1.35}.ss .rl b{display:block;font-size:15px;font-weight:600}.ss .rl span{opacity:.7}
 @keyframes wcWob{0%,100%{transform:rotate(calc(var(--wa) * -1))}50%{transform:rotate(var(--wa))}}
-</style><div class="w"></div><div class="ss"></div>`;
-    this._w = this.root.querySelector('.w'); this._ss = this.root.querySelector('.ss');
+/* ---------- Kamera + Klingel ---------- */
+.l.cam{grid-column:1/-1;padding:0;position:relative;background:#000}.l.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.l.cam .cn{position:absolute;left:14px;bottom:11px;font-size:16px;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.8)}.l.cam .pl{position:absolute;right:12px;bottom:10px;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.25)}
+.db{position:fixed;inset:0;z-index:120;display:none;background:#000;color:#fff;font-family:Roboto,system-ui,sans-serif;overflow:hidden}.db.on{display:block}
+.db .vb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}.db .vb .sn{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.db .vb webrtc-camera{position:relative;display:block;width:100%}
+.db .hd{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:14px 16px 26px;background:linear-gradient(180deg,rgba(0,0,0,.7),rgba(0,0,0,0))}.db .hd b{font-size:21px;font-weight:600}
+.db .bl{font-size:24px;display:none;animation:wcRing 1s ease-in-out infinite}.db.rg .bl{display:block}.db.rg::after{content:'';position:absolute;inset:0;border:4px solid #ffb347;border-radius:4px;pointer-events:none;animation:wcPulse 1.4s ease-in-out infinite}
+.db .x{position:absolute;right:14px;bottom:14px;padding:12px 24px;border-radius:999px;background:rgba(30,30,34,.75);border:1px solid rgba(255,255,255,.3);font-size:16px;font-weight:600;cursor:pointer}
+@keyframes wcRing{0%,100%{transform:rotate(0)}25%{transform:rotate(-16deg)}75%{transform:rotate(16deg)}}@keyframes wcPulse{0%,100%{opacity:1}50%{opacity:.35}}
+</style><div class="w"></div><div class="ss"></div><div class="db"></div>`;
+    this._w = this.root.querySelector('.w'); this._ss = this.root.querySelector('.ss'); this._db = this.root.querySelector('.db');
+    this._db.addEventListener('click', (e) => { if (e.target.closest('[data-x]')) this.bellHide(); });
+    this._camI = setInterval(() => { if (this._ssOn || this._dbOn) return; const i = this._w.querySelector('img.cs'); if (i) i.src = this.camSrc(); }, 10000); // Standbild alle 10 s
     this._w.addEventListener('click', (e) => this.onTap(e));
     this._w.addEventListener('pointerdown', (e) => { const t = e.target.closest('[data-more]'); clearTimeout(this._ht); this._held = false; if (t) this._ht = setTimeout(() => { this._held = true; this.more(t.dataset.more); }, 550); });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => this._w.addEventListener(ev, () => clearTimeout(this._ht)));
@@ -127,7 +141,8 @@ class WandCard extends HTMLElement {
   onTap(e) {
     if (this._held) { this._held = false; return; }
     const t = e.target.closest('[data-act]'); if (!t) return; const a = t.dataset.act, id = t.dataset.id;
-    if (a === 'tog') this.call('homeassistant', 'toggle', { entity_id: id });
+    if (a === 'live') this.bellShow(false);
+    else if (a === 'tog') this.call('homeassistant', 'toggle', { entity_id: id });
     else if (a === 'tp' || a === 'tm') { const cl = this.s(this.c.climate); if (!cl) return; const A = cl.attributes, st = A.target_temp_step || 0.5;
       this._tgt = Math.min(A.max_temp || 30, Math.max(A.min_temp || 5, (this._tgt != null ? this._tgt : A.temperature) + (a === 'tp' ? st : -st)));
       this.draw(); clearTimeout(this._tt); this._tt = setTimeout(() => { this.call('climate', 'set_temperature', { entity_id: this.c.climate, temperature: this._tgt }); setTimeout(() => { this._tgt = null; }, 3000); }, 900); }
@@ -155,7 +170,7 @@ class WandCard extends HTMLElement {
     this._w.innerHTML = `${cl ? `<div class="top"><div class="ring" data-more="${wcE(c.climate)}"><svg viewBox="0 0 128 128">${this.arc(55, cur, tgt, 9, 4)}</svg><div class="v"><b>${wcF(cur)}<small>°</small></b><span>${off ? 'Heizung aus' : 'Soll ' + wcF(tgt, tgt % 1 ? 1 : 0) + '°'}</span></div></div>
       <div class="ttl"><h1>${wcE(c.name || 'Raum')}</h1><div class="s">Außen ${wcF(out)} °C${hum != null ? ` · ${wcF(hum, 0)} % Luftfeuchte` : ''}</div>
       <div class="ctl"><div data-act="tm">−</div><div data-act="tp">+</div><div class="t ${heat ? 'h' : ''}">${off ? 'aus' : heat ? 'heizt' : 'Heizung ruht'}</div></div></div></div>` : ''}
-      <div class="g">${L}</div>`;
+      <div class="g">${c.camera ? `<div class="l cam" data-act="live"><img class="cs" src="${wcE(this.camSrc())}"><div class="cn">${wcE(c.camera.name || 'Kamera')}</div><div class="pl">▶ Live</div></div>` : ''}${L}</div>`;
   }
   lcol(s) { if (!s || s.state !== 'on') return null; const a = s.attributes; if (a.rgb_color) return a.rgb_color; if (a.color_temp_kelvin) { const k = a.color_temp_kelvin; return k < 3000 ? [255, 180, 107] : k < 4500 ? [255, 214, 170] : [235, 240, 255]; } return [255, 196, 122]; }
   rose(v, b, g) { // Windrose: Pfeil zeigt, wohin der Wind weht; wippt je nach Stärke
@@ -171,9 +186,21 @@ class WandCard extends HTMLElement {
     return `<div class="ro"><svg viewBox="0 0 130 130"><circle cx="65" cy="65" r="62" fill="rgba(0,0,0,.18)" stroke="rgba(255,255,255,.18)"/>${tk}${star(30, 7, 0, .1)}${star(20, 5, 45, .07)}${lt}</svg>${needle}<svg viewBox="0 0 130 130"><circle cx="65" cy="65" r="5" fill="#1b1f2a" stroke="#ffcf7a" stroke-width="1.5"/></svg></div>
       <div class="rl"><b>${calm ? 'Windstill' : `${wcF(v, 0)} km/h${dir ? ' aus ' + dir : ''}`}</b><span>${calm ? '' : bf}${g != null && g >= 1 ? `${calm ? '' : ' · '}Böen ${wcF(g, 0)}` : ''}</span></div>`;
   }
+  // ---------- Kamera + Klingel ----------
+  camSrc(e) { const cm = this.c.camera, s = this.s(e || (cm && (cm.entity || cm))), p = s && s.attributes.entity_picture; return p ? p + (p.indexOf('?') < 0 ? '?' : '&') + 'r=' + Math.floor(Date.now() / 10000) : ''; }
+  bellShow(ring) { // Live-Bild über allem; ring = es hat geklingelt
+    const db = this.c.doorbell || {}, cm = this.c.camera || {}, cam = db.camera || cm.entity || (typeof cm === 'string' ? cm : null); if (!cam) return;
+    if (this._ssOn) { this._ssOn = false; clearInterval(this._ssI); this._ss.classList.remove('on'); }
+    clearTimeout(this._ssT); this._dbOn = true; const o = this._db, nm = db.name || cm.name || 'Haustür';
+    if (!this._dbEl) { o.innerHTML = '<div class="vb"></div><div class="hd"><span class="bl">🔔</span><b></b></div><div class="x" data-x="1">Schließen</div>'; const vb = o.querySelector('.vb'); vb.innerHTML = `<img class="sn" src="${wcE(this.camSrc(cam))}">`; // Standbild, bis das Video läuft
+      if (customElements.get('webrtc-camera')) { const el = document.createElement('webrtc-camera'); el.setConfig({ type: 'custom:webrtc-camera', entity: cam, mode: db.mode || 'webrtc,mse,hls,mjpeg', muted: db.muted !== false, ui: false, style: '.header,.mode,.controls,.status,.screenshot,.pictureinpicture,.fullscreen,.volume,.stream,.ptz{display:none!important}' }); el.hass = this._hass; vb.appendChild(el); this._dbEl = el; }
+      else { const s = this.s(cam), t = s && s.attributes.access_token; vb.innerHTML += `<img class="sn" src="/api/camera_proxy_stream/${wcE(cam)}?token=${wcE(t || '')}">`; this._dbEl = { hass: null }; } }
+    o.className = 'db on' + (ring ? ' rg' : ''); o.querySelector('.hd b').textContent = ring ? `Es klingelt · ${nm}` : nm;
+    clearTimeout(this._dbT); this._dbT = setTimeout(() => this.bellHide(), (ring ? db.seconds || 90 : db.live_seconds || 60) * 1000); }
+  bellHide() { clearTimeout(this._dbT); this._dbOn = false; this._dbEl = null; this._db.className = 'db'; this._db.innerHTML = ''; this.ssArm(); } // Element weg = Stream aus
   // ---------- Bildschirmschoner ----------
   ssArm() { clearTimeout(this._ssT); this._ssT = setTimeout(() => this.ssShow(), ((this.c && this.c.screensaver) || 120) * 1000); }
-  ssShow() { if (!this.isConnected || !this._hass) return this.ssArm(); this._ssOn = true; this._ss.classList.add('on'); this.fcSub(); this._scene = ''; this.ssDraw(); clearInterval(this._ssI); this._ssI = setInterval(() => this.ssDraw(), 20000); }
+  ssShow() { if (this._dbOn) return; if (!this.isConnected || !this._hass) return this.ssArm(); this._ssOn = true; this._ss.classList.add('on'); this.fcSub(); this._scene = ''; this.ssDraw(); clearInterval(this._ssI); this._ssI = setInterval(() => this.ssDraw(), 20000); }
   ssHide() { this._ssOn = false; clearInterval(this._ssI); this._ss.classList.remove('on'); this.ssArm(); }
   fcSub() { if (this._fcU || !this.c.weather || !this._hass.connection) return; this._fcU = true;
     this._hass.connection.subscribeMessage((m) => { this._fc = m.forecast || []; if (this._ssOn) this.ssDraw(); }, { type: 'weather/subscribe_forecast', forecast_type: 'daily', entity_id: this.c.weather }).then(u => { this._fcU = u; }).catch(() => { this._fcU = null; }); }
