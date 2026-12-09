@@ -894,3 +894,4 @@
 - Display KZ (Shelly 000822f97f83) ist noch nicht bei browser_mod angemeldet → Dennis muss dort einmal die HA-Seite öffnen, dann navigate auf /dashboard-wand/kinderzimmer.
 - KZ-Display meldet sich nicht bei browser_mod (Diagnose: keine neue Browser-ID; f0982117 zuletzt 07:30 gesehen, offline; Navigate dorthin ohne Wirkung). Dennis soll Ansicht am Display selbst öffnen / Foto schicken.
 - ✅ Dennis hat KZ-Ansicht am Display selbst geöffnet, funktioniert. (browser_mod-ID des KZ-Displays weiter unbekannt.)
+- KZ-Display neu laden: per `button.shellywalldisplay_000822f97f83_reboot` (Dennis' Wahl, statt browser_mod).
