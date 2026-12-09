@@ -295,8 +295,44 @@ window.RaumLeuchten = {
         <line x1="${cx}" y1="0" x2="${cx}" y2="${cy - r}" stroke="rgba(255,255,255,${c ? .5 : .22})" stroke-width="1.5"/>
         <g transform="rotate(-6 ${cx} ${cy})">${arms}<g fill="${c ? 'rgba(255,255,255,.95)' : '#1a1d24'}" ${c ? 'style="filter:drop-shadow(0 0 1.5px #fff)"' : ''}>${dots}</g>
         <circle cx="${cx}" cy="${cy}" r="5" fill="${c ? '#fffdf6' : '#2a2e38'}"/></g></g></svg>`;
+    } else if (f.type === 'nyro') {
+      // Hue Nyro von vorn: Wandplatte und Schirm gleich breit, Leuchtstreifen an der Schirm-Unterseite, Licht nach unten auf die Wand
+      ents = [f.entity];
+      const e = f.entity, c = col(e), a = al(e), g = `${id}ny`;
+      svg = `<svg viewBox="0 0 244 200" preserveAspectRatio="xMidYMid meet"><defs>
+        ${c ? `<linearGradient id="${g}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${rgba(c, .75)}"/><stop offset=".45" stop-color="${rgba(c, .3)}"/><stop offset="1" stop-color="${rgba(c, 0)}"/></linearGradient>
+        <linearGradient id="${g}p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${rgba(c.map(v => v * .55), 1)}"/><stop offset="1" stop-color="#1a1d24"/></linearGradient>` : ''}</defs>
+        <g data-act="toggle" data-e="${e}" style="cursor:pointer"><rect x="0" y="0" width="244" height="200" fill="transparent"/>
+        <rect x="0" y="0" width="244" height="200" fill="rgba(255,255,255,.025)"/>
+        ${c ? `<path d="M52,80 L192,80 L244,210 L0,210 Z" fill="url(#${g}w)" opacity="${a.toFixed(2)}" style="filter:blur(10px)"/>` : ''}
+        <rect x="52" y="64" width="140" height="92" rx="2" fill="${c ? `url(#${g}p)` : '#181b21'}" stroke="rgba(255,255,255,.12)"/>
+        <rect x="52" y="52" width="140" height="18" rx="2" fill="#14171d" stroke="rgba(255,255,255,.16)"/>
+        <rect x="56" y="55" width="132" height="2" rx="1" fill="rgba(255,255,255,.07)"/>
+        <rect x="54" y="70" width="136" height="9" rx="1.5" fill="${c ? rgba(c.map(v => Math.min(255, v + 70)), 1) : '#3a404c'}" ${c ? `style="filter:drop-shadow(0 4px 8px ${rgba(c, 1)})"` : ''}/></g></svg>`;
     } else return null;
     return { svg, ents, f };
   }
 };
 window.dispatchEvent(new Event('raum-leuchten'));
+// Handy: Lüfter in der Raum-Karte waagerecht genau mittig zwischen Zurück-Taste und Wall Display
+customElements.whenDefined('raum-card').then(() => {
+  const P = customElements.get('raum-card').prototype, orig = P.r_hero;
+  if (!orig || P._fanMid) return;
+  P._fanMid = function () {
+    const h = this.$('hin'), fb = h && h.querySelector('.dial.wdp .fanb'), bk = h && h.querySelector('.back'), wf = h && h.querySelector('.dial.wdp .wdf');
+    if (!this._fmR) { this._fmR = 1; addEventListener('resize', () => this._fanMid()); }
+    if (!fb) return;
+    if (!bk || !wf || !matchMedia('(max-width:500px)').matches) { fb.style.right = ''; return; }
+    requestAnimationFrame(() => { const w = fb.parentElement.getBoundingClientRect(), b = bk.getBoundingClientRect(), d = wf.getBoundingClientRect(), f = fb.getBoundingClientRect(); if (!f.width || !d.width) return;
+      fb.style.right = `calc(100% + ${Math.max(4, w.left - (b.right + d.left) / 2 - f.width / 2).toFixed(1)}px)`; });
+  };
+  // Tablet: Wall Display oben rechts neben dem Raumnamen, Lüfter darunter, ohne − Heizen +
+  const TCSS = '.pnl .hin{grid-template-columns:minmax(0,1fr) auto;column-gap:10px}.pnl .hin:has(.wdp) .title{font-size:20px}.pnl .chip{white-space:nowrap}.pnl .dial.wdp{grid-column:2;grid-row:1;margin-top:0;width:auto;gap:0}.pnl .dial.wdp>.row{display:none}.pnl .dial.wdp .wdw{flex-direction:column-reverse;gap:8px}.pnl .dial.wdp .wdw .wdf{width:112px;height:112px}.pnl .dial.wdp .fanb{flex-direction:row;gap:6px}.pnl .dial.wdp .fanb .fc{width:34px;height:34px}.pnl .hero .cvs{max-height:none;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);padding:10px}.pnl .hero .cvs .cvi{grid-area:1/1/2/3;align-self:start}.pnl .hero .cvs .cvw{grid-area:2/1/3/2;max-width:none;width:100%;height:100%;overflow:hidden}.pnl .hero .cvs .cvw svg{width:100%;height:100%}.pnl .hero .cvs .cvb{grid-area:2/2/3/3;flex-direction:column;justify-content:center;gap:8px}';
+  // Tablet: Rollläden auch im Seitenfeld als Szene (Fenster mit Himmel) und bis ganz nach unten
+  const oc = P.r_covers;
+  if (oc) P.r_covers = function (...a) { if (!(this._pn && this.c.cover_style === 'scene')) return oc.apply(this, a); this._pn = 0; try { return oc.apply(this, a); } finally { this._pn = 1; } };
+  P.r_hero = function (...a) { const r = orig.apply(this, a), sr = this.shadowRoot;
+    if (sr && !sr.getElementById('rl-tab')) { const st = document.createElement('style'); st.id = 'rl-tab'; st.textContent = TCSS; sr.appendChild(st); }
+    this._fanMid(); return r; };
+});
+
