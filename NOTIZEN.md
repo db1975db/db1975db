@@ -814,3 +814,9 @@
 - v2.3: Neumond als hauchdünne Sichel, dunkle Mondseite mit Erdschein (20 %). Ressource 25.062 Byte, Hash 648c4ea6….
 - v2.6: Frostwarnung im Wand-Dashboard entfernt (Handy unverändert), stattdessen Windrose rechts (`ss_extra: rose`, weather_sensors wind_bearing = sensor.garden_wetterstation_richtung, gust = …_geschwindigkeit_2). Sonnenbogen/Temperaturkurve/Infochips verworfen und wieder entfernt. Ressource 28.900 Byte, Hash 88f29d48…; Dashboard Hash 160dab8e….
 - v2.7: Vorschau unten 5 Tage mit eigenen farbigen Wettersymbolen (`wcWi`), Max/Min, Temperaturbalken (gemeinsame Skala) und Regenmenge; Windrose etwas kleiner/höher. Ressource 32.323 Byte, Hash 048c71a8….
+- v2.8 (eingespielt, mit OK): Nebel als weiche 90-px-Bänder (nachts dunkler, Klasse `nt`), Nachtwolken dunkelgrau statt hell, bei Frost + klar bis 60 Sterne (sonst 26), jeder 2. funkelt, jeder 5. als Kreuz; sternfreie Zonen um Uhr/Text/Mond/Windrose. Ressource 32.596 Byte, Hash 11f9220c….
+
+### 09.12.2026 – Walldisplay WZ lädt ständig neu: Ursache
+- History `binary_sensor.browser_mod_b748043d_f0958295`: nachts exakt alle 30 min (xx:24 und xx:54) ~7 s `unavailable`, dann wieder da = kompletter Seiten-Neuladevorgang.
+- In HA ruft zu diesen Zeiten nichts `browser_mod.refresh` auf (Logbuch Aktionen geprüft), wand-card.js enthält kein reload. Die Häufung 20:58–22:53 am 08.12. waren meine Deploys/Refreshes.
+- → Ursache liegt im Gerät: Shelly-Wall-Display-Dashboard-Modus lädt die Seite periodisch neu (Einstellung am Display/in der Shelly-App).
