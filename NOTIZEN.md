@@ -821,3 +821,9 @@
 - In HA ruft zu diesen Zeiten nichts `browser_mod.refresh` auf (Logbuch Aktionen geprüft), wand-card.js enthält kein reload. Die Häufung 20:58–22:53 am 08.12. waren meine Deploys/Refreshes.
 - → Ursache liegt im Gerät: Shelly-Wall-Display-Dashboard-Modus lädt die Seite periodisch neu (Einstellung am Display/in der Shelly-App).
 - Nachtrag 09.12.: Gerät selbst bleibt online (Shelly-Entitäten ohne Ausfall), HA startet nicht neu, Takt bleibt trotz manueller Refreshes im festen 30-min-Raster (seit 08.12. 20:54). Display zeigt „Verbindung getrennt“, dann lädt die HA-Ansicht neu. Wahrscheinlich: Shelly-HA-Ansicht (FW 2.8.6) erneuert den 30-min-Zugangstoken per Neustart. Anzeigeeinstellungen: Bildschirm aus = Aus, dunkel nach 10 s, keine Reload-Option; kein HA unter „Erweiterungen“. **Entscheidung Dennis: so lassen.**
+
+### 09.12.2026 – Wand-Karte v2.9 (EINGESPIELT, mit OK): Regen echt, Himmel grau
+- Anlass: Foto 11:07 – Schoner zeigte „Nebel“ mit blauem Himmel, draußen regnete es. weather.lebus_3 meldete seit 08:40 `fog`, Wetterstation seit ~10:30 Regen (0,5 mm/h).
+- Neu: `weather_sensors.rain_rate` = sensor.garden_wetterstation_niederschlag_pro_stunde, `weather_sensors.nowcast` = input_text.regen_nowcast_verlauf (Fallback, 1. Ziffer = mm/h×2). Ab 0,1 mm/h → Zustand `rainy` (≥ 4 → `pouring`, ≤ 0,5 °C → `snowy-rainy`), Regenmenge „x mm/h“ in der Zeile unter der Temperatur; Tropfenzahl 26/44/70 je Stärke.
+- Tageshimmel grau statt blau bei bedeckt/Nebel/Regen (nur „teils bewölkt“ und klar bleiben blau), Tageswolken bei bedeckt/Nebel gedämpft grau (`.cl.g`).
+- Ressource 33.514 Byte, Hash f4dbed1d…; Dashboard Hash 5a086577…. Rückweg: Inhalt von Commit fc742e5 (v2.8, Hash 11f9220c…), Dashboard-Keys rain_rate/nowcast entfernen.
