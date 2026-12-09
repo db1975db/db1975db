@@ -119,7 +119,7 @@ class WandCard extends HTMLElement {
 .ss .rl{position:absolute;left:278px;width:180px;top:276px;text-align:center;font-size:13px;line-height:1.35}.ss .rl b{display:block;font-size:15px;font-weight:600}.ss .rl span{opacity:.7}
 @keyframes wcWob{0%,100%{transform:rotate(calc(var(--wa) * -1))}50%{transform:rotate(var(--wa))}}
 /* ---------- Kamera + Klingel ---------- */
-.l.cam{grid-column:1/-1;padding:0;position:relative;background:#000}.l.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.g.full{max-height:none;margin-top:0}.l.cam{grid-column:1/-1;padding:0;position:relative;background:#000}.l.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .l.cam .cn{position:absolute;left:14px;bottom:11px;font-size:16px;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.8)}.l.cam .pl{position:absolute;right:12px;bottom:10px;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.25)}
 .db{position:fixed;inset:0;z-index:120;display:none;background:#000;color:#fff;font-family:Roboto,system-ui,sans-serif;overflow:hidden}.db.on{display:block}
 .db .vb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}.db .vb .sn{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.db .vb webrtc-camera{position:relative;display:block;width:100%}
@@ -170,7 +170,7 @@ class WandCard extends HTMLElement {
     this._w.innerHTML = `${cl ? `<div class="top"><div class="ring" data-more="${wcE(c.climate)}"><svg viewBox="0 0 128 128">${this.arc(55, cur, tgt, 9, 4)}</svg><div class="v"><b>${wcF(cur)}<small>°</small></b><span>${off ? 'Heizung aus' : 'Soll ' + wcF(tgt, tgt % 1 ? 1 : 0) + '°'}</span></div></div>
       <div class="ttl"><h1>${wcE(c.name || 'Raum')}</h1><div class="s">Außen ${wcF(out)} °C${hum != null ? ` · ${wcF(hum, 0)} % Luftfeuchte` : ''}</div>
       <div class="ctl"><div data-act="tm">−</div><div data-act="tp">+</div><div class="t ${heat ? 'h' : ''}">${off ? 'aus' : heat ? 'heizt' : 'Heizung ruht'}</div></div></div></div>` : ''}
-      <div class="g">${c.camera ? `<div class="l cam" data-act="live"><img class="cs" src="${wcE(this.camSrc())}"><div class="cn">${wcE(c.camera.name || 'Kamera')}</div><div class="pl">▶ Live</div></div>` : ''}${L}</div>`;
+      <div class="g${cl ? '' : ' full'}">${c.camera ? `<div class="l cam" data-act="live"><img class="cs" src="${wcE(this.camSrc())}"><div class="cn">${wcE(c.camera.name || 'Kamera')}</div><div class="pl">▶ Live</div></div>` : ''}${L}</div>`;
   }
   lcol(s) { if (!s || s.state !== 'on') return null; const a = s.attributes; if (a.rgb_color) return a.rgb_color; if (a.color_temp_kelvin) { const k = a.color_temp_kelvin; return k < 3000 ? [255, 180, 107] : k < 4500 ? [255, 214, 170] : [235, 240, 255]; } return [255, 196, 122]; }
   rose(v, b, g) { // Windrose: Pfeil zeigt, wohin der Wind weht; wippt je nach Stärke

@@ -856,3 +856,4 @@
 - Ressource `4c527eff…` 40.645 Byte, Hash ca20810f…. Rückweg: v2.13 (Hash fef8c881…), Commit davor.
 - Eingangs-Display = browser_mod `browser_mod_33979f25_acab86d5` (meldet sich nur, wenn die HA-Ansicht offen ist; zeigte vorher /dashboard-handy/start) → per browser_mod.navigate auf /dashboard-wand/eingang geschickt. Shelly-Bildschirm wird durch die Karte nicht aufgeweckt, falls er dunkel ist.
 - Vorschau: `vorschau/wand-eingang-start.png`, `wand-eingang-klingel.png` (Kamerabild dort nur Platzhalter).
+- v2.15 (eingespielt, mit OK): Eingang ohne Thermostat (climate/humidity aus der Ansicht entfernt). Ohne `climate` bekommt das Raster Klasse `full` → Kamerabild füllt den ganzen Bildschirm (464×404). Ressource 40.702 Byte, Hash 99ab1d55…; Dashboard Hash 4450dd21…. Rückweg: v2.14 (Hash ca20810f…), Dashboard climate `climate.shellywalldisplay_000822e3235e` / humidity `sensor.shellywalldisplay_000822e3235e_humidity` wieder eintragen.
