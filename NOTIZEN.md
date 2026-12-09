@@ -934,3 +934,11 @@
 - Regen als dünne schräge Streifen (60/95/140 je nach Stärke), Nebel mit Dunst unten, Sterne/Mond nur bei Dunkelheit. Leichter Textschatten für Lesbarkeit.
 - Vorschau: `vorschau/wand-schoner-natuerlich.jpg`. Eingespielt per Patch, Hash 3123d49c…, 47.320 Bytes; Displays WZ/Küche/Eingang/KZ per browser_mod.refresh neu geladen.
 - Zurück: v2.21 liegt in der Git-Historie (Hash 40f9b748…).
+
+### 09.12.2026 – Browser Mod: Wanddisplays benannt (mit OK)
+- Gerätenamen (name_by_user) + Räume gesetzt, Browser-IDs/Entity-IDs unverändert:
+  - b748043d_f0958295 → „Wanddisplay Wohnzimmer“ (Wohnzimmer)
+  - 50994488_8ae4fbd2 → „Wanddisplay Küche“ (Küche)
+  - 33979f25_acab86d5 → „Wanddisplay Eingang“ (Eingang)
+  - f5e39920_ca4fb62a → „Wanddisplay Kinderzimmer“ (Kinderzimmer)
+- Offline/unbekannt, unverändert gelassen: f0982117_7d3b95da, 69d3a740_d5e57b82 (vermutlich alte Sitzungen).
