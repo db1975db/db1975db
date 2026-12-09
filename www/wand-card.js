@@ -94,6 +94,7 @@ class WandCard extends HTMLElement {
 .ss.dim .wrap{filter:brightness(.55)}
 .ss .sun{position:absolute;right:-14px;top:-24px;width:112px;height:112px;border-radius:50%;background:radial-gradient(circle,#fff7d1 0%,#ffd45a 45%,#ffb52e 70%,rgba(255,181,46,0) 71%);box-shadow:0 0 60px 20px rgba(255,200,80,.45)}
 .ss .ray{position:absolute;right:-74px;top:-84px;width:232px;height:232px;border-radius:50%;background:repeating-conic-gradient(rgba(255,230,150,.16) 0 8deg,transparent 8deg 22deg);-webkit-mask:radial-gradient(circle,#000 55%,transparent 71%);mask:radial-gradient(circle,#000 55%,transparent 71%);animation:wcSpin 120s linear infinite}
+.ss .sun.lo{background:radial-gradient(circle,#ffe4b8 0%,#ff9d4d 45%,#ee6236 70%,rgba(238,98,54,0) 71%);box-shadow:0 0 70px 26px rgba(255,120,60,.5)}.ss .ray.lo{background:repeating-conic-gradient(rgba(255,170,110,.2) 0 8deg,transparent 8deg 22deg)}
 .ss .moon{position:absolute;right:46px;top:44px;width:72px;height:72px;border-radius:50%}.ss .moon svg{width:100%;height:100%;display:block;overflow:visible}
 .ss .st{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff}
 .ss .st.tw{animation:wcTw 3s ease-in-out infinite}
@@ -183,12 +184,12 @@ class WandCard extends HTMLElement {
       : !day ? (clear ? 'linear-gradient(180deg,#04050a 0%,#080b16 55%,#10142a 100%)' : 'linear-gradient(180deg,#07080c 0%,#0e1118 60%,#161a24 100%)')
       : clear ? 'linear-gradient(180deg,#2f7fd6 0%,#5aa6ea 55%,#9fd0f5 100%)' : wet ? 'linear-gradient(180deg,#353330 0%,#4b4845 60%,#625f5b 100%)' : snow ? 'linear-gradient(180deg,#6f7985 0%,#98a0aa 60%,#c3c8ce 100%)' : /fog/.test(st) ? 'linear-gradient(180deg,#878480 0%,#a4a19d 55%,#bdbab6 100%)' : /partly/.test(st) ? 'linear-gradient(180deg,#4f6f93 0%,#7896b4 60%,#a9bccd 100%)' : 'linear-gradient(180deg,#5d5a57 0%,#7f7c78 60%,#a19e9a 100%)';
     let fx = '';
-    if (!day || tw === 'dawn') { const X = wcR(160, 6, 458, 1), Y = wcR(160, 4, 340, 2), O = wcR(160, .25, .9, 3), D = wcR(160, 0, 3, 4);
+    if (!day) { const X = wcR(160, 6, 458, 1), Y = wcR(160, 4, 340, 2), O = wcR(160, .25, .9, 3), D = wcR(160, 0, 3, 4);
       const ro = this.c.ss_extra === 'rose', free = (x, y) => !((x < 222 && y < 116) || (x < 205 && y > 138 && y < 262) || (x < 312 && y > 238 && y < 292) || (x > 316 && x < 446 && y > 26 && y < 150) || y > 326 || (ro && x > 292 && y > 138)); // nicht über Uhr, Temperatur, Mond
       const I = X.map((x, i) => i).filter(i => free(X[i], Y[i])).slice(0, frost && clear ? 60 : 26);
       fx += I.map(i => [X[i], i]).map(([x, i]) => `<i class="st${frost && i % 2 === 0 ? ' tw' : ''}${frost && i % 5 === 0 ? ' x tw' : ''}" style="left:${x.toFixed(0)}px;top:${Y[i].toFixed(0)}px;opacity:${clear ? O[i].toFixed(2) : (O[i] * .3).toFixed(2)};animation-delay:${D[i].toFixed(1)}s"></i>`).join('');
       if (clear || /partly/.test(st)) fx += `<div class="moon">${wcMoon(mp)}</div>`; }
-    else if (clear || /partly/.test(st)) fx += '<div class="ray"></div><div class="sun"></div>';
+    else if (clear || /partly/.test(st)) { const lo = tw === 'dawn' ? ' lo' : ''; fx += `<div class="ray${lo}"></div><div class="sun${lo}"></div>`; } // Dämmerung bei Tag: tiefe orange Sonne statt Mond
     if (cloudy) { const k = day ? (wet ? 'd' : /partly/.test(st) ? '' : 'g') : 'n'; fx += `<div class="ck mv" style="${!day && /partly/.test(st) ? 'right:-120px;top:84px' : 'right:-60px;top:22px'}">${wcCloud(3, k, !day && /partly/.test(st) ? 250 : 300)}</div><div class="ck mv" style="left:-90px;top:78px;opacity:.85;animation-duration:120s">${wcCloud(7, k, 260)}</div>${/partly/.test(st) ? '' : `<div class="ck mv" style="left:150px;top:-26px;opacity:.75;animation-duration:150s">${wcCloud(11, k, 280)}</div>`}`; }
     if (/fog/.test(st)) fx += [70, 170, 270].map((y, i) => `<div class="fog" style="top:${y}px;animation-duration:${50 + i * 15}s"></div>`).join('');
     if (wet) { const nd = [26, 26, 44, 70][ri] || 26, X = wcR(nd, 0, 464, 5), D = wcR(nd, 0, 1.1, 6); fx += `<div class="rn">${X.map((x, i) => `<i class="dr" style="left:${x.toFixed(0)}px;animation-delay:${D[i].toFixed(2)}s${ri > 2 ? ';animation-duration:.7s' : ''}${x < 250 ? ';opacity:.45' : ''}"></i>`).join('')}</div>`; }

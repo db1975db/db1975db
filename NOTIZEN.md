@@ -845,4 +845,4 @@
 - Sonne lag mit Strahlenkranz über der Windrose. Jetzt: Sonne 112 px oben rechts angeschnitten (right -14, top -24), Strahlen 232 px mit radialer Maske (enden vor der Windrose, y < 146). Gilt für sonnig und teils bewölkt; Mond/Wolken unverändert.
 - Ressource `4c527eff…` 35.555 Byte, Hash bc8d143a…. Rückweg: Commit mit v2.11 (Hash 2cccb74f…) bzw. die zwei CSS-Regeln `.ss .sun`/`.ss .ray` zurücksetzen.
 - Vorschau: `vorschau/schoner-sonne-ecke.png`, `schoner-teils-bewoelkt-ecke.png`.
-- Offen/Idee: Bei Dämmerung (Elevation −6…4) zeigt der Schoner Mond+Sterne, auch wenn „Sonnig“ – evtl. tiefe orange Sonne statt Mond.
+- v2.13 (eingespielt, mit OK): Dämmerung bei Tag (Sonne über Horizont, Elevation < 4) und klar/teils bewölkt → tiefe orangerote Sonne (`.sun.lo`/`.ray.lo`) statt Mond+Sterne; nach Sonnenuntergang (Elevation −6…0) weiter Mond+Sterne. Ressource 35.894 Byte, Hash fef8c881…. Rückweg: v2.12 (Hash bc8d143a…). Vorschau `vorschau/schoner-daemmerung-*.png`. Idee offen: Wolken in der Dämmerung rosa-grau tönen.
