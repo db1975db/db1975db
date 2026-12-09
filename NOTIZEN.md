@@ -942,3 +942,4 @@
   - 33979f25_acab86d5 → „Wanddisplay Eingang“ (Eingang)
   - f5e39920_ca4fb62a → „Wanddisplay Kinderzimmer“ (Kinderzimmer)
 - Offline/unbekannt, unverändert gelassen: f0982117_7d3b95da, 69d3a740_d5e57b82 (vermutlich alte Sitzungen).
+- Nachtrag (mit OK): die beiden alten Einträge f0982117_7d3b95da und 69d3a740_d5e57b82 per `browser_mod/unregister` gelöscht. Browser Mod hat jetzt 7 Geräte: 4 Wanddisplays, Tablet Schlafzimmer, iPhone Dennis, iPad mini.
