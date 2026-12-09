@@ -902,3 +902,4 @@
 - Getestet (Mock-Server, t30.js): Start „/“ → gemerkte KZ; direkte WZ-Adresse bleibt WZ; andere Dashboards unberührt.
 - Hash 40f9b748890059ffed8dd641600e6202a91d5c4900e1200c13c7f506b948603d (44.106 Bytes). WZ/Küche/Eingang per browser_mod.refresh, KZ per Neustart-Knopf neu geladen (12:59).
 - Dennis muss am KZ-Display die Kinderzimmer-Ansicht einmal von Hand öffnen, danach bleibt sie.
+- KZ-Display ist doch bei browser_mod: **`browser_mod_f5e39920_ca4fb62a`** (meldet sich nach Neustart). Neustart-Test 14:02: Karte holte KZ zurück (14:03:42), aber 9 s später landete das Display auf `/dashboard-handy/start` – Profil-Dashboard dieses Browsers ist nicht „Wand“ (keine Automation beteiligt). Per navigate wieder auf KZ gestellt. Lösung offen: Profil → Dashboard = Wand am KZ-Display oder Automation wie beim iPad.
