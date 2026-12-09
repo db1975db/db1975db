@@ -868,3 +868,10 @@
 - ONVIF 2. Versuch (Dennis hat ONVIF in Aqara-App eingeschaltet): G400 …113 weiter nicht in der Suche; Ports 80/8000/5000 abgewiesen. Aqara nutzt ONVIF-Port 5000 (so meldet sich das andere Aqara-Gerät …59; dort RTSP-Zugangsdaten → auth_failed, also eigenes Gerät/eigene Zugangsdaten). Nichts angelegt. Offen: Klingel neu starten, ONVIF-Port/-Zugangsdaten aus der App; welches Gerät ist …59?
 - Aqara-App (Screenshot 12:46): G400 hat nur RTSP (ch1 1200p, ch2 960p, ch3 480p, Port 8554), **kein ONVIF**. → Dabei bleibt es: Eingang `mode: snap`, neues Bild alle ~4 s (Keyframe-Takt). Mehr nur mit Frigate o. Ä. (dauerhaftes Dekodieren auf dem Server) – nicht gewünscht/offen.
 - Achtung laut App: Nach Stromausfall schaltet sich der RTSP-Dienst der G400 automatisch ab → dann zeigt die Eingang-Kachel kein Bild, RTSP in der Aqara-App wieder einschalten.
+
+### 09.12.2026 – Frigate für die Klingel (mit OK „Probier Frigate“)
+- App **Frigate 0.18.4** (`ccab4aaf_frigate`) installiert, Start bei Boot. Port 8555 belegt (WebRTC-Camera/go2rtc) → Frigate-WebRTC auf Host 28555/tcp + 28556/udp umgelegt (wird nicht gebraucht).
+- Frigate-Konfig (über API `/api/config/set`): go2rtc-Stream `klingel` = RTSP ch3 der G400; Kamera `klingel` 640×480, 5 fps, **Erkennung/Aufnahme/Schnappschüsse/Audio aus** – Frigate dekodiert nur (≈4 fps, ~2 % CPU, ~860 MB RAM). MQTT aus. Frigate-Admin-Passwort steht im Frigate-Log (nicht hier).
+- Neue Generic-Kamera `camera.ccab4aaf_frigate` (Eintrag 01M9DAEAZ…): Standbild `http://ccab4aaf-frigate:5000/api/klingel/latest.jpg`, 5 fps. Bild ~2 s aktuell, sauber.
+- Dashboard Eingang: `camera.entity` + `doorbell.camera` = `camera.ccab4aaf_frigate`, `mode: snap`, `interval: 150`. Dashboard Hash ae97e114…. Display neu geladen.
+- Rückweg: Kamera wieder `camera.192_168_178_113_3` (interval entfernen), Generic-Eintrag 01M9DAEAZ… löschen, App Frigate deinstallieren.
