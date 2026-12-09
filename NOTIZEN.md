@@ -886,3 +886,9 @@
 - **v2.20** (eingespielt, mit OK; Vorschau `vorschau/wand-eingang-klingel-gross.png`): neue Option `doorbell.fill: true` → Klingelfenster bildschirmfüllend (cover, links oben bündig, Datum/Uhr frei), Schriftzug „🔔 Es klingelt · …“ unten links neben „Schließen“. Ressource 43.234 Byte, Hash 02a63a34…. Rückweg: v2.19 (Hash b71d4f66…), `fill` entfernen.
 - **Klingel jetzt auch in der Küche** (Dennis' Wunsch, vorher „nur am Eingang“): Ansicht `kueche` bekommt `doorbell` (Sensor `binary_sensor.turklingel_belegung`, Kamera `camera.ccab4aaf_frigate`, snap 150 ms, 90 s, fill). Eingang `doorbell.fill: true`. Dashboard Hash f65caeda…. Beide Displays neu geladen. Wohnzimmer weiter ohne Klingel.
 - ✅ Klingelbild in der Küche bestätigt.
+
+### 09.12.2026 – Wand Kinderzimmer (mit OK)
+- Neue Ansicht `kinderzimmer` (panel, mdi:teddy-bear) in `dashboard-wand`, Vorschau `vorschau/wand-kinderzimmer.png`. Thermostat `climate.shellywalldisplay_000822f97f83`, Feuchte `sensor.shelly_blu_h_t_7675_humidity` (Raumsensor), Wetter/Schoner wie Küche (30 s, rose).
+- Leuchten: Decke `light.kinderzimmer_licht` (spotbar, LED 1–3), LED `switch.shellyplusplugs_80646fd676ec_led` (ledframe), Dartscheibe `switch.dartscheibe` (dart). Steckdosen/Rollläden bewusst weggelassen.
+- Klingel wie Küche (Frigate, snap 150 ms, fill). Dashboard Hash 6e996577….
+- Display KZ (Shelly 000822f97f83) ist noch nicht bei browser_mod angemeldet → Dennis muss dort einmal die HA-Seite öffnen, dann navigate auf /dashboard-wand/kinderzimmer.
