@@ -92,8 +92,8 @@ class WandCard extends HTMLElement {
 .ss .fc .tb{position:relative;height:4px;margin:5px 8px 0;border-radius:2px;background:rgba(255,255,255,.12)}.ss .fc .tb i{position:absolute;top:0;bottom:0;border-radius:2px;background:linear-gradient(90deg,#7cc4ff,#ffd27a,#ff9a5a)}
 .ss .fc em{display:block;font-style:normal;font-size:11px;margin-top:4px;color:#a9d4ff;font-weight:600;height:13px}
 .ss.dim .wrap{filter:brightness(.55)}
-.ss .sun{position:absolute;right:34px;top:42px;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,#fff7d1 0%,#ffd45a 45%,#ffb52e 70%,rgba(255,181,46,0) 71%);box-shadow:0 0 60px 20px rgba(255,200,80,.45)}
-.ss .ray{position:absolute;right:-6px;top:2px;width:176px;height:176px;border-radius:50%;background:repeating-conic-gradient(rgba(255,230,150,.16) 0 8deg,transparent 8deg 22deg);animation:wcSpin 120s linear infinite}
+.ss .sun{position:absolute;right:-14px;top:-24px;width:112px;height:112px;border-radius:50%;background:radial-gradient(circle,#fff7d1 0%,#ffd45a 45%,#ffb52e 70%,rgba(255,181,46,0) 71%);box-shadow:0 0 60px 20px rgba(255,200,80,.45)}
+.ss .ray{position:absolute;right:-74px;top:-84px;width:232px;height:232px;border-radius:50%;background:repeating-conic-gradient(rgba(255,230,150,.16) 0 8deg,transparent 8deg 22deg);-webkit-mask:radial-gradient(circle,#000 55%,transparent 71%);mask:radial-gradient(circle,#000 55%,transparent 71%);animation:wcSpin 120s linear infinite}
 .ss .moon{position:absolute;right:46px;top:44px;width:72px;height:72px;border-radius:50%}.ss .moon svg{width:100%;height:100%;display:block;overflow:visible}
 .ss .st{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff}
 .ss .st.tw{animation:wcTw 3s ease-in-out infinite}

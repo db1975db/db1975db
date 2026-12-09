@@ -840,3 +840,9 @@
 - v1.2.1 (eingespielt, mit OK) nach Display-Foto: Terrassentüren wieder schmal wie im ersten Entwurf und beide gleich (je 48 breit, ohne Mittelsteg, spiegelgleich am Rand: `door(-6, 48)` / `door(202, 48)`), Lampen weiter auseinander (X 84/160). Ressource 42.520 Byte, Hash 28124bd9…. Rückweg: Commit d118c8d (v1.2.0, Hash e8809f61…).
 - Küchen-Display meldet sich doch bei browser_mod: `browser_mod_50994488_8ae4fbd2` (464×404, Shelly) → aus der Ferne navigierbar/refreshbar. Zeigte vorher `/dashboard-handy/start`.
 - Reihenfolge Küche: oben Sofa, Esstisch; unten Küchentisch, Wandlampen Terrasse. Dashboard Hash 64bbf922….
+
+### 09.12.2026 – Wand-Karte v2.12 (EINGESPIELT, mit OK): Sonne in der Ecke
+- Sonne lag mit Strahlenkranz über der Windrose. Jetzt: Sonne 112 px oben rechts angeschnitten (right -14, top -24), Strahlen 232 px mit radialer Maske (enden vor der Windrose, y < 146). Gilt für sonnig und teils bewölkt; Mond/Wolken unverändert.
+- Ressource `4c527eff…` 35.555 Byte, Hash bc8d143a…. Rückweg: Commit mit v2.11 (Hash 2cccb74f…) bzw. die zwei CSS-Regeln `.ss .sun`/`.ss .ray` zurücksetzen.
+- Vorschau: `vorschau/schoner-sonne-ecke.png`, `schoner-teils-bewoelkt-ecke.png`.
+- Offen/Idee: Bei Dämmerung (Elevation −6…4) zeigt der Schoner Mond+Sterne, auch wenn „Sonnig“ – evtl. tiefe orange Sonne statt Mond.
