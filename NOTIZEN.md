@@ -924,3 +924,4 @@
 - Nach HA-Neustart war das Handy-Livebild erst schwarz; nach komplettem Schließen der App läuft es wieder (15:18). Regel: nach Kamera-/HA-Änderungen App ganz schließen.
 - Korrektur: Standbild direkt von der Klingel ist auch mit `rtsp_transport: tcp` unten verschmiert (15:17). Sauber war es nur über Frigate. TCP-Einstellung bleibt, schadet nicht.
 - **15:23 auf Dennis' Wunsch exakt wie heute Morgen:** „Kamera Klingel“ (01KC27PHC…) wieder mit den ursprünglichen Optionen: `stream_source` direkt `rtsp://192.168.178.113:8554/ch1`, `rtsp_transport` entfernt (Optionen identisch zum Stand vor heute Mittag geprüft). Anlass: Foto Tablet – Livebild klein mit schwarzem Rand. SZ-Tablet per browser_mod neu geladen. `klingel_hd` in Frigate bleibt ungenutzt stehen (keine Abnehmer).
+- ✅ 15:25 Dennis: iPhone/Tablets laufen wieder wie morgens.
