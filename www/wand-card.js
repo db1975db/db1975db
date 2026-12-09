@@ -176,10 +176,10 @@ class WandCard extends HTMLElement {
       : !day ? (clear ? 'linear-gradient(180deg,#04050a 0%,#080b16 55%,#10142a 100%)' : 'linear-gradient(180deg,#07080c 0%,#0e1118 60%,#161a24 100%)')
       : clear ? 'linear-gradient(180deg,#2f7fd6 0%,#5aa6ea 55%,#9fd0f5 100%)' : wet ? 'linear-gradient(180deg,#3c4655 0%,#56606e 60%,#6f7783 100%)' : snow ? 'linear-gradient(180deg,#6f8297 0%,#9aaabb 60%,#c9d3de 100%)' : 'linear-gradient(180deg,#5d7895 0%,#86a0b8 60%,#b2c3d2 100%)';
     let fx = '';
-    if (!day || tw === 'dawn') { const X = wcR(60, 8, 456, 1), Y = wcR(60, 6, 330, 2), O = wcR(60, .25, .9, 3), D = wcR(60, 0, 3, 4);
-      const ro = this.c.ss_extra === 'rose', free = (x, y) => !((x < 300 && y < 125) || (x < 330 && y > 135 && y < 335) || (x > 300 && x < 440 && y > 20 && y < 140) || (ro && x > 290 && y > 140)); // nicht über Uhr, Temperatur, Mond
-      const I = X.map((x, i) => i).filter(i => free(X[i], Y[i])).slice(0, 26);
-      fx += I.map(i => [X[i], i]).map(([x, i]) => `<i class="st${frost && i % 3 === 0 ? ' tw' : ''}${frost && i % 7 === 0 ? ' x tw' : ''}" style="left:${x.toFixed(0)}px;top:${Y[i].toFixed(0)}px;opacity:${clear ? O[i].toFixed(2) : (O[i] * .3).toFixed(2)};animation-delay:${D[i].toFixed(1)}s"></i>`).join('');
+    if (!day || tw === 'dawn') { const X = wcR(160, 6, 458, 1), Y = wcR(160, 4, 340, 2), O = wcR(160, .25, .9, 3), D = wcR(160, 0, 3, 4);
+      const ro = this.c.ss_extra === 'rose', free = (x, y) => !((x < 222 && y < 116) || (x < 205 && y > 138 && y < 262) || (x < 312 && y > 238 && y < 292) || (x > 316 && x < 446 && y > 26 && y < 150) || y > 326 || (ro && x > 292 && y > 138)); // nicht über Uhr, Temperatur, Mond
+      const I = X.map((x, i) => i).filter(i => free(X[i], Y[i])).slice(0, frost && clear ? 60 : 26);
+      fx += I.map(i => [X[i], i]).map(([x, i]) => `<i class="st${frost && i % 2 === 0 ? ' tw' : ''}${frost && i % 5 === 0 ? ' x tw' : ''}" style="left:${x.toFixed(0)}px;top:${Y[i].toFixed(0)}px;opacity:${clear ? O[i].toFixed(2) : (O[i] * .3).toFixed(2)};animation-delay:${D[i].toFixed(1)}s"></i>`).join('');
       if (clear || /partly/.test(st)) fx += `<div class="moon">${wcMoon(mp)}</div>`; }
     else if (clear || /partly/.test(st)) fx += '<div class="ray"></div><div class="sun"></div>';
     if (cloudy) { const k = day ? (wet ? 'd' : '') : 'n'; fx += `<div class="cl mv ${k}" style="right:-40px;top:70px;transform:scale(1.1)"></div><div class="cl mv ${k}" style="left:-80px;top:120px;opacity:.8;animation-duration:120s"></div>${/partly/.test(st) ? '' : `<div class="cl mv ${k}" style="left:160px;top:24px;opacity:.7;animation-duration:150s"></div>`}`; }
