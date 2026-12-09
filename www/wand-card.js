@@ -1,4 +1,4 @@
-// wand-card v2.17 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
+// wand-card v2.18 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
 // Ohne Blur; rendert nur neu, wenn sich eine beobachtete Entität ändert. Schoner-Szene je nach Wetter und Tageszeit.
 const WC_WX = { 'clear-night': ['Klar', 'mdi:weather-night'], sunny: ['Sonnig', 'mdi:weather-sunny'], partlycloudy: ['Teils bewölkt', 'mdi:weather-partly-cloudy'], cloudy: ['Bewölkt', 'mdi:weather-cloudy'], fog: ['Nebel', 'mdi:weather-fog'], rainy: ['Regen', 'mdi:weather-rainy'], pouring: ['Starkregen', 'mdi:weather-pouring'], snowy: ['Schnee', 'mdi:weather-snowy'], 'snowy-rainy': ['Schneeregen', 'mdi:weather-snowy-rainy'], hail: ['Hagel', 'mdi:weather-hail'], lightning: ['Gewitter', 'mdi:weather-lightning'], 'lightning-rainy': ['Gewitter', 'mdi:weather-lightning-rainy'], windy: ['Windig', 'mdi:weather-windy'], 'windy-variant': ['Windig', 'mdi:weather-windy-variant'], exceptional: ['Unwetter', 'mdi:alert-circle-outline'] };
 const wcF = (x, d = 1) => x == null || isNaN(x) ? '–' : (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : Number(x)).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -130,7 +130,7 @@ class WandCard extends HTMLElement {
 </style><div class="w"></div><div class="ss"></div><div class="db"></div>`;
     this._w = this.root.querySelector('.w'); this._ss = this.root.querySelector('.ss'); this._db = this.root.querySelector('.db');
     this._db.addEventListener('click', (e) => { if (e.target.closest('[data-x]')) this.bellHide(); });
-    this._camI = setInterval(() => { if (this._ssOn || this._dbOn) return; const i = this._w.querySelector('img.cs'); if (i) i.src = this.camSrc(); }, 10000); // Standbild alle 10 s
+    this._camI = setInterval(() => { if (this._ssOn || this._dbOn || (this.c.camera && this.c.camera.live)) return; const i = this._w.querySelector('img.cs'); if (i) i.src = this.camSrc(); }, 10000); // Standbild alle 10 s
     this._w.addEventListener('click', (e) => this.onTap(e));
     this._w.addEventListener('pointerdown', (e) => { const t = e.target.closest('[data-more]'); clearTimeout(this._ht); this._held = false; if (t) this._ht = setTimeout(() => { this._held = true; this.more(t.dataset.more); }, 550); });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => this._w.addEventListener(ev, () => clearTimeout(this._ht)));
@@ -170,8 +170,15 @@ class WandCard extends HTMLElement {
     this._w.innerHTML = `${cl ? `<div class="top"><div class="ring" data-more="${wcE(c.climate)}"><svg viewBox="0 0 128 128">${this.arc(55, cur, tgt, 9, 4)}</svg><div class="v"><b>${wcF(cur)}<small>°</small></b><span>${off ? 'Heizung aus' : 'Soll ' + wcF(tgt, tgt % 1 ? 1 : 0) + '°'}</span></div></div>
       <div class="ttl"><h1>${wcE(c.name || 'Raum')}</h1><div class="s">Außen ${wcF(out)} °C${hum != null ? ` · ${wcF(hum, 0)} % Luftfeuchte` : ''}</div>
       <div class="ctl"><div data-act="tm">−</div><div data-act="tp">+</div><div class="t ${heat ? 'h' : ''}">${off ? 'aus' : heat ? 'heizt' : 'Heizung ruht'}</div></div></div></div>` : ''}
-      <div class="g${cl ? '' : ' full'}">${c.camera ? `<div class="l cam" data-act="live"><img class="cs" src="${wcE(this.camSrc())}"><div class="cn">${wcE(c.camera.name || 'Kamera')}</div><div class="pl">▶ Live</div></div>` : ''}${L}</div>`;
+      <div class="g${cl ? '' : ' full'}">${c.camera ? `<div class="l cam"${c.camera.live ? '' : ' data-act="live"'}><img class="cs" src="${wcE((c.camera.live && this._camLast) || this.camSrc())}"><div class="cn">${wcE(c.camera.name || 'Kamera')}</div>${c.camera.live ? '' : '<div class="pl">▶ Live</div>'}</div>` : ''}${L}</div>`;
+    this.camRun();
   }
+  camRun() { // camera.live: Kachel lädt fortlaufend Einzelbilder (jedes erst zeigen, wenn ganz geladen); Pause bei Schoner/Klingel-Fenster
+    const cm = this.c.camera; if (!cm || !cm.live || this._camR || this._ssOn || this._dbOn) return; this._camR = 1;
+    const g = this._camG = (this._camG || 0) + 1, im = new Image(), W = cm.width || 640, stop = () => { if (g === this._camG) this._camR = 0; };
+    const nx = () => { if (g !== this._camG) return; if (this._ssOn || this._dbOn || !this.isConnected) return stop(); const p = (this.s(cm.entity || cm) || {}).attributes, u = p && p.entity_picture; if (!u) return void setTimeout(nx, 1000);
+      im.onload = () => { if (g !== this._camG) return; this._camLast = im.src; const i = this._w.querySelector('img.cs'); if (i) i.src = im.src; setTimeout(nx, cm.interval || 150); }; im.onerror = () => setTimeout(nx, 1500); im.src = u + (u.indexOf('?') < 0 ? '?' : '&') + 'width=' + W + '&f=' + Date.now(); };
+    nx(); }
   lcol(s) { if (!s || s.state !== 'on') return null; const a = s.attributes; if (a.rgb_color) return a.rgb_color; if (a.color_temp_kelvin) { const k = a.color_temp_kelvin; return k < 3000 ? [255, 180, 107] : k < 4500 ? [255, 214, 170] : [235, 240, 255]; } return [255, 196, 122]; }
   rose(v, b, g) { // Windrose: Pfeil zeigt, wohin der Wind weht; wippt je nach Stärke
     if (v == null) return ''; const C = 65, P = (a, r) => [(C + Math.sin(a * Math.PI / 180) * r).toFixed(1), (C - Math.cos(a * Math.PI / 180) * r).toFixed(1)];
@@ -202,11 +209,11 @@ class WandCard extends HTMLElement {
       else { const s = this.s(cam), t = s && s.attributes.access_token; vb.innerHTML += `<img class="sn" src="/api/camera_proxy_stream/${wcE(cam)}?token=${wcE(t || '')}">`; this._dbEl = { hass: null }; } }
     o.className = 'db on' + (ring ? ' rg' : ''); o.querySelector('.hd b').textContent = ring ? `Es klingelt · ${nm}` : nm;
     clearTimeout(this._dbT); this._dbT = setTimeout(() => this.bellHide(), (ring ? db.seconds || 90 : db.live_seconds || 60) * 1000); }
-  bellHide() { clearTimeout(this._dbT); this._dbOn = false; this._dbEl = null; this._db.className = 'db'; this._db.innerHTML = ''; this.ssArm(); } // Element weg = Stream aus
+  bellHide() { clearTimeout(this._dbT); this._dbOn = false; this._dbEl = null; this._db.className = 'db'; this._db.innerHTML = ''; this.ssArm(); this.camRun(); } // Element weg = Stream aus
   // ---------- Bildschirmschoner ----------
   ssArm() { clearTimeout(this._ssT); this._ssT = setTimeout(() => this.ssShow(), ((this.c && this.c.screensaver) || 120) * 1000); }
   ssShow() { if (this._dbOn) return; if (!this.isConnected || !this._hass) return this.ssArm(); this._ssOn = true; this._ss.classList.add('on'); this.fcSub(); this._scene = ''; this.ssDraw(); clearInterval(this._ssI); this._ssI = setInterval(() => this.ssDraw(), 20000); }
-  ssHide() { this._ssOn = false; clearInterval(this._ssI); this._ss.classList.remove('on'); this.ssArm(); }
+  ssHide() { this._ssOn = false; clearInterval(this._ssI); this._ss.classList.remove('on'); this.ssArm(); this.camRun(); }
   fcSub() { if (this._fcU || !this.c.weather || !this._hass.connection) return; this._fcU = true;
     this._hass.connection.subscribeMessage((m) => { this._fc = m.forecast || []; if (this._ssOn) this.ssDraw(); }, { type: 'weather/subscribe_forecast', forecast_type: 'daily', entity_id: this.c.weather }).then(u => { this._fcU = u; }).catch(() => { this._fcU = null; }); }
   scene(st, t, day, tw, ri = 1) { // Hintergrund + Effekte; nur neu bauen, wenn sich die Szene ändert
