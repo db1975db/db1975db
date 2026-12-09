@@ -925,3 +925,4 @@
 - Korrektur: Standbild direkt von der Klingel ist auch mit `rtsp_transport: tcp` unten verschmiert (15:17). Sauber war es nur über Frigate. TCP-Einstellung bleibt, schadet nicht.
 - **15:23 auf Dennis' Wunsch exakt wie heute Morgen:** „Kamera Klingel“ (01KC27PHC…) wieder mit den ursprünglichen Optionen: `stream_source` direkt `rtsp://192.168.178.113:8554/ch1`, `rtsp_transport` entfernt (Optionen identisch zum Stand vor heute Mittag geprüft). Anlass: Foto Tablet – Livebild klein mit schwarzem Rand. SZ-Tablet per browser_mod neu geladen. `klingel_hd` in Frigate bleibt ungenutzt stehen (keine Abnehmer).
 - ✅ 15:25 Dennis: iPhone/Tablets laufen wieder wie morgens.
+- 15:25 `klingel_hd` aus Frigate entfernt (config/set mit leerem Wert), Frigate neu gestartet. Nur noch Stream `klingel` (ch3) mit 1 Abnehmer; Frigate-Bild für die Wand aktuell (15:25:18). Frigate-Konfig wieder wie vor heute Mittag.
