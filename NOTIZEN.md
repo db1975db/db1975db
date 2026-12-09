@@ -854,5 +854,5 @@
   - Video über `webrtc-camera` (Modus webrtc,mse,hls,mjpeg, stumm), darunter sofort das Standbild; ohne webrtc-camera MJPEG-Fallback (`/api/camera_proxy_stream`). Element wird beim Schließen entfernt → Stream aus.
 - Dashboard `dashboard-wand`: neue Ansicht `eingang` (mdi:door): Klima `climate.shellywalldisplay_000822e3235e`, Feuchte `sensor.shellywalldisplay_000822e3235e_humidity`, Schoner wie WZ, kein Licht, Kamera `camera.192_168_178_113_2`, Klingel `binary_sensor.turklingel_belegung`. **Popup nur am Eingang** (Dennis' Wunsch), WZ/Küche ohne `doorbell`. Dashboard Hash cb8aa4da….
 - Ressource `4c527eff…` 40.645 Byte, Hash ca20810f…. Rückweg: v2.13 (Hash fef8c881…), Commit davor.
-- Eingangs-Display ist nicht bei browser_mod online (vermutlich `browser_mod_33979f25…` oder `f0982117…`, beide unavailable) → URL `/dashboard-wand/eingang` muss Dennis selbst einstellen. Shelly-Bildschirm wird durch die Karte nicht aufgeweckt, falls er dunkel ist.
+- Eingangs-Display = browser_mod `browser_mod_33979f25_acab86d5` (meldet sich nur, wenn die HA-Ansicht offen ist; zeigte vorher /dashboard-handy/start) → per browser_mod.navigate auf /dashboard-wand/eingang geschickt. Shelly-Bildschirm wird durch die Karte nicht aufgeweckt, falls er dunkel ist.
 - Vorschau: `vorschau/wand-eingang-start.png`, `wand-eingang-klingel.png` (Kamerabild dort nur Platzhalter).
