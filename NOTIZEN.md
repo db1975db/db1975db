@@ -920,3 +920,4 @@
 - **Entscheidung Dennis (09.12.):** Handy/iPad bleiben beim direkten Weg zur Klingel (`rtsp://192.168.178.113:8554/ch1`, TCP). Kein weiterer Frigate-Versuch. `klingel_hd` bleibt ungenutzt in Frigate.
 - ✅ 15:05 Handy-Livebild läuft wieder (nach Neuladen des Eintrags 01KC27PHC… und App-Neustart).
 - Rest: In Frigate hängt seit 14:51 ein verwaister HA-Abnehmer (`Lavf`, 172.30.32.1:38224) an `klingel_hd` → hält dauerhaft eine ch1-Verbindung zur Klingel offen. Weg mit HA-Neustart oder `klingel_hd` aus Frigate entfernen (Frigate-Neustart). Dennis fragen.
+- HA-Neustart (Dennis' Wahl, ~15:07): verwaister `Lavf`-Abnehmer weg, `klingel_hd` ohne Abnehmer. Alle vier Wanddisplays danach wieder auf ihrer Ansicht (WZ, Küche, Eingang, KZ). Neue, offline browser_mod-ID `69d3a740_d5e57b82` aufgetaucht (unbekannt, beobachten).
