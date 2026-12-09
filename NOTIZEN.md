@@ -914,4 +914,4 @@
 - Standbild 14:51 sauber. Damit spricht nur noch Frigate mit der Klingel (max. ch3 dauernd + ch1 bei Bedarf).
 - Rückweg: `stream_source` wieder `rtsp://192.168.178.113:8554/ch1`; `klingel_hd` in Frigate kann bleiben.
 - ❌ Handy-Test 14:52 (Foto): Livebild schwarz. Frigate zeigte Abnehmer `go2rtc/ffmpeg` + `Lavf` an `klingel_hd` (Daten kamen bei HA an), im HA-Log keine neuen go2rtc-Fehler. Ursache unklar (WebRTC-Karte / HA-go2rtc mit Frigate-Restream).
-- **Zurückgestellt 14:53:** `stream_source` wieder direkt `rtsp://192.168.178.113:8554/ch1`; `rtsp_transport: tcp` bleibt (saubereres Standbild). `klingel_hd` bleibt in Frigate (verbindet nur bei Zuschauern). Weiter offen: Ursache untersuchen, wenn Dennis will.
+- ✅ Nach Rückstellung läuft das Handy-Livebild wieder (Dennis). **Zurückgestellt 14:53:** `stream_source` wieder direkt `rtsp://192.168.178.113:8554/ch1`; `rtsp_transport: tcp` bleibt (saubereres Standbild). `klingel_hd` bleibt in Frigate (verbindet nur bei Zuschauern). Weiter offen: Ursache untersuchen, wenn Dennis will.
