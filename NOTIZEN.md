@@ -906,3 +906,11 @@
 - **Neu (mit OK, Dennis wählte Automation):** `automation.wand_kinderzimmer_immer_auf_kinderzimmer_ansicht` (Hash f9f940257502ed06, mode restart): Trigger Pfad-Sensor `sensor.browser_mod_f5e39920_ca4fb62a_browser_path` ändert sich, 5 s stabil → wenn nicht `/dashboard-wand…` und keine Einstellungen (`/config`, `/browser-mod-config`, `/developer-tools`), nicht unavailable/unknown → `browser_mod.navigate` auf `/dashboard-wand/kinderzimmer`. Template-Bedingung bewusst (Präfix-Vergleich).
 - Test 14:05: navigate auf /dashboard-handy/start → 14:05:59 zurück auf Kinderzimmer ✅. Außerdem 14:04:10 gesehen: /dashboard-wand → wohnzimmer → nach 0,5 s kinderzimmer (wand-card v2.21 holt gemerkte Ansicht) ✅.
 - ✅ Klingel-Test KZ 14:08 (mit OK, ohne echtes Klingeln): Hilfsschalter `input_boolean.klingel_test` angelegt, KZ-`doorbell.sensor` vorübergehend darauf (Dashboard-Hash a631b404…), eingeschaltet → Vollbild-Klingelbild am KZ-Display kam (Dennis bestätigt). Danach zurück auf `binary_sensor.turklingel_belegung` (Dashboard-Hash wieder 6e99657761aa36d9), Display neu geladen, Hilfsschalter gelöscht. Methode für künftige Tests wiederverwendbar.
+
+### 09.12.2026 – Handy/iPad-Klingelbild über Frigate (mit OK)
+- Frigate go2rtc: zweiter Stream `klingel_hd` = Klingel Kanal 1 (volle Auflösung), über `PUT /api/config/set` ergänzt, Frigate neu gestartet. `/api/go2rtc/streams` zeigt `klingel` (ch3) und `klingel_hd` (ch1). go2rtc verbindet `klingel_hd` nur bei Zuschauern.
+- Generic-Kamera „Kamera Klingel“ (Eintrag 01KC27PHC04MGT0YT446H1W8DX = `camera.192_168_178_113_2`): `stream_source` von direkt Klingel `rtsp://192.168.178.113:8554/ch1` auf `rtsp://ccab4aaf-frigate:8554/klingel_hd`; zusätzlich `rtsp_transport: tcp` (ohne TCP war das Standbild unten verschmiert – vermutlich auch die Ursache des früheren „verschmierten Standbilds“). Zugangsdaten im Eintrag unverändert gelassen.
+- Entität bleibt gleich → Dashboards Handy (`dashboard-handy`, live_cam), Tablets (`dashboard-haus`) und `ipad-mini` (webrtc-camera) unverändert.
+- Standbild 14:51 sauber. Damit spricht nur noch Frigate mit der Klingel (max. ch3 dauernd + ch1 bei Bedarf).
+- Rückweg: `stream_source` wieder `rtsp://192.168.178.113:8554/ch1`; `klingel_hd` in Frigate kann bleiben.
+- Offen: Dennis testet Livebild am Handy.
