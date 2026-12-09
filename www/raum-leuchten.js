@@ -242,21 +242,21 @@ window.RaumLeuchten = {
     } else if (f.type === 'terrace') {
       // Terrassenwand: zwei eckige Wandleuchten (dunkler Rahmen, Opalglas) zwischen zwei Terrassentüren, Licht nach oben und unten auf die Wand
       ents = f.bulbs || [];
-      const X = [86, 160], any = ents.some(on);
+      const X = [104, 140], any = ents.some(on);
       const lamp = (e, i) => {
         const x = X[i % 2], c = col(e), a = al(e), g = `${id}t${i}`;
-        return `<g data-act="toggle" data-e="${e}" style="cursor:pointer"><rect x="${x - 36}" y="14" width="72" height="186" fill="transparent"/>
+        return `<g data-act="toggle" data-e="${e}" style="cursor:pointer"><rect x="${x - 18}" y="14" width="36" height="186" fill="transparent"/>
           ${c ? `<defs><linearGradient id="${g}u" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${rgba(c, .55)}"/><stop offset="1" stop-color="${rgba(c, 0)}"/></linearGradient><linearGradient id="${g}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${rgba(c, .6)}"/><stop offset="1" stop-color="${rgba(c, 0)}"/></linearGradient><radialGradient id="${g}h"><stop offset="0" stop-color="${rgba(c, .5)}"/><stop offset="1" stop-color="${rgba(c, 0)}"/></radialGradient></defs>
-          <g opacity="${a.toFixed(2)}"><ellipse cx="${x}" cy="96" rx="44" ry="40" fill="url(#${g}h)"/><path d="M${x - 9},74 L${x + 9},74 L${x + 24},14 L${x - 24},14 Z" fill="url(#${g}u)"/><path d="M${x - 11},118 L${x + 11},118 L${x + 34},200 L${x - 34},200 Z" fill="url(#${g}d)"/></g>` : ''}
-          <rect x="${x - 12}" y="74" width="24" height="44" rx="2" fill="#121419" stroke="rgba(255,255,255,.14)"/>
-          <rect x="${x - 8}" y="78" width="17" height="36" rx="1.5" fill="${c ? '#fff7ea' : '#2c2f37'}"/>
-          ${c ? `<rect x="${x - 8}" y="78" width="17" height="36" rx="1.5" fill="${rgba(c, .35)}"/>` : ''}<rect x="${x - 12}" y="74" width="4" height="44" fill="#0b0d11"/></g>`;
+          <g opacity="${a.toFixed(2)}"><ellipse cx="${x}" cy="96" rx="30" ry="40" fill="url(#${g}h)"/><path d="M${x - 7},76 L${x + 7},76 L${x + 16},14 L${x - 16},14 Z" fill="url(#${g}u)"/><path d="M${x - 8},116 L${x + 8},116 L${x + 20},200 L${x - 20},200 Z" fill="url(#${g}d)"/></g>` : ''}
+          <rect x="${x - 9}" y="76" width="18" height="40" rx="2" fill="#121419" stroke="rgba(255,255,255,.14)"/>
+          <rect x="${x - 6}" y="80" width="13" height="32" rx="1.5" fill="${c ? '#fff7ea' : '#2c2f37'}"/>
+          ${c ? `<rect x="${x - 6}" y="80" width="13" height="32" rx="1.5" fill="${rgba(c, .35)}"/>` : ''}<rect x="${x - 9}" y="76" width="3" height="40" fill="#0b0d11"/></g>`;
       };
       const door = (x, w, slide) => `<rect x="${x}" y="30" width="${w}" height="170" fill="#3c4048"/><rect x="${x + 6}" y="37" width="${w - 12}" height="163" fill="${any ? '#232a35' : '#161b24'}"/>${slide ? `<rect x="${x + w / 2 - 1.5}" y="37" width="3" height="163" fill="#3c4048"/>` : ''}<path d="M${x + 10},44 L${x + 26},44 L${x + 14},130 L${x + 10},130 Z" fill="rgba(255,255,255,.05)"/>`;
       svg = `<svg viewBox="0 0 244 200" preserveAspectRatio="xMidYMid meet">
         <defs><linearGradient id="${id}tw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e1c17"/><stop offset=".75" stop-color="#2e1c17" stop-opacity=".85"/><stop offset="1" stop-color="#2e1c17" stop-opacity="0"/></linearGradient></defs><rect x="0" y="0" width="244" height="200" fill="url(#${id}tw)"/>
         <rect x="0" y="0" width="244" height="14" fill="#1a1c22"/><rect x="120" y="14" width="3" height="186" fill="rgba(0,0,0,.18)"/>
-        ${door(-6, 66, false)}${door(182, 68, true)}
+        ${door(0, 86, false)}${door(158, 86, true)}
         ${ents.slice(0, 2).map(lamp).join('')}</svg>`;
     } else if (f.type === 'go') {
       ents = f.bulbs || (f.entity ? [f.entity] : []);
