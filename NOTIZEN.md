@@ -881,3 +881,4 @@
 - ✅ v2.18 am Eingang bestätigt: Kachel läuft von selbst live.
 - **v2.19** (eingespielt, mit OK, Variante 3 aus `vorschau/wand-eingang-kamera-gross.png`): neue camera-Optionen `name: false` (kein Name), `fit` (object-fit, z. B. cover/contain), `position` (object-position), `edge: true` (randlos: Karte ohne Innenabstand, Kachel ohne Rundung/Rand; nur ohne climate). Eingang: `name: false, fit: cover, position: 'left top', edge: true` → Bild füllt das ganze Display, links/oben bündig, Datum/Uhr vollständig, rechts ~14 % abgeschnitten. Ressource 43.031 Byte, Hash b71d4f66…; Dashboard Hash e7bd7a1c…. Rückweg: v2.18 (Hash d038a756…), die vier Optionen entfernen.
 - ✅ v2.19 am Eingang bestätigt („Passt so“).
+- Backup nach Frigate: Dennis „Heute Nacht reicht“ (nächtliches automatisches Backup). Morgen prüfen, ob es gelaufen ist und Frigate enthält.
