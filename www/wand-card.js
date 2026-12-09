@@ -1,4 +1,4 @@
-// wand-card v2.19 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
+// wand-card v2.20 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
 // Ohne Blur; rendert nur neu, wenn sich eine beobachtete Entität ändert. Schoner-Szene je nach Wetter und Tageszeit.
 const WC_WX = { 'clear-night': ['Klar', 'mdi:weather-night'], sunny: ['Sonnig', 'mdi:weather-sunny'], partlycloudy: ['Teils bewölkt', 'mdi:weather-partly-cloudy'], cloudy: ['Bewölkt', 'mdi:weather-cloudy'], fog: ['Nebel', 'mdi:weather-fog'], rainy: ['Regen', 'mdi:weather-rainy'], pouring: ['Starkregen', 'mdi:weather-pouring'], snowy: ['Schnee', 'mdi:weather-snowy'], 'snowy-rainy': ['Schneeregen', 'mdi:weather-snowy-rainy'], hail: ['Hagel', 'mdi:weather-hail'], lightning: ['Gewitter', 'mdi:weather-lightning'], 'lightning-rainy': ['Gewitter', 'mdi:weather-lightning-rainy'], windy: ['Windig', 'mdi:weather-windy'], 'windy-variant': ['Windig', 'mdi:weather-windy-variant'], exceptional: ['Unwetter', 'mdi:alert-circle-outline'] };
 const wcF = (x, d = 1) => x == null || isNaN(x) ? '–' : (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : Number(x)).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -121,7 +121,7 @@ class WandCard extends HTMLElement {
 /* ---------- Kamera + Klingel ---------- */
 .g.full{max-height:none;margin-top:0}.w.edge{padding:0}.w.edge .g{gap:0}.w.edge .l.cam{border-radius:0;border:0}.l.cam{grid-column:1/-1;padding:0;position:relative;background:#000}.l.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .l.cam .cn{position:absolute;left:14px;bottom:11px;font-size:16px;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.8)}.l.cam .pl{position:absolute;right:12px;bottom:10px;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.25)}
-.db{position:fixed;inset:0;z-index:120;display:none;background:#000;color:#fff;font-family:Roboto,system-ui,sans-serif;overflow:hidden}.db.on{display:block}
+.db{position:fixed;inset:0;z-index:120;display:none;background:#000;color:#fff;font-family:Roboto,system-ui,sans-serif;overflow:hidden}.db.on{display:block}.db.fill .vb .sn{object-fit:cover;object-position:left top}.db.fill .hd{top:auto;bottom:0;padding:26px 16px 22px;background:linear-gradient(0deg,rgba(0,0,0,.75),rgba(0,0,0,0))}
 .db .vb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}.db .vb .sn{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.db .vb webrtc-camera{position:relative;display:block;width:100%}
 .db .hd{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:14px 16px 26px;background:linear-gradient(180deg,rgba(0,0,0,.7),rgba(0,0,0,0))}.db .hd b{font-size:21px;font-weight:600}
 .db .bl{font-size:24px;display:none;animation:wcRing 1s ease-in-out infinite}.db.rg .bl{display:block}.db.rg::after{content:'';position:absolute;inset:0;border:4px solid #ffb347;border-radius:4px;pointer-events:none;animation:wcPulse 1.4s ease-in-out infinite}
@@ -208,7 +208,7 @@ class WandCard extends HTMLElement {
           im.onload = () => { if (g !== this._dbG) return; sn.src = im.src; setTimeout(nx, db.interval || 250); }; im.onerror = () => setTimeout(nx, 1500); im.src = u + (u.indexOf('?') < 0 ? '?' : '&') + 'width=' + W + '&f=' + Date.now(); };
         nx(); this._dbEl = { hass: null }; }
       else { const s = this.s(cam), t = s && s.attributes.access_token; vb.innerHTML += `<img class="sn" src="/api/camera_proxy_stream/${wcE(cam)}?token=${wcE(t || '')}">`; this._dbEl = { hass: null }; } }
-    o.className = 'db on' + (ring ? ' rg' : ''); o.querySelector('.hd b').textContent = ring ? `Es klingelt · ${nm}` : nm;
+    o.className = 'db on' + (ring ? ' rg' : '') + (db.fill ? ' fill' : ''); o.querySelector('.hd b').textContent = ring ? `Es klingelt · ${nm}` : nm;
     clearTimeout(this._dbT); this._dbT = setTimeout(() => this.bellHide(), (ring ? db.seconds || 90 : db.live_seconds || 60) * 1000); }
   bellHide() { clearTimeout(this._dbT); this._dbOn = false; this._dbEl = null; this._db.className = 'db'; this._db.innerHTML = ''; this.ssArm(); this.camRun(); } // Element weg = Stream aus
   // ---------- Bildschirmschoner ----------

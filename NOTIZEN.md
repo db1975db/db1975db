@@ -883,3 +883,5 @@
 - ✅ v2.19 am Eingang bestätigt („Passt so“).
 - Backup nach Frigate: Dennis „Heute Nacht reicht“ (nächtliches automatisches Backup). Morgen prüfen, ob es gelaufen ist und Frigate enthält.
 - ✅ Klingel-Test 13:07 (Foto): Popup „🔔 Es klingelt · Haustür“ kommt mit Frigate-Bild, oranger Rahmen, Schließen. Bild im Popup noch mit Leisten oben/unten (object-fit contain).
+- **v2.20** (eingespielt, mit OK; Vorschau `vorschau/wand-eingang-klingel-gross.png`): neue Option `doorbell.fill: true` → Klingelfenster bildschirmfüllend (cover, links oben bündig, Datum/Uhr frei), Schriftzug „🔔 Es klingelt · …“ unten links neben „Schließen“. Ressource 43.234 Byte, Hash 02a63a34…. Rückweg: v2.19 (Hash b71d4f66…), `fill` entfernen.
+- **Klingel jetzt auch in der Küche** (Dennis' Wunsch, vorher „nur am Eingang“): Ansicht `kueche` bekommt `doorbell` (Sensor `binary_sensor.turklingel_belegung`, Kamera `camera.ccab4aaf_frigate`, snap 150 ms, 90 s, fill). Eingang `doorbell.fill: true`. Dashboard Hash f65caeda…. Beide Displays neu geladen. Wohnzimmer weiter ohne Klingel.
