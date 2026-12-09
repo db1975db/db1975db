@@ -926,3 +926,11 @@
 - **15:23 auf Dennis' Wunsch exakt wie heute Morgen:** „Kamera Klingel“ (01KC27PHC…) wieder mit den ursprünglichen Optionen: `stream_source` direkt `rtsp://192.168.178.113:8554/ch1`, `rtsp_transport` entfernt (Optionen identisch zum Stand vor heute Mittag geprüft). Anlass: Foto Tablet – Livebild klein mit schwarzem Rand. SZ-Tablet per browser_mod neu geladen. `klingel_hd` in Frigate bleibt ungenutzt stehen (keine Abnehmer).
 - ✅ 15:25 Dennis: iPhone/Tablets laufen wieder wie morgens.
 - 15:25 `klingel_hd` aus Frigate entfernt (config/set mit leerem Wert), Frigate neu gestartet. Nur noch Stream `klingel` (ch3) mit 1 Abnehmer; Frigate-Bild für die Wand aktuell (15:25:18). Frigate-Konfig wieder wie vor heute Mittag.
+
+### 09.12.2026 – wand-card v2.22: natürlicher Himmel im Bildschirmschoner (mit OK)
+- Grund: Dennis gefiel das Violett/Magenta der Dämmerung nicht („viel schöneres, was wie echt aussieht“). Fotos verworfen, Variante 3 gewählt: gezeichneter, natürlicher Himmel.
+- Himmelsfarbe stufenlos aus Sonnenhöhe (`sun.sun` elevation, 2°-Stufen) und Bewölkung (klar 0 / teils 0,5 / sonst 1): Tag blau, Dämmerung tiefblau mit warmem Horizont, Nacht fast schwarz, bewölkt/Regen grau. Kein Violett mehr.
+- Wolken als weiche Rauschtextur (SVG feTurbulence, Schatten + beleuchtete Oberseite), ziehen langsam; bedeckt mit zweiter Schicht. Sonne als weicher Lichtschein (tief und warm bei < 8°).
+- Regen als dünne schräge Streifen (60/95/140 je nach Stärke), Nebel mit Dunst unten, Sterne/Mond nur bei Dunkelheit. Leichter Textschatten für Lesbarkeit.
+- Vorschau: `vorschau/wand-schoner-natuerlich.jpg`. Eingespielt per Patch, Hash 3123d49c…, 47.320 Bytes; Displays WZ/Küche/Eingang/KZ per browser_mod.refresh neu geladen.
+- Zurück: v2.21 liegt in der Git-Historie (Hash 40f9b748…).
