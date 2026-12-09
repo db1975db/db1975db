@@ -950,3 +950,4 @@
 - Dashboard `dashboard-wand`: `thermostat: false` bei Wohnzimmer, Küche, Kinderzimmer (Eingang hat keins). Hash 6e99657761aa36d9 → 497b21e6b6b044ae.
 - Resource-Hash 88bc0c89…, 47.532 Bytes. Displays per browser_mod.refresh neu geladen. Vorschau: `vorschau/wand-ohne-thermostat.png`.
 - Weiße/nicht erreichbare Displays WZ + Küche um ~17:50–18:10: gleichzeitig viele verspätete Shelly-Antworten im WLAN → vermutlich Netz. Dennis: neuen Himmel behalten und beobachten.
+- Nachtrag 18:46 (mit OK): **WZ-Display hat neue browser_mod-ID `browser_mod_cea2e52e_0038b34f`** (nach dem weißen Bildschirm neu angemeldet). Alte ID b748043d_f0958295 per `browser_mod/unregister` gelöscht (von keiner Automation/keinem Skript benutzt), neue als „Wanddisplay Wohnzimmer“ (Raum Wohnzimmer) benannt. Für browser_mod.refresh künftig die neue ID verwenden.
