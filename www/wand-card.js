@@ -3,6 +3,13 @@
 const WC_WX = { 'clear-night': ['Klar', 'mdi:weather-night'], sunny: ['Sonnig', 'mdi:weather-sunny'], partlycloudy: ['Teils bewölkt', 'mdi:weather-partly-cloudy'], cloudy: ['Bewölkt', 'mdi:weather-cloudy'], fog: ['Nebel', 'mdi:weather-fog'], rainy: ['Regen', 'mdi:weather-rainy'], pouring: ['Starkregen', 'mdi:weather-pouring'], snowy: ['Schnee', 'mdi:weather-snowy'], 'snowy-rainy': ['Schneeregen', 'mdi:weather-snowy-rainy'], hail: ['Hagel', 'mdi:weather-hail'], lightning: ['Gewitter', 'mdi:weather-lightning'], 'lightning-rainy': ['Gewitter', 'mdi:weather-lightning-rainy'], windy: ['Windig', 'mdi:weather-windy'], 'windy-variant': ['Windig', 'mdi:weather-windy-variant'], exceptional: ['Unwetter', 'mdi:alert-circle-outline'] };
 const wcF = (x, d = 1) => x == null || isNaN(x) ? '–' : (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : Number(x)).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const wcE = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const WC_CT = { '': ['#ffffff', '#f1f4f8', '#cfd6e0'], g: ['#e2e5e9', '#c9cdd3', '#9ea4ad'], d: ['#a7adb5', '#8b9199', '#5f656d'], n: ['#3d424d', '#2f333c', '#1f2229'] };
+const wcCloud = (seed, tone = '', w = 280) => { // Haufenwolke: verschmolzene Quellkugeln, oben hell, unten Schatten, weicher Rand
+  const [hi, mid, lo] = WC_CT[tone] || WC_CT[''], id = `wcc${tone || 'w'}${w}`, R = wcR(14, 0, 1, seed), H = 130;
+  const base = Array.from({ length: 7 }, (_, i) => [28 + i * 37 + R[i] * 10, 92 + R[i + 7] * 6, 24 + R[(i + 3) % 14] * 10]);
+  const top = [[.3, 58, 34], [.5, 44, 44], [.68, 56, 36], [.42, 70, 30], [.82, 74, 26]].map(([x, y, r], i) => [x * w + (R[i] - .5) * 24, y + (R[i + 5] - .5) * 12, r * (.85 + R[i + 2] * .3)]);
+  const all = [...base, ...top], c = (k, f) => all.map(([x, y, r]) => `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(r * k).toFixed(0)}" fill="url(#${id}${f})"/>`).join('');
+  return `<svg width="${w}" height="${H}" viewBox="0 0 ${w} ${H}" style="display:block;overflow:visible"><defs><radialGradient id="${id}h"><stop offset=".6" stop-color="${mid}" stop-opacity=".45"/><stop offset="1" stop-color="${mid}" stop-opacity="0"/></radialGradient><linearGradient id="${id}f" gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="${H - 6}"><stop offset="0" stop-color="${hi}"/><stop offset=".55" stop-color="${mid}"/><stop offset="1" stop-color="${lo}"/></linearGradient></defs>${c(1.22, 'h')}${c(1, 'f')}</svg>`; };
 const wcR = (n, a, b, s = 1) => Array.from({ length: n }, (_, i) => { const v = Math.sin((i + 1) * 12.9898 + s * 78.233) * 43758.5453; return a + (v - Math.floor(v)) * (b - a); }); // feste Pseudozufallswerte
 
 // Leuchten-Symbole (SVG), leuchten warm, wenn an
@@ -93,7 +100,7 @@ class WandCard extends HTMLElement {
 .ss .st.x{width:9px;height:9px;background:none}.ss .st.x::before,.ss .st.x::after{content:'';position:absolute;left:4px;top:0;width:1px;height:9px;background:#e8f4ff}.ss .st.x::after{transform:rotate(90deg)}
 .ss .cl{position:absolute;width:200px;height:60px;border-radius:60px;background:rgba(255,255,255,.85)}.ss .cl::before,.ss .cl::after{content:'';position:absolute;border-radius:50%;background:inherit}.ss .cl::before{width:90px;height:90px;left:30px;top:-45px}.ss .cl::after{width:70px;height:70px;left:100px;top:-30px}
 .ss .cl.d{background:rgba(120,128,142,.9)}.ss .cl.g{background:rgba(196,200,206,.5)}.ss .cl.n{background:rgba(38,41,50,.9)}
-.ss .cl.mv{animation:wcDrift 90s linear infinite}
+.ss .cl.mv{animation:wcDrift 90s linear infinite}.ss .ck{position:absolute;pointer-events:none}.ss .ck.mv{animation:wcDrift 90s linear infinite}
 .ss .dr{position:absolute;top:-20px;width:2px;height:18px;border-radius:2px;background:rgba(200,215,235,.55);animation:wcRain 1.1s linear infinite}
 .ss .fl{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.9;animation:wcSnow 9s linear infinite}
 .ss.nt .fog{background:linear-gradient(180deg,rgba(150,155,165,0),rgba(150,155,165,.09) 50%,rgba(150,155,165,0))}
@@ -182,7 +189,7 @@ class WandCard extends HTMLElement {
       fx += I.map(i => [X[i], i]).map(([x, i]) => `<i class="st${frost && i % 2 === 0 ? ' tw' : ''}${frost && i % 5 === 0 ? ' x tw' : ''}" style="left:${x.toFixed(0)}px;top:${Y[i].toFixed(0)}px;opacity:${clear ? O[i].toFixed(2) : (O[i] * .3).toFixed(2)};animation-delay:${D[i].toFixed(1)}s"></i>`).join('');
       if (clear || /partly/.test(st)) fx += `<div class="moon">${wcMoon(mp)}</div>`; }
     else if (clear || /partly/.test(st)) fx += '<div class="ray"></div><div class="sun"></div>';
-    if (cloudy) { const k = day ? (wet ? 'd' : /partly/.test(st) ? '' : 'g') : 'n'; fx += `<div class="cl mv ${k}" style="right:-40px;top:70px;transform:scale(1.1)"></div><div class="cl mv ${k}" style="left:-80px;top:120px;opacity:.8;animation-duration:120s"></div>${/partly/.test(st) ? '' : `<div class="cl mv ${k}" style="left:160px;top:24px;opacity:.7;animation-duration:150s"></div>`}`; }
+    if (cloudy) { const k = day ? (wet ? 'd' : /partly/.test(st) ? '' : 'g') : 'n'; fx += `<div class="ck mv" style="${!day && /partly/.test(st) ? 'right:-120px;top:84px' : 'right:-60px;top:22px'}">${wcCloud(3, k, !day && /partly/.test(st) ? 250 : 300)}</div><div class="ck mv" style="left:-90px;top:78px;opacity:.85;animation-duration:120s">${wcCloud(7, k, 260)}</div>${/partly/.test(st) ? '' : `<div class="ck mv" style="left:150px;top:-26px;opacity:.75;animation-duration:150s">${wcCloud(11, k, 280)}</div>`}`; }
     if (/fog/.test(st)) fx += [70, 170, 270].map((y, i) => `<div class="fog" style="top:${y}px;animation-duration:${50 + i * 15}s"></div>`).join('');
     if (wet) { const nd = [26, 26, 44, 70][ri] || 26, X = wcR(nd, 0, 464, 5), D = wcR(nd, 0, 1.1, 6); fx += X.map((x, i) => `<i class="dr" style="left:${x.toFixed(0)}px;animation-delay:${D[i].toFixed(2)}s${ri > 2 ? ';animation-duration:.7s' : ''}"></i>`).join(''); }
     if (snow) { const X = wcR(24, -20, 440, 7), D = wcR(24, 0, 9, 8), Z = wcR(24, 3, 8, 9); fx += X.map((x, i) => `<i class="fl" style="left:${x.toFixed(0)}px;width:${Z[i].toFixed(0)}px;height:${Z[i].toFixed(0)}px;animation-delay:-${D[i].toFixed(1)}s;animation-duration:${(7 + Z[i]).toFixed(0)}s"></i>`).join(''); }
