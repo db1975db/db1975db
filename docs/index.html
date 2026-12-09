@@ -280,7 +280,7 @@ let offenesSpeichern = null;   // wird vor jedem Seitenwechsel sofort ausgeführ
 /* =========================================================
    Arbeiten & Material (immer Brillux)
    ========================================================= */
-const SONSTIGES = ['Türen lackieren','Zargen lackieren','Fenster lackieren','Heizkörper lackieren','Sockelleisten',
+const SONSTIGES = ['Tapeten-Eckprofile','Türen lackieren','Zargen lackieren','Fenster lackieren','Heizkörper lackieren','Sockelleisten',
   'Abdecken / Abkleben','Möbel rücken'];
 const SONSTIGES_FASSADE = ['Fenster/Türen lackieren','Tore lackieren','Fensterbänke streichen','Dachuntersicht streichen','Ortgang/Dachkasten streichen',
   'Fensterläden lackieren','Fallrohre lackieren','Abdecken / Abkleben','Gerüst'];
@@ -326,7 +326,7 @@ const POS_UNITS = {lfm:'lfm', stk:'Stk', m2:'m²'};
 const POS_VORLAGEN = [
   ['Sockelleiste','lfm'], ['Heizkörper','stk'], ['Tür mit Zarge','stk'], ['Fenster','stk'],
   ['Fensterbank','lfm'], ['Acrylfuge','lfm'], ['Treppengeländer','lfm'], ['Rohrleitung','lfm'],
-  ['Kantenschutz','lfm'], ['Steckdose/Schalter abkleben','stk'], ['Heizkörper (Fläche)','m2']
+  ['Eckprofil','lfm'], ['Kantenschutz','lfm'], ['Steckdose/Schalter abkleben','stk'], ['Heizkörper (Fläche)','m2']
 ];
 const POS_VORLAGEN_TREPPE = [
   ['Treppenlauf-Untersicht','m2'], ['Podest-Untersicht','m2'], ['Geländer','lfm'], ['Handlauf','lfm'], ['Treppenwange','lfm']
@@ -1631,6 +1631,11 @@ function flaechenLeistungen(titel, f, menge){
 // Fläche bestimmter Öffnungen aus den Abzügen: Breite × Höhe × Anzahl
 const flaecheAbz = (r, filter) => (r.abzuege||[]).filter(filter)
   .reduce((s,a)=>{ const b=num(a.b), h=num(a.h); return s + (b!=null&&h!=null ? b*h*(num(a.n)??1) : 0); }, 0);
+// Leibungskanten für Tapeten-Eckprofile: Fenster, Balkontür, Dachfenster, Durchgang
+// 3 Seiten = 2 × Höhe + Breite, 4 Seiten = 2 × Höhe + 2 × Breite (je Stück); Türen haben eine Zarge
+const eckKanten = r => (r.abzuege||[]).filter(a=>/fenster|balkontür|durchgang/i.test(a.art))
+  .reduce((s,a)=>{ const b=num(a.b), h=num(a.h); if (b==null||h==null) return s;
+    return s + (a.seiten==4 ? 2*h+2*b : 2*h+b) * (num(a.n)??1); }, 0);
 // Mengen für sonstige Arbeiten
 function mengeFuer(arbeit, r){
   const treffer = re => migrateRoom(r).pos.filter(x=>re.test(x.label||''));
@@ -1651,6 +1656,10 @@ function mengeFuer(arbeit, r){
       return [f||null, 'm²']; }
     case 'Fenster/Türen lackieren': return [flaecheAbz(r, a=>/fenster|tür/i.test(a.art))||null, 'm²'];
     case 'Tore lackieren': return [flaecheAbz(r, a=>/tor\b|garagentor/i.test(a.art))||null, 'm²'];
+    case 'Tapeten-Eckprofile': {
+      const kanten = eckKanten(r);
+      const extra = treffer(/eckprofil/i).reduce((s,x)=>s+posMenge(x),0);
+      return [(kanten + extra) || null, 'lfm']; }
     case 'Heizkörper lackieren': return pos(/heizk/i,'stk') || pos(/heizk/i) || [null,'Stk'];
     case 'Sockelleisten': return pos(/sockel/i) || [null,'lfm'];
     case 'Fensterbänke streichen': return pos(/fensterbank/i) || [null,'lfm'];
@@ -1672,6 +1681,7 @@ const LEISTUNGS_TEXT = {
   'Fenster lackieren': 'Fenster anschleifen, Grundanstrich Impredur Grund 835, Schlussanstrich PU-Lack (Fläche je Seite)',
   'Fenster/Türen lackieren': 'Fenster und Türen anschleifen, Grundanstrich Impredur Grund 835, Schlussanstrich PU-Lack',
   'Tore lackieren': 'Tore anschleifen, Grundanstrich Impredur Grund 835, Schlussanstrich PU-Lack',
+  'Tapeten-Eckprofile': 'Tapeten-Eckprofile an Fenster- und Leibungskanten liefern und setzen',
 };
 async function leistungen(id){
   const rooms=sortiert(await byIdx('rooms','projectId',id));
@@ -1723,6 +1733,7 @@ const KALK_STANDARD = {
     'PU-Lack':                       {einheit:'l',  verbrauch:0.12,  preis:null},
     'Allgrund':                      {einheit:'l',  verbrauch:0.105, preis:null},
     'Grund 835':                     {einheit:'l',  verbrauch:0.09,  preis:null},
+    'Eckprofil':                     {einheit:'lfm', verbrauch:1.05, preis:null, s:true},
     'Abdeckvlies':                   {einheit:'m²', verbrauch:1.0,   preis:null, s:true},
   },
   // h = Stunden je Einheit; mat = [[Produkt, Faktor]] (Faktor × Verbrauch); s = Schätzwert, bitte prüfen
@@ -1767,6 +1778,7 @@ const KALK_STANDARD = {
     'Fensterläden lackieren':       {h:1.50, einheit:'Stk', s:true},
     'Fallrohre lackieren':          {h:0.15, einheit:'lfm', s:true},
     'Gerüst':                       {h:null},
+    'Tapeten-Eckprofile':           {h:0.08, einheit:'lfm', mat:[['Eckprofil',1]], s:true},
   }
 };
 function ladeKalk(){
