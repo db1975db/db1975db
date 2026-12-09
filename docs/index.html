@@ -569,7 +569,7 @@ const Disto = {
       this.connected = true;
       this.ui('on', this.device.name || 'DISTO');
       toast('DISTO verbunden – jetzt messen');
-      updateMeasureInputs();
+      updateMeasureInputs(true);
     }catch(e){
       console.error(e);
       this.connected = false;
@@ -595,29 +595,32 @@ const Disto = {
     el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
     if (el.hasAttribute('data-solo')){ this.setTarget(el); return; }
     const hooked = this.onFilled ? this.onFilled(el) : undefined;
-    if (hooked !== undefined){ this.setTarget(hooked); return; }
+    if (hooked !== undefined){ this.setTarget(hooked, true); return; }
     const fields = $$('[data-measure]'), next = fields[fields.indexOf(el)+1];
-    this.setTarget(next || null);
+    this.setTarget(next || null, true);
   },
-  setTarget(el){
+  setTarget(el, scrollen=false){
     $$('.measure input.target').forEach(x=>x.classList.remove('target'));
     this.target = el;
+    this.targetKey = el && el.dataset ? (el.dataset.key || null) : null;
     if (this.onTarget) this.onTarget(el);
     if (el){ const d=el.closest('details'); if (d && !d.open) d.open = true;
-      el.classList.add('target'); el.scrollIntoView({block:'center', behavior:'smooth'}); }
+      el.classList.add('target'); if (scrollen) el.scrollIntoView({block:'center', behavior:'smooth'}); }
   }
 };
 // Wenn der DISTO verbunden ist, keine Bildschirmtastatur bei Maß-Feldern (antippen = Ziel wählen)
-function updateMeasureInputs(){
+function updateMeasureInputs(ersteLeere=false){
   $$('[data-measure]').forEach(el=>{
     if (Disto.connected){ el.setAttribute('inputmode','none'); }
     else { el.setAttribute('inputmode','decimal'); el.classList.remove('target'); }
   });
-  if (Disto.connected && !(Disto.target && document.body.contains(Disto.target))){
-    const fields = $$('[data-measure]');
-    const first = fields.find(f=>!f.value) || fields[0];
-    if (first) Disto.setTarget(first);
-  }
+  if (!Disto.connected) return;
+  if (Disto.target && document.body.contains(Disto.target)) return;
+  // Seite wurde neu aufgebaut: dasselbe Feld wieder markieren (ohne zu springen)
+  const vorher = Disto.targetKey && document.querySelector(`[data-measure][data-key="${CSS.escape(Disto.targetKey)}"]`);
+  if (vorher){ Disto.setTarget(vorher); return; }
+  // Nur beim Öffnen eines Raums oder beim Verbinden: erstes noch leeres Feld
+  if (ersteLeere){ const first = $$('[data-measure]').find(f=>!f.value); if (first) Disto.setTarget(first); }
 }
 $('#distoBtn').onclick = ()=>{
   if (Disto.connected){
@@ -648,7 +651,7 @@ function fab(label, fn){ clearFab(); const b=document.createElement('button'); b
 async function route(){
   if (offenesSpeichern){ try{ await offenesSpeichern.flush(); }catch(e){ console.error(e); } offenesSpeichern = null; }
   clearFab(); window.scrollTo(0,0);
-  Disto.target = null; Disto.onRaw = null; Disto.onFilled = null; Disto.onTarget = null;
+  Disto.target = null; Disto.targetKey = null; Disto.onRaw = null; Disto.onFilled = null; Disto.onTarget = null;
   Disto.show(/^#\/(r|hilfe)/.test(location.hash));
   const h = location.hash.replace(/^#\/?/, '').split('/');
   try{
@@ -972,6 +975,7 @@ async function viewRoom(id){
     lb.hidden = false;
   }
 
+  let ersterAufbau = true;
   function render(){
     const c = calc(r);
     const sonst = F ? SONSTIGES_FASSADE : r.form==='treppe' ? SONSTIGES_TREPPE.concat(SONSTIGES) : SONSTIGES;
@@ -1167,7 +1171,7 @@ async function viewRoom(id){
       });
     });
 
-    updateMeasureInputs();
+    updateMeasureInputs(ersterAufbau); ersterAufbau = false;
 
     $$('[data-form]').forEach(b=>b.onclick=()=>{
       r.form=b.dataset.form;
