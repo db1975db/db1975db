@@ -1,4 +1,4 @@
-// Raum-Leuchten – Zeichnungen der Leuchten für die Raum-Karte (v1.2.0)
+// Raum-Leuchten – Zeichnungen der Leuchten für die Raum-Karte (v1.2.1)
 window.RaumLeuchten = {
   draw(f, st, on, col, al, rgba, id) {
     let svg = '', ents = [];
@@ -242,7 +242,7 @@ window.RaumLeuchten = {
     } else if (f.type === 'terrace') {
       // Terrassenwand: zwei eckige Wandleuchten (dunkler Rahmen, Opalglas) zwischen zwei Terrassentüren, Licht nach oben und unten auf die Wand
       ents = f.bulbs || [];
-      const X = [104, 140], any = ents.some(on);
+      const X = [84, 160], any = ents.some(on);
       const lamp = (e, i) => {
         const x = X[i % 2], c = col(e), a = al(e), g = `${id}t${i}`;
         return `<g data-act="toggle" data-e="${e}" style="cursor:pointer"><rect x="${x - 18}" y="14" width="36" height="186" fill="transparent"/>
@@ -256,7 +256,7 @@ window.RaumLeuchten = {
       svg = `<svg viewBox="0 0 244 200" preserveAspectRatio="xMidYMid meet">
         <defs><linearGradient id="${id}tw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e1c17"/><stop offset=".75" stop-color="#2e1c17" stop-opacity=".85"/><stop offset="1" stop-color="#2e1c17" stop-opacity="0"/></linearGradient></defs><rect x="0" y="0" width="244" height="200" fill="url(#${id}tw)"/>
         <rect x="0" y="0" width="244" height="14" fill="#1a1c22"/><rect x="120" y="14" width="3" height="186" fill="rgba(0,0,0,.18)"/>
-        ${door(0, 86, false)}${door(158, 86, true)}
+        ${door(-6, 48, false)}${door(202, 48, false)}
         ${ents.slice(0, 2).map(lamp).join('')}</svg>`;
     } else if (f.type === 'go') {
       ents = f.bulbs || (f.entity ? [f.entity] : []);

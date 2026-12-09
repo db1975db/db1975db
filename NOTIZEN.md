@@ -837,3 +837,6 @@
 - Dashboard `dashboard-wand`: neue Ansicht `kueche` (panel, mdi:silverware-fork-knife), wand-card mit Klima `climate.shellywalldisplay_000822de33c9`, Feuchte `sensor.shellywalldisplay_000822de33c9_humidity`, Wetter/Schoner wie WZ. Leuchten: Küchentisch (pendants, Aqara 1–4), Sofa (globes, Hue 1–3), Esstisch (bar), Wandlampen Terrasse (terrace, terrasse_links_3/rechts_3). Kleiner Flur und Deckenspots bewusst nicht (gehen per Bewegung an). Dashboard Hash 471164bc….
 - Küchen-Display hat kein browser_mod → URL `/dashboard-wand/kueche` muss Dennis am Display selbst eintragen.
 - Vorschau: `vorschau/wand-kueche-v*.png`.
+- v1.2.1 (eingespielt, mit OK) nach Display-Foto: Terrassentüren wieder schmal wie im ersten Entwurf und beide gleich (je 48 breit, ohne Mittelsteg, spiegelgleich am Rand: `door(-6, 48)` / `door(202, 48)`), Lampen weiter auseinander (X 84/160). Ressource 42.520 Byte, Hash 28124bd9…. Rückweg: Commit d118c8d (v1.2.0, Hash e8809f61…).
+- Küchen-Display meldet sich doch bei browser_mod: `browser_mod_50994488_8ae4fbd2` (464×404, Shelly) → aus der Ferne navigierbar/refreshbar. Zeigte vorher `/dashboard-handy/start`.
+- Reihenfolge Küche: oben Sofa, Esstisch; unten Küchentisch, Wandlampen Terrasse. Dashboard Hash 64bbf922….
