@@ -148,6 +148,8 @@ textarea{min-height:84px;resize:vertical}
 a{color:var(--red)}
 @media (prefers-color-scheme: dark){ a{color:#ff6b81} }
 .actions{display:flex;gap:10px;flex-wrap:wrap}
+.wandteil{border-left:4px solid var(--red);padding-left:10px;margin:4px 0 10px}
+.wandteil > .chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wandteil > .chips .chip{padding:9px 8px;font-size:14px}
 .lbl{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:8px 0 6px}
 .sub.fl{border-style:solid;background:var(--card)}
 .sub.fl .chips{margin-bottom:4px}
@@ -295,7 +297,20 @@ const standardAnstrich = belag => belag==='Raufaser' ? 'Brillux Intromatt' : 'Br
 const neueFlaeche = () => ({vor:[], belag:'', anstrich:'', anzahl:2, farbton:'', manuell:false});
 const RAUM_FLAECHEN    = [['decke','Decke'], ['wand','Wände']];
 const FASSADE_FLAECHEN = [['fassade','Fassade'], ['sockel','Sockel']];
-const flaechenVon = r => r.typ==='fassade' ? FASSADE_FLAECHEN : RAUM_FLAECHEN;
+const flaechenVon = r => {
+  if (r.typ==='fassade') return FASSADE_FLAECHEN;
+  const teile = (r.wandTeile||[]);
+  if (!teile.length) return RAUM_FLAECHEN;
+  return [['decke','Decke'], ['wand','Übrige Wände'], ...teile.map(t=>['wt_'+t.id, t.name || 'Abweichende Wände'])];
+};
+// Für Kalkulation und Angebot zählen alle Wandteile als „Wände“
+const basisTitel = (k, t) => k==='decke' ? 'Decke' : (k==='wand' || k.startsWith('wt_')) ? 'Wände' : t;
+// Wandlängen in Reihenfolge: Rechteck/Treppenhaus = Wand 1 (L), 2 (B), 3 (L), 4 (B)
+function wandLaengen(r){
+  if (r.form==='walls') return (r.walls||[]).map(w=>num(w.len));
+  const L = num(r.l), B = num(r.b);
+  return (r.form==='rect' || r.form==='treppe' || !r.form) ? [L, B, L, B] : null;
+}
 
 // Kurzbeschreibung einer Fläche, z. B. "Spachteln Q2 · Raufaser · 2× Brillux Intromatt"
 function flaecheText(f){
@@ -397,6 +412,19 @@ function fassadenSkizze(r, aktiv){
   </svg>`;
 }
 
+function grundrissSkizze(r, waehlt, belegt){
+  const L = num(r.l)||5, B = num(r.b)||4, s = Math.min(150/L, 90/B);
+  const w = L*s, h = B*s, x0 = (220-w)/2, y0 = 20;
+  const seiten = [[x0,y0,x0+w,y0],[x0+w,y0,x0+w,y0+h],[x0+w,y0+h,x0,y0+h],[x0,y0+h,x0,y0]];
+  const pos = [[x0+w/2,y0-6],[x0+w+12,y0+h/2+4],[x0+w/2,y0+h+16],[x0-12,y0+h/2+4]];
+  return `<svg viewBox="0 0 220 ${h+48}" width="100%" style="max-width:260px;display:block;margin:4px auto 8px" role="img" aria-label="Grundriss mit Wandnummern">
+    <rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="var(--bg)" stroke="none"/>
+    ${seiten.map(([a,b,c,d],i)=>{ const an = waehlt.includes(i), fremd = !an && belegt.includes(i);
+      return `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${an?'#c41e3a':fremd?'#bbb':'var(--ink)'}" stroke-width="${an?6:2.5}" ${fremd?'stroke-dasharray="5 4"':''}/>
+      <text x="${pos[i][0]}" y="${pos[i][1]}" text-anchor="middle" font-size="13" font-weight="${an?800:600}" fill="${an?'#c41e3a':'#8a837b'}">${i+1}</text>`; }).join('')}
+  </svg>`;
+}
+
 function dachSkizze(r, aktiv){
   const n = +r.dn === 1 ? 1 : 2;
   const wert = k => { const v = num(r[k]); return v!=null ? fmt(v)+' m' : ''; };
@@ -459,7 +487,24 @@ function calcRaum(r){
   const brutto = (umfang!=null && H!=null) ? umfang*H : null;
   const o = oeffnungenSumme(r);
   const wand = brutto!=null ? Math.max(0, brutto - o.abzug + o.leibung + o.fotoPlus - o.fotoMinus) : null;
-  return {typ:'raum', umfang, decke, boden: r.form==='treppe' ? null : decke, brutto, ...o, wand, fl:{decke, wand}};
+  // Abweichende Wände (z. B. Fensterwand weiß): eigene Fläche, eigene Öffnungen
+  const teile = {}; let teilSumme = 0;
+  const lens = wandLaengen(r);
+  for (const t of r.wandTeile||[]){
+    let net = null;
+    if (lens && H!=null && (t.waende||[]).length){
+      const br = t.waende.reduce((s,i)=>s + (lens[i]||0), 0) * H;
+      let abz = 0, leib = 0;
+      for (const a of r.abzuege||[]){
+        if (a.wand==null || a.wand==='' || !t.waende.includes(+a.wand)) continue;
+        const oo = oeffnung(a); if (oo && oo.abziehen){ abz += oo.gesamt; leib += oo.leibung; }
+      }
+      net = Math.max(0, br - abz + leib); teilSumme += net;
+    }
+    teile['wt_'+t.id] = net;
+  }
+  const uebrig = wand!=null ? Math.max(0, wand - teilSumme) : null;
+  return {typ:'raum', umfang, decke, boden: r.form==='treppe' ? null : decke, brutto, ...o, wand, fl:{decke, wand: uebrig, ...teile}};
 }
 /* Dachschräge (Querschnitt quer zum First):
    L = Länge entlang der Schräge, B = Raumbreite, H = Raumhöhe bis flache Decke,
@@ -929,6 +974,21 @@ async function viewRoom(id){
         <button class="x" data-delfoto="${i}" style="flex:none" aria-label="Fläche löschen">✕</button></div>`).join('')}</div>`;
   }
 
+  function wandTeilHtml(id, menge){
+    const t = (r.wandTeile||[]).find(x=>x.id===id); if (!t) return '';
+    const lens = wandLaengen(r) || [];
+    const belegt = (r.wandTeile||[]).filter(x=>x.id!==id).flatMap(x=>x.waende||[]);
+    const rechteck = r.form!=='walls';
+    return `<div class="wandteil">
+      <div class="head" style="display:flex;gap:8px;align-items:center;margin-bottom:6px">
+        <input data-wtname="${id}" value="${esc(t.name||'')}" placeholder="Bezeichnung, z. B. Fensterwand" style="flex:1">
+        <button class="x" data-wtdel="${id}" aria-label="Abweichende Wände löschen">✕</button></div>
+      ${rechteck ? grundrissSkizze(r, t.waende||[], belegt) : ''}
+      <div class="chips" style="margin-bottom:6px">${lens.map((len,i)=>`<button class="chip ${(t.waende||[]).includes(i)?'on':''}" data-wtw="${id}|${i}" ${belegt.includes(i)?'disabled style="opacity:.4"':''}>Wand ${i+1}${len!=null?` · ${fmt(len)} m`:''}${rechteck?(i%2?' (B)':' (L)'):''}</button>`).join('')}</div>
+      ${flaecheHtml('wt_'+id, t.name || 'Abweichende Wände', menge)}
+    </div>`;
+  }
+
   function flaecheHtml(key, titel, menge){
     const f = r.flaechen[key] ||= neueFlaeche();
     const vorList = F ? VORARBEITEN_FASSADE : VORARBEITEN;
@@ -1013,6 +1073,8 @@ async function viewRoom(id){
               <option value="3" ${a.seiten==4?'':'selected'}>3 Seiten</option>
               <option value="4" ${a.seiten==4?'selected':''}>4 Seiten</option></select></label>
           </div>
+          ${(r.wandTeile||[]).length && wandLaengen(r) ? `<label class="f" style="margin:0 0 6px"><span>Liegt in Wand</span><select data-abz-wand="${i}">
+              <option value="">übrige Wände</option>${wandLaengen(r).map((len,j)=>`<option value="${j}" ${a.wand!=null&&a.wand!==''&&+a.wand===j?'selected':''}>Wand ${j+1}${len!=null?` (${fmt(len)} m)`:''}</option>`).join('')}</select></label>` : ''}
           <div class="muted" style="font-size:14px" id="abzinfo-${i}">${oeffnungInfo(a)}</div></div>`).join('')}
         <div class="chips" style="margin:0 0 4px">
           ${abzSchnell().map(a=>`<button class="chip" data-addabz="${a}">+ ${a}</button>`).join('')}
@@ -1020,7 +1082,9 @@ async function viewRoom(id){
         <p class="muted" style="font-size:13px;margin:4px 0 0">VOB: bis 2,5 m² übermessen, darüber abziehen + Leibung.</p>`)}
 
       ${sec('arb', 'Arbeiten', kurz.arb(), `
-        ${flaechenVon(r).map(([k,t])=>flaecheHtml(k, t, c.fl[k])).join('')}
+        ${flaechenVon(r).map(([k,t])=>k.startsWith('wt_') ? wandTeilHtml(k.slice(3), c.fl[k]) : flaecheHtml(k, t, c.fl[k])).join('')}
+        ${!F ? (wandLaengen(r) ? `<button class="btn sec small" id="addWandteil" style="margin:0 0 10px">+ Abweichende Wände (z. B. Fensterwand weiß)</button>`
+          : `<p class="muted" style="font-size:13px;margin:0 0 10px">Abweichende Wände gibt es bei „Rechteckig“, „Wände einzeln“ und „Treppenhaus“.</p>`) : ''}
         <div class="lbl" style="margin-top:6px">Sonstiges</div>
         <div class="chips">
           ${[...sonst, ...customChips].map(a=>`<button class="chip ${r.arbeiten.includes(a)?'on':''}" data-chip="${esc(a)}">${esc(a)}</button>`).join('')}
@@ -1190,6 +1254,26 @@ async function viewRoom(id){
     $$('[data-abz-art]').forEach(s=>s.onchange=()=>{ r.abzuege[+s.dataset.abzArt].art=s.value; persist(); });
     $$('[data-abz-n]').forEach(s=>s.oninput=()=>{ r.abzuege[+s.dataset.abzN].n=s.value; persist(); refreshResults(); });
     $$('[data-abz-s]').forEach(s=>s.onchange=()=>{ r.abzuege[+s.dataset.abzS].seiten=+s.value; persist(); refreshResults(); });
+    $$('[data-abz-wand]').forEach(s=>s.onchange=()=>{ r.abzuege[+s.dataset.abzWand].wand = s.value===''?null:+s.value; persist(); refreshResults(); });
+    // Abweichende Wände
+    const addWt = $('#addWandteil');
+    if (addWt) addWt.onclick = () => {
+      r.wandTeile ||= [];
+      const id = uid(), f = neueFlaeche();
+      f.anstrich = 'Brillux Intromatt'; f.farbton = 'Weiß';      // häufigster Fall: Fensterwand weiß
+      r.wandTeile.push({id, name:'Fensterwand', waende:[]}); r.flaechen['wt_'+id] = f;
+      persist(); render(); toast('Jetzt die Wand antippen');
+    };
+    $$('[data-wtdel]').forEach(b=>b.onclick=()=>{
+      const id=b.dataset.wtdel; if (!confirm('Abweichende Wände löschen? Die Fläche zählt dann wieder zu den übrigen Wänden.')) return;
+      r.wandTeile = r.wandTeile.filter(t=>t.id!==id); delete r.flaechen['wt_'+id];
+      persist(); render(); });
+    $$('[data-wtname]').forEach(i=>i.oninput=()=>{ const t=r.wandTeile.find(x=>x.id===i.dataset.wtname); t.name=i.value; persist(); refreshSums(); });
+    $$('[data-wtw]').forEach(b=>b.onclick=()=>{
+      const [id,w]=b.dataset.wtw.split('|'), t=r.wandTeile.find(x=>x.id===id), j=+w;
+      t.waende ||= []; const k=t.waende.indexOf(j);
+      if (k>=0) t.waende.splice(k,1); else t.waende.push(j);
+      persist(); render(); });
 
     // Arbeiten je Fläche (Decke / Wände bzw. Fassade / Sockel)
     const fl = k => r.flaechen[k] ||= neueFlaeche();
@@ -1295,6 +1379,7 @@ async function viewRoom(id){
       // Raumhöhe bzw. Fassadenhöhe und Arbeiten werden übernommen
       const kopie = JSON.parse(JSON.stringify(r.flaechen));
       for (const f of Object.values(kopie)) if (f) f.manuell = false;   // im neuen Raum wieder automatisch passend zur Tapete
+      for (const k of Object.keys(kopie)) if (k.startsWith('wt_')) delete kopie[k];
       const n = F ? neueFassade(r.projectId, {h:r.h, sockelH:r.sockelH, flaechen:kopie})
                   : neuerRaum(r.projectId, {h:r.h, flaechen:kopie});
       await put('rooms', n); location.hash='#/r/'+n.id;
@@ -1552,7 +1637,7 @@ async function leistungen(id){
   for (const r of rooms){
     const c = calc(r), name = r.name || (r.typ==='fassade'?'Fassade':'Raum');
     for (const [k,t] of flaechenVon(r))
-      for (const [a,m,u,g,kz,art,meta] of flaechenLeistungen(t, r.flaechen[k], c.fl[k])) add(a, m, u, name, g, kz, art, meta);
+      for (const [a,m,u,g,kz,art,meta] of flaechenLeistungen(basisTitel(k,t), r.flaechen[k], c.fl[k])) add(a, m, u, name, g, kz, art, meta);
     for (const a of r.arbeiten||[]){ const [m,u] = mengeFuer(a, r); add(a, m, u, name, 'Sonstiges', LEISTUNGS_TEXT[a] || a); }
   }
   const G = ['Decke','Wände','Fassade','Sockel','Sonstiges'];
