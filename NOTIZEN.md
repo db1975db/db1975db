@@ -876,3 +876,4 @@
 - Dashboard Eingang: `camera.entity` + `doorbell.camera` = `camera.ccab4aaf_frigate`, `mode: snap`, `interval: 150`. Dashboard Hash ae97e114…. Display neu geladen.
 - Rückweg: Kamera wieder `camera.192_168_178_113_3` (interval entfernen), Generic-Eintrag 01M9DAEAZ… löschen, App Frigate deinstallieren.
 - ✅ Dennis bestätigt: Klingelbild am Eingang läuft jetzt flüssig (Frigate + snap, 150 ms). Hinweis: Supervisor meldet „kein aktuelles Backup“ – nach Frigate-Installation Backup sinnvoll.
+- Eingang Schoner: 30 → **60 s** (`screensaver: 60`, nur Eingang). Dashboard Hash 5663e756…. Display neu geladen.
