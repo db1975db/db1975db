@@ -1,4 +1,4 @@
-// wand-card v2.26 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
+// wand-card v2.27 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
 // Ohne Blur; rendert nur neu, wenn sich eine beobachtete Entität ändert. Schoner-Szene je nach Wetter und Tageszeit.
 const WC_WX = { 'clear-night': ['Klar', 'mdi:weather-night'], sunny: ['Sonnig', 'mdi:weather-sunny'], partlycloudy: ['Teils bewölkt', 'mdi:weather-partly-cloudy'], cloudy: ['Bewölkt', 'mdi:weather-cloudy'], fog: ['Nebel', 'mdi:weather-fog'], rainy: ['Regen', 'mdi:weather-rainy'], pouring: ['Starkregen', 'mdi:weather-pouring'], snowy: ['Schnee', 'mdi:weather-snowy'], 'snowy-rainy': ['Schneeregen', 'mdi:weather-snowy-rainy'], hail: ['Hagel', 'mdi:weather-hail'], lightning: ['Gewitter', 'mdi:weather-lightning'], 'lightning-rainy': ['Gewitter', 'mdi:weather-lightning-rainy'], windy: ['Windig', 'mdi:weather-windy'], 'windy-variant': ['Windig', 'mdi:weather-windy-variant'], exceptional: ['Unwetter', 'mdi:alert-circle-outline'] };
 const wcF = (x, d = 1) => x == null || isNaN(x) ? '–' : (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : Number(x)).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -245,7 +245,7 @@ class WandCard extends HTMLElement {
     this._ssT = setTimeout(() => this.ssShow(), d); }
   ssShow() { if (this._dbOn) return; if (!this.isConnected) return this.ssArm(); if (!this._hass) { clearTimeout(this._ssT); this._ssT = setTimeout(() => this.ssShow(), 1000); return; } this._ssOn = true; this._ss.classList.add('on'); this.fcSub(); this._scene = ''; this.ssDraw(); clearInterval(this._ssI); this._ssI = setInterval(() => this.ssDraw(), 20000); }
   ssHide() { this._ssOn = false; clearInterval(this._ssI); this._ss.classList.remove('on'); this.ssArm(); this.camRun(); }
-  fcSub() { if (!this._fhU && this.c.weather && this._hass.connection) { this._fhU = true; this._hass.connection.subscribeMessage((m) => { this._fh = m.forecast || []; if (this._ssOn) this.ssDraw(); }, { type: 'weather/subscribe_forecast', forecast_type: 'hourly', entity_id: this.c.weather }).catch(() => { this._fhU = null; }); }
+  fcSub() { if (!this._fhU && this.c.weather && this.c.ss_details !== false && this._hass.connection) { this._fhU = true; this._hass.connection.subscribeMessage((m) => { this._fh = m.forecast || []; if (this._ssOn) this.ssDraw(); }, { type: 'weather/subscribe_forecast', forecast_type: 'hourly', entity_id: this.c.weather }).catch(() => { this._fhU = null; }); }
     if (this._fcU || !this.c.weather || !this._hass.connection) return; this._fcU = true;
     this._hass.connection.subscribeMessage((m) => { this._fc = m.forecast || []; if (this._ssOn) this.ssDraw(); }, { type: 'weather/subscribe_forecast', forecast_type: 'daily', entity_id: this.c.weather }).then(u => { this._fcU = u; }).catch(() => { this._fcU = null; }); }
   scene(st, t, day, tw, ri = 1, el = null) { // Hintergrund + Effekte; nur neu bauen, wenn sich die Szene ändert (Sonnenhöhe in 2°-Stufen)
@@ -289,18 +289,19 @@ class WandCard extends HTMLElement {
     const day = sun ? sun.state === 'above_horizon' : n.getHours() >= 8 && n.getHours() < 16, tw = el != null && el > -6 && el < 4 ? 'dawn' : '';
     const t = this.n(c.outdoor) != null ? this.n(c.outdoor) : ws && ws.attributes.temperature, h = n.getHours();
     if (rn != null && rn >= .1 && !/rain|pouring|lightning|hail|snow/.test(st)) st = t != null && t <= .5 ? 'snowy-rainy' : rn >= 4 ? 'pouring' : 'rainy'; // DWD-Zustand hinkt oft hinterher
-    const ri = rn == null || rn < .1 ? 1 : rn < 1 ? 1 : rn < 4 ? 2 : 3;
+    const ri = rn == null ? (st === 'pouring' ? 3 : 1) : rn < .1 ? 1 : rn < 1 ? 1 : rn < 4 ? 2 : 3;
     const cond = WC_WX[st] || [st, 'mdi:weather-cloudy'], frost = t != null && t <= 0;
     const fc = (this._fc || []), d0 = new Date(); d0.setHours(23, 59, 0, 0);
     const today = fc.find(f => new Date(f.datetime) <= d0), hi = this.n(W.max) != null && !today ? this.n(W.max) : today && today.temperature, lo = this.n(W.min) != null && !today ? this.n(W.min) : today && today.templow;
     const nx = fc.filter(f => new Date(f.datetime) > d0).slice(0, 5), tA = Math.min(...nx.map(f => f.templow)), tZ = Math.max(...nx.map(f => f.temperature)), tS = Math.max(1, tZ - tA);
-    const wind = this.n(W.wind), hum = this.n(W.humidity), wa = wcWact((this.s(c.warning) || {}).attributes), wb = this.n(W.wind_bearing);
+    const A = (ws && ws.attributes) || {}, sd = c.ss_details !== false; // ohne Windsensoren: Wind aus der Wetter-Entität (z. B. Foreca)
+    const wind = W.wind ? this.n(W.wind) : A.wind_speed, hum = this.n(W.humidity), wa = wcWact((this.s(c.warning) || {}).attributes), wb = W.wind_bearing ? this.n(W.wind_bearing) : A.wind_bearing, gu = W.gust ? this.n(W.gust) : A.wind_gust_speed;
     const sc = this.scene(st, t, day, tw, ri, el); if (sc != null) { this._ss.innerHTML = `${sc}<div class="wrap"></div>`; }
     this._ss.classList.toggle('dim', h >= 23 || h < 5); this._ss.classList.toggle('nt', !day); this._ss.classList.toggle('ev', el != null ? el < -4 : !day); // abends dunkler und wärmer
     const ex = [hi != null || lo != null ? `↑ ${wcF(hi, 0)}°  ↓ ${wcF(lo, 0)}°` : '', wind != null && c.ss_extra !== 'rose' ? `Wind ${wcF(wind, 0)} km/h${wb != null && wind >= 1 ? ' ' + ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'][Math.round(wb / 45) % 8] : ''}` : '', hum != null ? `${wcF(hum, 0)} % Feuchte` : '', rn != null && rn >= .1 ? `${wcF(rn, 1)} mm/h` : ''].filter(Boolean).join('  ·  ');
     this._ss.querySelector('.wrap').innerHTML = `<div class="tm">${n.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</div><div class="dt">${n.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
-      ${+wa.warning_count > 0 ? '' : c.ss_extra === 'rose' ? this.rose(wind, wb, this.n(W.gust)) : ''}${this.hint(rn, st, nx, +wa.warning_count > 0 || c.ss_extra !== 'rose')}
-      <div class="now"><b>${wcF(t)}<small>°</small></b><span>${wcE(cond[0])}${frost ? ' · Frost' : ''}</span>${ex ? `<em>${ex}</em>` : ''}</div>
+      ${+wa.warning_count > 0 ? '' : c.ss_extra === 'rose' ? this.rose(wind, wb, gu) : ''}${sd ? this.hint(rn, st, nx, +wa.warning_count > 0 || c.ss_extra !== 'rose') : ''}
+      <div class="now"><b>${wcF(t)}<small>°</small></b><span>${wcE(cond[0])}${frost ? ' · Frost' : ''}</span>${ex && sd ? `<em>${ex}</em>` : ''}</div>
       ${+wa.warning_count > 0 ? `<div class="wn" style="background:${wcE(wa.warning_1_color || '#ffeb3b')}"><ha-icon icon="mdi:alert"></ha-icon>${wcE(wa.warning_1_headline || wa.warning_1_name || 'Wetterwarnung')}</div>` : ''}
       ${nx.length ? `<div class="fc">${nx.map((f, i) => { const d = new Date(f.datetime), l = (f.templow - tA) / tS * 100, r = (f.temperature - tA) / tS * 100;
         return `<div><b>${d.toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', '')}</b>${wcWi(f.condition, i)}<div class="tr"><i>${wcF(f.templow, 0)}°</i><div class="tb"><i style="left:${l.toFixed(0)}%;width:${Math.max(6, r - l).toFixed(0)}%"></i></div><span>${wcF(f.temperature, 0)}°</span></div><em>${f.precipitation >= .2 ? wcF(f.precipitation, f.precipitation < 10 ? 1 : 0) + ' mm' : ''}</em></div>`; }).join('')}</div>` : ''}`;

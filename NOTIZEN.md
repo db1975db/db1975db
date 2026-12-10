@@ -1000,3 +1000,9 @@
 - Tageskacheln: Tief – Temperaturbalken – Hoch in einer Zeile.
 - Vorschau: vorschau/wand-v226-vorher-nachher.png
 - Rollback: Edits aus scratchpad `edits226.json` umkehren bzw. v2.25 aus Git zurückspielen.
+
+## 2026-12-10 – wand-card v2.27 + Wanddisplays auf Foreca
+- Wunsch Dennis: weniger Infos; Temperatur und Wind von der eigenen Wetterstation, Wetterzustand + Vorhersage von Foreca.
+- **wand-card v2.27** (Hash `72727161…`, 52.081 Byte, vorher v2.26 `89cdd99e…`): neue Option `ss_details: false` blendet die Zeile ↑/↓·Feuchte·mm/h und die Hinweiszeile aus (kein Stunden-Abo). Wind/Richtung/Böen fallen auf die Attribute der Wetter-Entität zurück, wenn keine Sensoren eingetragen sind. Ohne Regenmesser: „pouring“ = dichter Regen.
+- **dashboard-wand** (Hash `497b21e6…` → `cdb035af…`), alle 4 Karten: `weather: weather.garten_lebus` (vorher `weather.lebus_3`/DWD), `ss_details: false`, `weather_sensors` nur noch wind, wind_bearing, gust, rain_rate (Station). Entfernt: humidity, max, min, nowcast. `outdoor` (Stationstemperatur) unverändert.
+- Rollback Dashboard: weather zurück auf `weather.lebus_3`, `ss_details` entfernen, weather_sensors wieder ergänzen (humidity `sensor.garden_wetterstation_luftfeuchtigkeit`, max `sensor.garten_wetterstation_temperatur_max_24h`, min `sensor.garten_wetterstation_temperatur_min_24h`, nowcast `input_text.regen_nowcast_verlauf`).
