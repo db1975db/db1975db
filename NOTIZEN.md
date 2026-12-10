@@ -962,3 +962,8 @@
 - Vermutung: App hat ihren Speicher/Browser-ID verloren (Update?), Neuanmeldung gesperrt.
 - Lösung (Dennis am iPad): Browser Mod → Registrieren an, Browser-ID `iPad mini`. 06:31 wieder verbunden; per browser_mod.navigate auf /dashboard-haus/start geholt (06:32).
 - Tablet SZ (c4e1880e_385027aa) seit 05:51 ebenfalls unavailable – beobachten (nachts evtl. normal).
+
+### 10.12.2026 – Wetterstation: Foreca als 4. Vorhersagequelle (mit OK)
+- Foreca-Integration vorhanden: `weather.garten_lebus` („Lebus“, Bereich Garten), Tagesvorhersage 14 Tage inkl. Regenwahrscheinlichkeit.
+- Dashboard `wetter-station`, Ansicht „Wetter“, Karte `wetterstation-garten-card`: `forecast_sources` gesetzt = DWD (`weather.lebus_3`, vorausgewählt) · Foreca · Pirate Weather · met.no. Karte selbst unverändert.
+- Dashboard-Hash c063b32081dc2c8b → 42cbda44c2facef5. Rückweg: Key `forecast_sources` entfernen (Karte nutzt dann wieder ihre 3 Standardquellen).
