@@ -973,3 +973,9 @@
 - Neu `P_wact` (in handy-schoner-extras, als window.P_wact) bzw. `wcWact` (wand-card): filtert warning_N_* auf Beginn ≤ jetzt < Ende und nummeriert neu. Datumsformat „YYYY-MM-DD HH:MM:SS+00:00“ wird für Safari mit „T“ geparst.
 - Eingespielt: handy-schoner-extras v1.1.1 (Hash 7e5f612f…, 25.301 B), handy-card v0.75 (Hash 10ec3001…, 127.966 B – zwei Kommentarzeilen entfernt, um unter 128.000 zu bleiben), wand-card v2.25 (Hash 682e171a…, 48.738 B). Alle Wanddisplays, iPad, Tablet SZ neu geladen.
 - Eigener Hinweis „Nachtfrost bis x°“ aus der Vorhersage (hellblau) bleibt unverändert.
+
+## 2026-12-10 – Foreca auf Wetterseite des Tablets-Dashboards
+- `dashboard-haus` View `wetter` (views[1].cards[0], custom:wetterstation-garten-card): `forecast_sources` ergänzt → DWD (`weather.lebus_3`) · Foreca (`weather.garten_lebus`) · Pirate Weather (`weather.pirateweather`) · met.no (`weather.wetter_lebus_home`).
+- Hash vorher `7d147cbf40d914e6`, nachher `7e58605a482a3759`.
+- Rollback: Key `forecast_sources` an der Karte entfernen (Karte fällt dann auf die eingebauten Standardquellen ohne Foreca zurück).
+- iPad mini und Tablet SZ per browser_mod.refresh neu geladen.
