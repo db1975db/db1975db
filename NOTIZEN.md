@@ -985,3 +985,8 @@
 - **handy-schoner-extras v1.1.2** (Hash `ea3d0b8e…`, 25.369 Byte, vorher `7e5f612f…`): 24-h-Kurve im Schoner – Regen-% steht jetzt neben der Uhrzeit („01 Uhr · 49%“) statt über dem Balken, wo es mit den Temperaturzahlen kollidierte. Erste Beschriftung linksbündig, letzte rechtsbündig (vorher „16 Uh“ abgeschnitten).
 - Vorschau: vorschau/schoner-stundenkurve-vorher-nachher.png
 - Rollback: die drei Edits je Datei umkehren (alte Zeilen siehe Git-Historie).
+
+## 2026-12-10 – Wanddisplays: 30-Min-Neuladen betrifft alle vier
+- Auswertung `sensor.browser_mod_*_browser_path` (6 Std.): WZ, Küche, KZ je 13× um :03/:33 kurz `unavailable` (~7 s), Eingang 13× um :15/:45.
+- Nur Seiten-Reload der Shelly-App (Token-Erneuerung), kein Geräteneustart → kein Verschleiß. wand-card v2.24 fängt es ab (Schoner sofort wieder an, kein Licht-Fehltipp).
+- Beobachten: Tritt wieder ein weißes Display auf, Zeitpunkt mit :03/:33 (bzw. :15/:45 beim Eingang) abgleichen – Verdacht: Reload bei schlechtem WLAN bleibt hängen.
