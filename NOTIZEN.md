@@ -990,3 +990,13 @@
 - Auswertung `sensor.browser_mod_*_browser_path` (6 Std.): WZ, Küche, KZ je 13× um :03/:33 kurz `unavailable` (~7 s), Eingang 13× um :15/:45.
 - Nur Seiten-Reload der Shelly-App (Token-Erneuerung), kein Geräteneustart → kein Verschleiß. wand-card v2.24 fängt es ab (Schoner sofort wieder an, kein Licht-Fehltipp).
 - Beobachten: Tritt wieder ein weißes Display auf, Zeitpunkt mit :03/:33 (bzw. :15/:45 beim Eingang) abgleichen – Verdacht: Reload bei schlechtem WLAN bleibt hängen.
+
+## 2026-12-10 – wand-card v2.26 (Schoner überarbeitet)
+- Hash `89cdd99e…` (51.772 Byte), vorher v2.25 `682e171a…`. Resource `4c527eff4d324cca88aaeba3943f1d31`.
+- Uhr 88 px/300 statt 68/200, Datum 20 px kräftiger, Temperaturblock 20 px tiefer.
+- Abends (Sonne < −4°) warmer dunkler Schleier `.ss.ev::after` rgba(36,16,0,.3); 23–5 Uhr `.dim` .42 (gegen den Blaustich der Displays).
+- Kompass kleiner (94 px), Nadel kürzer, N/O/S/W größer → Buchstaben nicht mehr verdeckt.
+- Neue Hinweiszeile über den Kacheln (`hint()`, stündliche Vorhersage von `weather.lebus_3`, eigenes Abo): „Regen bis/ab …“, „Trocken bis …“, „Frost bis …° um …“ bzw. „Frost ab <Tag> · bis …°“ (Tagesvorhersage, ≤ −0,5°, 3 Tage).
+- Tageskacheln: Tief – Temperaturbalken – Hoch in einer Zeile.
+- Vorschau: vorschau/wand-v226-vorher-nachher.png
+- Rollback: Edits aus scratchpad `edits226.json` umkehren bzw. v2.25 aus Git zurückspielen.
