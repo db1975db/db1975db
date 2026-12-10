@@ -967,3 +967,9 @@
 - Foreca-Integration vorhanden: `weather.garten_lebus` („Lebus“, Bereich Garten), Tagesvorhersage 14 Tage inkl. Regenwahrscheinlichkeit.
 - Dashboard `wetter-station`, Ansicht „Wetter“, Karte `wetterstation-garten-card`: `forecast_sources` gesetzt = DWD (`weather.lebus_3`, vorausgewählt) · Foreca · Pirate Weather · met.no. Karte selbst unverändert.
 - Dashboard-Hash c063b32081dc2c8b → 42cbda44c2facef5. Rückweg: Key `forecast_sources` entfernen (Karte nutzt dann wieder ihre 3 Standardquellen).
+
+### 10.12.2026 – DWD-Warnungen nur noch, wenn sie gelten (mit OK)
+- Anlass: iPad-Schoner zeigte 17:06 bei 6,4 °C „DWD: Glätte · Frost“. Warnung war echt, galt aber erst 0–8 Uhr (Sensor „Aktuelle Warnstufe“ enthält auch künftige Warnungen).
+- Neu `P_wact` (in handy-schoner-extras, als window.P_wact) bzw. `wcWact` (wand-card): filtert warning_N_* auf Beginn ≤ jetzt < Ende und nummeriert neu. Datumsformat „YYYY-MM-DD HH:MM:SS+00:00“ wird für Safari mit „T“ geparst.
+- Eingespielt: handy-schoner-extras v1.1.1 (Hash 7e5f612f…, 25.301 B), handy-card v0.75 (Hash 10ec3001…, 127.966 B – zwei Kommentarzeilen entfernt, um unter 128.000 zu bleiben), wand-card v2.25 (Hash 682e171a…, 48.738 B). Alle Wanddisplays, iPad, Tablet SZ neu geladen.
+- Eigener Hinweis „Nachtfrost bis x°“ aus der Vorhersage (hellblau) bleibt unverändert.

@@ -1,4 +1,4 @@
-// wand-card v2.24 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
+// wand-card v2.25 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
 // Ohne Blur; rendert nur neu, wenn sich eine beobachtete Entität ändert. Schoner-Szene je nach Wetter und Tageszeit.
 const WC_WX = { 'clear-night': ['Klar', 'mdi:weather-night'], sunny: ['Sonnig', 'mdi:weather-sunny'], partlycloudy: ['Teils bewölkt', 'mdi:weather-partly-cloudy'], cloudy: ['Bewölkt', 'mdi:weather-cloudy'], fog: ['Nebel', 'mdi:weather-fog'], rainy: ['Regen', 'mdi:weather-rainy'], pouring: ['Starkregen', 'mdi:weather-pouring'], snowy: ['Schnee', 'mdi:weather-snowy'], 'snowy-rainy': ['Schneeregen', 'mdi:weather-snowy-rainy'], hail: ['Hagel', 'mdi:weather-hail'], lightning: ['Gewitter', 'mdi:weather-lightning'], 'lightning-rainy': ['Gewitter', 'mdi:weather-lightning-rainy'], windy: ['Windig', 'mdi:weather-windy'], 'windy-variant': ['Windig', 'mdi:weather-windy-variant'], exceptional: ['Unwetter', 'mdi:alert-circle-outline'] };
 const wcF = (x, d = 1) => x == null || isNaN(x) ? '–' : (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : Number(x)).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -61,6 +61,8 @@ const wcCz = (id, lit, sh, cov, sd, fx, fy, op) => { // Wolkenschicht: Schatten 
   const f = h => [1, 3, 5].map(i => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(3)), L = f(lit), S = f(sh), k = cov > .8 ? 3.2 : 4.6, o = cov > .8 ? -0.95 : -2.65;
   return `<svg class="cz" viewBox="0 0 560 459" preserveAspectRatio="none" style="opacity:${op}"><defs><filter id="${id}" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="${fx} ${fy}" numOctaves="5" seed="${sd}" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 ${S[0]} 0 0 0 0 ${S[1]} 0 0 0 0 ${S[2]} ${k} 0 0 0 ${o.toFixed(2)}" result="s"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 ${L[0]} 0 0 0 0 ${L[1]} 0 0 0 0 ${L[2]} ${(k * 1.15).toFixed(2)} 0 0 0 ${(o - .28).toFixed(2)}" result="l0"/><feOffset in="l0" dx="-3" dy="-7" result="l"/><feGaussianBlur in="l" stdDeviation="1.2" result="lb"/><feMerge><feMergeNode in="s"/><feMergeNode in="lb"/></feMerge></filter></defs><rect width="560" height="459" filter="url(#${id})"/></svg>`; };
 
+
+const wcWact = (a) => { a = a || {}; const now = Date.now(), D = (x) => new Date(String(x).replace(' ', 'T')), o = { warning_count: 0 }; for (let i = 1; i <= (+a.warning_count || 0); i++) { const s = a[`warning_${i}_start`], e = a[`warning_${i}_end`]; if ((s && D(s) > now) || (e && D(e) <= now)) continue; const j = ++o.warning_count; for (const k in a) { const m = k.match(/^warning_(\d+)_(.+)$/); if (m && +m[1] === i) o[`warning_${j}_${m[2]}`] = a[k]; } } return o; }; // DWD: nur Warnungen, die gerade gelten
 
 class WandCard extends HTMLElement {
   setConfig(c) { if (!c) throw new Error('wand-card: Konfiguration fehlt'); this.c = c; this._sig = ''; }
@@ -278,7 +280,7 @@ class WandCard extends HTMLElement {
     const fc = (this._fc || []), d0 = new Date(); d0.setHours(23, 59, 0, 0);
     const today = fc.find(f => new Date(f.datetime) <= d0), hi = this.n(W.max) != null && !today ? this.n(W.max) : today && today.temperature, lo = this.n(W.min) != null && !today ? this.n(W.min) : today && today.templow;
     const nx = fc.filter(f => new Date(f.datetime) > d0).slice(0, 5), tA = Math.min(...nx.map(f => f.templow)), tZ = Math.max(...nx.map(f => f.temperature)), tS = Math.max(1, tZ - tA);
-    const wind = this.n(W.wind), hum = this.n(W.humidity), wa = (this.s(c.warning) || {}).attributes || {}, wb = this.n(W.wind_bearing);
+    const wind = this.n(W.wind), hum = this.n(W.humidity), wa = wcWact((this.s(c.warning) || {}).attributes), wb = this.n(W.wind_bearing);
     const sc = this.scene(st, t, day, tw, ri, el); if (sc != null) { this._ss.innerHTML = `${sc}<div class="wrap"></div>`; }
     this._ss.classList.toggle('dim', h >= 23 || h < 5); this._ss.classList.toggle('nt', !day);
     const ex = [hi != null || lo != null ? `↑ ${wcF(hi, 0)}°  ↓ ${wcF(lo, 0)}°` : '', wind != null && c.ss_extra !== 'rose' ? `Wind ${wcF(wind, 0)} km/h${wb != null && wind >= 1 ? ' ' + ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'][Math.round(wb / 45) % 8] : ''}` : '', hum != null ? `${wcF(hum, 0)} % Feuchte` : '', rn != null && rn >= .1 ? `${wcF(rn, 1)} mm/h` : ''].filter(Boolean).join('  ·  ');

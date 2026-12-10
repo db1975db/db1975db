@@ -1,4 +1,4 @@
-// Handy-Karte – Startseite fürs iPhone (v0.74)
+// Handy-Karte – Startseite fürs iPhone (v0.75)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : ((+Number(v).toFixed(d)) || 0).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -397,7 +397,7 @@ class HandyCard extends HTMLElement {
     const t = this.n(W.temperature) ?? A.temperature, mx = this.n(W.max), mn = this.n(W.min);
     const ws = this.n(W.wind) ?? A.wind_speed, gust = this.n(W.wind_gust) ?? A.wind_gust_speed, deg = this.n(W.wind_bearing) ?? A.wind_bearing;
     const tm = (iso) => iso ? new Date(iso).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '–';
-    const wsn = this.s(W.warning), wa = wsn ? wsn.attributes : {}, wc = +(wa.warning_count || 0), pre = this.s(W.prewarning), pc = pre ? +(pre.attributes.warning_count || 0) : 0;
+    const wsn = this.s(W.warning), wa = wsn ? (window.P_wact || (x => x || {}))(wsn.attributes) : {}, wc = +(wa.warning_count || 0), pre = this.s(W.prewarning), pc = pre ? +(pre.attributes.warning_count || 0) : 0;
     let warn = '';
     if (wc || pc) {
       const src = wc ? wa : pre.attributes, n = wc || pc, col = src.warning_1_color || '#ffeb3b';
@@ -606,10 +606,9 @@ class HandyCard extends HTMLElement {
     if (window.HandySchonerExtras) window.HandySchonerExtras(this, P_fmt, P_icon, P_WX); // lädt nebenbei die 3-Tage-Vorschau
     const V = this.repCalc ? this.repCalc() : null, hi = v(W.max), lo = v(W.min), end = new Date(); end.setHours(23, 59, 59, 999);
     const fc = (this._ssFc || []).filter(f => new Date(f.datetime) > end).slice(0, 3);
-    const wa = (this.s(W.warning) || {}).attributes || {}, pa = (this.s(W.prewarning) || {}).attributes || {}, act = +wa.warning_count > 0, src = act ? wa : pa;
+    const wa = (window.P_wact || (x => x || {}))((this.s(W.warning) || {}).attributes), pa = (this.s(W.prewarning) || {}).attributes || {}, act = +wa.warning_count > 0, src = act ? wa : pa;
     const warn = +src.warning_count > 0 ? `<div class="wn" style="background:${P_esc(src.warning_1_color || '#ffeb3b')}">${P_icon('mdi:alert', 16)}${act ? '' : 'Vorwarnung: '}${P_esc(src.warning_1_headline || src.warning_1_name || 'Wetterwarnung')}</div>` : '';
     const kw = (w) => w == null ? '–' : w >= 1000 ? F(w / 1000, 1) + ' kW' : F(w, 0) + ' W';
-    // Runde Anzeigen im Stil der Sperrbildschirm-Widgets
     const ring = (p, col, inner, name, sub) => { const R = 38, U = 2 * Math.PI * R, q = Math.max(0, Math.min(100, p));
       return `<div class="rg"><div class="rc"><svg class="rs" viewBox="0 0 88 88"><circle cx="44" cy="44" r="${R}" class="rb"/>${q > 0 ? `<circle cx="44" cy="44" r="${R}" stroke="${col}" stroke-dasharray="${(q / 100 * U).toFixed(1)} ${U.toFixed(1)}" transform="rotate(-90 44 44)"/>` : ''}</svg><div class="ri" style="--c:${col}">${inner}</div></div><b>${name}</b><span>${sub}</span></div>`; };
     const G = '#7fe3b4', Y = '#ffc56b', Rd = '#ff8f8e', N = 'rgba(255,255,255,.35)', RW = [];
@@ -629,7 +628,6 @@ class HandyCard extends HTMLElement {
     if (pr != null) RW.push(ring(100, PL[0], `<em>${F(pr, 0)}<small>ct</small></em>`, 'Strompreis', PP.lvl ? `${PL[1]} für heute` : PL[1]));
     const PC = PP.html || '';
     const M = V ? [['Strom heute', eur(V.cost), V.dd != null ? `${V.dd > 0 ? '▲' : '▼'} ${eur(Math.abs(V.dd))} ${V.dd > 0 ? 'mehr' : 'weniger'} als gestern${V.ddNow ? ' um diese Zeit' : ''}` : '', V.dd > 0 ? 'up' : 'dn'], [`${V.mon} bisher`, eur(V.cm), V.proj != null ? `Prognose ${F(V.proj, 0)} €` : '', ''], ['Gespart', eur(V.savD), V.savM != null ? `im Monat ${eur(V.savM)}` : '', 'g']] : [];
-    // Jetzt-Zeile: Sonne, Haus, Netz
     const pv = v(E.pv), pvd = v(E.pv_today), ex = v(E.grid_export) || 0, im = v(E.grid_import) || 0, J = [];
     if (pv != null) J.push(`${P_icon('mdi:white-balance-sunny', 18)}Sonne <b>${kw(pv)}</b>${pvd != null ? ` · heute ${F(pvd, 1)} kWh` : ''}`);
     if (v(E.home) != null) J.push(`${P_icon('mdi:home-lightning-bolt-outline', 18)}Haus <b>${kw(v(E.home))}</b>`);

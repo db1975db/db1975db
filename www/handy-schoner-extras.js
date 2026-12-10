@@ -1,4 +1,5 @@
-// Handy-Schoner Extras – Wetterdetails, 3 Tage Vorschau und Energie für den Bildschirmschoner der Handy-Karte (v1.1.0)
+// Handy-Schoner Extras – Wetterdetails, 3 Tage Vorschau und Energie für den Bildschirmschoner der Handy-Karte (v1.1.1)
+window.P_wact = (a) => { a = a || {}; const now = Date.now(), D = (x) => new Date(String(x).replace(' ', 'T')), o = { warning_count: 0 }; for (let i = 1; i <= (+a.warning_count || 0); i++) { const s = a[`warning_${i}_start`], e = a[`warning_${i}_end`]; if ((s && D(s) > now) || (e && D(e) <= now)) continue; const j = ++o.warning_count; for (const k in a) { const m = k.match(/^warning_(\d+)_(.+)$/); if (m && +m[1] === i) o[`warning_${j}_${m[2]}`] = a[k]; } } return o; }; // DWD: nur Warnungen, die gerade gelten (auch für handy-card)
 window.HandySchonerExtras = function (card, P_fmt, P_icon, P_WX) {
     const CSS = '.ss .sw{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-size:19px;color:#aeb6c4}.ss .sfc,.ss .sen{display:flex;flex-wrap:wrap;justify-content:center;max-width:92vw}.ss .sfc{gap:12px 56px;margin-top:20px}.ss .sen{gap:12px 34px;margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12)}.ss .sfc div,.ss .sen div{display:flex;flex-direction:column;align-items:center;gap:3px}.ss .sfc span,.ss .sen span{font-size:15px;color:#aeb6c4}.ss .sfc b,.ss .sen b{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}.ss .sfc ha-icon{color:#aeb6c4}.ss .tm{font-size:min(22vw,132px)}.ss .sb:has(.sbns){zoom:.84}.ss .wx2{margin-top:8px}.ss .sfc{margin-top:10px}.ss .sen{margin-top:12px;padding-top:10px}.ss .ln{margin-top:12px}.ss .sbns{margin-top:12px}.ss .swn{display:flex;align-items:center;gap:8px;margin-top:10px;padding:6px 14px;border-radius:999px;font-size:17px;font-weight:600;color:#111}.ss .sx{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 28px;margin-top:12px;font-size:17px}.ss .sx div,.ss .snw{display:flex;align-items:center;gap:8px}.ss .snw{margin-top:12px;max-width:88vw;font-size:18px}.ss .snw b{color:#ff8f8e;white-space:nowrap}.ss .snw span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}';
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -18,7 +19,7 @@ window.HandySchonerExtras = function (card, P_fmt, P_icon, P_WX) {
     const end = new Date(); end.setHours(23, 59, 59, 999);
     const days = (card._ssFc || []).filter(f => new Date(f.datetime) > end).slice(0, 3);
     if (days.length) out.push(`<div class="sfc">${days.map(f => { const c = P_WX[f.condition]; return `<div><span>${new Date(f.datetime).toLocaleDateString('de-DE', { weekday: 'short' })}</span>${P_icon(c ? c[1] : 'mdi:weather-cloudy', 30)}<b>${P_fmt(Math.round(f.temperature) + 0, 0)}° / ${P_fmt(Math.round(f.templow) + 0, 0)}°</b><span>${c ? c[0] : ''}</span></div>`; }).join('')}</div>`);
-    const wa = (card.s(W.warning) || {}).attributes || {}, pa = (card.s(W.prewarning) || {}).attributes || {}, active = +wa.warning_count > 0, src = active ? wa : pa;
+    const wa = (window.P_wact || (x => x || {}))((card.s(W.warning) || {}).attributes), pa = (card.s(W.prewarning) || {}).attributes || {}, active = +wa.warning_count > 0, src = active ? wa : pa;
     if (+src.warning_count > 0) {
       const more = +src.warning_count - 1;
       out.push(`<div class="swn" style="background:${esc(src.warning_1_color || '#ffeb3b')}">${P_icon('mdi:alert', 18)}${active ? '' : 'Vorwarnung: '}${esc(src.warning_1_headline || src.warning_1_name || 'Wetterwarnung')}${more > 0 ? ` (+${more})` : ''}</div>`);
@@ -103,7 +104,7 @@ window.HandySchonerWx = function (card, n, P_fmt, P_icon, P_WX, warn) {
     const gl = t != null && dp != null && t <= 1 && t - dp <= 2, nl = fc.length ? fc[0].templow : (all[0] || {}).templow;
     const fr = t != null && t <= 0 ? 'Frost' : nl != null && nl <= 0 ? `Nachtfrost bis ${F(nl, 0)}°` : '';
     // Amtliche DWD-Warnungen zu Frost/Glätte in dieselbe Warnung übernehmen (die gelbe Extra-Warnung wird dann ausgeblendet)
-    const wa = (card.s(W.warning) || {}).attributes || {}, WN = [...Array(+wa.warning_count || 0)].map((_, i) => String(wa[`warning_${i + 1}_name`] || '')), fg = (x) => /FROST|GL(Ä|AE)TTE|GLATTEIS/.test(x);
+    const wa = (window.P_wact || (x => x || {}))((card.s(W.warning) || {}).attributes), WN = [...Array(+wa.warning_count || 0)].map((_, i) => String(wa[`warning_${i + 1}_name`] || '')), fg = (x) => /FROST|GL(Ä|AE)TTE|GLATTEIS/.test(x);
     const am = WN.length > 0 && WN.every(fg), aG = am && WN.some(x => /GL/.test(x)), aF = am && WN.some(x => /FROST/.test(x));
     const G2 = gl || aG, F2 = fr || (aF ? 'Frost' : '');
     if (G2 || F2) pill('', '⚠️ ' + (am ? 'DWD: ' : '') + [G2 ? (am ? 'Glätte' : 'Glättegefahr') : '', F2].filter(Boolean).join(' · '), am ? (wa.warning_1_color || '#ffeb3b') : G2 ? '#7cc8ff' : '#a9dcff');
