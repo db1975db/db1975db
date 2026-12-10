@@ -956,3 +956,9 @@
 - Fehler behoben: Tipp auf den Schoner beendete ihn und schaltete zugleich die Lampe darunter. Jetzt werden Klicks bis 800 ms nach dem Aufwecken ignoriert.
 - 30-min-Neuladen der Shelly-App (nicht abstellbar, keine Einstellung am Display gefunden): Karte merkt sich die letzte Berührung in localStorage (`wand-touch`). Nach dem Laden: keine Berührung innerhalb der Schoner-Zeit → Schoner nach 1,5 s; sonst Restzeit.
 - Resource-Hash 11fc8c88…, 48.221 Bytes; vier Displays per browser_mod.refresh neu geladen (WZ = cea2e52e_0038b34f). Lokal getestet (Playwright): alle 5 Fälle ok.
+
+### 10.12.2026 – iPad mini nach HA-Neustart auf „Übersicht“
+- HA-Neustart 05:50. iPad-App verband sich wieder (App 2026.12.0), aber Browser Mod meldete sich nicht an (Eintrag „iPad mini“ unavailable) → Rückhol-Automation konnte nicht greifen, iPad blieb auf der Standard-Übersicht.
+- Vermutung: App hat ihren Speicher/Browser-ID verloren (Update?), Neuanmeldung gesperrt.
+- Lösung (Dennis am iPad): Browser Mod → Registrieren an, Browser-ID `iPad mini`. 06:31 wieder verbunden; per browser_mod.navigate auf /dashboard-haus/start geholt (06:32).
+- Tablet SZ (c4e1880e_385027aa) seit 05:51 ebenfalls unavailable – beobachten (nachts evtl. normal).
