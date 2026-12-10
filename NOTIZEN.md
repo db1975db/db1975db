@@ -979,3 +979,9 @@
 - Hash vorher `7d147cbf40d914e6`, nachher `7e58605a482a3759`.
 - Rollback: Key `forecast_sources` an der Karte entfernen (Karte fällt dann auf die eingebauten Standardquellen ohne Foreca zurück).
 - iPad mini und Tablet SZ per browser_mod.refresh neu geladen.
+
+## 2026-12-10 – Cupra „Akku leer“ + Stundenkurve ohne Überlappung
+- **handy-card v0.76** (Hash `8a65f43a…`, 127.986 Byte, vorher `10ec3001…`): Cupra mit ≤ 1 % und 0 km Reichweite zeigt jetzt „1 % · Akku leer“ (roter Ring) statt „kein aktueller Wert“. „kein aktueller Wert“ nur noch, wenn gar kein Akkustand da ist (PHEV fährt dann mit Benzin, das ist normal).
+- **handy-schoner-extras v1.1.2** (Hash `ea3d0b8e…`, 25.369 Byte, vorher `7e5f612f…`): 24-h-Kurve im Schoner – Regen-% steht jetzt neben der Uhrzeit („01 Uhr · 49%“) statt über dem Balken, wo es mit den Temperaturzahlen kollidierte. Erste Beschriftung linksbündig, letzte rechtsbündig (vorher „16 Uh“ abgeschnitten).
+- Vorschau: vorschau/schoner-stundenkurve-vorher-nachher.png
+- Rollback: die drei Edits je Datei umkehren (alte Zeilen siehe Git-Historie).

@@ -1,4 +1,4 @@
-// Handy-Karte – Startseite fürs iPhone (v0.75)
+// Handy-Karte – Startseite fürs iPhone (v0.76)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : ((+Number(v).toFixed(d)) || 0).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -620,8 +620,8 @@ class HandyCard extends HTMLElement {
     if (WS.length) WS.slice(0, 2).forEach(([w, dd]) => RW.push(ring(100, '#ffb27a', img(w), P_esc(w.name), dd ? 'morgen – rausstellen' : 'heute abgeholt')));
     else { const d0 = new Date(); d0.setHours(0, 0, 0, 0); const nx = (this.c.waste || []).map(w => { const m = String((this.s(w.entity) || {}).state).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/); return m ? { w, d: new Date(+m[3], +m[2] - 1, +m[1]) } : null; }).filter(x => x && x.d >= d0).sort((x, y) => x.d - y.d)[0];
       if (nx) RW.push(ring(100, N, img(nx.w), P_esc(nx.w.name), nx.d.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' }))); }
-    const C = this.c.car; if (C) { const alt = (this.s(C.plug) || {}).state === 'on' && v(C.soc_alt) != null, cs = v(alt ? C.soc_alt : C.soc), rg = v(alt && C.range_electric_alt ? C.range_electric_alt : C.range_electric), bad = cs == null || (cs <= 1 && !(rg > 0));
-      RW.push(bad ? ring(0, N, P_icon('mdi:car-electric', 30), 'Cupra', 'kein aktueller Wert') : ring(cs, cs < 20 ? Rd : cs < 50 ? Y : G, `<em>${F(cs, 0)}<small>%</small></em>`, 'Cupra', rg != null ? `${F(rg, 0)} km` : 'Akku')); }
+    const C = this.c.car; if (C) { const alt = (this.s(C.plug) || {}).state === 'on' && v(C.soc_alt) != null, cs = v(alt ? C.soc_alt : C.soc), rg = v(alt && C.range_electric_alt ? C.range_electric_alt : C.range_electric), bad = cs == null, mt = cs <= 1 && !(rg > 0);
+      RW.push(bad ? ring(0, N, P_icon('mdi:car-electric', 30), 'Cupra', 'kein aktueller Wert') : ring(cs, cs < 20 ? Rd : cs < 50 ? Y : G, `<em>${F(cs, 0)}<small>%</small></em>`, 'Cupra', mt ? 'Akku leer' : rg != null ? `${F(rg, 0)} km` : 'Akku')); }
     const soc = v(E.battery_soc); if (soc != null && soc >= 3) RW.push(ring(soc, '#5aa9ff', `<em>${F(soc, 0)}<small>%</small></em>`, 'Hausakku', soc < 5 ? 'leer' : 'Ladestand'));
     // Strompreis: Stufe relativ zu heute + Tagesverlauf (ssPrice aus handy-blaetter.js)
     const pr = v(E.price), PP = this.ssPrice ? this.ssPrice(G, Rd) : {}, PL = pr == null ? null : PP.lvl ? PP.lvl(pr) : ['#e9edf3', ''];
