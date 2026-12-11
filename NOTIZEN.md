@@ -1006,3 +1006,14 @@
 - **wand-card v2.27** (Hash `72727161…`, 52.081 Byte, vorher v2.26 `89cdd99e…`): neue Option `ss_details: false` blendet die Zeile ↑/↓·Feuchte·mm/h und die Hinweiszeile aus (kein Stunden-Abo). Wind/Richtung/Böen fallen auf die Attribute der Wetter-Entität zurück, wenn keine Sensoren eingetragen sind. Ohne Regenmesser: „pouring“ = dichter Regen.
 - **dashboard-wand** (Hash `497b21e6…` → `cdb035af…`), alle 4 Karten: `weather: weather.garten_lebus` (vorher `weather.lebus_3`/DWD), `ss_details: false`, `weather_sensors` nur noch wind, wind_bearing, gust, rain_rate (Station). Entfernt: humidity, max, min, nowcast. `outdoor` (Stationstemperatur) unverändert.
 - Rollback Dashboard: weather zurück auf `weather.lebus_3`, `ss_details` entfernen, weather_sensors wieder ergänzen (humidity `sensor.garden_wetterstation_luftfeuchtigkeit`, max `sensor.garten_wetterstation_temperatur_max_24h`, min `sensor.garten_wetterstation_temperatur_min_24h`, nowcast `input_text.regen_nowcast_verlauf`).
+
+## 2026-12-11 – Anwesenheit: WLAN-Tracker bei allen Personen, Home-Radius 100 m
+- Anlass: Ricarda stand nach Rückkehr (08:58) weiter auf „nicht zu Hause“ – iPhone-App meldete um 08:57 am Haus noch not_home, danach keine Meldung mehr; Zone-Eintritt bei 52 m Radius nicht erkannt.
+- Personen (`person/update`), jeweils FRITZ!Box-WLAN-Tracker ergänzt:
+  - Ricarda: `device_tracker.iphone_von_ricarda_bohme` + **`device_tracker.iphone_ricarda_wlan`**
+  - Dennis (`person.smattex`): `device_tracker.iphone_von_dennis`, `device_tracker.apple_watch` + **`device_tracker.iphone`** („iPhone von Dennis WLAN“)
+  - Carlo: `device_tracker.carlo_s_iphone` + **`device_tracker.iphone_carlo_wlan`**
+- HA-Logik: WLAN-Tracker zählt nur, wenn er „home“ meldet und neuer ist als GPS; „weg“ vom WLAN wird ignoriert → unterwegs gilt weiter GPS.
+- `zone.home` Radius 52 → **100 m** (Mittelpunkt unverändert).
+- Ergebnis sofort: Ricarda = home (Quelle WLAN), Dennis home, Carlo Sportschule.
+- Rollback: WLAN-Tracker aus den drei Personen entfernen, Radius wieder 52.
