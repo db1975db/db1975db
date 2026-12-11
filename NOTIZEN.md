@@ -1031,3 +1031,4 @@
 - Repo-Abgleich: Server hatte neuere Stände von handy-blaetter (v1.14.1 light_names) und handy-schoner-extras (Foreca-Beschriftung) als das Repo → beide vom Server übernommen.
 - Rückweg: Kachel aus `order`/`wide_columns` nehmen bzw. `costs:` löschen (ohne Config erscheint nichts).
 - **Nachtrag (v1.15.1 / v0.78):** Der Blitz-Knopf oben in der Kopfzeile zeigt bei vorhandener `costs:`-Config die Haus-Kosten gesamt („Kosten heute“) und öffnet das Fenster „Haus-Kosten“. Das bisherige Strom-Fenster „Haus heute“ ist dort über „Strom-Details: Sonne, Ersparnis, Waschtipp ›“ in der Strom-Kachel erreichbar. Ohne `costs:` bleibt alles wie vorher.
+- **Nachtrag:** Kachel `costs` wieder aus `order`/`wide_columns` beider Dashboards entfernt (auf Wunsch) – Haus-Kosten nur noch über den Blitz-Knopf. `costs:`-Config bleibt (wird vom Blitz-Knopf gebraucht). Zurück: `'costs'` wieder in `order` (und beim iPad in `wide_columns[2]` hinter `energy`) eintragen.
