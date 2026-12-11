@@ -1057,3 +1057,10 @@
 - 30-Min-Neuladen der Shelly-App (:03/:33, Eingang :15/:45): regelmäßig, jeweils < 30 s, kein Hänger.
 - Keine Frontend-Fehler von den Shelly-Displays im system_log (der Android-heatDraw-Fehler kam von der Handy-Karte, behoben in handy-blaetter v1.15.4).
 - Grenze der Prüfung: „verbunden“ heißt nicht sicher „Bild ok“. Bei einem weiß gesehenen Display Uhrzeit notieren und mit :03/:33 bzw. :15/:45 abgleichen.
+
+## 11.12.2026 – Fehlalarm „Wasser läuft seit 47 Min.“ behoben (mit OK)
+- Anlass: Kosten-Fenster und Push (12:14) meldeten Dauerlauf, obwohl seit 11:30:19 Durchfluss 0 war (11:29 kurz ~10 l).
+- Ursache (mein Einrichtungsfehler): Schwellenwert-Helfer `binary_sensor.hwr_wasser_lauft` mit Obergrenze **0** und Hysterese 0. Schaltet ein bei > 0, aber erst wieder aus bei < 0 – genau 0 ändert nichts → blieb nach jedem Wasserlauf an.
+- Fix: Obergrenze **0,5 l/h** (Zähler meldet ganze l/h: ≥ 1 = läuft, 0 = steht). Helfer sofort „off“ (12:18:56).
+- Automation „Wasser läuft lange – Push“ abgesichert: Bedingung Durchfluss > 0,5 l/h im Moment des Sendens (Gegenprüfung, falls der Helfer je wieder hängt); Text jetzt „Wasser läuft seit 45 Min. durchgehend · gerade X l/h. Leck oder Hahn offen?“. Hash e7a11da7… → 928e96cc….
+- Echtes Leck/offener Hahn wird weiter gemeldet (Durchfluss bleibt dann durchgehend > 0).
