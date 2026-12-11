@@ -1042,3 +1042,9 @@
   - **Fix v1.15.4:** Kosten-Fenster eigenes Feld `this._hko`; `heatDraw` setzt `this._hp = this._hp || {}`; Blätter-`report()` leitet weiter: mit `costs:` → `hkOpen()` (Haus-Kosten), sonst `reportWin()` (altes „Haus heute“); Link „Strom-Details“ im Kosten-Fenster → `reportWin()`. Handy-Karte unverändert (kein Eingriff in die onClick-Weiche nötig).
   - Lehre: Fenster-Felder in den Blättern nie teilen (`_ho` Heizung/Rollläden/Licht, `_hko` Kosten, `_ro` Haus heute). Im Test immer auch „Fenster offen + Neuzeichnen“ prüfen.
   - iPhone 11.12. „Kein Fehler, läuft“; danach iPad mini und Tablet SZ neu geladen. iPad/Tablet SZ ohne Fehler → Diagnose-Ressource f24fda5b… gelöscht (Datei aus dem Repo entfernt, Code bei Bedarf in der Git-Historie, Commit f49d4fc).
+
+## 11.12.2026 – Gas-Kosten-Sensoren aufgeräumt
+- Befund: `sensor.gaskosten_tag/monat/jahr` (utility_meter auf `sensor.gas_7945801070_gasverbrauch_insgesamt_cost` aus dem Energie-Dashboard) sind **keine Doppel**, sondern die Quelle der Vorlagen `sensor.hwr_gas_kosten_*` (runden auf 2 Stellen, HWR-Gerät; genutzt von Haus-Kosten-Fenster und Gas-Push-Automation). Wasser hat keine Zwischenstufe (`hwr_wasser_kosten_*` sind direkt utility_meter).
+- Gemacht: die drei `sensor.gaskosten_*` **ausgeblendet** und Anzeige auf 2 Nachkommastellen; nichts gelöscht/umbenannt. hwr_gas_kosten_* liefern weiter (3,06 / 4,04 / 4,04 €).
+- Nicht gemacht (bewusst): Gas wie Wasser ohne Zwischenstufe umbauen – hätte Umbenennen/Löschen und Neustart der Gas-Kosten-Historie (seit 9.12.) bedeutet.
+- Rückweg: Entitäten wieder einblenden (Einstellungen → Entitäten → Sichtbar).
