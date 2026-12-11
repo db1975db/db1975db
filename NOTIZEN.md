@@ -1048,3 +1048,12 @@
 - Gemacht: die drei `sensor.gaskosten_*` **ausgeblendet** und Anzeige auf 2 Nachkommastellen; nichts gelöscht/umbenannt. hwr_gas_kosten_* liefern weiter (3,06 / 4,04 / 4,04 €).
 - Nicht gemacht (bewusst): Gas wie Wasser ohne Zwischenstufe umbauen – hätte Umbenennen/Löschen und Neustart der Gas-Kosten-Historie (seit 9.12.) bedeutet.
 - Rückweg: Entitäten wieder einblenden (Einstellungen → Entitäten → Sichtbar).
+
+## 11.12.2026 – Wanddisplays: Prüfung auf weiße Bildschirme (48 h)
+- Ausgewertet: `sensor.browser_mod_*_browser_path` der vier Wanddisplays, 09.12. ~11:45 bis 11.12. ~11:00 (WZ erst ab 09.12. 18:11, neue ID cea2e52e_0038b34f).
+- **Seit 09.12. abends kein Einzelausfall und kein weißes Display mehr.** Alle vier stehen auf ihrer Raumseite.
+- 09.12. 11:45–18:30: lange Einzelausfälle bzw. falsche Seite (Küche 15/12 Min., Eingang 11/14 Min., KZ 11 Min., WZ 23 Min.) – fällt in die Umbauzeit der Displays und die WLAN-Störung am Abend.
+- Gemeinsame Aussetzer aller vier in derselben Sekunde (= HA-seitig, Neustart/Neuladen): 10.12. 05:50, 10:10, 18:35; 11.12. 06:43 – je ~1–1,5 Min., danach von selbst zurück. Einzeln nur Küche 10.12. 06:57 (39 s).
+- 30-Min-Neuladen der Shelly-App (:03/:33, Eingang :15/:45): regelmäßig, jeweils < 30 s, kein Hänger.
+- Keine Frontend-Fehler von den Shelly-Displays im system_log (der Android-heatDraw-Fehler kam von der Handy-Karte, behoben in handy-blaetter v1.15.4).
+- Grenze der Prüfung: „verbunden“ heißt nicht sicher „Bild ok“. Bei einem weiß gesehenen Display Uhrzeit notieren und mit :03/:33 bzw. :15/:45 abgleichen.
