@@ -1,4 +1,4 @@
-// Handy-Blätter – Fenster der Handy-Karte: Termin anlegen, Monatskalender, Heizung, Rollläden, „Haus heute“ und Haus-Kosten (Strom/Gas/Wasser), Kopfzeile mit Klartext-Kacheln und Nachrichten (v1.15.2: Blitz-Knopf zeigt Haus-Kosten, abgesichert)
+// Handy-Blätter – Fenster der Handy-Karte: Termin anlegen, Monatskalender, Heizung, Rollläden, „Haus heute“ und Haus-Kosten (Strom/Gas/Wasser), Kopfzeile mit Klartext-Kacheln und Nachrichten (v1.15.3: Blitz-Knopf öffnet Haus-Kosten, ohne Änderung an handy-card)
 // Wird per Object.assign in HandyCard.prototype gemischt; P = Hilfsfunktionen aus handy-card.js
 window.HandyBlaetter = function (P) {
   const { P_esc, P_icon } = P;
@@ -151,7 +151,7 @@ window.HandyBlaetter = function (P) {
   // Fehler der Haus-Kosten einmal pro Seite ins HA-Log schreiben (Karte läuft mit „Strom heute“ weiter)
   hkErr(e) { if (this._hkE) return; this._hkE = 1; try { this._hass.callService('system_log', 'write', { message: 'handy-card Haus-Kosten: ' + ((e && e.stack) || e), level: 'error', logger: 'handy_card.kosten' }); } catch (x) { /* egal */ } },
   // Blitz-Knopf: Haus-Kosten-Fenster, bei Fehler das alte Strom-Fenster
-  hkOpen() { try { this.costWin(); } catch (e) { this.hkErr(e); if (this._ho) { this._ho.remove(); this._ho = null; } this.report(); } },
+  hkOpen() { try { this.costWin(); } catch (e) { this.hkErr(e); if (this._ho) { this._ho.remove(); this._ho = null; } this.reportWin(); } },
   hkBar(M, T) { return T ? `<div class="hkb">${M.filter(x => x.t > 0).map(x => `<i style="flex:${x.t};background:${x.col}"></i>`).join('')}</div>` : '<div class="hkb"></div>'; },
   // Kachel auf der Startseite
   costs() {
@@ -164,7 +164,7 @@ window.HandyBlaetter = function (P) {
   // Fenster „Haus-Kosten“
   costWin() {
     this.blCss(); const o = document.createElement('div'); o.className = 'cfm mo rp hkw0'; o.innerHTML = '<div class="ms"></div>'; this._ho = o;
-    o.addEventListener('click', (ev) => { const t = ev.target.closest('[data-r]'), m = ev.target.closest('[data-hm]'); if (ev.target.closest('[data-sd]')) { o.remove(); this._ho = null; clearInterval(this._hT); this.report(); return; } if (m) { this.dispatchEvent(new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId: m.dataset.hm } })); return; } if (ev.target === o || t) { o.remove(); this._ho = null; clearInterval(this._hT); } });
+    o.addEventListener('click', (ev) => { const t = ev.target.closest('[data-r]'), m = ev.target.closest('[data-hm]'); if (ev.target.closest('[data-sd]')) { o.remove(); this._ho = null; clearInterval(this._hT); this.reportWin(); return; } if (m) { this.dispatchEvent(new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId: m.dataset.hm } })); return; } if (ev.target === o || t) { o.remove(); this._ho = null; clearInterval(this._hT); } });
     this.root.appendChild(o); this.hkDraw(); clearInterval(this._hT); this._hT = setInterval(() => { try { this.hkDraw(); } catch (e) { this.hkErr(e); } }, 15000);
   },
   hkDraw() {
@@ -190,7 +190,9 @@ window.HandyBlaetter = function (P) {
       ${budH}`;
   },
   // „Haus heute“: Tagesbericht rund ums Haus (Schnellstart-Knopf mit report: true)
-  report() {
+  // Blitz-Knopf: mit Haus-Kosten das neue Fenster, sonst (oder über „Strom-Details“) das Strom-Fenster
+  report() { if (this._hkOk && this.c.costs) return this.hkOpen(); return this.reportWin(); },
+  reportWin() {
     this.blCss();
     const o = document.createElement('div'); o.className = 'cfm mo rp'; o.innerHTML = '<div class="ms"></div>'; this._ro = o;
     o.addEventListener('click', (ev) => { const t = ev.target.closest('[data-r]'); if (ev.target === o || t) { o.remove(); this._ro = null; clearInterval(this._rt); } });
