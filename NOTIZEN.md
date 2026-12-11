@@ -1017,3 +1017,16 @@
 - `zone.home` Radius 52 → **100 m** (Mittelpunkt unverändert).
 - Ergebnis sofort: Ricarda = home (Quelle WLAN), Dennis home, Carlo Sportschule.
 - Rollback: WLAN-Tracker aus den drei Personen entfernen, Radius wieder 52.
+
+## 11.12.2026 – Haus-Kosten: Strom, Gas, Wasser (handy-card v0.77, handy-blaetter v1.15.0)
+- **Kachel `costs`** auf der Startseite (iPad/Tablet SZ rechte Spalte zwischen Energie und Strompreis, iPhone nach Energie): Summe heute, gestern, Farbbalken Strom/Gas/Wasser, grüner Punkt wenn Gas/Wasser gerade läuft, Warnungen. Tippen öffnet Fenster „Haus-Kosten“.
+- **Fenster**: heute / Monat bisher / Hochrechnung, je Medium heute–gestern–Monat–live, 7-Tage-Stapelbalken (Recorder-Statistik `change`: Stromkosten_tag, Gas- und Wasserzähler × Preis), Abschlag-Vergleich.
+- Farben (validiert, dunkel): Strom `#d28e05`, Gas `#e24d8b`, Wasser `#338ced`.
+- Config `costs:` in dashboard-haus und dashboard-handy: `budget: {gas: 128, water: 68.5}` (Abschläge), `gas`/`water` mit cost, month, amount, meter, flow, price (Gas 0,987 €/m³, Wasser 7,62 €/m³), `water.running`. Strom kommt aus `report:` (kein Abschlag, Tibber).
+- Code: handy-blaetter `hkCalc()`, `costs()`, `costWin()`, `hkDraw()`; handy-card nur Hooks (`S.costs`, Aktion `costs`). Dafür 2 Kommentarzeilen entfernt → 127.869 B.
+- Neuer Helfer **`binary_sensor.hwr_wasser_lauft`** (Schwellenwert > 0 auf Wasserdurchfluss).
+- Automationen: **„Wasser läuft lange – Push“** (45 Min. am Stück, time-sensitive) und **„Gas heute ungewöhnlich hoch – Push“** (21:37, heute > 1,8 × gestern, gestern ≥ 1,5 m³, heute > 3 m³). Pool wird mit Gartenwasser gefüllt → keine Ausnahme nötig.
+- Datenfix: `sensor.hwr_wasser_wasserverbrauch_jahr` per `utility_meter.calibrate` von 50,25 auf 0,37 m³ (hatte den ganzen Zählerstand gezählt) → `hwr_wasser_kosten_jahr` jetzt 2,82 € statt 382,91 €.
+- Offen: doppelte Gas-Kosten-Sensoren `sensor.gaskosten_*` (utility_meter) neben `hwr_gas_kosten_*` (Templates, werden genutzt) – bei Gelegenheit aufräumen. Vorjahresvergleich erst ab Dez. 2027.
+- Repo-Abgleich: Server hatte neuere Stände von handy-blaetter (v1.14.1 light_names) und handy-schoner-extras (Foreca-Beschriftung) als das Repo → beide vom Server übernommen.
+- Rückweg: Kachel aus `order`/`wide_columns` nehmen bzw. `costs:` löschen (ohne Config erscheint nichts).

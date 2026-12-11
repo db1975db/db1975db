@@ -113,7 +113,9 @@ window.HandySchonerWx = function (card, n, P_fmt, P_icon, P_WX, warn) {
     if (po && po.state === 'on') P.unshift(`<div class="fw po">${P_icon('mdi:mailbox-up', 18)}Post ist da · ${hm(po.last_changed)}</div>`);
     // 24-h-Kurve (DWD stündlich; Regen-% neben der Uhrzeit, damit nichts mit den Temperaturen überlappt) + Regenbeginn (DWD-Nowcast-Helfer, sonst erste Regenstunde)
     let WK = '';
+    const SRC = { 'weather.garten_lebus': 'Foreca', 'weather.lebus_3': 'DWD' }[W.entity] || 'Vorhersage';
     const now0 = Date.now() - 36e5, FH = (card._ssFh || []).filter(f => new Date(f.datetime) >= now0 && f.temperature != null).slice(0, 25);
+    if (t != null && FH.length) FH[0] = { ...FH[0], temperature: +t }; // „Jetzt“ = eigene Station
     if (FH.length >= 12) {
       const T = FH.map(f => +f.temperature), mn0 = Math.min(...T), mx0 = Math.max(...T), z0 = mn0 - 2 <= 0 && mx0 + 2 >= 0;
       let mn = Math.min(mn0, z0 ? 0 : mn0), mx = Math.max(mx0, z0 ? 0 : mx0); if (mx - mn < 4) { const m = (mx + mn) / 2; mn = m - 2; mx = m + 2; }
@@ -131,7 +133,7 @@ window.HandySchonerWx = function (card, n, P_fmt, P_icon, P_WX, warn) {
       const rb = card.n('input_number.regenbeginn_in_minuten'), rf = FH.find(f => (+f.precipitation || 0) >= .1 || (+f.precipitation_probability || 0) >= 50);
       let RB;
       if (rb != null && rb >= 0) { const w = NW[kd(null, t != null ? +t : +FH[0].temperature)]; RB = rb < 1 ? [w[2], w[1], 'laut Radar', 1] : [w[2], `${w[0]} in ${Math.round(rb)} Min.`, 'laut Radar', 1]; }
-      else if (rf) { const w = NW[kd(rf.condition, +rf.temperature)]; RB = [w[3], `${w[0]} ab ${hh2(rf.datetime)}`, new Date(rf.datetime).getDate() !== new Date().getDate() ? 'morgen · DWD' : 'heute · DWD', 0]; }
+      else if (rf) { const w = NW[kd(rf.condition, +rf.temperature)]; RB = [w[3], `${w[0]} ab ${hh2(rf.datetime)}`, new Date(rf.datetime).getDate() !== new Date().getDate() ? `morgen · ${SRC}` : `heute · ${SRC}`, 0]; }
       else { const mp = FH.reduce((m, f) => (+f.precipitation_probability || 0) > (+m.precipitation_probability || 0) ? f : m, FH[0]), pv = Math.round(+mp.precipitation_probability || 0), w = NW[kd(mp.condition, +mp.temperature)];
         RB = pv >= 15 ? [w[4], w[5], `max. ${pv} % um ${hh2(mp.datetime)}`, 0] : ['mdi:weather-cloudy-clock', 'Trocken', 'nächste 24 Std.', 0]; }
       WK = `<div class="wk"><svg viewBox="0 0 ${VW} ${VH}"><defs><linearGradient id="wkg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4a574" stop-opacity=".3"/><stop offset="1" stop-color="#d4a574" stop-opacity="0"/></linearGradient></defs>${g}</svg><p class="wr${RB[3] ? ' on' : ''}">${P_icon(RB[0], 34)}<b>${RB[1]}</b><em>${RB[2]}</em></p></div>`;

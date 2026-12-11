@@ -1,4 +1,4 @@
-// Handy-Karte – Startseite fürs iPhone (v0.76)
+// Handy-Karte – Startseite fürs iPhone (v0.77)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : ((+Number(v).toFixed(d)) || 0).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -262,6 +262,7 @@ class HandyCard extends HTMLElement {
     else if (a === 'caladd') this.calForm();
     else if (a === 'month') this.month();
     else if (a === 'report') this.report();
+    else if (a === 'costs') this.costWin();
     else if (a === 'heat') this.heat();
     else if (a === 'cov') this.heat('c');
     else if (a === 'lsheet') this.heat('l');
@@ -276,7 +277,7 @@ class HandyCard extends HTMLElement {
       hints: () => c.hints && c.hints_style !== 'bell' && this.hints(), quick: () => c.quick && !(sec && c.quick_in_security) && this.quick(), persons: () => c.header_persons && c.header_style === 'tiles' ? (this._qt ? `<div class="full qs qsb">${this._qt}</div>` : this.hChipsCol ? this.hChipsCol() : '') : c.persons.length && this.persons(),
       security: () => sec ? this.security() : [c.live_cam && this.liveCam(), c.door && this.door(), c.alarm && this.alarm()].filter(Boolean).join(''),
       weather: () => c.weather && this.weather(), energy: () => c.energy && this.energy(), camera: () => c.camera && this.camera(),
-      car: () => (c.car || c.garden_status || c.wallbox) && this.carGarden(), price: () => c.price_chart && this.priceChart(), calendar: () => c.calendar && this.calendar(), waste: () => c.waste.length && this.waste(),
+      car: () => (c.car || c.garden_status || c.wallbox) && this.carGarden(), price: () => c.price_chart && this.priceChart(), calendar: () => c.calendar && this.calendar(), waste: () => c.waste.length && this.waste(), costs: () => c.costs && this.costs && this.costs(),
     };
     const order = c.order || ['hints', 'quick', 'persons', ...(sec ? ['security', 'weather', 'energy'] : ['weather', 'energy', 'security']), 'camera', 'car', 'waste'];
     const it = [['hello', out[0]]];
@@ -569,7 +570,6 @@ class HandyCard extends HTMLElement {
     if (G.length) out.push(`<div class="t" data-act="${this.c.garden_path ? 'nav' : 'more'}" ${this.c.garden_path ? `data-p="${P_esc(this.c.garden_path)}"` : `data-e="${G[0].entity}"`}><div class="k">${P_icon('mdi:flower', 15)}Garten</div>${G.map(g => `<div class="s" style="display:flex;align-items:center;gap:5px;color:var(--p-fg);font-size:13px;margin-top:3px">${P_icon(g.icon || 'mdi:circle-small', 15)}${P_esc(g.name)} <b style="margin-left:auto">${isNaN(parseFloat(g.st.state)) ? P_esc(g.st.state) : P_fmt(parseFloat(g.st.state), g.digits ?? 0)}${g.unit || g.st.attributes.unit_of_measurement ? ' ' + P_esc(g.unit || g.st.attributes.unit_of_measurement) : ''}</b></div>`).join('')}</div>`);
     return out.length ? `<div class="full cg" ${out.length === 1 ? 'style="grid-template-columns:1fr"' : ''}>${out.join('')}</div>` : '';
   }
-  // Bildschirmschoner (screensaver: {timeout: Sek.}): Uhr, Wetter, Wichtiges; Tippen/Klingel/Alarme wecken
   ssInit() {
     const o = document.createElement('div'); o.className = 'ss'; if ((this.c.screensaver || {}).night != null) o.style.setProperty('--ssd', this.c.screensaver.night); o.innerHTML = '<div class="sb"></div>'; this.root.appendChild(o); this._ss = o;
     o.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.ssHide(); });
@@ -722,7 +722,6 @@ class HandyCard extends HTMLElement {
       body += `<div class="ev" style="--cc:${col(x.cal)}" data-act="more" data-e="${x.cal.entity}"><i></i><div class="tm">${tm}</div><div class="tx"><b>${P_esc(x.t)}</b><span>${P_esc(x.cal.name || (this.s(x.cal.entity) || { attributes: {} }).attributes.friendly_name || '')}</span></div></div>`; });
     return `<div class="t full cal"><div class="hd"><div class="h">${P_icon('mdi:calendar-clock', 14)}Termine</div><button class="add" data-act="caladd">${P_icon('mdi:plus', 16)}Termin</button></div>${body || `<div class="em">${this._cal ? `Keine Termine in den nächsten ${K.days} Tagen` : 'Lade Termine …'}</div>`}</div>`;
   }
-  // Alarmanlage: jede Umstellung erst nach Rückfrage (Schutz vor versehentlichem Tippen beim Scrollen)
   ask(t, x, ok, col) { return new Promise(res => { const o = document.createElement('div'); o.className = 'cfm'; o.innerHTML = `<form><h3>${t}</h3><p style="margin:0 0 6px;color:var(--p-fg2);font-size:14px">${x}</p><div class="bt"><button type="button" data-x="1">Abbrechen</button><button type="submit" class="ok" style="background:${col};border-color:${col}">${ok}</button></div></form>`;
     const end = (v) => { o.remove(); res(v); }; o.addEventListener('click', (ev) => { if (ev.target === o || ev.target.dataset.x) end(false); }); o.querySelector('form').addEventListener('submit', (ev) => { ev.preventDefault(); end(true); }); this.root.appendChild(o); }); }
   async alarmSet(sv, e) {
