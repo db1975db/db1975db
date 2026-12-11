@@ -1,4 +1,4 @@
-// Handy-Karte – Startseite fürs iPhone (v0.77)
+// Handy-Karte – Startseite fürs iPhone (v0.78)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : ((+Number(v).toFixed(d)) || 0).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -261,7 +261,7 @@ class HandyCard extends HTMLElement {
     else if (a === 'alarm') this.alarmSet(t.dataset.sv, e);
     else if (a === 'caladd') this.calForm();
     else if (a === 'month') this.month();
-    else if (a === 'report') this.report();
+    else if (a === 'report') this.c.costs ? this.costWin() : this.report();
     else if (a === 'costs') this.costWin();
     else if (a === 'heat') this.heat();
     else if (a === 'cov') this.heat('c');
