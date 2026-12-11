@@ -1,4 +1,4 @@
-// Handy-Blätter – Fenster der Handy-Karte: Termin anlegen, Monatskalender, Heizung, Rollläden, „Haus heute“ und Haus-Kosten (Strom/Gas/Wasser), Kopfzeile mit Klartext-Kacheln und Nachrichten (v1.15.3: Blitz-Knopf öffnet Haus-Kosten, ohne Änderung an handy-card)
+// Handy-Blätter – Fenster der Handy-Karte: Termin anlegen, Monatskalender, Heizung, Rollläden, „Haus heute“ und Haus-Kosten (Strom/Gas/Wasser), Kopfzeile mit Klartext-Kacheln und Nachrichten (v1.15.4: Blitz-Knopf öffnet Haus-Kosten; eigenes Fenster-Feld statt _ho)
 // Wird per Object.assign in HandyCard.prototype gemischt; P = Hilfsfunktionen aus handy-card.js
 window.HandyBlaetter = function (P) {
   const { P_esc, P_icon } = P;
@@ -88,7 +88,7 @@ window.HandyBlaetter = function (P) {
     this.root.appendChild(o); this.heatDraw();
   },
   heatDraw() {
-    const o = this._ho; if (!o) return; if (this._hm === 'c') return this.covDraw(o); if (this._hm === 'l') return this.lightDraw(o); const H = this.c.heating, f = (v) => v == null ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const o = this._ho; if (!o) return; this._hp = this._hp || {}; if (this._hm === 'c') return this.covDraw(o); if (this._hm === 'l') return this.lightDraw(o); const H = this.c.heating, f = (v) => v == null ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     let n = 0, sum = 0, cnt = 0;
     const rows = H.rooms.map(r => { const s = this.s(r.entity); if (!s) return ''; const A = s.attributes, off = s.state === 'off' || s.state === 'unavailable', heat = A.hvac_action === 'heating', win = (r.windows || []).some(w => (this.s(w) || {}).state === 'on'), tg = this._hp[r.entity] ?? A.temperature;
       if (this._hp[r.entity] === A.temperature) delete this._hp[r.entity]; if (heat) n++; if (A.current_temperature != null) { sum += A.current_temperature; cnt++; }
@@ -151,7 +151,7 @@ window.HandyBlaetter = function (P) {
   // Fehler der Haus-Kosten einmal pro Seite ins HA-Log schreiben (Karte läuft mit „Strom heute“ weiter)
   hkErr(e) { if (this._hkE) return; this._hkE = 1; try { this._hass.callService('system_log', 'write', { message: 'handy-card Haus-Kosten: ' + ((e && e.stack) || e), level: 'error', logger: 'handy_card.kosten' }); } catch (x) { /* egal */ } },
   // Blitz-Knopf: Haus-Kosten-Fenster, bei Fehler das alte Strom-Fenster
-  hkOpen() { try { this.costWin(); } catch (e) { this.hkErr(e); if (this._ho) { this._ho.remove(); this._ho = null; } this.reportWin(); } },
+  hkOpen() { try { this.costWin(); } catch (e) { this.hkErr(e); if (this._hko) { this._hko.remove(); this._hko = null; } this.reportWin(); } },
   hkBar(M, T) { return T ? `<div class="hkb">${M.filter(x => x.t > 0).map(x => `<i style="flex:${x.t};background:${x.col}"></i>`).join('')}</div>` : '<div class="hkb"></div>'; },
   // Kachel auf der Startseite
   costs() {
@@ -163,12 +163,12 @@ window.HandyBlaetter = function (P) {
   },
   // Fenster „Haus-Kosten“
   costWin() {
-    this.blCss(); const o = document.createElement('div'); o.className = 'cfm mo rp hkw0'; o.innerHTML = '<div class="ms"></div>'; this._ho = o;
-    o.addEventListener('click', (ev) => { const t = ev.target.closest('[data-r]'), m = ev.target.closest('[data-hm]'); if (ev.target.closest('[data-sd]')) { o.remove(); this._ho = null; clearInterval(this._hT); this.reportWin(); return; } if (m) { this.dispatchEvent(new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId: m.dataset.hm } })); return; } if (ev.target === o || t) { o.remove(); this._ho = null; clearInterval(this._hT); } });
+    this.blCss(); const o = document.createElement('div'); o.className = 'cfm mo rp hkw0'; o.innerHTML = '<div class="ms"></div>'; this._hko = o;
+    o.addEventListener('click', (ev) => { const t = ev.target.closest('[data-r]'), m = ev.target.closest('[data-hm]'); if (ev.target.closest('[data-sd]')) { o.remove(); this._hko = null; clearInterval(this._hT); this.reportWin(); return; } if (m) { this.dispatchEvent(new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId: m.dataset.hm } })); return; } if (ev.target === o || t) { o.remove(); this._hko = null; clearInterval(this._hT); } });
     this.root.appendChild(o); this.hkDraw(); clearInterval(this._hT); this._hT = setInterval(() => { try { this.hkDraw(); } catch (e) { this.hkErr(e); } }, 15000);
   },
   hkDraw() {
-    const o = this._ho; if (!o) return; const V = this.hkCalc(); if (!V) return; const { M, T, Y, MT, PR, D7, m7, F, eur, now, WN, E, n, mon } = V;
+    const o = this._hko; if (!o) return; const V = this.hkCalc(); if (!V) return; const { M, T, Y, MT, PR, D7, m7, F, eur, now, WN, E, n, mon } = V;
     const mo = (e) => e ? `data-hm="${e}"` : '', wd = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
     const liveTxt = (x) => { if (x.k === 'st') { const h = n(E.home), p = n(E.pv); return [h > 0, `jetzt ${h != null ? F(h, 0) + ' W' : '–'}${p > 15 ? ` · Solar ${F(p, 0)} W` : ''}`]; }
       if (x.k === 'ga') return [x.fl > 0, x.fl > 0 ? `Heizung/Gas läuft · ${F(x.fl, 2)} m³/h` : 'gerade kein Gasverbrauch'];
@@ -394,4 +394,4 @@ window.HandyBlaetter = function (P) {
   }
   };
 };
-window.dispatchEvent(new Event('handy-blaetter')); 
+window.dispatchEvent(new Event('handy-blaetter'));
