@@ -1,4 +1,4 @@
-// Handy-Blätter – Fenster der Handy-Karte: Termin anlegen, Monatskalender, Heizung, Rollläden, „Haus heute“ und Haus-Kosten (Strom/Gas/Wasser), Kopfzeile mit Klartext-Kacheln und Nachrichten (v1.15.4: Blitz-Knopf öffnet Haus-Kosten; eigenes Fenster-Feld statt _ho)
+// Handy-Blätter – Fenster der Handy-Karte: Termin anlegen, Monatskalender, Heizung, Rollläden, „Haus heute“ und Haus-Kosten (Strom/Gas/Wasser), Kopfzeile mit Klartext-Kacheln und Nachrichten (v1.15.5: Blitz-Knopf öffnet Haus-Kosten; Warnungen erst ab 3 vollen Vergleichstagen)
 // Wird per Object.assign in HandyCard.prototype gemischt; P = Hilfsfunktionen aus handy-card.js
 window.HandyBlaetter = function (P) {
   const { P_esc, P_icon } = P;
@@ -134,7 +134,7 @@ window.HandyBlaetter = function (P) {
     M.forEach(x => { if (x.y == null) x.y = x.d(yd) ?? x.yl ?? null;
       // 7 Tage (heute = Live-Wert); Schnitt aus vollen Tagen ohne den ersten Messtag
       x.D7 = []; for (let k = 6; k >= 0; k--) { const d = new Date(day0); d.setDate(d.getDate() - k); x.D7.push(k ? x.d(d) : x.t); }
-      const L = x.D7.slice(0, 6), f = L.findIndex(v => v != null), full = L.filter((v, i) => v != null && i > f); x.avg = full.length ? full.reduce((a, v) => a + v, 0) / full.length : null; });
+      const L = x.D7.slice(0, 6), f = L.findIndex(v => v != null), full = L.filter((v, i) => v != null && i > f); x.avg = full.length ? full.reduce((a, v) => a + v, 0) / full.length : null; x.avgN = full.length; });
     const sum = (a) => a.some(v => v != null) ? a.reduce((s, v) => s + (v || 0), 0) : null;
     const T = sum(M.map(x => x.t)), Y = M.every(x => x.y != null) ? sum(M.map(x => x.y)) : null, MT = sum(M.map(x => x.m));
     const dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), el = (now.getDate() - 1) + (now.getHours() * 60 + now.getMinutes()) / 1440, fr = (now.getHours() * 60 + now.getMinutes()) / 1440;
@@ -144,8 +144,8 @@ window.HandyBlaetter = function (P) {
     // Warnungen: Wasser läuft lange am Stück, Gas/Strom deutlich über üblich
     const wr = this.s(W.running), wMin = wr && wr.state === 'on' ? (now - new Date(wr.last_changed)) / 6e4 : 0, WN = [];
     if (wMin >= (W.alert_min || 45)) WN.push(['mdi:water-alert', `Wasser läuft seit ${Math.round(wMin)} Min.`, 'durchgehend – Leck oder Hahn offen?', 'r']);
-    const g = M[1]; if (g.q != null && g.avg != null && G.price && g.q > 2 && g.q > 1.6 * g.avg / G.price) WN.push(['mdi:fire-alert', `Gas heute deutlich höher`, `${F(g.q, 1)} m³ statt sonst ca. ${F(g.avg / G.price, 1)} m³ am Tag`, 'r']);
-    const s = M[0]; if (s.t != null && s.avg != null && s.t > 2 && s.t > 1.6 * s.avg) WN.push(['mdi:flash-alert', 'Strom heute deutlich höher', `${eur(s.t)} statt sonst ca. ${eur(s.avg)} am Tag`, 'o']);
+    const g = M[1]; if (g.q != null && g.avg != null && g.avgN >= 3 && G.price && g.q > 2 && g.q > 1.6 * g.avg / G.price) WN.push(['mdi:fire-alert', `Gas heute deutlich höher`, `${F(g.q, 1)} m³ statt sonst ca. ${F(g.avg / G.price, 1)} m³ am Tag`, 'r']);
+    const s = M[0]; if (s.t != null && s.avg != null && s.avgN >= 3 && s.t > 2 && s.t > 1.6 * s.avg) WN.push(['mdi:flash-alert', 'Strom heute deutlich höher', `${eur(s.t)} statt sonst ca. ${eur(s.avg)} am Tag`, 'o']);
     return { M, T, Y, MT, PR, D7, m7, F, eur, now, dim, WN, wMin, E, n, mon: now.toLocaleDateString('de-DE', { month: 'long' }) };
   },
   // Fehler der Haus-Kosten einmal pro Seite ins HA-Log schreiben (Karte läuft mit „Strom heute“ weiter)

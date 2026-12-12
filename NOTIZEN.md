@@ -1064,3 +1064,10 @@
 - Fix: Obergrenze **0,5 l/h** (Zähler meldet ganze l/h: ≥ 1 = läuft, 0 = steht). Helfer sofort „off“ (12:18:56).
 - Automation „Wasser läuft lange – Push“ abgesichert: Bedingung Durchfluss > 0,5 l/h im Moment des Sendens (Gegenprüfung, falls der Helfer je wieder hängt); Text jetzt „Wasser läuft seit 45 Min. durchgehend · gerade X l/h. Leck oder Hahn offen?“. Hash e7a11da7… → 928e96cc….
 - Echtes Leck/offener Hahn wird weiter gemeldet (Durchfluss bleibt dann durchgehend > 0).
+
+## 12.12.2026 – Gas-Warnung gegen Fehlalarme abgesichert (mit OK)
+- Prüfung: Push „Gas heute ungewöhnlich hoch“ verglich mit **gestern** (> 1,8 × gestern, gestern ≥ 1,5 m³). Am 11.12. 21:37 wäre fast ein Fehlalarm gekommen (heute ~5,5 m³ gegen Teil-Messtag 10.12. = 1,39 m³ – nur 0,11 m³ unter der Mindestmenge). Grundsätzlich schwankt Heizgas von Tag zu Tag um das Doppelte (Wetter) → Einzeltag-Vergleich zu wackelig. Bisher kein Fehlalarm gesendet (last_triggered leer).
+- Neu: Statistik-Helfer **`sensor.hwr_gas_verbrauch_7_tage`** (entry 01M9MX34C7JK3AKNSR4FQSZVBE, Bereich HWR): `change` des Gaszählers über 7×24 h (sampling_size 6000, ~3.500 Werte/Woche). Tagesschnitt = Wert / (7 × `age_coverage_ratio`). Start 12.12.: 9,66 m³ über 1,9 Tage ≈ 5,1 m³/Tag.
+- Automation neu: Push nur, wenn heute > 3 m³ **und** > 1,6 × Tagesschnitt 7 Tage **und** `age_coverage_ratio` ≥ 0,72 (≈ 5 Tage Daten, also frühestens ~15.12.). Text nennt heute und „sonst ca. X m³ am Tag (Schnitt 7 Tage)“. Hash 1209707b… → 0f4d7adb…. (Template-Bedingung bewusst: Verhältnis aus zwei Werten + Attribut, nativ nicht abbildbar.)
+- Kosten-Fenster: **handy-blaetter v1.15.5** (Hash 0884e25f…, 77.301 B): Gas- und Strom-Warnung erst ab 3 vollen Vergleichstagen (`x.avgN`). Test: mit 1 Vergleichstag zeigte v1.15.4 „Gas heute deutlich höher“, v1.15.5 nicht. Karte bleibt v0.77.
+- Rückweg: Automation-Bedingung zurück auf den alten Vergleich, Helfer löschen; Blätter-Edits umkehren (Git-Historie).
