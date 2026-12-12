@@ -1070,4 +1070,5 @@
 - Neu: Statistik-Helfer **`sensor.hwr_gas_verbrauch_7_tage`** (entry 01M9MX34C7JK3AKNSR4FQSZVBE, Bereich HWR): `change` des Gaszählers über 7×24 h (sampling_size 6000, ~3.500 Werte/Woche). Tagesschnitt = Wert / (7 × `age_coverage_ratio`). Start 12.12.: 9,66 m³ über 1,9 Tage ≈ 5,1 m³/Tag.
 - Automation neu: Push nur, wenn heute > 3 m³ **und** > 1,6 × Tagesschnitt 7 Tage **und** `age_coverage_ratio` ≥ 0,72 (≈ 5 Tage Daten, also frühestens ~15.12.). Text nennt heute und „sonst ca. X m³ am Tag (Schnitt 7 Tage)“. Hash 1209707b… → 0f4d7adb…. (Template-Bedingung bewusst: Verhältnis aus zwei Werten + Attribut, nativ nicht abbildbar.)
 - Kosten-Fenster: **handy-blaetter v1.15.5** (Hash 0884e25f…, 77.301 B): Gas- und Strom-Warnung erst ab 3 vollen Vergleichstagen (`x.avgN`). Test: mit 1 Vergleichstag zeigte v1.15.4 „Gas heute deutlich höher“, v1.15.5 nicht. Karte bleibt v0.77.
+- iPhone „Kein Fehler, läuft“; danach iPad mini und Tablet SZ neu geladen.
 - Rückweg: Automation-Bedingung zurück auf den alten Vergleich, Helfer löschen; Blätter-Edits umkehren (Git-Historie).
