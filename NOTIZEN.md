@@ -1120,3 +1120,9 @@
   - Linie über „Drinnen“ als Verlauf Eisblau → Orange.
   - Innentemperatur warm-orange (#ffd2a6), Luftfeuchte türkis (#9fe8ff), Außentemperatur leicht eisblau (#cfe6ff).
 - Gilt für alle vier Displays (eine Karte). Ressource `4c527eff…` Hash `dbe34a54…` (55.299 B). Alle vier neu geladen.
+
+## 14.12.2026 – Schoner: Außentemperatur und Windrose näher an die Linie (wand-card v2.30.1, mit OK)
+- Wunsch: Außentemperatur und Windrose sollen mit demselben Abstand über der Linie stehen wie „Drinnen“ darunter (~15 px).
+- `.now` mit `bottom:137px` statt `top:170px`, damit „Bewölkt · Frost“ bei 322 px endet und die Linie bei 336 px liegt. Rose `.ro` 148→184 px, `.rl` 248→284 px.
+- Gilt nur, wenn die Innentemperatur-Zeile in voller Größe da ist und keine Wetterwarnung (`.wn`) angezeigt wird, per `:has()` (WebView Chrome 119 kann das). Bei einer Warnung bleibt alles an der alten Stelle.
+- Ressource `4c527eff…` Hash `a94310bd…` (55.491 B), alle vier Displays neu geladen. Vorschau: `vorschau/wand-schoner-abstand-v2301.png`.
