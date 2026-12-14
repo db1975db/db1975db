@@ -1,4 +1,4 @@
-// Handy-Karte – Startseite fürs iPhone (v0.77)
+// Handy-Karte – Startseite fürs iPhone (v0.78)
 const P_PROTECT = ['light.hwr_steckdose', 'switch.hwr_steckdose'];
 const P_fmt = (v, d = 1) => (v == null || isNaN(v)) ? '–' : ((+Number(v).toFixed(d)) || 0).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const P_icon = (i, s = 18) => `<ha-icon icon="${i}" style="--mdc-icon-size:${s}px;width:${s}px;height:${s}px"></ha-icon>`;
@@ -308,7 +308,7 @@ class HandyCard extends HTMLElement {
     if (this._wr) { if (!box.contains(this._wr)) { box.innerHTML = ''; box.appendChild(this._wr); } this._wr.hass = this._hass; return; }
     if (!customElements.get('webrtc-camera')) { box.innerHTML = '<div class="na">WebRTC-Karte nicht geladen</div>'; return; }
     const el = document.createElement('webrtc-camera');
-    el.setConfig({ type: 'custom:webrtc-camera', entity: L.entity, mode: L.mode || 'webrtc', muted: L.muted !== false, ui: !!L.ui, style: L.style || '.header,.mode,.controls,.status,.screenshot,.pictureinpicture,.fullscreen,.volume,.stream,.ptz{display:none!important}' });
+    el.setConfig({ type: 'custom:webrtc-camera', entity: L.entity, mode: L.mode || 'webrtc', media: L.media || 'video', muted: L.muted !== false, ui: !!L.ui, style: L.style || '.header,.mode,.controls,.status,.screenshot,.pictureinpicture,.fullscreen,.volume,.stream,.ptz{display:none!important}' });
     el.hass = this._hass; box.innerHTML = ''; box.appendChild(el); this._wr = el;
   }
   hello() {
