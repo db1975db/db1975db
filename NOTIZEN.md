@@ -1098,3 +1098,11 @@
   - `climate`/`humidity` bleiben in der Konfiguration, weil der Schoner („Drinnen …“) sie weiter braucht.
 - Gesetzt nur bei `dashboard-wand`/kueche (Dashboard-Hash `216a29a2…`), Küchen-Display neu geladen. Vorschau: `vorschau/wand-kueche-ohne-kopf-v229.png`.
 - Rückweg: `header` bei der Küchen-Karte entfernen.
+
+## 14.12.2026 – Wand-Karte v2.29.1: untere Reihe abgeschnitten behoben, Wohnzimmer + Kinderzimmer auch ohne Kopf (mit OK)
+- Dennis' Foto der Küche (v2.29): Bei der unteren Reihe fehlten Statuszeile und Rand. Ursache: HA gibt der Karte im Panel auf dem Display ~30 px mehr Höhe als den Bildschirm (459 px, WebView Chrome 119). Mit Kopf fiel das nicht auf, weil das Raster auf `max-height:300px` begrenzt war.
+- Fix `fitH()`: Ohne Kopf setzt die Karte ihre Höhe auf `innerHeight − Abstand oben` (auch bei Resize und nach 800 ms). Im Test (Wrapper +28 px, 10 px oben) nachgestellt: vorher abgeschnitten, nachher passt es (`vorschau/wand-kueche-abgeschnitten-fix-v2291.png`).
+- Bei ungerader Kachelzahl geht die letzte Kachel über die volle Breite (Kinderzimmer: Dartscheibe).
+- Ressource `4c527eff…` Hash `56547334…` (54.862 B).
+- `header: false` jetzt auch bei Wohnzimmer und Kinderzimmer (Dashboard-Hash `52c22665…`). Eingang hat ohnehin keinen Kopf (Kamera). Alle drei Displays neu geladen. Schoner von WZ/KZ unverändert (Vorschau an, keine Innentemperatur).
+- Vorschau: `vorschau/wand-wz-kz-ohne-kopf-v2291.png`.

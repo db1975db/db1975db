@@ -1,4 +1,4 @@
-// wand-card v2.29 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
+// wand-card v2.29.1 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
 // Ohne Blur; rendert nur neu, wenn sich eine beobachtete Entität ändert. Schoner-Szene je nach Wetter und Tageszeit.
 const WC_WX = { 'clear-night': ['Klar', 'mdi:weather-night'], sunny: ['Sonnig', 'mdi:weather-sunny'], partlycloudy: ['Teils bewölkt', 'mdi:weather-partly-cloudy'], cloudy: ['Bewölkt', 'mdi:weather-cloudy'], fog: ['Nebel', 'mdi:weather-fog'], rainy: ['Regen', 'mdi:weather-rainy'], pouring: ['Starkregen', 'mdi:weather-pouring'], snowy: ['Schnee', 'mdi:weather-snowy'], 'snowy-rainy': ['Schneeregen', 'mdi:weather-snowy-rainy'], hail: ['Hagel', 'mdi:weather-hail'], lightning: ['Gewitter', 'mdi:weather-lightning'], 'lightning-rainy': ['Gewitter', 'mdi:weather-lightning-rainy'], windy: ['Windig', 'mdi:weather-windy'], 'windy-variant': ['Windig', 'mdi:weather-windy-variant'], exceptional: ['Unwetter', 'mdi:alert-circle-outline'] };
 const wcF = (x, d = 1) => x == null || isNaN(x) ? '–' : (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : Number(x)).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -146,7 +146,7 @@ class WandCard extends HTMLElement {
 .ss .fc .tr{display:flex;align-items:center;gap:3px;margin:3px 4px 0;font-size:13px;font-weight:600}.ss .fc .tr i{font-style:normal;font-weight:400;opacity:.65;min-width:18px;text-align:right}.ss .fc .tr span{font-size:14px;min-width:18px;text-align:left}.ss .fc .tr .tb{flex:1;margin:0}
 @keyframes wcWob{0%,100%{transform:rotate(calc(var(--wa) * -1))}50%{transform:rotate(var(--wa))}}
 /* ---------- Kamera + Klingel ---------- */
-.g.full{max-height:none;margin-top:0}.g.full.nh{min-height:0;grid-auto-rows:minmax(0,1fr);gap:12px}.g.nh .l{min-height:0}.g.nh .l .st{font-size:14px;margin-top:1px}.g.nh .l.fx{padding-bottom:12px}.w.edge{padding:0}.w.edge .g{gap:0}.w.edge .l.cam{border-radius:0;border:0}.l.cam{grid-column:1/-1;padding:0;position:relative;background:#000}.l.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.g.full{max-height:none;margin-top:0}.g.full.nh{min-height:0;grid-auto-rows:minmax(0,1fr);gap:12px}.g.nh .l{min-height:0}.g.nh .l:last-child:nth-child(odd){grid-column:span 2}.g.nh .l .st{font-size:14px;margin-top:1px}.g.nh .l.fx{padding-bottom:12px}.w.edge{padding:0}.w.edge .g{gap:0}.w.edge .l.cam{border-radius:0;border:0}.l.cam{grid-column:1/-1;padding:0;position:relative;background:#000}.l.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .l.cam .cn{position:absolute;left:14px;bottom:11px;font-size:16px;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.8)}.l.cam .pl{position:absolute;right:12px;bottom:10px;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.25)}
 .db{position:fixed;inset:0;z-index:120;display:none;background:#000;color:#fff;font-family:Roboto,system-ui,sans-serif;overflow:hidden}.db.on{display:block}.db.fill .vb .sn{object-fit:cover;object-position:left top}.db.fill .hd{top:auto;bottom:0;padding:26px 16px 22px;background:linear-gradient(0deg,rgba(0,0,0,.75),rgba(0,0,0,0))}
 .db .vb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}.db .vb .sn{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.db .vb webrtc-camera{position:relative;display:block;width:100%}
@@ -201,8 +201,13 @@ class WandCard extends HTMLElement {
       <div class="ttl"><h1>${wcE(c.name || 'Raum')}</h1><div class="s">Außen ${wcF(out)} °C${hum != null ? ` · ${wcF(hum, 0)} % Luftfeuchte` : ''}</div>
       ${ro ? '' : `<div class="ctl"><div data-act="tm">−</div><div data-act="tp">+</div><div class="t ${heat ? 'h' : ''}">${off ? 'aus' : heat ? 'heizt' : 'Heizung ruht'}</div></div>`}</div></div>` : ''}
       <div class="g${hd ? '' : ' full'}${cl && !hd ? ' nh' : ''}">${c.camera ? `<div class="l cam"${c.camera.live ? '' : ' data-act="live"'}><img class="cs"${c.camera.fit || c.camera.position ? ` style="object-fit:${wcE(c.camera.fit || 'cover')};object-position:${wcE(c.camera.position || 'center')}"` : ''} src="${wcE((c.camera.live && this._camLast) || this.camSrc())}">${c.camera.name === false ? '' : `<div class="cn">${wcE(c.camera.name || 'Kamera')}</div>`}${c.camera.live ? '' : '<div class="pl">▶ Live</div>'}</div>` : ''}${L}</div>`;
+    this.fitH(cl && c.header === false);
     this.camRun();
   }
+  // ohne Kopf: Höhe an den sichtbaren Bildschirm anpassen (der Platz, den HA der Karte gibt, ist auf dem Display höher als der Bildschirm)
+  fitH(on) { const w = this._w; if (!on) { w.style.height = w.style.minHeight = ''; return; }
+    const f = () => { const t = Math.max(0, w.getBoundingClientRect().top + (window.scrollY || 0)); w.style.minHeight = '0'; w.style.height = Math.max(240, window.innerHeight - t) + 'px'; };
+    f(); requestAnimationFrame(f); if (!this._fitR) { this._fitR = 1; window.addEventListener('resize', () => { if (this.c.header === false) f(); }); setTimeout(f, 800); } }
   camRun() { // camera.live: Kachel lädt fortlaufend Einzelbilder (jedes erst zeigen, wenn ganz geladen); Pause bei Schoner/Klingel-Fenster
     const cm = this.c.camera; if (!cm || !cm.live || this._camR || this._ssOn || this._dbOn) return; this._camR = 1;
     const g = this._camG = (this._camG || 0) + 1, im = new Image(), W = cm.width || 640, stop = () => { if (g === this._camG) this._camR = 0; };
