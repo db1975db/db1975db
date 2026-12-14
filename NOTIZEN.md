@@ -1181,4 +1181,4 @@
   - Kachelbreite ohne `:has()`: Bei ungerader Kachelzahl bekommt die letzte die Klasse `sp` (volle Breite), die Kamera zählt nicht mit (Android-7-WebView).
 - **Dashboard `dashboard-wand`:** Küche (views[1]) hat `covers`: Terrassentür `cover.shellyplus2pm_e86beae5aaa4_grosser_rollladen` (double), Küche Fenster `cover.shellyplus2pm_a0a3b3ba2688_kleiner_rollladen` (small). Hash `c6b1d687…`.
 - Alle fünf Wanddisplays nacheinander neu geladen. Vorschau: `vorschau/wand-kueche-rollladen-vorschau.png`.
-- Offen: Dennis testet Wischen und Rollladen-Knöpfe in der Küche.
+- Getestet von Dennis am 14.12. um 21:18: Wischen zur Rollladen-Seite klappt, Terrassentür über ▼ heruntergefahren (Anzeige „fährt runter …“, Stopp orange), danach zu 0 %.
