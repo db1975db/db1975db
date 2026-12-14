@@ -1106,3 +1106,10 @@
 - Ressource `4c527eff…` Hash `56547334…` (54.862 B).
 - `header: false` jetzt auch bei Wohnzimmer und Kinderzimmer (Dashboard-Hash `52c22665…`). Eingang hat ohnehin keinen Kopf (Kamera). Alle drei Displays neu geladen. Schoner von WZ/KZ unverändert (Vorschau an, keine Innentemperatur).
 - Vorschau: `vorschau/wand-wz-kz-ohne-kopf-v2291.png`.
+
+## 14.12.2026 – Schoner auf allen Wand-Displays: ohne Vorschau, mit Innentemperatur (wand-card v2.29.2, mit OK)
+- Wie in der Küche jetzt auch bei Wohnzimmer, Kinderzimmer und Eingang: `ss_forecast: false`, `ss_indoor: true` (Dashboard-Hash `9b8fa1fd…`).
+- Eingang hat absichtlich kein `climate` (sonst Kopf über der Kamera, `edge` fällt weg). Neu in v2.29.2: `ss_climate` = Raumfühler nur für den Schoner, wird auch beobachtet (Neuzeichnen). Eingang: `ss_climate: climate.shellywalldisplay_000822e3235e`, `humidity: sensor.shellywalldisplay_000822e3235e_humidity` (im Hauptbild ohne Wirkung, weil ohne climate kein Kopf).
+- Quellen: WZ climate …196d2a + bthome_sensor_86a9_luftfeuchtigkeit, KZ climate …f97f83 + shelly_blu_h_t_7675_humidity, Küche …de33c9 + eigener humidity-Sensor.
+- Ressource `4c527eff…` Hash `57c88acf…` (54.981 B). WZ, KZ, Eingang neu geladen.
+- Vorschau: `vorschau/wand-schoner-wz-kz-innen-v2292.png`, `vorschau/wand-schoner-eingang-innen-v2292.png`.

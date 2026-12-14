@@ -1,4 +1,4 @@
-// wand-card v2.29.1 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
+// wand-card v2.29.2 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
 // Ohne Blur; rendert nur neu, wenn sich eine beobachtete Entität ändert. Schoner-Szene je nach Wetter und Tageszeit.
 const WC_WX = { 'clear-night': ['Klar', 'mdi:weather-night'], sunny: ['Sonnig', 'mdi:weather-sunny'], partlycloudy: ['Teils bewölkt', 'mdi:weather-partly-cloudy'], cloudy: ['Bewölkt', 'mdi:weather-cloudy'], fog: ['Nebel', 'mdi:weather-fog'], rainy: ['Regen', 'mdi:weather-rainy'], pouring: ['Starkregen', 'mdi:weather-pouring'], snowy: ['Schnee', 'mdi:weather-snowy'], 'snowy-rainy': ['Schneeregen', 'mdi:weather-snowy-rainy'], hail: ['Hagel', 'mdi:weather-hail'], lightning: ['Gewitter', 'mdi:weather-lightning'], 'lightning-rainy': ['Gewitter', 'mdi:weather-lightning-rainy'], windy: ['Windig', 'mdi:weather-windy'], 'windy-variant': ['Windig', 'mdi:weather-windy-variant'], exceptional: ['Unwetter', 'mdi:alert-circle-outline'] };
 const wcF = (x, d = 1) => x == null || isNaN(x) ? '–' : (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : Number(x)).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -70,7 +70,7 @@ class WandCard extends HTMLElement {
   set hass(h) {
     wcView(); this._hass = h; const c = this.c, W = c.weather_sensors || {};
     const cm = c.camera && (c.camera.entity || c.camera), db = c.doorbell || {};
-    const ids = [cm, c.climate, c.outdoor, c.weather, c.humidity, c.warning, c.moon || 'sensor.moon_phase', 'sun.sun', ...Object.values(W), ...(c.lights || []).flatMap(l => { const f = l.fixture || {}; return [l.entity, ...(l.bulbs || []), ...(f.bulbs || []), f.up, f.down, f.socket]; })].filter(Boolean);
+    const ids = [cm, c.climate, c.ss_climate, c.outdoor, c.weather, c.humidity, c.warning, c.moon || 'sensor.moon_phase', 'sun.sun', ...Object.values(W), ...(c.lights || []).flatMap(l => { const f = l.fixture || {}; return [l.entity, ...(l.bulbs || []), ...(f.bulbs || []), f.up, f.down, f.socket]; })].filter(Boolean);
     const sig = ids.map(e => { const s = h.states[e]; return s ? s.last_updated : '-'; }).join('|');
     if (!this.root) this.build();
     if (sig !== this._sig) { this._sig = sig; this.draw(); if (this._ssOn) this.ssDraw(); }
@@ -290,7 +290,7 @@ class WandCard extends HTMLElement {
   rain(W) { // aktuelle Regenstärke mm/h: Wetterstation, sonst erste Minute DWD-Nowcast
     const r = this.n(W.rain_rate); if (r != null) return r; const nc = (this.s(W.nowcast) || {}).state; return nc && /^\d/.test(nc) ? +nc[0] / 2 : null; }
   // Schoner: Innentemperatur (Raumfühler des Displays) + Luftfeuchte unter einer feinen Linie; über der Vorschau, falls die auch an ist
-  inBox(up) { const c = this.c, cl = this.s(c.climate), cur = cl ? cl.attributes.current_temperature : null, hu = this.n(c.humidity), hw = hu == null ? '' : hu < 35 ? 'trocken' : hu > 65 ? 'feucht' : 'gut';
+  inBox(up) { const c = this.c, cl = this.s(c.ss_climate || c.climate), /* ss_climate: Raumfühler nur für den Schoner (z. B. Eingang mit Kamera statt Kopf) */ cur = cl ? cl.attributes.current_temperature : null, hu = this.n(c.humidity), hw = hu == null ? '' : hu < 35 ? 'trocken' : hu > 65 ? 'feucht' : 'gut';
     if (up) return `<div class="ia up"><small><ha-icon icon="mdi:home-outline"></ha-icon>Drinnen <b>${wcF(cur)}°</b>${hu != null ? ` · ${wcF(hu, 0)} % Luftfeuchte` : ''}</small></div>`; // neben der Vorschau ist nur Platz für eine Zeile
     return `<div class="ia"><div><small><ha-icon icon="mdi:home-outline"></ha-icon>Drinnen</small><b>${wcF(cur)}<small>°</small></b></div>${hu != null ? `<div class="r"><b>${wcF(hu, 0)}<small> %</small></b><small><ha-icon icon="mdi:water-outline"></ha-icon>Luftfeuchte · ${hw}</small></div>` : ''}</div>`; }
   ssDraw() {
