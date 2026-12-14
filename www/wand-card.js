@@ -1,4 +1,4 @@
-// wand-card v2.30.1 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
+// wand-card v2.31.0 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
 // Ohne Blur; rendert nur neu, wenn sich eine beobachtete Entität ändert. Schoner-Szene je nach Wetter und Tageszeit.
 const WC_WX = { 'clear-night': ['Klar', 'mdi:weather-night'], sunny: ['Sonnig', 'mdi:weather-sunny'], partlycloudy: ['Teils bewölkt', 'mdi:weather-partly-cloudy'], cloudy: ['Bewölkt', 'mdi:weather-cloudy'], fog: ['Nebel', 'mdi:weather-fog'], rainy: ['Regen', 'mdi:weather-rainy'], pouring: ['Starkregen', 'mdi:weather-pouring'], snowy: ['Schnee', 'mdi:weather-snowy'], 'snowy-rainy': ['Schneeregen', 'mdi:weather-snowy-rainy'], hail: ['Hagel', 'mdi:weather-hail'], lightning: ['Gewitter', 'mdi:weather-lightning'], 'lightning-rainy': ['Gewitter', 'mdi:weather-lightning-rainy'], windy: ['Windig', 'mdi:weather-windy'], 'windy-variant': ['Windig', 'mdi:weather-windy-variant'], exceptional: ['Unwetter', 'mdi:alert-circle-outline'] };
 const wcF = (x, d = 1) => x == null || isNaN(x) ? '–' : (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : Number(x)).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -70,7 +70,7 @@ class WandCard extends HTMLElement {
   set hass(h) {
     wcView(); this._hass = h; const c = this.c, W = c.weather_sensors || {};
     const cm = c.camera && (c.camera.entity || c.camera), db = c.doorbell || {};
-    const ids = [cm, c.climate, c.ss_climate, c.outdoor, c.weather, c.humidity, c.warning, c.moon || 'sensor.moon_phase', 'sun.sun', ...Object.values(W), ...(c.lights || []).flatMap(l => { const f = l.fixture || {}; return [l.entity, ...(l.bulbs || []), ...(f.bulbs || []), f.up, f.down, f.socket]; })].filter(Boolean);
+    const ids = [cm, c.climate, c.ss_climate, c.outdoor, c.weather, c.humidity, c.warning, c.moon || 'sensor.moon_phase', 'sun.sun', ...Object.values(W), ...(c.lights || []).flatMap(l => { const f = l.fixture || {}; return [l.entity, ...(l.bulbs || []), ...(f.bulbs || []), f.up, f.down, f.socket]; }), c.media && (c.media.entity || c.media)].filter(Boolean);
     const sig = ids.map(e => { const s = h.states[e]; return s ? s.last_updated : '-'; }).join('|');
     if (!this.root) this.build();
     if (sig !== this._sig) { this._sig = sig; this.draw(); if (this._ssOn) this.ssDraw(); }
@@ -103,7 +103,7 @@ class WandCard extends HTMLElement {
 .l.fx{padding:0 14px 10px;justify-content:flex-end}.l .fxs{flex:1;min-height:0;margin:0 -14px;pointer-events:none}.l .fxs svg{width:100%;height:100%;overflow:hidden}
 .l svg .k{fill:none;stroke:#6d6a64;stroke-width:2;stroke-linecap:round}.l svg .m{fill:#55524c}.l svg .g{fill:#3b3a37}.l svg .r{fill:none;stroke:transparent;stroke-width:2;stroke-linecap:round}.l svg .f{fill:#4a4844}.l svg .s{fill:#2f2e2b}
 .l.on svg .k{stroke:#b8a58a}.l.on svg .m{fill:#c9b08a}.l.on svg .g{fill:#ffc061;filter:drop-shadow(0 0 7px rgba(255,170,60,.9))}.l.on svg .r{stroke:rgba(255,190,100,.7)}.l.on svg .f{fill:#fff3c4;filter:drop-shadow(0 0 6px #ffb347)}.l.on svg .s{fill:#fff1c9}
-.dots{display:flex;gap:7px;height:44px;align-items:center}.dot{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5a5853,#2c2b28)}
+.l.mu{cursor:default;padding:10px;gap:8px;justify-content:flex-start}.l.mu.on{background:linear-gradient(160deg,rgba(255,170,70,.22),rgba(255,120,40,.04) 70%);border-color:rgba(255,180,90,.4)}.mu .cv{flex:1;min-height:0;border-radius:15px;background:#262522 center/cover no-repeat;display:flex;align-items:center;justify-content:center}.mu .cv svg{width:64px;height:64px;fill:#55524c}.l.mu.on .cv svg{fill:#c9a36a}.mu .mc{display:flex;flex-direction:column;gap:8px;min-width:0}.g.st{grid-template-columns:1fr}.g.st .l.mu{flex-direction:row;gap:12px}.g.st .mu .cv{flex:0 0 42%;align-self:stretch}.g.st .mu .mc{flex:1;justify-content:center}.g.st .mu .tx .n{font-size:18px}.mu .tx{padding:0 4px}.mu .tx .n,.mu .tx .st{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mu .bt,.mu .vo{display:flex;gap:6px;align-items:center}.mu .bt div,.mu .vo div{flex:1;height:50px;border-radius:14px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;cursor:pointer}.mu .bt div:active,.mu .vo div:active{background:rgba(255,255,255,.18)}.mu .bt svg{width:28px;height:28px;fill:#ece8e0}.mu .bt .pp{background:rgba(255,170,70,.25)}.mu .vo div{flex:0 0 50px;height:42px;font-size:24px;font-weight:300}.mu .vo i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12);position:relative;overflow:hidden}.mu .vo i b{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#ffb35c}.dots{display:flex;gap:7px;height:44px;align-items:center}.dot{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5a5853,#2c2b28)}
 /* ---------- Bildschirmschoner ---------- */
 .ss{position:fixed;inset:0;z-index:99;display:none;overflow:hidden;color:#fff;font-family:Roboto,system-ui,sans-serif}
 .ss.on{display:block}.ss .bg{position:absolute;inset:0}.ss .fx{position:absolute;inset:0;pointer-events:none}.ss .cz{position:absolute;left:-48px;top:0;width:560px;height:459px;will-change:transform;animation:wcDrift 140s ease-in-out infinite alternate}.ss .cz+.cz{animation-duration:200s;animation-direction:alternate-reverse}.ss .sg{position:absolute;border-radius:50%;pointer-events:none}.ss .wrap{text-shadow:0 1px 4px rgba(0,0,0,.35)}.ss .hz{position:absolute;left:0;right:0;bottom:0;height:260px;pointer-events:none}.ss .dr2{position:absolute;top:-30px;width:1px;border-radius:1px;animation:wcRain .7s linear infinite}.ss .rw{position:absolute;left:-60px;right:-60px;top:-40px;bottom:0;transform:rotate(9deg)}
@@ -171,6 +171,11 @@ class WandCard extends HTMLElement {
     const t = e.target.closest('[data-act]'); if (!t) return; const a = t.dataset.act, id = t.dataset.id;
     if (a === 'live') this.bellShow(false);
     else if (a === 'tog') this.call('homeassistant', 'toggle', { entity_id: id });
+    else if (a === 'mp') { const m = this.c.media, me = m.entity || m, op = t.dataset.op, s = this.s(me), st = m.step || 0.05;
+      if (op === 'pp') this.call('media_player', 'media_play_pause', { entity_id: me });
+      else if (op === 'prev' || op === 'next') this.call('media_player', op === 'next' ? 'media_next_track' : 'media_previous_track', { entity_id: me });
+      else { const v0 = this._vol != null ? this._vol : ((s && s.attributes.volume_level) || 0); this._vol = Math.round(Math.min(1, Math.max(0, v0 + (op === 'vu' ? st : -st))) * 100) / 100; this.draw();
+        clearTimeout(this._vt); this._vt = setTimeout(() => { this.call('media_player', 'volume_set', { entity_id: me, volume_level: this._vol }); setTimeout(() => { this._vol = null; }, 3000); }, 500); } }
     else if (a === 'tp' || a === 'tm') { const cl = this.s(this.c.climate); if (!cl) return; const A = cl.attributes, st = A.target_temp_step || 0.5;
       this._tgt = Math.min(A.max_temp || 30, Math.max(A.min_temp || 5, (this._tgt != null ? this._tgt : A.temperature) + (a === 'tp' ? st : -st)));
       this.draw(); clearTimeout(this._tt); this._tt = setTimeout(() => { this.call('climate', 'set_temperature', { entity_id: this.c.climate, temperature: this._tgt }); setTimeout(() => { this._tgt = null; }, 3000); }, 900); }
@@ -195,14 +200,25 @@ class WandCard extends HTMLElement {
           return `<div class="l fx ${on ? 'on' : ''}" data-act="tog" data-id="${wcE(tg)}" data-more="${wcE(l.entity)}"><div class="fxs">${d.svg}</div><div><div class="n">${wcE(nm)}</div><div class="st">${stx}</div></div></div>`; } }
       const top = l.bulbs ? `<div class="dots">${l.bulbs.map(b => { const bs = this.s(b), rgb = bs && bs.state === 'on' && bs.attributes.rgb_color; return `<i class="dot" style="${rgb ? `background:radial-gradient(circle at 35% 30%,#fff,rgb(${rgb}) 55%);box-shadow:0 0 16px 3px rgba(${rgb},.8)` : ''}"></i>`; }).join('')}</div>` : (WC_IC[l.symbol] || WC_IC.bulb);
       return `<div class="l ${on ? 'on' : ''}" data-act="tog" data-id="${wcE(l.entity)}" data-more="${wcE(l.entity)}">${top}<div><div class="n">${wcE(nm)}</div><div class="st">${!s || s.state === 'unavailable' ? 'nicht erreichbar' : on ? 'an' + (br ? ' · ' + Math.round(br / 2.55) + ' %' : '') : 'aus'}</div></div></div>`; }).join('');
+    const M = c.media ? this.mu() : '';
     this._w.className = 'w' + (c.camera && c.camera.edge && !cl ? ' edge' : '');
     const hd = cl && c.header !== false; // header:false → kein Kopf (Temperatur/Name), Leuchten über den ganzen Bildschirm
     this._w.innerHTML = `${hd ? `<div class="top${ro ? ' ro' : ''}"><div class="ring"${ro ? '' : ` data-more="${wcE(c.climate)}"`}>${ro ? '' : `<svg viewBox="0 0 128 128">${this.arc(55, cur, tgt, 9, 4)}</svg>`}<div class="v"><b>${wcF(cur)}<small>°</small></b>${ro ? '' : `<span>${off ? 'Heizung aus' : 'Soll ' + wcF(tgt, tgt % 1 ? 1 : 0) + '°'}</span>`}</div></div>
       <div class="ttl"><h1>${wcE(c.name || 'Raum')}</h1><div class="s">Außen ${wcF(out)} °C${hum != null ? ` · ${wcF(hum, 0)} % Luftfeuchte` : ''}</div>
       ${ro ? '' : `<div class="ctl"><div data-act="tm">−</div><div data-act="tp">+</div><div class="t ${heat ? 'h' : ''}">${off ? 'aus' : heat ? 'heizt' : 'Heizung ruht'}</div></div>`}</div></div>` : ''}
-      <div class="g${hd ? '' : ' full'}${cl && !hd ? ' nh' : ''}">${c.camera ? `<div class="l cam"${c.camera.live ? '' : ' data-act="live"'}><img class="cs"${c.camera.fit || c.camera.position ? ` style="object-fit:${wcE(c.camera.fit || 'cover')};object-position:${wcE(c.camera.position || 'center')}"` : ''} src="${wcE((c.camera.live && this._camLast) || this.camSrc())}">${c.camera.name === false ? '' : `<div class="cn">${wcE(c.camera.name || 'Kamera')}</div>`}${c.camera.live ? '' : '<div class="pl">▶ Live</div>'}</div>` : ''}${L}</div>`;
+      <div class="g${hd ? '' : ' full'}${cl && !hd ? ' nh' : ''}${c.stack ? ' st' : ''}">${c.camera ? `<div class="l cam"${c.camera.live ? '' : ' data-act="live"'}><img class="cs"${c.camera.fit || c.camera.position ? ` style="object-fit:${wcE(c.camera.fit || 'cover')};object-position:${wcE(c.camera.position || 'center')}"` : ''} src="${wcE((c.camera.live && this._camLast) || this.camSrc())}">${c.camera.name === false ? '' : `<div class="cn">${wcE(c.camera.name || 'Kamera')}</div>`}${c.camera.live ? '' : '<div class="pl">▶ Live</div>'}</div>` : ''}${L}${M}</div>`;
     this.fitH(cl && c.header === false);
     this.camRun();
+  }
+  mu() { // Musik-Kachel (media: {entity, name, step}): Cover, Titel, Zurück/Play/Weiter, Lautstärke
+    const m = this.c.media, e = m.entity || m, s = this.s(e), A = s ? s.attributes : {}, st = s ? s.state : 'unavailable', pl = st === 'playing', na = st === 'unavailable' || st === 'unknown';
+    const v = this._vol != null ? this._vol : A.volume_level, ti = A.media_title, ar = A.media_artist || A.media_album_name || A.app_name, pic = A.entity_picture;
+    const sv = (d) => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+    const txt = na ? 'nicht erreichbar' : ti ? (ar ? ar + ' · ' : '') + (pl ? 'läuft' : 'Pause') : st === 'off' ? 'aus' : pl ? 'läuft' : st === 'paused' ? 'Pause' : 'bereit';
+    return `<div class="l mu${pl ? ' on' : ''}" data-more="${wcE(e)}"><div class="cv"${pic ? ` style="background-image:url('${wcE(pic)}')"` : ''}>${pic ? '' : sv('M12 3v10.6A4 4 0 1 0 14 17V7h4V3h-6z')}</div><div class="mc">
+      <div class="tx"><div class="n">${wcE(ti || m.name || 'Musik')}</div><div class="st">${wcE(txt)}${v != null && !na ? ' · ' + Math.round(v * 100) + ' %' : ''}</div></div>
+      <div class="bt"><div data-act="mp" data-op="prev">${sv('M6 6h2v12H6zM9.5 12 18 18V6z')}</div><div class="pp" data-act="mp" data-op="pp">${sv(pl ? 'M6 5h4v14H6zm8 0h4v14h-4z' : 'M8 5v14l11-7z')}</div><div data-act="mp" data-op="next">${sv('M16 6h2v12h-2zM6 18l8.5-6L6 6z')}</div></div>
+      <div class="vo"><div data-act="mp" data-op="vd">−</div><i><b style="width:${Math.round((v || 0) * 100)}%"></b></i><div data-act="mp" data-op="vu">+</div></div></div></div>`;
   }
   // ohne Kopf: Höhe an den sichtbaren Bildschirm anpassen (der Platz, den HA der Karte gibt, ist auf dem Display höher als der Bildschirm)
   fitH(on) { const w = this._w; if (!on) { w.style.height = w.style.minHeight = ''; return; }

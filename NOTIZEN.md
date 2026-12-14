@@ -1147,3 +1147,15 @@
 - Eingang ohne Bild: Eingang-Kamera und alle Klingel-Popups laufen über `camera.ccab4aaf_frigate` → Frigate war seit ~19:45 aus (OOM-Opfer). Mit OK Frigate und Music Assistant wieder gestartet.
 - `sensor.system_monitor_swap_auslastung` eingeschaltet (Swap beobachten). Morgen früh RAM/Swap prüfen.
 - Offen (Dennis: „später“): Kamerabild im Küchen-Wanddisplay. Vorschau `vorschau/wand-kueche-kamera-vorschau.png` – Kamera `camera.ccab4aaf_frigate` (live, cover, left top, ohne Namen) oben volle Breite, Lampen 2×2 darunter. Braucht wand-card v2.30.2: `.g.nh .l:last-child:nth-child(odd)` → `.g.nh:not(:has(>.cam)) .l:last-child:nth-child(odd),.g.nh:has(>.cam) .l:last-child:nth-child(even)` (sonst letzte Lampe über volle Breite mit Lücke). Entwurf im Scratchpad, nicht eingespielt.
+
+## 14.12. – Bad-Wanddisplay: Spiegel + Musik (wand-card v2.31.0)
+- **wand-card v2.31.0** (Ressource `4c527eff…`, Hash `075e8ad2…`, 59.395 B, vorher v2.30.1 `a94310bd…`), mit OK eingespielt:
+  - Neue Option `media: {entity, name, step}`: Musik-Kachel mit Cover (`entity_picture`), Titel/Interpret, Zurück/Play-Pause/Weiter, Lautstärke −/+ (Schritt `step`, Standard 0,05, über `volume_set`). Langes Drücken öffnet die More-Info des Players.
+  - Neue Option `stack: true`: Kacheln untereinander (eine Spalte); die Musik-Kachel zeigt dann das Cover links (42 % Breite) und die Steuerung rechts. Ohne `aspect-ratio` (Android-7-WebView).
+  - Die anderen Displays sind unverändert und wurden nacheinander neu geladen.
+- **Dashboard `dashboard-wand`:** neue Ansicht `badezimmer` (views[4], panel, mdi:shower-head), Hash `a4adf250…`.
+  - Klima `climate.shellywalldisplay_000822acf8f5`, Feuchte `sensor.shelly_blu_h_t_1eca_humidity`, Wetter/Schoner/Klingel wie Küche, `header: false`, `stack: true`.
+  - Spiegel `light.badezimmer_aqara_taster_badezimmer` (mirror), Musik `media_player.bad_bad` (HomePod mini Bad, Apple-TV-Integration).
+  - Radiosender gehen nicht: In Music Assistant gibt es keinen Player für das Bad.
+- **Offen:** Dennis trägt am Bad-Display (Shelly 000822acf8f5) die HA-URL `http://192.168.178.74:8123/dashboard-wand/badezimmer` ein und meldet sich an. Danach browser_mod-defaultPanel und die Rückhol-Automation für den neuen Browser einrichten.
+- Vorschau: `vorschau/wand-bad-vorschau.png`.
