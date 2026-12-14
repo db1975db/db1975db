@@ -1072,3 +1072,9 @@
 - Kosten-Fenster: **handy-blaetter v1.15.5** (Hash 0884e25f…, 77.301 B): Gas- und Strom-Warnung erst ab 3 vollen Vergleichstagen (`x.avgN`). Test: mit 1 Vergleichstag zeigte v1.15.4 „Gas heute deutlich höher“, v1.15.5 nicht. Karte bleibt v0.77.
 - iPhone „Kein Fehler, läuft“; danach iPad mini und Tablet SZ neu geladen.
 - Rückweg: Automation-Bedingung zurück auf den alten Vergleich, Helfer löschen; Blätter-Edits umkehren (Git-Historie).
+
+## 14.12.2026 – iPad mini nach HA-Neustart auf „Übersicht“: Start-Dashboard am Gerät gesetzt
+- HA-Neustart 07:48–07:49. Tablet SZ nach ~1,5 Min. wieder auf Tablets, iPad mini zeigte „Übersicht“ und war bei Browser Mod bis 07:54 `unavailable` (13.12. nach Neustart 15:28 sogar 12 Min.). Browser-ID war noch da (nicht wie am 10.12. verloren).
+- Ursache: Die App lädt nach dem Neustart neu und öffnet ohne Vorgabe das Standard-Dashboard; die Rückhol-Automationen („Tablet iPad mini – Nach Neustart auf Tablets“, „Tablets – Seite nach HA-Neustart neu laden“) laufen über Browser Mod und greifen erst, wenn sich das iPad dort wieder anmeldet.
+- Lösung (Dennis am iPad): Profil → Dashboard (Standard für dieses Gerät) = **Tablets**. Gilt nur für das iPad (gleicher Benutzer wie iPhone, daher kein Benutzer-/System-Standard). Die App öffnet nun auch ohne Browser Mod direkt dashboard-haus. 07:54 wieder verbunden auf /dashboard-haus/start.
+- Falls die Einstellung je verloren geht (localStorage), am iPad wieder setzen.
