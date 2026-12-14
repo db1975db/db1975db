@@ -1113,3 +1113,10 @@
 - Quellen: WZ climate …196d2a + bthome_sensor_86a9_luftfeuchtigkeit, KZ climate …f97f83 + shelly_blu_h_t_7675_humidity, Küche …de33c9 + eigener humidity-Sensor.
 - Ressource `4c527eff…` Hash `57c88acf…` (54.981 B). WZ, KZ, Eingang neu geladen.
 - Vorschau: `vorschau/wand-schoner-wz-kz-innen-v2292.png`, `vorschau/wand-schoner-eingang-innen-v2292.png`.
+
+## 14.12.2026 – Schoner mit Farbakzenten auf allen Wand-Displays (wand-card v2.30, mit OK)
+- Drei ganz andere, bunte Schoner-Entwürfe (Farbhimmel, Kalt|Warm, Ringe; `vorschau/wand-schoner-3-entwuerfe-abgelehnt.png`) waren Dennis „zu viel“. Er will das bewegte Wetter im Hintergrund behalten.
+- Gewählt: **X · Farbakzente** (`vorschau/wand-schoner-farbakzente-v230.png`). Nur Schriftfarben, keine Flächen:
+  - Linie über „Drinnen“ als Verlauf Eisblau → Orange.
+  - Innentemperatur warm-orange (#ffd2a6), Luftfeuchte türkis (#9fe8ff), Außentemperatur leicht eisblau (#cfe6ff).
+- Gilt für alle vier Displays (eine Karte). Ressource `4c527eff…` Hash `dbe34a54…` (55.299 B). Alle vier neu geladen.
