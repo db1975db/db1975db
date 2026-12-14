@@ -1172,3 +1172,13 @@
 - **Kamerabild Küche (14.12. abends):** Dennis wollte es erst einschalten, hat dann die Freigabe abgelehnt: „Lass so wie es ist.“ Küche bleibt ohne Kamera, wand-card bleibt v2.31.0 (`075e8ad2…`).
   - Entwurf v2.31.1 nur im Scratchpad: Kachelbreite per JS-Klasse `sp` statt `:has()` (Android-7-WebView), Hash `d518f46e…`, nicht eingespielt.
   - Vorschlag bei Bedarf: Kamera in der Küche mit `interval: 500` (statt Standard 150) wegen RAM.
+
+## 14.12. – Küchen-Wanddisplay: zweite Seite mit Rollläden (wand-card v2.32.0)
+- **wand-card v2.32.0** (Ressource `4c527eff…`, Hash `6af38444…`, 65.616 B, vorher v2.31.0 `075e8ad2…`), mit OK eingespielt.
+  - Neue Option `covers: [{entity, name, kind}]`: Wischen nach links/rechts wechselt zwischen Seite 1 (Lichter usw.) und Seite 2 (Rollläden untereinander). Zwei Punkte unten zeigen die Seite.
+  - Rollladen-Kachel: Bild mit Behang je Position (Himmel hell/dunkel nach `sun.sun`); `kind`: `double` (Doppeltür), `door`, `window`, `small` (kleines Fenster). Knöpfe Auf/Stopp/Zu, „Halb“ = 50 %, „Schlitze“ = 20 %. Fährt der Rollladen: Stopp orange, „fährt hoch/runter …“. Langes Drücken öffnet die More-Info.
+  - Startet der Bildschirmschoner, springt die Karte auf Seite 1 zurück. Ein Wischen löst keinen Tipp aus (500 ms Sperre).
+  - Kachelbreite ohne `:has()`: Bei ungerader Kachelzahl bekommt die letzte die Klasse `sp` (volle Breite), die Kamera zählt nicht mit (Android-7-WebView).
+- **Dashboard `dashboard-wand`:** Küche (views[1]) hat `covers`: Terrassentür `cover.shellyplus2pm_e86beae5aaa4_grosser_rollladen` (double), Küche Fenster `cover.shellyplus2pm_a0a3b3ba2688_kleiner_rollladen` (small). Hash `c6b1d687…`.
+- Alle fünf Wanddisplays nacheinander neu geladen. Vorschau: `vorschau/wand-kueche-rollladen-vorschau.png`.
+- Offen: Dennis testet Wischen und Rollladen-Knöpfe in der Küche.
