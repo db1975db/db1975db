@@ -1188,4 +1188,4 @@
   - `touch-action:none` nur bei Karten mit `covers` (Klasse `sw`). `touchcancel` zählt als Ende der Geste.
   - Ab 10 px Bewegung lösen weder Tipp noch langes Drücken etwas aus.
   - Getestet mit Playwright, Maus und Touch: 25 px kein Wechsel, 40 px Wechsel, beim Wischen kein Schaltbefehl, ein normaler Tipp schaltet weiter.
-- Alle fünf Displays nacheinander neu geladen.
+- Alle fünf Displays nacheinander neu geladen. Dennis am Küchen-Display: „Wischen geht jetzt besser“.
