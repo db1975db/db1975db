@@ -1169,3 +1169,6 @@
   - Der Dienstaufruf kehrt nicht zurück (Timeout): HA streamt per AirPlay, solange der Sender läuft.
   - Last nach 3 min: RAM 61,5 % (vorher ~60 %), CPU 11 % (vorher ~10 %), Swap 18,8 % (unverändert). Langzeitwirkung bei der Morgenprüfung ansehen.
   - Klingelbild: Test per `browser_mod.popup` (picture-entity `camera.ccab4aaf_frigate`) auf dem Bad-Display, Bild kommt an (Dennis). Das echte Klingel-Overlay ist noch nicht durch Klingeln getestet.
+- **Kamerabild Küche (14.12. abends):** Dennis wollte es erst einschalten, hat dann die Freigabe abgelehnt: „Lass so wie es ist.“ Küche bleibt ohne Kamera, wand-card bleibt v2.31.0 (`075e8ad2…`).
+  - Entwurf v2.31.1 nur im Scratchpad: Kachelbreite per JS-Klasse `sp` statt `:has()` (Android-7-WebView), Hash `d518f46e…`, nicht eingespielt.
+  - Vorschlag bei Bedarf: Kamera in der Küche mit `interval: 500` (statt Standard 150) wegen RAM.
