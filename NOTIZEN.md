@@ -1089,3 +1089,12 @@
   - Sind Vorschau und Innentemperatur beide an, steht die Innentemperatur nur als eine Zeile über der Vorschau.
 - Gesetzt nur bei der Karte `dashboard-wand`/kueche. Wohnzimmer, Kinderzimmer und Eingang sind unverändert (Optionen nicht gesetzt).
 - Das Küchen-Display wurde per browser_mod neu geladen. Die anderen Displays laden v2.28 beim nächsten Neuladen; für sie ändert sich nichts.
+
+## 14.12.2026 – Küchen-Display: Ansicht ohne Kopf, Leuchten über den ganzen Bildschirm (wand-card v2.29, mit OK)
+- Wunsch: Oben alles weg (Raumtemperatur, „Küche“, Außen/Luftfeuchte), die Leuchten sollen den ganzen Bildschirm füllen.
+- wand-card v2.29 (Ressource `4c527eff…`, Hash `1b86edb1…`, 54.164 B), neue Kartenoption `header: false`:
+  - Kein Kopf, Leuchten-Raster über die volle Höhe (Klasse `nh`: gleich hohe Reihen, nichts läuft über den Rand).
+  - Statuszeile 14 px; Namen bleiben 16 px, damit „Wandlampen Terrasse“ ganz passt.
+  - `climate`/`humidity` bleiben in der Konfiguration, weil der Schoner („Drinnen …“) sie weiter braucht.
+- Gesetzt nur bei `dashboard-wand`/kueche (Dashboard-Hash `216a29a2…`), Küchen-Display neu geladen. Vorschau: `vorschau/wand-kueche-ohne-kopf-v229.png`.
+- Rückweg: `header` bei der Küchen-Karte entfernen.
