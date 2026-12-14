@@ -1079,3 +1079,13 @@
 - Lösung (Dennis am iPad): Profil → Dashboard (Standard für dieses Gerät) = **Tablets**. Gilt nur für das iPad (gleicher Benutzer wie iPhone, daher kein Benutzer-/System-Standard). Die App öffnet nun auch ohne Browser Mod direkt dashboard-haus. 07:54 wieder verbunden auf /dashboard-haus/start.
 - Falls die Einstellung je verloren geht (localStorage), am iPad wieder setzen.
 - **iPhone geprüft (10.–14.12., Browser-Pfad):** nie auf „Übersicht“ (/home, /lovelace) gelandet. Beim Öffnen der App kurz „/“ → sofort /dashboard-handy/start (Start-Dashboard am iPhone ist schon dashboard-handy). Nach den HA-Neustarts 13.12. 15:28 und 14.12. 07:49 blieb die App auf der Einstellungsseite, auf der Dennis gerade war (/config/repairs bzw. /config/dashboard) – so gewollt (Ausnahme in „iPhone Dennis – Nach Neuverbinden auf iPhone-Dashboard“). Alle 5 letzten Läufe dieser Automation endeten an der Bedingung = nichts zu korrigieren. Keine Änderung nötig.
+
+## 14.12.2026 – Küchen-Display: Schoner ohne Vorschau, mit Innentemperatur (wand-card v2.28, mit OK)
+- Wunsch: Die 5-Tage-Vorschau unten im Bildschirmschoner soll weg, die Innentemperatur soll rein.
+- Drei Entwürfe gezeigt (`vorschau/wand-kueche-innen-entwuerfe.png`). Dennis hat **A · Schlicht** gewählt (`vorschau/wand-kueche-innentemperatur-v228.png`): feine Linie, darunter „Drinnen 24,6°“ groß und dünn. Rechts die Luftfeuchte mit Bewertung (trocken < 35 %, gut, feucht > 65 %).
+- wand-card v2.28 (Ressource `4c527eff…`, Hash `0266ae18…`, 53.853 B) hat zwei neue Kartenoptionen:
+  - `ss_forecast: false` blendet die Vorschau aus.
+  - `ss_indoor: true` zeigt die Innentemperatur (`climate.current_temperature` des Displays) und die Luftfeuchte (`humidity`).
+  - Sind Vorschau und Innentemperatur beide an, steht die Innentemperatur nur als eine Zeile über der Vorschau.
+- Gesetzt nur bei der Karte `dashboard-wand`/kueche. Wohnzimmer, Kinderzimmer und Eingang sind unverändert (Optionen nicht gesetzt).
+- Das Küchen-Display wurde per browser_mod neu geladen. Die anderen Displays laden v2.28 beim nächsten Neuladen; für sie ändert sich nichts.
