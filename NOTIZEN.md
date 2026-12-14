@@ -1161,3 +1161,6 @@
 - Mit OK: defaultPanel `dashboard-wand/badezimmer` (browser_mod/register, per Diagnose geprüft), Automation `automation.wand_bad_immer_auf_bad_ansicht` (gleiches Muster wie Küche, an).
 - Musik-Kachel am echten HomePod von Dennis am 14.12. getestet: funktioniert.
 - Vorschau: `vorschau/wand-bad-vorschau.png`.
+- **Radiosender Bad (14.12., Prüfung):** Music Assistant hat den HomePod Bad in 30 Tagen Protokoll nie gefunden: kein Eintrag „Bad“, kein AirPlay-Player, keine Bridge. Die anderen vier HomePods und der Sonos werden bei jedem MA-Start registriert. In HA ist er über Apple TV eingebunden (`media_player.bad_bad`, MAC 1E:0D:1B:EB:7D:D7, Software 27.2.1, kann play_media).
+  - Möglich: In MA unter Einstellungen → Player ausgeblendet/deaktiviert, oder AirPlay-Zugriff am HomePod in der Home-App eingeschränkt. Von hier aus nicht einsehbar.
+  - Wege: (a) Dennis schaut in der MA-Oberfläche nach; (b) Sender direkt über die Apple-TV-Integration abspielen (`media_player.play_media` mit Stream-URL) – erst testen.
