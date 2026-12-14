@@ -1182,3 +1182,10 @@
 - **Dashboard `dashboard-wand`:** Küche (views[1]) hat `covers`: Terrassentür `cover.shellyplus2pm_e86beae5aaa4_grosser_rollladen` (double), Küche Fenster `cover.shellyplus2pm_a0a3b3ba2688_kleiner_rollladen` (small). Hash `c6b1d687…`.
 - Alle fünf Wanddisplays nacheinander neu geladen. Vorschau: `vorschau/wand-kueche-rollladen-vorschau.png`.
 - Getestet von Dennis am 14.12. um 21:18: Wischen zur Rollladen-Seite klappt, Terrassentür über ▼ heruntergefahren (Anzeige „fährt runter …“, Stopp orange), danach zu 0 %.
+- **wand-card v2.32.1** (Hash `38912561…`, 66.715 B), mit OK eingespielt. Dennis fand das Wischen hakelig, deshalb:
+  - Der Inhalt folgt dem Finger (60 % des Wegs, wird blasser). Schon 35 px wechseln die Seite (vorher 50 px), wenn die Bewegung waagerecht genug ist (|dx| > 1,2·|dy|, vorher 1,5).
+  - Ein kurzer Wisch federt zurück (0,18 s), die neue Seite gleitet 70 px herein.
+  - `touch-action:none` nur bei Karten mit `covers` (Klasse `sw`). `touchcancel` zählt als Ende der Geste.
+  - Ab 10 px Bewegung lösen weder Tipp noch langes Drücken etwas aus.
+  - Getestet mit Playwright, Maus und Touch: 25 px kein Wechsel, 40 px Wechsel, beim Wischen kein Schaltbefehl, ein normaler Tipp schaltet weiter.
+- Alle fünf Displays nacheinander neu geladen.
