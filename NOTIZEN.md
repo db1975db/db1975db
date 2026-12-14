@@ -1157,5 +1157,7 @@
   - Klima `climate.shellywalldisplay_000822acf8f5`, Feuchte `sensor.shelly_blu_h_t_1eca_humidity`, Wetter/Schoner/Klingel wie Küche, `header: false`, `stack: true`.
   - Spiegel `light.badezimmer_aqara_taster_badezimmer` (mirror), Musik `media_player.bad_bad` (HomePod mini Bad, Apple-TV-Integration).
   - Radiosender gehen nicht: In Music Assistant gibt es keinen Player für das Bad.
-- **Offen:** Dennis trägt am Bad-Display (Shelly 000822acf8f5) die HA-URL `http://192.168.178.74:8123/dashboard-wand/badezimmer` ein und meldet sich an. Danach browser_mod-defaultPanel und die Rückhol-Automation für den neuen Browser einrichten.
+- Bad-Display (Shelly 000822acf8f5) ist angemeldet: browser_mod `browser_mod_d37907d2_e200d2dd`, Gerät `138be353…` heißt jetzt „Wanddisplay Bad“ (Bereich Badezimmer). Die erste Anzeige war Wohnzimmer: Der Browser hatte noch das alte Dashboard ohne Bad-Ansicht im Speicher und fiel auf die erste Ansicht zurück. Nach `browser_mod.refresh` richtig, von Dennis bestätigt.
+- Mit OK: defaultPanel `dashboard-wand/badezimmer` (browser_mod/register, per Diagnose geprüft), Automation `automation.wand_bad_immer_auf_bad_ansicht` (gleiches Muster wie Küche, an).
+- Offen: Dennis testet Play, Weiter und die Lautstärke am echten HomePod.
 - Vorschau: `vorschau/wand-bad-vorschau.png`.
