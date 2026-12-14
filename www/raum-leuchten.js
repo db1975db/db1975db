@@ -335,4 +335,3 @@ customElements.whenDefined('raum-card').then(() => {
     if (sr && !sr.getElementById('rl-tab')) { const st = document.createElement('style'); st.id = 'rl-tab'; st.textContent = TCSS; sr.appendChild(st); }
     this._fanMid(); return r; };
 });
-

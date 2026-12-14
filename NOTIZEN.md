@@ -1127,3 +1127,9 @@
 - Gilt nur, wenn die Innentemperatur-Zeile in voller Größe da ist und keine Wetterwarnung (`.wn`) angezeigt wird, per `:has()` (WebView Chrome 119 kann das). Bei einer Warnung bleibt alles an der alten Stelle.
 - Ressource `4c527eff…` Hash `a94310bd…` (55.491 B), alle vier Displays neu geladen. Vorschau: `vorschau/wand-schoner-abstand-v2301.png`.
 - **Nachtrag 16:39:** Das Küchen-Display stand nach dem gemeinsamen Neuladen auf `/dashboard-wand/wohnzimmer` und zeigte die HA-Kopfleiste (Kiosk-Modus nicht aktiv) mit „Konfigurationsfehler“. Das spricht für ein unvollständig geladenes Frontend, nicht für einen Kartenfehler: Der Server-Hash war identisch mit der getesteten Version, und die anderen drei Displays waren normal. Behoben mit `browser_mod.navigate` auf `/dashboard-wand/kueche` und `refresh`. Dennis: „Küche läuft wieder, die anderen sehen normal aus.“ Falls das häufiger auftritt, Displays nacheinander statt gleichzeitig neu laden.
+
+### 14.12.2026 – Tablets (dashboard-haus) auf Konfigurationsfehler geprüft
+- iPad mini und Tablet Schlafzimmer stehen beide auf `/dashboard-haus/start`.
+- Kartentypen (raum-card ×17, handy-floor ×3, handy-card, wetterstation-garten-card) sind alle als Ressource geladen; keine Frontend-Fehler im Systemprotokoll.
+- Repo an Server angeglichen: `www/wetterstation-garten-card.js` auf Server-Stand v1.5.0 (Repo hatte noch v1.4.0), `www/raum-leuchten.js` nur Leerzeile am Ende.
+- Von 413 Entitäten fehlen nur die vom Nutzer deaktivierten: Dreame/Mova „Robi“ (Winterpause) und Shelly „Steckdose-Poolroboter“ (Eintrag seit 10.12. deaktiviert). Mähroboter-Ansicht zeigt dazu „Nicht verbunden“ – gewollt, kein Fehler.
