@@ -1322,3 +1322,4 @@
 - Im Test geprüft: 3 einzelne Tipps ergeben Seite 3, ein Doppeltipp Seite 0, danach ein einzelner Tipp Seite 1.
 - Deploy per 3 Edits, Hash `ef101ff245cd6af9…`, 71.950 B.
 - Alle 7 Displays einzeln nacheinander neu geladen, jeweils geprüft, alle zurück auf ihrer Ansicht.
+- Dennis bestätigt: Der Doppeltipp am WC funktioniert.
