@@ -1246,9 +1246,7 @@
   - Klima `climate.shellywalldisplay_000822d8f919`, Feuchte `sensor.shelly_blu_h_t_6215_humidity`.
   - Wetter, Bildschirmschoner 30 s mit Windrose.
 - Vorschau: `vorschau/wand-buero-vorschau.png`.
-- Offen: Das Büro-Display (Shelly 000822d8f919) ist noch nicht bei browser_mod angemeldet. Kandidat `browser_mod_76ef0dfc_7b10c9bd` erschien um 08:47, last_seen 0, also noch nicht verbunden.
-- Wenn es verbunden ist:
-  - defaultPanel `dashboard-wand/buero` setzen
-  - Automation „immer auf Büro-Ansicht“ anlegen
-  - Name „Wanddisplay Büro“ und Raum Büro vergeben
-  - Trigger in der Neustart-Automation ergänzen
+- Büro-Display verbunden: browser_mod `browser_mod_76ef0dfc_7b10c9bd`, Gerät `72dbf1b5…` heißt jetzt „Wanddisplay Büro“ (Raum Büro). Zuerst zeigte es Wohnzimmer, weil es die alte Konfiguration noch im Speicher hatte (wie im Bad). Nach `browser_mod.refresh` und navigate stand es auf /dashboard-wand/buero.
+- defaultPanel `dashboard-wand/buero` gesetzt (browser_mod/register meldet Timeout, per Diagnose geprüft).
+- Automation `automation.wand_buro_immer_auf_buro_ansicht` angelegt (gleiches Muster wie Bad).
+- Neustart-Automation um Büro (Trigger-ID 000822d8f919) ergänzt, max 6, Hash `aa97f36d9e0fe0df`.
