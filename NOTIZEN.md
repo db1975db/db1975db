@@ -1305,3 +1305,4 @@
 - Gerät `cac9f84c0dd512092a6448773b19ec25` heißt jetzt „Wanddisplay WC“, Bereich `bad` (WC).
 - Neue Automation `automation.wand_wc_immer_auf_wc_ansicht` (Hash `4c86f56e2caceeae`): Steht der Browser 5 s nicht auf /dashboard-wand/wc, geht er dorthin zurück. Einstellungsseiten bleiben stehen.
 - Neustart-Automation: Trigger WC (id 000822b4ef43) ergänzt, max 7, Hash `b9dbf7f43ca13d1c`.
+- Dennis bestätigt: Das WC zeigt Wetter und Nachrichten.
