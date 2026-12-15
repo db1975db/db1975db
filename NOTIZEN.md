@@ -1369,3 +1369,8 @@
   - Das Bad steht auf /dashboard-wand/badezimmer, alle drei Automationen sind an. Die alte Kennung `browser_mod_d37907d2_e200d2dd` bleibt vorerst registriert und wird erst nach Rückfrage entfernt.
 - Weitere Displays vorerst nicht auf 2.8.7.
 - Lücke: Die Neustart-Automation hat nach dem HA-Neustart nicht ausgelöst.
+- Neue Automation `automation.wanddisplays_prufung_nach_ha_start` (mit OK, Hash `ebe046c4ee404063`):
+  - Grund: Die `for: 5 min` der Neustart-Automation geht bei einem HA-Neustart verloren. Displays, die danach getrennt bleiben, werden sonst nicht erfasst.
+  - Ablauf: Trigger HA-Start, 10 min warten, dann alle 7 Displays einzeln nacheinander (repeat for_each). Neustart nur, wenn die Anzeige unavailable/unknown, das Thermostat online und der letzte Neustart über 30 min her ist (gleiche Sperre wie die Neustart-Automation). Nach jedem Neustart 2 min Pause. Ein Versuch pro Display, mode single.
+  - Bedingung mit dem aktuellen Stand durchgerechnet: alle 7 verbunden, also kein Neustart. Die Automation ist an.
+  - Grenze: Der weiße Bildschirm nach 2.8.7 (Küche, Bad) lässt sich so nicht lösen, nur am Gerät (HA-Instanz aus/ein bzw. Cache leeren).
