@@ -1342,3 +1342,9 @@
 - Im Test geprüft: vor 5 s geklingelt ergibt ein Bild (vorher keins), vor 2 min kein Bild, Sensor on ein Bild.
 - Deploy per 2 Edits, Hash `e25b38d951a3c732…`, 72.368 B. Alle 7 Displays einzeln nacheinander neu geladen und geprüft.
 - Nebenbefund: Das Büro lädt auch von selbst neu (10:04, 10:16, 11:16), also nicht nur die Küche.
+
+## 15.12. Küche „Konfigurationsfehler“ (13:20)
+- Foto: Die Kopfleiste mit den Ansichten ist sichtbar, dazu „Konfigurationsfehler“. Die Ressourcen (wand-card, kiosk-mode) wurden beim Laden nicht geladen.
+- Verlauf: App-Reload um 13:11:00, wieder verbunden um 13:11:09, dann nochmals 13:11:54 bis 13:11:55 (doppelt). Um 13:18:11 wurde auf die Wohnzimmer-Ansicht getippt.
+- Die „immer auf Küche“-Automation greift dabei nicht, weil der Pfad mit /dashboard-wand beginnt.
+- Behoben mit browser_mod.navigate auf /dashboard-wand/kueche und refresh. Um 13:23:10 zurück auf der Küche.
