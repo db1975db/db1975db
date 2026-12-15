@@ -1263,3 +1263,18 @@
 - Deploy per 2 Edits, Hash `f7a9c36d91e92f1a…`, 67.360 B. Die 6 Displays nacheinander neu geladen, alle zurück auf ihrer Ansicht.
 - Vorschau: `vorschau/wand-schoner-tag-kontrast.png`.
 - Dennis bestätigt: Die Zahlen sind jetzt gut lesbar.
+
+## 15.12. WC-Wanddisplay: Nachrichten-Sensoren (mit OK)
+- Ziel: Der Bildschirmschoner im WC zeigt zuerst das Wetter, dann im 25-s-Wechsel rbb24, tagesschau und Klo-Sprüche.
+- Die Klo-Zeitung (Energie, Termine, Strompreis) hat Dennis abgelehnt. Gewünscht sind stattdessen Nachrichten und Sprüche.
+- Neuer Scrape-Eintrag `01M9WGJFTPZAW35K7TTZ42HQ49` mit der Quelle `https://www.tagesschau.de/index~rss2.xml`:
+  - `sensor.tagesschau_nachricht_platz_1..4`: `item title`, Index 0–3.
+  - `sensor.tagesschau_text_platz_1..4`: `item description`, Index 0–3. Das Template entfernt HTML, fasst Leerzeichen zusammen und kürzt auf 250 Zeichen.
+- rbb24 (Eintrag `01M125WMF5HQHQVH53B37SWRZ5`): neu ist `sensor.rbb24_nachricht_platz_4` (`item title`, Index 3).
+  - Die drei bisherigen Sensoren und die beiden Automationen sind unverändert.
+- Der rbb24-Feed hat keinen Anrisstext (pro Item nur Titel, Link und Datum). Ein Test-Subentry mit `item description` blieb leer und wurde wieder gelöscht. rbb24-Karten zeigen deshalb nur die Schlagzeile, groß und mittig.
+- Auffälligkeiten im tagesschau-Feed:
+  - Er enthält manchmal „Livestream: …“-Einträge. Die Karte überspringt sie (`skip`, Standard `^(Livestream|Liveblog|Live:)`).
+  - Ist der Anrisstext gleich der Schlagzeile, wird er ausgeblendet.
+- Entwurf wand-card v2.34.0 (`ss_news`: `sources`, `quotes`, `quote_every`, `interval`, `skip`) liegt im Scratchpad und ist noch nicht eingespielt.
+- Vorschau mit echten Daten: `vorschau/wand-wc-nachrichten-echt.png`.
