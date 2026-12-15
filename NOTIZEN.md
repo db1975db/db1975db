@@ -1294,3 +1294,14 @@
   - screensaver 10, ss_extra rose, ss_indoor true, ss_news mit rbb24 (4 Titel) und tagesschau (4 Titel und Texte), interval 25 und 14 Sprüche.
 - Die 6 bestehenden Displays nacheinander neu geladen, alle zurück auf ihrer Ansicht.
 - Offen: Das WC-Display auf `/dashboard-wand/wc` bringen, danach Browser-ID, defaultPanel, die Automation „immer auf WC-Ansicht“ und den Neustart-Trigger einrichten.
+
+## 15.12. WC-Wanddisplay eingerichtet
+- Das WC-Display zeigte das Wohnzimmer. Der Browser `browser_mod_1d3ba445_77290d30` war seit 10:11 angemeldet, aber nie verbunden (last_seen 0).
+- defaultPanel per browser_mod/register auf `dashboard-wand/wc` gesetzt, per Diagnose bestätigt.
+- WC-Display neu gestartet (mit OK). Danach hat sich der Browser verbunden, zuerst auf /dashboard-wand/wohnzimmer.
+  - Um 10:38:07 sprang er kurz auf /dashboard-handy/start. Ursache unklar, die iPhone-Automation betrifft nur „iPhone Dennis“.
+  - Per navigate auf /dashboard-wand/wc gebracht.
+- Der Neustart hat das Radio Fritz auf `media_player.thermostat` beendet (lief seit 10:35).
+- Gerät `cac9f84c0dd512092a6448773b19ec25` heißt jetzt „Wanddisplay WC“, Bereich `bad` (WC).
+- Neue Automation `automation.wand_wc_immer_auf_wc_ansicht` (Hash `4c86f56e2caceeae`): Steht der Browser 5 s nicht auf /dashboard-wand/wc, geht er dorthin zurück. Einstellungsseiten bleiben stehen.
+- Neustart-Automation: Trigger WC (id 000822b4ef43) ergänzt, max 7, Hash `b9dbf7f43ca13d1c`.
