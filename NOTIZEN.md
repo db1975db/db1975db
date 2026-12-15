@@ -1252,3 +1252,13 @@
 - Neustart-Automation um Büro (Trigger-ID 000822d8f919) ergänzt, max 6, Hash `aa97f36d9e0fe0df`.
 - Dennis bestätigt: Das Büro zeigt Ambiente und Musik.
 - Klingelbild-Test im Büro (browser_mod.popup mit picture-entity `camera.ccab4aaf_frigate`, 30 s): Bild ist da, von Dennis bestätigt.
+
+## 15.12. wand-card v2.33.0: Bildschirmschoner tagsüber besser lesbar (mit OK)
+- Anlass: Dennis' Foto aus dem Büro um 09:59. Die hellen, dünnen Ziffern sind auf dem hellen bewölkten Himmel schlecht abzulesen.
+- Nur tagsüber (`.ss:not(.nt)`), nachts unverändert:
+  - `.wrap` bekommt einen dunklen Verlauf als `::before` hinter der Schrift (oben .46, Mitte .16–.22, unten .5).
+  - Schatten unter der Schrift schärfer.
+  - Uhr in Strichstärke 400, Außen- und Innentemperatur sowie Luftfeuchte in 300.
+  - Farben etwas satter, Datum und Beschriftungen ohne Transparenz.
+- Deploy per 2 Edits, Hash `f7a9c36d91e92f1a…`, 67.360 B. Die 6 Displays nacheinander neu geladen, alle zurück auf ihrer Ansicht.
+- Vorschau: `vorschau/wand-schoner-tag-kontrast.png`.
