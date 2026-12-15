@@ -1393,3 +1393,9 @@
 - Vorschlag an Dennis (nicht umgesetzt): Die Neustart-Automation soll, wenn das Gerät beim Ablauf offline ist, bis zu 10 min auf das Gerät warten und dann neu prüfen.
 - 22:17 Status: HA hat um 22:10:36 bis 22:11:47 erneut neu gestartet (Ursache unbekannt). Diesmal waren alle 7 Displays innerhalb von etwa 1 min wieder verbunden und auf ihrer Ansicht, auch Küche und Bad mit 2.8.7 (Bad 22:11:53, Küche 22:12:12). Kein weißer Bildschirm. Die „Prüfung nach HA-Start“ (22:21:47) findet damit nichts zu tun.
 - Küche sonst: reguläres Neuladen 21:14, 21:44, 22:14. Um 21:45/21:46 zwei Wackler, 22:07 ein kurzer Abbruch von 2 s.
+- Neustart-Automation ergänzt (mit OK, Hash `e2d1a5b313ce0a1e`):
+  - Bedingung „Gerät online“ aus den conditions entfernt. Geblieben ist nur die 30-min-Sperre.
+  - Am Anfang der Aktionen: `war_offline` merken, dann `wait_template` bis zu 10 min auf das Gerät (Thermostat). Bei Timeout bricht die Automation ab. War das Gerät offline, danach 1 min warten.
+  - Dann wie bisher: Stopp, wenn die Anzeige inzwischen verbunden ist, sonst bis zu 3 Neustarts im Abstand von 30 min.
+  - Am 15.12. um 19:14 hätte die Küche damit gegen 19:21 einen Neustart bekommen (Gerät zurück 19:19:54, plus 1 min) statt erst um 19:45 zurückzukommen.
+  - Validation ok, Konfiguration zurückgelesen.
