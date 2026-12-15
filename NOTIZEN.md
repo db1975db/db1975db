@@ -1379,3 +1379,15 @@
 - Entscheidung Dennis: Mit 2.8.7 für die übrigen Displays ein paar Tage warten. Küche und Bad bis dahin beobachten, besonders beim nächsten HA-Neustart. Danach einzeln aktualisieren, wenn Dennis zu Hause ist, das Eingangsdisplay zuletzt.
   - Stand 18:06: Wohnzimmer und Eingang bekommen 2.8.7 angeboten, KZ, Büro und WC noch nicht. Das achte Shelly-Display (000822ffbd78, kein Wanddisplay) hat schon 2.8.7.
   - Die Küche hat sich 2.8.7 um 16:26 selbst geholt. Möglicherweise ist am Gerät die automatische Aktualisierung an (in HA ist auto_update aus).
+
+## 15.12. Abend-Check Küche und Bad (21:07)
+- Küche (2.8.7), Neuladen der App alle 30 min jeweils gegen :14/:15 und :44/:45, je 5 bis 10 s weg (17:44, 18:14, 18:44, 20:14, 20:44). Der Rhythmus ist derselbe wie mit 2.8.6.
+- Kurze Wackler unter 3 s: 17:23, 17:34, 20:07.
+- **Ausfall 19:14:29 bis 19:45:04 (gut 30 min):** Das ganze Gerät war von 19:14:29 bis 19:19:54 offline (Thermostat unavailable). Danach kam die Anzeige erst beim regulären Reload um 19:45 zurück.
+  - Die Neustart-Automation hat nicht gegriffen: Ihr 5-min-Trigger lief um 19:19:29 ab, als das Gerät noch offline war, also war die Bedingung „Gerät online“ falsch. Als das Gerät 25 s später zurückkam, gab es keinen neuen Trigger. Das ist eine Lücke in der Automation.
+  - Das Bad war zur selben Zeit kurz offline (19:14:35, 21 s). Vermutlich eine Netzwerkstörung um 19:14.
+- Weiterer Ausfall der Küche 21:00:49 bis 21:02:16 (1,5 min), danach wieder auf der Küche.
+- Bad (2.8.7): Neuladen genau alle 30 min um :28 und :58, je 7 bis 12 s weg. Zusätzlich 19:14, 19:17 und 20:50 jeweils etwa 10 s. Stand immer auf der Bad-Ansicht.
+- 21:07: Alle 7 Displays stehen auf ihrer Ansicht.
+- Firmware: Jetzt bekommen auch KZ, Büro und WC 2.8.7 angeboten. Installiert ist noch nichts (Entscheidung: ein paar Tage warten).
+- Vorschlag an Dennis (nicht umgesetzt): Die Neustart-Automation soll, wenn das Gerät beim Ablauf offline ist, bis zu 10 min auf das Gerät warten und dann neu prüfen.
