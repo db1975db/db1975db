@@ -1236,3 +1236,19 @@
   3. Bis zu 30 Minuten auf die Wiederverbindung warten (`wait_template`, greift sofort, wenn schon verbunden).
   4. Verbunden: Stopp, sonst nächster Versuch.
   - Insgesamt höchstens 3 Neustarts im Abstand von 30 Minuten. Neuer config_hash `cf37bb69a120ce4e`, Automation aktiv.
+
+## 15.12. Büro-Wanddisplay: Ansicht angelegt (mit OK)
+- dashboard-wand views[5] `buero` (panel, mdi:desk), neuer Hash `e9fb345af6aa8dca`, nach dem Schreiben verifiziert.
+- wand-card wie im Bad (`stack: true`, `header: false`, `thermostat: false`):
+  - Licht: Ambiente `light.buro` (Hue-Aurelle, fixture `panel` mit `shape: square`).
+  - Musik: `media_player.buro_buro` (HomePod Büro).
+  - Klingelbild (Frigate snap, 90 s).
+  - Klima `climate.shellywalldisplay_000822d8f919`, Feuchte `sensor.shelly_blu_h_t_6215_humidity`.
+  - Wetter, Bildschirmschoner 30 s mit Windrose.
+- Vorschau: `vorschau/wand-buero-vorschau.png`.
+- Offen: Das Büro-Display (Shelly 000822d8f919) ist noch nicht bei browser_mod angemeldet. Kandidat `browser_mod_76ef0dfc_7b10c9bd` erschien um 08:47, last_seen 0, also noch nicht verbunden.
+- Wenn es verbunden ist:
+  - defaultPanel `dashboard-wand/buero` setzen
+  - Automation „immer auf Büro-Ansicht“ anlegen
+  - Name „Wanddisplay Büro“ und Raum Büro vergeben
+  - Trigger in der Neustart-Automation ergänzen
