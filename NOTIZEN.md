@@ -1278,3 +1278,19 @@
   - Ist der Anrisstext gleich der Schlagzeile, wird er ausgeblendet.
 - Entwurf wand-card v2.34.0 (`ss_news`: `sources`, `quotes`, `quote_every`, `interval`, `skip`) liegt im Scratchpad und ist noch nicht eingespielt.
 - Vorschau mit echten Daten: `vorschau/wand-wc-nachrichten-echt.png`.
+
+## 15.12. wand-card v2.34.0 und WC-Ansicht (mit OK)
+- wand-card v2.34.0 per 5 Edits eingespielt, Hash `639989bc4b6d799e…`, 71.487 B.
+- Neu ist die Option `ss_news`:
+  - `sources` mit name, color und items (title, optional text).
+  - `quotes`, `quote_every` (Standard 2), `interval` in Sekunden (Standard 20) und `skip` (Regex).
+- Ablauf im Schoner:
+  - Erst die Wetterseite, dann die Meldungen abwechselnd nach Quelle, nach jeder zweiten ein Spruch („Klo-Weisheit“). Die Sprüche wechseln jede Runde.
+  - Seiten ohne Anrisstext zeigen die Schlagzeile groß und mittig. Punkte oben rechts zeigen die aktuelle Seite.
+- Ohne `ss_news` verhält sich die Karte wie bisher (gleiches Intervall von 20 s, keine Punkte).
+- Dashboard `dashboard-wand`, Hash `bb357cfa30ec2101`: neue View [6] `wc` (panel, mdi:toilet) mit wand-card:
+  - Klima `climate.shellywalldisplay_000822b4ef43`, Feuchte `sensor.shelly_blu_h_t_51bb_humidity`, keine Lichter und keine Medien.
+  - Klingelbild wie im Büro.
+  - screensaver 10, ss_extra rose, ss_indoor true, ss_news mit rbb24 (4 Titel) und tagesschau (4 Titel und Texte), interval 25 und 14 Sprüche.
+- Die 6 bestehenden Displays nacheinander neu geladen, alle zurück auf ihrer Ansicht.
+- Offen: Das WC-Display auf `/dashboard-wand/wc` bringen, danach Browser-ID, defaultPanel, die Automation „immer auf WC-Ansicht“ und den Neustart-Trigger einrichten.
