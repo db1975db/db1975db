@@ -1375,3 +1375,7 @@
   - Bedingung mit dem aktuellen Stand durchgerechnet: alle 7 verbunden, also kein Neustart. Die Automation ist an.
   - Grenze: Der weiße Bildschirm nach 2.8.7 (Küche, Bad) lässt sich so nicht lösen, nur am Gerät (HA-Instanz aus/ein bzw. Cache leeren).
 - Die alte Bad-Kennung `browser_mod_d37907d2_e200d2dd` wurde per `browser_mod/unregister` entfernt (mit OK). Danach gibt es keine Entitäten mit d37907d2 mehr, und das Bad steht auf /dashboard-wand/badezimmer. Das neue browser_mod-Gerät `e89fa02e9edff1dc331509b325e43b4f` heißt jetzt „Wanddisplay Bad“ und liegt im Bereich `bad` (mit OK, wie beim WC). Die Entity-IDs bleiben unverändert.
+- Bad und Küche laden auch mit 2.8.7 alle 30 min neu: Bad 17:28 → 17:58 (7 s weg), Küche 17:14 → 17:44 (5 s weg). Beide waren danach sofort wieder auf ihrer Ansicht.
+- Entscheidung Dennis: Mit 2.8.7 für die übrigen Displays ein paar Tage warten. Küche und Bad bis dahin beobachten, besonders beim nächsten HA-Neustart. Danach einzeln aktualisieren, wenn Dennis zu Hause ist, das Eingangsdisplay zuletzt.
+  - Stand 18:06: Wohnzimmer und Eingang bekommen 2.8.7 angeboten, KZ, Büro und WC noch nicht. Das achte Shelly-Display (000822ffbd78, kein Wanddisplay) hat schon 2.8.7.
+  - Die Küche hat sich 2.8.7 um 16:26 selbst geholt. Möglicherweise ist am Gerät die automatische Aktualisierung an (in HA ist auto_update aus).
