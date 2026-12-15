@@ -1251,3 +1251,4 @@
 - Automation `automation.wand_buro_immer_auf_buro_ansicht` angelegt (gleiches Muster wie Bad).
 - Neustart-Automation um Büro (Trigger-ID 000822d8f919) ergänzt, max 6, Hash `aa97f36d9e0fe0df`.
 - Dennis bestätigt: Das Büro zeigt Ambiente und Musik.
+- Klingelbild-Test im Büro (browser_mod.popup mit picture-entity `camera.ccab4aaf_frigate`, 30 s): Bild ist da, von Dennis bestätigt.
