@@ -1315,3 +1315,4 @@
 - WC-View: `ss_news.interval` von 25 auf 15, `ss_tap: next`. Dashboard-Hash `52a9e42e3ad2ddf6`.
 - Alle 7 Displays neu geladen, alle zurück auf ihrer Ansicht.
   - Versehentlich gleichzeitig statt nacheinander. Künftig wieder einzeln.
+- Dennis bestätigt: Antippen am WC funktioniert.
