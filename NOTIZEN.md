@@ -1219,3 +1219,14 @@
 - Mit Dennis' OK das Gerät über `button.shellywalldisplay_000822196d2a_reboot` neu gestartet (07:56). Um 07:57 war es zurück auf /dashboard-wand/wohnzimmer.
 - Erkenntnis: Nach einem Netzaussetzer laufen Gerät und WLAN weiter, nur die Anzeige verbindet sich manchmal nicht wieder. Wahrscheinlich ist das dieselbe Ursache wie bei den Küchen-Ausfällen.
 - FRITZ!Box-CPU zeigte 80 °C, das ist warm.
+
+## 15.12. Automation „Wanddisplays: Neustart bei hängender Anzeige“ (mit OK)
+- `automation.wanddisplays_neustart_bei_hangender_anzeige`, Modus parallel.
+- Auslöser: Der browser_mod-Sensor `browser_path` eines der 5 Displays ist 5 Minuten lang `unavailable` (Trigger-ID = Shelly-MAC).
+- Bedingungen:
+  - Das Gerät ist online (`climate.shellywalldisplay_<mac>` erreichbar).
+  - Der letzte Druck auf `button.shellywalldisplay_<mac>_reboot` liegt mehr als 30 Minuten zurück.
+- Aktion: Diese Neustart-Taste drücken.
+- Templates bewusst gesetzt: ein Mechanismus für alle 5 Displays über die Trigger-ID. Mit Werten für alle 5 Displays geprüft: alle online, Tasten vorhanden, Sperre greift (Wohnzimmer gerade neu gestartet).
+- Der 30-Minuten-Reload der App (ca. 8 s) löst sie nicht aus.
+- Grenze: Bleibt die Anzeige nach dem Neustart weiter getrennt, gibt es keinen zweiten Versuch, weil der Zustand sich nicht ändert. Bei Bedarf nachrüsten.
