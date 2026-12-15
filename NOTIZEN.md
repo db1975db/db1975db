@@ -1391,3 +1391,5 @@
 - 21:07: Alle 7 Displays stehen auf ihrer Ansicht.
 - Firmware: Jetzt bekommen auch KZ, Büro und WC 2.8.7 angeboten. Installiert ist noch nichts (Entscheidung: ein paar Tage warten).
 - Vorschlag an Dennis (nicht umgesetzt): Die Neustart-Automation soll, wenn das Gerät beim Ablauf offline ist, bis zu 10 min auf das Gerät warten und dann neu prüfen.
+- 22:17 Status: HA hat um 22:10:36 bis 22:11:47 erneut neu gestartet (Ursache unbekannt). Diesmal waren alle 7 Displays innerhalb von etwa 1 min wieder verbunden und auf ihrer Ansicht, auch Küche und Bad mit 2.8.7 (Bad 22:11:53, Küche 22:12:12). Kein weißer Bildschirm. Die „Prüfung nach HA-Start“ (22:21:47) findet damit nichts zu tun.
+- Küche sonst: reguläres Neuladen 21:14, 21:44, 22:14. Um 21:45/21:46 zwei Wackler, 22:07 ein kurzer Abbruch von 2 s.
