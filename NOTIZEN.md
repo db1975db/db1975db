@@ -1199,3 +1199,4 @@
 - **FRITZ!Box:** Das Küchen-Display ist die ganze Zeit angemeldet, über `fritz.repeater`, IP 192.168.178.126 (kein zweites Gerät mit dieser IP), Signal −52 dBm (gut). Kinderzimmer und Eingang hängen auch am Repeater, Wohnzimmer und Bad an der FRITZ!Box.
 - **Mit OK eingeschaltet:** `sensor.shellywalldisplay_000822de33c9_rssi`, `sensor.shellywalldisplay_000822de33c9_uptime`, `sensor.kuche_thermostat_signalstarke` (FRITZ). Dadurch hat sich die FRITZ-Integration neu geladen, die Tracker waren kurz unavailable. RSSI und Laufzeit liefern erst Werte, wenn das Display wieder antwortet.
 - Swap 07:05: 45,8 % (abends 18,8 %).
+- 07:12: Dennis hat die Küche neu gestartet, sie läuft wieder (climate heat, Pfad /dashboard-wand/kueche, weiter über den Repeater, FRITZ-Signal −54 dBm). Shelly-RSSI und -Laufzeit melden noch nichts (beim Einschalten war das Gerät offline). Bei der Morgenprüfung nachsehen, sonst die Shelly-Einbindung der Küche neu laden.
