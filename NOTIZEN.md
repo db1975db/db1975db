@@ -1323,3 +1323,12 @@
 - Deploy per 3 Edits, Hash `ef101ff245cd6af9…`, 71.950 B.
 - Alle 7 Displays einzeln nacheinander neu geladen, jeweils geprüft, alle zurück auf ihrer Ansicht.
 - Dennis bestätigt: Der Doppeltipp am WC funktioniert.
+
+## 15.12. wand-card v2.37.0: Schoner im WC sofort und immer (mit OK)
+- Anlass: Dennis' Foto vom WC. Nach dem Neuladen kommt erst ein blauer, leerer Bildschirm.
+  - Laut Verlauf war 11:08 kein Geräteneustart, sondern das Neuladen der App (etwa alle 30 min). Die Anzeige war 7 s weg (11:08:11 bis 11:08:18), das Gerät durchgehend erreichbar.
+  - Ich vermute, der blaue Bildschirm gehört zum Laden der Display-App, bevor HA etwas liefert. Das ist von HA aus nicht änderbar.
+- Neue Option `ss_always: true`: `ssArm` mit Verzögerung 0, auch direkt nach dem Laden und unabhängig vom letzten Tipp (`wand-touch`). Die leere Raumkarte erscheint im WC nicht mehr. Das Klingelbild bleibt darüber.
+- Im Test: Schoner nach 31 ms trotz frischem Tipp.
+- Deploy per 2 Edits, Hash `26e36c8b7beac25d…`, 72.042 B. WC-View `ss_always: true`, Dashboard-Hash `a1b1743a535a59e7`.
+- Alle 7 Displays einzeln nacheinander neu geladen und geprüft.
