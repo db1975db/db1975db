@@ -1353,3 +1353,13 @@
   - Bedingung: Pfad beginnt mit /dashboard-wand, ist aber nicht die eigene Ansicht. Einstellungsseiten und andere Dashboards bleiben unberührt.
   - Aktion: browser_mod.navigate auf die eigene Ansicht, 2 s warten, browser_mod.refresh (nur dieses Display). Mode parallel, max 7.
   - Bedingung getestet: wohnzimmer bei Soll kueche ergibt true; kueche, kueche/, /config, /lovelace ergeben false. Alle 7 Displays stehen auf ihrer Ansicht, die Automation ist an.
+
+## 15.12. Firmware 2.8.7 auf Küche und Bad, HA-Neustart 16:35
+- 2.8.7 laut Shelly-Changelog: Sicherheitsfix (Cloud-Key über lokale API lesbar), HA-Seite darf Mikrofon/Kamera nutzen (nur HTTPS), eigene Kachelfotos, Fixes u. a. für Taster bei offener Meldung. Nichts zum App-Reload alle 30 min.
+- Küche hat 2.8.7 um 16:26 selbst installiert, Bad mit OK um 16:32. Beim ersten Start öffnete die Küche kurz /dashboard-handy, die „immer auf Küche“-Automation holte sie zurück.
+- HA hat um 16:35 neu gestartet (Ursache unbekannt, kein Update). Danach „Client unable to keep up“ bei Küche und Büro. Die 2.8.6-Displays verbanden sich erst bei ihrem nächsten App-Reload wieder (WZ 16:57, Eingang 16:52).
+- Küche und Bad (beide 2.8.7) blieben weiß, auch nach Geräteneustart (Bad 16:48, Küche 16:56, mit OK). HA sah keine Verbindungsversuche, keine Sperre. HA-Adresse in den Display-Einstellungen war korrekt (http://192.168.178.74:8123/).
+- Lösung Küche: In den Display-Einstellungen > Home Assistant die Instanz „Home“ aus, Speichern, ein, Speichern. Um 17:14 wieder da.
+- Lösung Bad: Dennis hat „Cache leeren“ gedrückt. Neue browser_mod-Kennung `browser_mod_09ae3497_86e8c0ba` (alt `browser_mod_d37907d2_e200d2dd`), seit 17:28 auf /dashboard-wand/badezimmer.
+- Offen: neue Bad-Kennung in drei Automationen nachziehen (immer auf Bad, falsche Raum-Ansicht, Neustart bei hängender Anzeige) und defaultPanel setzen. Weitere Displays vorerst nicht auf 2.8.7.
+- Lücke: Die Neustart-Automation hat nach dem HA-Neustart nicht ausgelöst.
