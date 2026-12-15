@@ -1230,3 +1230,9 @@
 - Templates bewusst gesetzt: ein Mechanismus für alle 5 Displays über die Trigger-ID. Mit Werten für alle 5 Displays geprüft: alle online, Tasten vorhanden, Sperre greift (Wohnzimmer gerade neu gestartet).
 - Der 30-Minuten-Reload der App (ca. 8 s) löst sie nicht aus.
 - Grenze: Bleibt die Anzeige nach dem Neustart weiter getrennt, gibt es keinen zweiten Versuch, weil der Zustand sich nicht ändert. Bei Bedarf nachrüsten.
+- **Nachgerüstet (mit OK): weitere Versuche.** Die Aktion ist jetzt eine Schleife mit bis zu 3 Durchläufen:
+  1. Prüfen, ob die Anzeige noch hängt und das Gerät erreichbar ist (sonst Stopp).
+  2. Neustart-Taste drücken.
+  3. Bis zu 30 Minuten auf die Wiederverbindung warten (`wait_template`, greift sofort, wenn schon verbunden).
+  4. Verbunden: Stopp, sonst nächster Versuch.
+  - Insgesamt höchstens 3 Neustarts im Abstand von 30 Minuten. Neuer config_hash `cf37bb69a120ce4e`, Automation aktiv.
