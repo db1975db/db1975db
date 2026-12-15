@@ -1332,3 +1332,13 @@
 - Im Test: Schoner nach 31 ms trotz frischem Tipp.
 - Deploy per 2 Edits, Hash `26e36c8b7beac25d…`, 72.042 B. WC-View `ss_always: true`, Dashboard-Hash `a1b1743a535a59e7`.
 - Alle 7 Displays einzeln nacheinander neu geladen und geprüft.
+
+## 15.12. wand-card v2.38.0: Klingeln nach dem Laden nachholen (mit OK)
+- Anlass: Im Büro kam um 11:16 kein Klingelbild.
+  - Das Büro-Display hat um 11:16:22 von selbst neu geladen (Pfad zurück 11:16:29, visible 11:16:35).
+  - Die Klingel war von 11:16:32,2 bis 11:16:33,1 on. Die Karte war noch nicht bereit und hat die Flanke verpasst.
+- Fix: Beim ersten Zustand nach dem Laden (`_bellSt` undefined) zeigt die Karte das Klingelbild, wenn der Sensor on ist oder sein last_changed weniger als 60 s her ist.
+  - Gesperrt, wenn `sun.sun` last_changed weniger als 3 min her ist, also direkt nach einem HA-Neustart (sonst falsches Klingelbild überall).
+- Im Test geprüft: vor 5 s geklingelt ergibt ein Bild (vorher keins), vor 2 min kein Bild, Sensor on ein Bild.
+- Deploy per 2 Edits, Hash `e25b38d951a3c732…`, 72.368 B. Alle 7 Displays einzeln nacheinander neu geladen und geprüft.
+- Nebenbefund: Das Büro lädt auch von selbst neu (10:04, 10:16, 11:16), also nicht nur die Küche.

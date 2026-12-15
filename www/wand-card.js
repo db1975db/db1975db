@@ -1,4 +1,4 @@
-// wand-card v2.37.0 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
+// wand-card v2.38.0 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
 // Ohne Blur; rendert nur neu, wenn sich eine beobachtete Entität ändert. Schoner-Szene je nach Wetter und Tageszeit.
 const WC_WX = { 'clear-night': ['Klar', 'mdi:weather-night'], sunny: ['Sonnig', 'mdi:weather-sunny'], partlycloudy: ['Teils bewölkt', 'mdi:weather-partly-cloudy'], cloudy: ['Bewölkt', 'mdi:weather-cloudy'], fog: ['Nebel', 'mdi:weather-fog'], rainy: ['Regen', 'mdi:weather-rainy'], pouring: ['Starkregen', 'mdi:weather-pouring'], snowy: ['Schnee', 'mdi:weather-snowy'], 'snowy-rainy': ['Schneeregen', 'mdi:weather-snowy-rainy'], hail: ['Hagel', 'mdi:weather-hail'], lightning: ['Gewitter', 'mdi:weather-lightning'], 'lightning-rainy': ['Gewitter', 'mdi:weather-lightning-rainy'], windy: ['Windig', 'mdi:weather-windy'], 'windy-variant': ['Windig', 'mdi:weather-windy-variant'], exceptional: ['Unwetter', 'mdi:alert-circle-outline'] };
 const wcF = (x, d = 1) => x == null || isNaN(x) ? '–' : (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : Number(x)).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -74,7 +74,7 @@ class WandCard extends HTMLElement {
     const sig = ids.map(e => { const s = h.states[e]; return s ? s.last_updated : '-'; }).join('|');
     if (!this.root) this.build();
     if (sig !== this._sig) { this._sig = sig; this.draw(); if (this._ssOn) this.ssDraw(); }
-    if (db.sensor) { const b = h.states[db.sensor], v = b ? b.state : '-'; if (v === 'on' && this._bellSt && this._bellSt !== 'on') this.bellShow(true); this._bellSt = v; } // Klingel: Live-Bild aufploppen
+    if (db.sensor) { const b = h.states[db.sensor], v = b ? b.state : '-'; if (v === 'on' && this._bellSt && this._bellSt !== 'on') this.bellShow(true); else if (this._bellSt === undefined && (v === 'on' || v === 'off') && Date.now() - Date.parse(b.last_changed) < 60000 && !(h.states['sun.sun'] && Date.now() - Date.parse(h.states['sun.sun'].last_changed) < 180000)) this.bellShow(true); this._bellSt = v; } /* nach dem Laden: Klingeln der letzten 60 s nachholen (nicht direkt nach HA-Neustart) */ // Klingel: Live-Bild aufploppen
     if (this._dbEl) this._dbEl.hass = h;
   }
   s(e) { return e && this._hass ? this._hass.states[e] : undefined; }
