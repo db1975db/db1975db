@@ -1348,3 +1348,8 @@
 - Verlauf: App-Reload um 13:11:00, wieder verbunden um 13:11:09, dann nochmals 13:11:54 bis 13:11:55 (doppelt). Um 13:18:11 wurde auf die Wohnzimmer-Ansicht getippt.
 - Die „immer auf Küche“-Automation greift dabei nicht, weil der Pfad mit /dashboard-wand beginnt.
 - Behoben mit browser_mod.navigate auf /dashboard-wand/kueche und refresh. Um 13:23:10 zurück auf der Küche.
+- Neue Automation `automation.wanddisplays_falsche_raum_ansicht_korrigieren` (mit OK, Hash `cde745e01d821217`):
+  - Trigger: browser_path jedes der 7 Displays, 1 min unverändert. Trigger-ID = `Soll-Ansicht|Browser-ID`.
+  - Bedingung: Pfad beginnt mit /dashboard-wand, ist aber nicht die eigene Ansicht. Einstellungsseiten und andere Dashboards bleiben unberührt.
+  - Aktion: browser_mod.navigate auf die eigene Ansicht, 2 s warten, browser_mod.refresh (nur dieses Display). Mode parallel, max 7.
+  - Bedingung getestet: wohnzimmer bei Soll kueche ergibt true; kueche, kueche/, /config, /lovelace ergeben false. Alle 7 Displays stehen auf ihrer Ansicht, die Automation ist an.
