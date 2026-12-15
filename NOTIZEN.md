@@ -1189,3 +1189,13 @@
   - Ab 10 px Bewegung lösen weder Tipp noch langes Drücken etwas aus.
   - Getestet mit Playwright, Maus und Touch: 25 px kein Wechsel, 40 px Wechsel, beim Wischen kein Schaltbefehl, ein normaler Tipp schaltet weiter.
 - Alle fünf Displays nacheinander neu geladen. Dennis am Küchen-Display: „Wischen geht jetzt besser“.
+
+## 15.12. früh – Küchen-Display fällt immer wieder aus
+- **Aussetzer (Gerät komplett nicht erreichbar, alle Shelly- und browser_mod-Entitäten):**
+  - 7 Tage: Küche 20× / 99 min; zum Vergleich Wohnzimmer 13× / 27 min, Eingang 10× / 22 min, Kinderzimmer 9× / 3 min, Bad 8× / 1 min.
+  - Letzte Nacht: 00:42 (4 min), 01:59 (14), 05:49 (17), 06:35 (7), ab 07:01 wieder weg (um 07:09 noch weg).
+  - Schon am 13.12. vorhanden, also nicht durch die Kartenänderungen vom 14.12.
+- **Foto Dennis 07:06:** Das Display läuft (Schoner mit Uhr), die HA-Seite zeigt „Verbindung getrennt. Wird erneut verbunden …“. Das Gerät ist also nicht abgestürzt, die Netzverbindung zu HA hängt.
+- **FRITZ!Box:** Das Küchen-Display ist die ganze Zeit angemeldet, über `fritz.repeater`, IP 192.168.178.126 (kein zweites Gerät mit dieser IP), Signal −52 dBm (gut). Kinderzimmer und Eingang hängen auch am Repeater, Wohnzimmer und Bad an der FRITZ!Box.
+- **Mit OK eingeschaltet:** `sensor.shellywalldisplay_000822de33c9_rssi`, `sensor.shellywalldisplay_000822de33c9_uptime`, `sensor.kuche_thermostat_signalstarke` (FRITZ). Dadurch hat sich die FRITZ-Integration neu geladen, die Tracker waren kurz unavailable. RSSI und Laufzeit liefern erst Werte, wenn das Display wieder antwortet.
+- Swap 07:05: 45,8 % (abends 18,8 %).
