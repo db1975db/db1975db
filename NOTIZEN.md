@@ -1306,3 +1306,12 @@
 - Neue Automation `automation.wand_wc_immer_auf_wc_ansicht` (Hash `4c86f56e2caceeae`): Steht der Browser 5 s nicht auf /dashboard-wand/wc, geht er dorthin zurück. Einstellungsseiten bleiben stehen.
 - Neustart-Automation: Trigger WC (id 000822b4ef43) ergänzt, max 7, Hash `b9dbf7f43ca13d1c`.
 - Dennis bestätigt: Das WC zeigt Wetter und Nachrichten.
+
+## 15.12. wand-card v2.35.0: Antippen blättert im WC weiter (mit OK)
+- Anlass: Im WC beendete Antippen den Schoner und zeigte die leere Raumkarte (keine Lichter, keine Medien), also einen dunklen leeren Bildschirm. Außerdem sollten die Nachrichten schneller wechseln.
+- Neue Option `ss_tap: 'next'`: Antippen blättert zur nächsten Seite, der Schoner bleibt an. Das Intervall startet nach dem Tippen neu (`ssNext()`). Das Klingelbild (`.db`, z-index 120) liegt weiterhin darüber.
+  - Greift nur, wenn `ss_news` Seiten hat. Ohne die Option ist alles wie bisher.
+- Deploy per 3 Edits, Hash `abed1c52ae4abfdf…`, 71.818 B.
+- WC-View: `ss_news.interval` von 25 auf 15, `ss_tap: next`. Dashboard-Hash `52a9e42e3ad2ddf6`.
+- Alle 7 Displays neu geladen, alle zurück auf ihrer Ansicht.
+  - Versehentlich gleichzeitig statt nacheinander. Künftig wieder einzeln.
