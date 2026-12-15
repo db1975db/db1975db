@@ -1212,3 +1212,10 @@
 - Shelly-RSSI −55 dBm, FRITZ-Signal −54 dBm, also ordentlicher Empfang.
 - Shelly-Uptime: Boot am 14.12. um 20:26 Uhr. Das Gerät ist trotz der Ausfälle in der Nacht nicht neu gestartet. Der Neustart um 07:12 war offenbar nur die App bzw. das Display.
 - Folgerung: Bei den Ausfällen bricht die Verbindung zu HA ab, während Gerät und WLAN weiterlaufen. Beim nächsten Ausfall RSSI und Uptime vergleichen.
+
+## 15.12. FRITZ!Box-Neustart (Dennis, 07:33)
+- Um 07:36 war das Internet wieder da. Küche, Kinderzimmer, Eingang und Bad haben sich bis 07:49 von selbst wieder verbunden. Die Repeater sind nicht neu gestartet, die Küche ist nicht neu gebootet (Uptime seit 14.12. 20:26).
+- Wohnzimmer: Das Shelly-Gerät war ab 07:35 wieder online (Temperatur und Thermostat aktiv), aber browser_mod blieb `unavailable`. Die Display-App hat sich also nicht wieder verbunden.
+- Mit Dennis' OK das Gerät über `button.shellywalldisplay_000822196d2a_reboot` neu gestartet (07:56). Um 07:57 war es zurück auf /dashboard-wand/wohnzimmer.
+- Erkenntnis: Nach einem Netzaussetzer laufen Gerät und WLAN weiter, nur die Anzeige verbindet sich manchmal nicht wieder. Wahrscheinlich ist das dieselbe Ursache wie bei den Küchen-Ausfällen.
+- FRITZ!Box-CPU zeigte 80 °C, das ist warm.
