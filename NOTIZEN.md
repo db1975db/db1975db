@@ -1262,3 +1262,4 @@
   - Farben etwas satter, Datum und Beschriftungen ohne Transparenz.
 - Deploy per 2 Edits, Hash `f7a9c36d91e92f1a…`, 67.360 B. Die 6 Displays nacheinander neu geladen, alle zurück auf ihrer Ansicht.
 - Vorschau: `vorschau/wand-schoner-tag-kontrast.png`.
+- Dennis bestätigt: Die Zahlen sind jetzt gut lesbar.
