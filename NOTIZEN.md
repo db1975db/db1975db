@@ -1200,3 +1200,15 @@
 - **Mit OK eingeschaltet:** `sensor.shellywalldisplay_000822de33c9_rssi`, `sensor.shellywalldisplay_000822de33c9_uptime`, `sensor.kuche_thermostat_signalstarke` (FRITZ). Dadurch hat sich die FRITZ-Integration neu geladen, die Tracker waren kurz unavailable. RSSI und Laufzeit liefern erst Werte, wenn das Display wieder antwortet.
 - Swap 07:05: 45,8 % (abends 18,8 %).
 - 07:12: Dennis hat die Küche neu gestartet, sie läuft wieder (climate heat, Pfad /dashboard-wand/kueche, weiter über den Repeater, FRITZ-Signal −54 dBm). Shelly-RSSI und -Laufzeit melden noch nichts (beim Einschalten war das Gerät offline). Bei der Morgenprüfung nachsehen, sonst die Shelly-Einbindung der Küche neu laden.
+
+## 15.12. Morgen-Check Speicher (geplante Prüfung)
+- RAM über Nacht gleichbleibend: 61–62 % (20–04 Uhr), danach 59 %. Kein stetiges Wachstum.
+- Swap: 20 % bis ca. 04 Uhr, dann in der Stunde 04–05 Uhr auf 44 % gesprungen, jetzt 47 %. Gleichzeitig ging der RAM um ca. 3 Punkte zurück, es wurde also einmalig ausgelagert. Das ist kein schleichendes Leck. Das Badradio war da schon aus.
+- Keine OOM-Meldungen im Host-Log (11 h).
+- Matter Server, Frigate und Music Assistant laufen (started). Frigate nutzt 9,8 % RAM, MA 5,8 %.
+- Bewertung: Speicher ist stabil. Swap um 04 Uhr weiter beobachten (wiederholt sich das nachts?).
+
+## 15.12. Küchen-Display: neue Sensoren liefern Werte
+- Shelly-RSSI −55 dBm, FRITZ-Signal −54 dBm, also ordentlicher Empfang.
+- Shelly-Uptime: Boot am 14.12. um 20:26 Uhr. Das Gerät ist trotz der Ausfälle in der Nacht nicht neu gestartet. Der Neustart um 07:12 war offenbar nur die App bzw. das Display.
+- Folgerung: Bei den Ausfällen bricht die Verbindung zu HA ab, während Gerät und WLAN weiterlaufen. Beim nächsten Ausfall RSSI und Uptime vergleichen.
