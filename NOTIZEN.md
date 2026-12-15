@@ -1361,5 +1361,11 @@
 - Küche und Bad (beide 2.8.7) blieben weiß, auch nach Geräteneustart (Bad 16:48, Küche 16:56, mit OK). HA sah keine Verbindungsversuche, keine Sperre. HA-Adresse in den Display-Einstellungen war korrekt (http://192.168.178.74:8123/).
 - Lösung Küche: In den Display-Einstellungen > Home Assistant die Instanz „Home“ aus, Speichern, ein, Speichern. Um 17:14 wieder da.
 - Lösung Bad: Dennis hat „Cache leeren“ gedrückt. Neue browser_mod-Kennung `browser_mod_09ae3497_86e8c0ba` (alt `browser_mod_d37907d2_e200d2dd`), seit 17:28 auf /dashboard-wand/badezimmer.
-- Offen: neue Bad-Kennung in drei Automationen nachziehen (immer auf Bad, falsche Raum-Ansicht, Neustart bei hängender Anzeige) und defaultPanel setzen. Weitere Displays vorerst nicht auf 2.8.7.
+- Neue Bad-Kennung nachgezogen (mit OK, 17:37):
+  - browser_mod defaultPanel `dashboard-wand/badezimmer` für `browser_mod_09ae3497_86e8c0ba` gesetzt (per Diagnose geprüft).
+  - `automation.wand_bad_immer_auf_bad_ansicht` auf die neue Kennung umgestellt (Hash `664823af82d52ade`). Die alte Kennung steht nur noch als Hinweis in der Beschreibung.
+  - `automation.wanddisplays_neustart_bei_hangender_anzeige`: Bad-Trigger auf den neuen Sensor (Hash `00a2dd1d5002ec56`).
+  - `automation.wanddisplays_falsche_raum_ansicht_korrigieren`: Bad-Trigger und ID `badezimmer|browser_mod_09ae3497_86e8c0ba` (Hash `d2db647aa61a2c79`).
+  - Das Bad steht auf /dashboard-wand/badezimmer, alle drei Automationen sind an. Die alte Kennung `browser_mod_d37907d2_e200d2dd` bleibt vorerst registriert und wird erst nach Rückfrage entfernt.
+- Weitere Displays vorerst nicht auf 2.8.7.
 - Lücke: Die Neustart-Automation hat nach dem HA-Neustart nicht ausgelöst.
