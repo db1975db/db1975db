@@ -1409,3 +1409,11 @@
   - Ursache unbekannt. Im HA-Log steht nichts dazu. Die Neustart-Automation erkennt so ein Wackeln nicht, weil die Anzeige selten 5 min am Stück getrennt ist.
 - Eingang 04:52:30 getrennt, das Gerät war online. Die Neustart-Automation startete es um 04:57 neu (letzter Lauf 04:57:30), um 04:59 war es zurück. Kurz /dashboard-handy, dann von der Eingang-Automation zurückgeholt. Die Automation hat gewirkt.
 - „Falsche Raum-Ansicht korrigieren“ hat bisher nie ausgelöst.
+
+## 16.12. Abend-Status (20:45)
+- Alle 7 Displays auf ihrer Ansicht. Die Küche war um 20:44:58 im regulären Reload, danach wieder da.
+- HA-Neustart um 15:09 (Ursache unbekannt). Die „Prüfung nach HA-Start“ lief 15:09 bis 15:19 und hat keinen Neustart gebraucht, alle Displays waren verbunden.
+- **Küche und WZ 16:47 bis 17:19 komplett offline (Gerät, nicht nur Anzeige).** Die anderen 5 Displays waren durchgehend online. Beide Geräte kamen gleichzeitig um 17:19 zurück. Verdacht: Strom oder WLAN/Repeater in diesem Bereich (offen, Dennis fragen).
+  - Die Neustart-Automation lief für beide um 16:52 an, wartete 10 min auf das Gerät und brach um 17:02 ab (wie vorgesehen).
+  - Danach: Küche um 17:19:21 sofort wieder verbunden. WZ erst um 17:33 beim nächsten Reload, 14 min nach dem Gerät, weil kein neuer Trigger kam.
+- **„Falsche Raum-Ansicht korrigieren“ hat zum ersten Mal gewirkt:** Die Küche sprang um 19:10:08 auf /dashboard-wand/wohnzimmer (über /dashboard-wand, vorher Wackler 19:06 bis 19:09). Um 19:11:08 korrigierte die Automation das, um 19:11:09 war sie wieder auf der Küche.
