@@ -1378,7 +1378,7 @@
 - Bad und Küche laden auch mit 2.8.7 alle 30 min neu: Bad 17:28 → 17:58 (7 s weg), Küche 17:14 → 17:44 (5 s weg). Beide waren danach sofort wieder auf ihrer Ansicht.
 - Entscheidung Dennis: Mit 2.8.7 für die übrigen Displays ein paar Tage warten. Küche und Bad bis dahin beobachten, besonders beim nächsten HA-Neustart. Danach einzeln aktualisieren, wenn Dennis zu Hause ist, das Eingangsdisplay zuletzt.
   - Stand 18:06: Wohnzimmer und Eingang bekommen 2.8.7 angeboten, KZ, Büro und WC noch nicht. Das achte Shelly-Display (000822ffbd78, kein Wanddisplay) hat schon 2.8.7.
-  - Die Küche hat sich 2.8.7 um 16:26 selbst geholt. Möglicherweise ist am Gerät die automatische Aktualisierung an (in HA ist auto_update aus).
+  - Die Küche hat 2.8.7 um 16:26 installiert. Vermutlich hat Dennis das selbst gemacht (siehe 16.12.). Eine automatische Aktualisierung am Gerät ist nicht belegt.
 
 ## 15.12. Abend-Check Küche und Bad (21:07)
 - Küche (2.8.7), Neuladen der App alle 30 min jeweils gegen :14/:15 und :44/:45, je 5 bis 10 s weg (17:44, 18:14, 18:44, 20:14, 20:44). Der Rhythmus ist derselbe wie mit 2.8.6.
@@ -1402,7 +1402,7 @@
 
 ## 16.12. Morgen-Status (07:18)
 - Alle 7 Displays stehen auf ihrer Ansicht, alle Geräte sind online.
-- **Alle Displays haben jetzt 2.8.7.** Büro, Eingang, WC, KZ und WZ haben sich das Update am 15.12. zwischen 22:20 und 22:25 selbst installiert, kurz nach dem HA-Neustart um 22:10. Die Entscheidung „ein paar Tage warten“ ist damit überholt. An den Geräten ist offenbar die automatische Aktualisierung an (in HA ist auto_update aus). Kein Display blieb weiß.
+- **Alle Displays haben jetzt 2.8.7.** Dennis hat Büro, Eingang, WC, KZ und WZ am 15.12. zwischen 22:20 und 22:25 selbst aktualisiert, kurz nach dem HA-Neustart um 22:10. Die Entscheidung „ein paar Tage warten“ ist damit erledigt. Kein Display blieb weiß. (Korrektur: Ich hatte zuerst eine automatische Aktualisierung am Gerät vermutet, das war falsch.)
 - „Prüfung nach HA-Start“ (22:21:47) hat das WC neu gestartet (Reboot 22:22). Das WC war da gerade in seinem Update-Neustart und hatte die Anzeige noch nicht wieder verbunden. Es war um 22:24 zurück, kurz auf /dashboard-handy, dann von der WC-Automation auf /dashboard-wand/wc geholt. Harmlos, aber unnötig. Die Prüfung erkennt laufende Updates nicht.
 - **Wohnzimmer 03:54 bis 05:52: Wackel-Schleife.** Die Anzeige verband sich etwa jede Minute neu, war je etwa 45 s verbunden und dann wieder getrennt (über 100 Wechsel). Das Gerät blieb meist online.
   - Die Neustart-Automation startete einmal um 04:31 neu (04:26 bis 04:34 durchgehend getrennt). Danach ging das Wackeln weiter. Um 05:17 war das Gerät kurz offline, um 05:52 hörte es von selbst auf. Seitdem lädt das WZ wieder normal alle 30 min neu.
