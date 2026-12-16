@@ -1399,3 +1399,13 @@
   - Dann wie bisher: Stopp, wenn die Anzeige inzwischen verbunden ist, sonst bis zu 3 Neustarts im Abstand von 30 min.
   - Am 15.12. um 19:14 hätte die Küche damit gegen 19:21 einen Neustart bekommen (Gerät zurück 19:19:54, plus 1 min) statt erst um 19:45 zurückzukommen.
   - Validation ok, Konfiguration zurückgelesen.
+
+## 16.12. Morgen-Status (07:18)
+- Alle 7 Displays stehen auf ihrer Ansicht, alle Geräte sind online.
+- **Alle Displays haben jetzt 2.8.7.** Büro, Eingang, WC, KZ und WZ haben sich das Update am 15.12. zwischen 22:20 und 22:25 selbst installiert, kurz nach dem HA-Neustart um 22:10. Die Entscheidung „ein paar Tage warten“ ist damit überholt. An den Geräten ist offenbar die automatische Aktualisierung an (in HA ist auto_update aus). Kein Display blieb weiß.
+- „Prüfung nach HA-Start“ (22:21:47) hat das WC neu gestartet (Reboot 22:22). Das WC war da gerade in seinem Update-Neustart und hatte die Anzeige noch nicht wieder verbunden. Es war um 22:24 zurück, kurz auf /dashboard-handy, dann von der WC-Automation auf /dashboard-wand/wc geholt. Harmlos, aber unnötig. Die Prüfung erkennt laufende Updates nicht.
+- **Wohnzimmer 03:54 bis 05:52: Wackel-Schleife.** Die Anzeige verband sich etwa jede Minute neu, war je etwa 45 s verbunden und dann wieder getrennt (über 100 Wechsel). Das Gerät blieb meist online.
+  - Die Neustart-Automation startete einmal um 04:31 neu (04:26 bis 04:34 durchgehend getrennt). Danach ging das Wackeln weiter. Um 05:17 war das Gerät kurz offline, um 05:52 hörte es von selbst auf. Seitdem lädt das WZ wieder normal alle 30 min neu.
+  - Ursache unbekannt. Im HA-Log steht nichts dazu. Die Neustart-Automation erkennt so ein Wackeln nicht, weil die Anzeige selten 5 min am Stück getrennt ist.
+- Eingang 04:52:30 getrennt, das Gerät war online. Die Neustart-Automation startete es um 04:57 neu (letzter Lauf 04:57:30), um 04:59 war es zurück. Kurz /dashboard-handy, dann von der Eingang-Automation zurückgeholt. Die Automation hat gewirkt.
+- „Falsche Raum-Ansicht korrigieren“ hat bisher nie ausgelöst.
