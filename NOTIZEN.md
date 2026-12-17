@@ -1417,3 +1417,11 @@
   - Die Neustart-Automation lief für beide um 16:52 an, wartete 10 min auf das Gerät und brach um 17:02 ab (wie vorgesehen).
   - Danach: Küche um 17:19:21 sofort wieder verbunden. WZ erst um 17:33 beim nächsten Reload, 14 min nach dem Gerät, weil kein neuer Trigger kam.
 - **„Falsche Raum-Ansicht korrigieren“ hat zum ersten Mal gewirkt:** Die Küche sprang um 19:10:08 auf /dashboard-wand/wohnzimmer (über /dashboard-wand, vorher Wackler 19:06 bis 19:09). Um 19:11:08 korrigierte die Automation das, um 19:11:09 war sie wieder auf der Küche.
+
+## 17.12. Bad weiß nach HA-Neustart, Prüfung auf Nur-Melden umgestellt
+
+- 14:59:42 HA-Neustart (Auslöser unbekannt) → alle Displays kurz getrennt.
+- 15:09 hat „Wanddisplays: Prüfung nach HA-Start“ das Bad neu gestartet (Seite noch getrennt). Gerät um 15:11 wieder online, HA-Seite blieb aber weiß (wie am 15.12.).
+- Empfohlene Abhilfe am Display: Einstellungen → Home Assistant → Instanz „Home“ aus/Speichern/an/Speichern (nicht Cache leeren, sonst neue browser_mod-ID).
+- Prüfung umgestellt (Hash 6c2dceb2532b69bb): wartet weiter 10 min nach HA-Start, startet aber **nichts mehr neu**. Sie meldet getrennte Displays (mit Hinweis Gerät online/offline) per `notify.mobile_app_iphone_von_dennis` und als HA-Benachrichtigung (`wanddisplays_pruefung`). Sind alle verbunden, kommt keine Meldung.
+- Die Neustart-Automation (5 min getrennt) bleibt unverändert.
