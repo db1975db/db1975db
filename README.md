@@ -62,3 +62,8 @@ Falls du keine Gegenstromanlage oder keinen Setpoint-Sensor hast, einfach die en
 | **Chips** | Schnellübersicht + direktes Umschalten |
 | **Graph** | Wassertemperatur-Verlauf 24h (ApexCharts) |
 | **Buttons** | 2×2 Schnellsteuerung Pumpe/Heizung/Licht/Gegenstrom |
+
+## Apple Watch Ultra
+
+Pooldaten als Komplikationen auf dem Ultra-Zifferblatt (Modular Ultra / Wayfinder): siehe [`watch/README.md`](watch/README.md).
+Vorschau: `www/watch_ultra_preview.html` im Browser öffnen.

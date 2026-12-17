@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apple Watch Ultra – Pool-Zifferblatt (Vorschau)</title>
+<style>
+  :root { --cyan:#4dd0e1; --blue:#2196f3; --green:#4caf50; --off:#5f6b75; --orange:#ff8a3d; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body {
+    min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px;
+    background:radial-gradient(circle at 50% 30%, #1d2a38, #070b10 70%);
+    font-family:-apple-system, "SF Pro Rounded", "Helvetica Neue", Arial, sans-serif; color:#fff;
+  }
+  /* Titangehäuse 49 mm */
+  .case {
+    position:relative; width:330px; height:392px; border-radius:92px; padding:20px;
+    background:linear-gradient(145deg,#c9c4bb,#8e8a83 45%,#d8d3ca 70%,#7d7a74);
+    box-shadow:0 30px 60px rgba(0,0,0,.6), inset 0 2px 3px rgba(255,255,255,.6), inset 0 -3px 6px rgba(0,0,0,.35);
+  }
+  .crown { position:absolute; right:-16px; top:118px; width:22px; height:58px; border-radius:6px;
+           background:repeating-linear-gradient(0deg,#9b968e 0 3px,#cfcac1 3px 6px); }
+  .crown::after { content:""; position:absolute; left:4px; top:22px; width:14px; height:14px; border-radius:50%; background:#ff6d00; }
+  .guard { position:absolute; right:-10px; top:96px; width:14px; height:104px; border-radius:8px;
+           background:linear-gradient(90deg,#8e8a83,#d2cdc4); z-index:-1; }
+  .side-btn { position:absolute; right:-9px; top:220px; width:10px; height:46px; border-radius:4px; background:#a8a39b; }
+  .action { position:absolute; left:-10px; top:120px; width:11px; height:46px; border-radius:4px; background:#ff6d00; }
+
+  /* Display 410 × 502 pt → skaliert */
+  .screen {
+    position:relative; width:100%; height:100%; border-radius:74px; overflow:hidden;
+    background:#000; box-shadow:inset 0 0 0 4px #111;
+    padding:24px 22px 22px; display:grid; grid-template-rows:auto 1fr auto auto; gap:6px;
+  }
+  .screen.night { filter:sepia(1) saturate(9) hue-rotate(-50deg) brightness(.75); }
+
+  .top { display:flex; justify-content:space-between; align-items:flex-start; }
+  .date { text-align:right; font-weight:600; line-height:1.05; }
+  .date .wd { color:var(--orange); font-size:15px; letter-spacing:.5px; }
+  .date .d { font-size:22px; }
+
+  .time { align-self:center; text-align:center; font-weight:700; font-size:78px; letter-spacing:-2px;
+          font-variant-numeric:tabular-nums; line-height:1; }
+  .time .sec { font-size:22px; color:var(--orange); letter-spacing:0; vertical-align:top; margin-left:4px; }
+
+  /* Rechteck-Komplikation */
+  .rect { background:#111a22; border-radius:16px; padding:9px 12px; }
+  .rect .h { display:flex; justify-content:space-between; color:var(--cyan); font-weight:700; font-size:15px; }
+  .rect .b { font-size:13px; color:#d7dde2; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .rect .b .on { color:var(--green); } .rect .b .heat { color:var(--orange); }
+
+  .bottom { display:flex; justify-content:space-between; align-items:center; padding:0 4px; }
+
+  /* Kreis-Komplikationen (Gauge) */
+  .gauge { position:relative; width:58px; height:58px; cursor:pointer; }
+  .gauge svg { width:100%; height:100%; transform:rotate(135deg); }
+  .gauge .lbl { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+                font-weight:700; font-size:15px; line-height:1; }
+  .gauge .lbl small { font-size:8px; color:#9aa5ae; letter-spacing:.5px; margin-top:3px; }
+  .gauge.sm { width:52px; height:52px; }
+
+  .controls { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; max-width:520px; }
+  .controls button {
+    background:#16222e; color:#cfd8dc; border:1px solid #2b3b4a; border-radius:20px; padding:8px 14px;
+    font-size:13px; cursor:pointer;
+  }
+  .controls button.active { border-color:var(--cyan); color:#fff; }
+  .controls label { font-size:13px; color:#90a4ae; display:flex; align-items:center; gap:8px; }
+  p.note { color:#78909c; font-size:12px; max-width:440px; text-align:center; line-height:1.5; }
+</style>
+</head>
+<body>
+
+<div class="case">
+  <div class="guard"></div><div class="crown"></div><div class="side-btn"></div><div class="action"></div>
+  <div class="screen" id="screen">
+    <div class="top">
+      <!-- A) Pooltemperatur – Open Gauge -->
+      <div class="gauge" title="Pooltemperatur">
+        <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="25" fill="none" stroke="#1e2c38" stroke-width="5"
+             stroke-dasharray="117.8 157.1" stroke-linecap="round"/>
+          <circle id="tempArc" cx="30" cy="30" r="25" fill="none" stroke="var(--blue)" stroke-width="5"
+             stroke-dasharray="0 157.1" stroke-linecap="round"/></svg>
+        <div class="lbl"><span id="tempShort">--</span><small>POOL</small></div>
+      </div>
+      <div class="date"><div class="wd" id="wd">DO</div><div class="d" id="dd">17</div></div>
+    </div>
+
+    <div class="time"><span id="hm">00:00</span><span class="sec" id="ss">00</span></div>
+
+    <!-- B) Pool-Übersicht – Graphic Rectangular -->
+    <div class="rect">
+      <div class="h"><span>POOL</span><span id="tempLong">-- °C</span></div>
+      <div class="b" id="statusLine">–</div>
+      <div class="b" id="chemLine">–</div>
+    </div>
+
+    <div class="bottom">
+      <!-- C) Pumpe -->
+      <div class="gauge sm" id="pumpBtn" title="Tippen: Pumpe umschalten">
+        <svg viewBox="0 0 60 60"><circle id="pumpArc" cx="30" cy="30" r="25" fill="none" stroke="var(--green)" stroke-width="5"
+             stroke-dasharray="157.1 157.1"/></svg>
+        <div class="lbl"><span id="pumpTxt" style="font-size:12px">AUS</span><small>PUMPE</small></div>
+      </div>
+      <!-- Wärmepumpe -->
+      <div class="gauge sm" id="heatBtn" title="Tippen: Wärmepumpe umschalten">
+        <svg viewBox="0 0 60 60"><circle id="heatArc" cx="30" cy="30" r="25" fill="none" stroke="var(--orange)" stroke-width="5"
+             stroke-dasharray="157.1 157.1"/></svg>
+        <div class="lbl"><span id="heatTxt" style="font-size:12px">AUS</span><small>WÄRME</small></div>
+      </div>
+      <!-- Licht -->
+      <div class="gauge sm" id="lightBtn" title="Tippen: Licht umschalten">
+        <svg viewBox="0 0 60 60"><circle id="lightArc" cx="30" cy="30" r="25" fill="none" stroke="#ffe082" stroke-width="5"
+             stroke-dasharray="157.1 157.1"/></svg>
+        <div class="lbl"><span id="lightTxt" style="font-size:12px">AUS</span><small>LICHT</small></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <label>Wassertemp. <input type="range" id="tempIn" min="10" max="36" step="0.1" value="17"> </label>
+  <button id="nightBtn">Nachtmodus (rot)</button>
+</div>
+<p class="note">
+  Vorschau des <b>Modular-Ultra</b>-Zifferblatts mit Home-Assistant-Komplikationen.
+  Die Kreise unten antippen, um Pumpe / Wärmepumpe / Licht zu simulieren.
+  Einrichtung auf der echten Uhr: siehe <code>watch/README.md</code>.
+</p>
+
+<script>
+  const state = { temp:17.0, pump:false, heat:false, light:false, ph:7.2, redox:745 };
+  const C = 157.1, OPEN = 117.8;   // Kreisumfang / 3/4-Bogen
+  const $ = id => document.getElementById(id);
+  const WD = ['SO','MO','DI','MI','DO','FR','SA'];
+
+  function tick() {
+    const n = new Date();
+    $('hm').textContent = n.toLocaleTimeString('de-DE', { hour:'2-digit', minute:'2-digit' });
+    $('ss').textContent = String(n.getSeconds()).padStart(2,'0');
+    $('wd').textContent = WD[n.getDay()];
+    $('dd').textContent = n.getDate();
+  }
+
+  function render() {
+    // Gauge 15–35 °C (wie Template A)
+    const frac = Math.max(0, Math.min(1, (state.temp - 15) / 20));
+    $('tempArc').setAttribute('stroke-dasharray', `${(OPEN * frac).toFixed(1)} ${C}`);
+    $('tempShort').textContent = Math.round(state.temp) + '°';
+    $('tempLong').textContent = state.temp.toFixed(1) + ' °C';
+
+    const on = (b, t) => b ? `<span class="on">${t} EIN</span>` : `${t} aus`;
+    $('statusLine').innerHTML = on(state.pump,'Pumpe') + ' · ' + on(state.light,'Licht')
+      + (state.heat ? ' · <span class="heat">heizt</span>' : '');
+    $('chemLine').textContent = `pH ${state.ph.toFixed(1)} · ${state.redox} mV`;
+
+    for (const [k, id] of [['pump','pump'],['heat','heat'],['light','light']]) {
+      $(id + 'Arc').setAttribute('stroke-dasharray', state[k] ? `${C} ${C}` : `0 ${C}`);
+      $(id + 'Txt').textContent = state[k] ? 'EIN' : 'AUS';
+    }
+  }
+
+  $('pumpBtn').onclick  = () => { state.pump  = !state.pump;  render(); };
+  $('heatBtn').onclick  = () => { state.heat  = !state.heat;  render(); };
+  $('lightBtn').onclick = () => { state.light = !state.light; render(); };
+  $('tempIn').oninput   = e => { state.temp = parseFloat(e.target.value); render(); };
+  $('nightBtn').onclick = e => { $('screen').classList.toggle('night'); e.target.classList.toggle('active'); };
+
+  tick(); render(); setInterval(tick, 1000);
+</script>
+</body>
+</html>
