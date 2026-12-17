@@ -1426,3 +1426,12 @@
 - Prüfung umgestellt (Hash 6c2dceb2532b69bb): wartet weiter 10 min nach HA-Start, startet aber **nichts mehr neu**. Sie meldet getrennte Displays (mit Hinweis Gerät online/offline) per `notify.mobile_app_iphone_von_dennis` und als HA-Benachrichtigung (`wanddisplays_pruefung`). Sind alle verbunden, kommt keine Meldung.
 - Die Neustart-Automation (5 min getrennt) bleibt unverändert.
 - 16:16 auf Wunsch von Dennis Bad-Display noch einmal neu gestartet (Reboot-Taste). Gerät 16:18 wieder online, HA-Seite um 16:23 weiterhin getrennt → Neustart hilft bei diesem Fehlerbild nicht. Nur Instanz aus/an am Display hilft.
+- ~17:30 Dennis hat am Display die Instanz aus/an geschaltet → blieb weiß. Danach **Cache leeren** → HA-Seite wieder da.
+- Neue Bad-Kennung: **browser_mod_7f09cd4e_a0d701d2** (Gerät `7ae6be39f024f80241a1161f02072baf`, Name „Wanddisplay Bad“, Bereich Bad). Alte `browser_mod_09ae3497_86e8c0ba` abgemeldet.
+- Neu eingerichtet: defaultPanel `dashboard-wand/badezimmer`; neue ID in „Wand Bad - immer auf Bad-Ansicht“ (954438a4175bfc8c), „falsche Raum-Ansicht korrigieren“ (788509e47566ed63), „Neustart bei hängender Anzeige“ (429d2b72c21b4c52) und „Prüfung nach HA-Start“ (1070c4ee645ace18; Meldetext nennt jetzt auch Cache leeren als zweiten Schritt).
+- 17:37:54 Bad verbunden (zuerst /dashboard-handy/start), 17:37:59 von „immer auf Bad-Ansicht“ umgeleitet, 17:38:21 auf /dashboard-wand/badezimmer.
+- Erkenntnis: Instanz aus/an hilft nicht immer; bei hartnäckigem Weiß bleibt nur Cache leeren (dann neue ID einrichten).
+
+| Display | Browser ID (Stand 17.12.) |
+|---|---|
+| Bad | browser_mod_7f09cd4e_a0d701d2 |
