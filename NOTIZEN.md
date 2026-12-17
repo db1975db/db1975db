@@ -1435,3 +1435,9 @@
 | Display | Browser ID (Stand 17.12.) |
 |---|---|
 | Bad | browser_mod_7f09cd4e_a0d701d2 |
+
+## 17.12. Abend: Wohnzimmer „streikt“ (19:44)
+
+- HA sah das WZ als normal verbunden (/dashboard-wand/wohnzimmer seit 19:34, Gerät online, 30-min-Reloads regulär 17:33 … 19:33, um 19:34 ein Extra-Reload).
+- Fehlerbild am Display nicht näher beschrieben. 19:44 auf Wunsch `browser_mod.refresh` für browser_mod_cea2e52e_0038b34f → 19:44:52 wieder verbunden, Dennis bestätigt: läuft wieder.
+- Erkenntnis: Ist die Seite laut HA verbunden, das Display aber gestört, hilft ein Seiten-Neuladen per browser_mod (ohne Geräte-Neustart).
