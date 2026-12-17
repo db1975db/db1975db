@@ -1425,3 +1425,4 @@
 - Empfohlene Abhilfe am Display: Einstellungen → Home Assistant → Instanz „Home“ aus/Speichern/an/Speichern (nicht Cache leeren, sonst neue browser_mod-ID).
 - Prüfung umgestellt (Hash 6c2dceb2532b69bb): wartet weiter 10 min nach HA-Start, startet aber **nichts mehr neu**. Sie meldet getrennte Displays (mit Hinweis Gerät online/offline) per `notify.mobile_app_iphone_von_dennis` und als HA-Benachrichtigung (`wanddisplays_pruefung`). Sind alle verbunden, kommt keine Meldung.
 - Die Neustart-Automation (5 min getrennt) bleibt unverändert.
+- 16:16 auf Wunsch von Dennis Bad-Display noch einmal neu gestartet (Reboot-Taste). Gerät 16:18 wieder online, HA-Seite um 16:23 weiterhin getrennt → Neustart hilft bei diesem Fehlerbild nicht. Nur Instanz aus/an am Display hilft.
