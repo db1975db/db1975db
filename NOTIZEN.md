@@ -1441,3 +1441,10 @@
 - HA sah das WZ als normal verbunden (/dashboard-wand/wohnzimmer seit 19:34, Gerät online, 30-min-Reloads regulär 17:33 … 19:33, um 19:34 ein Extra-Reload).
 - Fehlerbild am Display nicht näher beschrieben. 19:44 auf Wunsch `browser_mod.refresh` für browser_mod_cea2e52e_0038b34f → 19:44:52 wieder verbunden, Dennis bestätigt: läuft wieder.
 - Erkenntnis: Ist die Seite laut HA verbunden, das Display aber gestört, hilft ein Seiten-Neuladen per browser_mod (ohne Geräte-Neustart).
+
+## 18.12. Küche und WZ wieder gleichzeitig offline (12:55–13:18)
+
+- 12:55:38 WZ-Gerät, 12:56:29 Küchen-Gerät offline (Thermostat unavailable), die anderen 5 Displays liefen weiter. 13:18 beide Geräte wieder online, HA-Seiten blieben getrennt.
+- Neustart-Automation lief ab 13:01, wartete 10 min auf das Gerät und gab wie vorgesehen auf (Geräte 22 min weg).
+- 13:25 Küche per Reboot-Taste neu gestartet → 13:27:30 wieder auf /dashboard-wand/kueche. WZ kam um 13:26:37 von selbst zurück (vermutlich App-Reload), daher **nicht** neu gestartet.
+- Zweites Mal (nach 16.12. 16:47–17:19), dass genau Küche + WZ gemeinsam ausfallen → Verdacht WLAN-Repeater/Access Point oder gemeinsame Stromversorgung. Bei Dennis nachgefragt.
