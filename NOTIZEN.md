@@ -1448,3 +1448,6 @@
 - Neustart-Automation lief ab 13:01, wartete 10 min auf das Gerät und gab wie vorgesehen auf (Geräte 22 min weg).
 - 13:25 Küche per Reboot-Taste neu gestartet → 13:27:30 wieder auf /dashboard-wand/kueche. WZ kam um 13:26:37 von selbst zurück (vermutlich App-Reload), daher **nicht** neu gestartet.
 - Zweites Mal (nach 16.12. 16:47–17:19), dass genau Küche + WZ gemeinsam ausfallen → Verdacht WLAN-Repeater/Access Point oder gemeinsame Stromversorgung. Bei Dennis nachgefragt.
+- Nachprüfung: Nicht nur die Displays fielen aus. Im selben Fenster (12:55–13:18) waren im Erdgeschoss (Bereiche Küche, Wohnzimmer, Flur unten, Eingang) auch Rollladen (shellyplus2pm_e86beae58e64), light.licht, light.neo_3, shellyplusplugs_e465b893b740, shelly1pmmini_543204acd164 und kurz Lüfter/Stern mehrfach weg (5–6 Unterbrechungen je Gerät) → **WLAN-Störung im EG**, kein Stromausfall (sonst je ein durchgehender Ausfall). Obergeschoss-Displays (Bad, Büro, KZ, WC) liefen durch.
+- Kein Repeater-Neustart heute (Repeater 3000: 14.12., 2400: 04.12., 1750E: 21.08.). FRITZ!Box-Neustart 15.12. 19:13 passt zum Küchen-Ausfall 15.12. 19:14–19:45.
+- Alle Displays melden `connected_to: fritz.repeater` (kein eindeutiger Knotenname). Nächster Schritt: FRITZ!Box-Ereignisse (System → Ereignisse, Filter WLAN) für 18.12. 12:55 und 16.12. 16:47 ansehen.
