@@ -1453,3 +1453,9 @@
 - Alle Displays melden `connected_to: fritz.repeater` (kein eindeutiger Knotenname). Nächster Schritt: FRITZ!Box-Ereignisse (System → Ereignisse, Filter WLAN) für 18.12. 12:55 und 16.12. 16:47 ansehen.
 - 13:30 auf Wunsch von Dennis FRITZ!Box per HA neu gestartet (Box wieder da 13:33:22). WZ, Eingang, KZ, Bad, Büro, WC bis 13:37 von selbst zurück. Küche: Gerät erst 13:39 wieder im WLAN, Seite 13:39:34 von selbst verbunden (Neustart-Automation lief ab 13:38:34 an, wartete auf das Gerät und brauchte keinen Neustart). Alle 7 Displays wieder auf ihrer Ansicht.
 - Weiter beobachten, ob die gemeinsamen EG-Ausfälle (Küche + WZ + andere WLAN-Geräte) nach dem Box-Neustart wiederkommen.
+
+## 18.12. Nacht: Darstellungsfehler nach HA-Neustart 22:58
+
+- 22:58 HA-Neustart (kein Update; Auslöser vermutlich manuell). Alle Displays verbanden sich wieder, luden die Seite aber teils fehlerhaft: WZ mit weißen Balken oben und verrutschten Kacheln, Küche und Büro mit verrutschtem Bildschirmschoner (heller Streifen unten).
+- 23:14–23:19 auf Wunsch alle 7 Seiten nacheinander per `browser_mod.refresh` neu geladen (Küche 23:14, WZ 23:16, Büro 23:17, Eingang 23:18, KZ 23:18, Bad 23:19, WC 23:19). Alle sofort wieder verbunden.
+- Erkenntnis: Nach einem HA-Neustart können die Displays verbunden sein, aber kaputt aussehen. Abhilfe: alle Seiten nacheinander neu laden.
