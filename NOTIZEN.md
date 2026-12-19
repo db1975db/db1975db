@@ -1497,3 +1497,9 @@
 - Verteilung der 7 Wand-Displays: FRITZ!Box → Küche, WZ, Bad, WC; 2400 → Eingang; 3000 → Büro, KZ.
 - Dennis: Der **HWR mit der FRITZ!Box liegt direkt unter dem Bad**. Die Box ist für das Bad also wirklich der nächste Sender. Die 13 Mbit/s im Bad kommen wohl vom Bad selbst (Fliesen, Spiegel, Leitungen, Montageort). Den 3000 zu verschieben bringt dafür wenig. Falls nötig: Sender direkt vor dem Bad (Flur oben), z. B. Test mit dem Outdoor-Repeater. Vorerst nichts umbauen und den Tausch auswerten.
 - Korrektur (Dennis): Das **WC liegt im Erdgeschoss direkt neben dem HWR**, nicht oben. Die frühere Einordnung „Obergeschoss-Displays (Bad, Büro, KZ, WC)“ beim EG-Ausfall 18.12. stimmt fürs WC nicht. Das WC lief damals trotzdem durch, weil es direkt an der FRITZ!Box hängt. Die 65 Mbit/s im WC sind also kein Vergleich für das Bad: Das Bad ist das einzige Display, das durch eine Decke zur Box funkt.
+
+## 19.12. Bildschirmschoner: kräftigere Sonne (wand-card v2.38.5)
+
+- Wunsch Dennis: bei Sonne mehr als der kleine, diesige Ball. Vorschau `vorschau/schoner-sonne-v2.38.5.png`, nach „Ja“ eingespielt (Inline-Ressource 4c527eff4d324cca88aaeba3943f1d31, 73.410 Bytes, Hash b892d1ba…).
+- Neu: klare Sonnenscheibe mit warmem Schein und langsam drehenden Strahlen (150 s pro Umdrehung) oben rechts; tiefe Sonne orange; Teils bewölkt blasser; bisher ungenutzte CSS-Klassen `.sun`/`.ray` dafür verwendet.
+- Neu geladen: Küche 12:19, WZ 12:19, Eingang 12:20. Dann Foto von Dennis: Der alte weiche Schein liegt noch versetzt links oben hinter der neuen Scheibe → Vorschau v2.38.6 (Schein mittig hinter der Scheibe), wartet auf Freigabe. KZ, Bad, Büro, WC noch nicht neu geladen.
