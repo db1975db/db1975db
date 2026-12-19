@@ -1482,3 +1482,9 @@
 - Neu eingerichtet: defaultPanel dashboard-wand/badezimmer (per Diagnose geprüft), neue ID in allen 4 Automationen (Bad-Ansicht ecdfb6b40349da5c, falsche Ansicht bfce920f4958e348, Neustart cf7c1bab86e4c045, Prüfung cfe08b45b01c86ce), Gerät „Wanddisplay Bad“ / Bereich Bad, 84c226f2 abgemeldet. Danach `browser_mod.refresh` → 09:02:32 verbunden auf /dashboard-wand/badezimmer.
 - Erkenntnis: Wenn nach Cache-Leeren die Seite nicht hochkommt, hilft eine **neue zweite Instanz**. Nach dem Registrieren der neuen Kennung verbindet ein `browser_mod.refresh` die Seite.
 - Nebenbei: HA erreicht den 1750E (192.168.178.108) seit ca. 08:20 nicht mehr; um 08:49 haben sich alle anderen Displays gleichzeitig neu verbunden → passt zum Repeater-Tausch (bei Dennis nachgefragt).
+
+## 19.12. Repeater-Tausch erledigt
+
+- Dennis bestätigt: 2400 sitzt jetzt am alten Platz des 1750E (Flur unten), der 1750E ist weg. In HA: 2400 letzter Neustart 08:31 (= umgesteckt) und erreichbar, 1750E unavailable (erwartet).
+- Prüfung 09:09: alle 7 Displays verbunden und auf ihrer Ansicht. Im EG ist außer dem 1750E nichts Neues unavailable (nur Fernseher, Thermomix und die Displayhelligkeit-Regler der Thermostate, die auch vorher schon so waren).
+- Jetzt 1–2 Tage beobachten: Trennungen je Display mit der Statistik oben vergleichen (vorher Küche 180/14, WZ 165/8 in 38 h). Erst wenn es gut aussieht und Dennis zustimmt: 1750E aus HA entfernen, 2400 in den Bereich Flur unten verschieben.
