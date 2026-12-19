@@ -1459,3 +1459,9 @@
 - 22:58 HA-Neustart (kein Update; Auslöser vermutlich manuell). Alle Displays verbanden sich wieder, luden die Seite aber teils fehlerhaft: WZ mit weißen Balken oben und verrutschten Kacheln, Küche und Büro mit verrutschtem Bildschirmschoner (heller Streifen unten).
 - 23:14–23:19 auf Wunsch alle 7 Seiten nacheinander per `browser_mod.refresh` neu geladen (Küche 23:14, WZ 23:16, Büro 23:17, Eingang 23:18, KZ 23:18, Bad 23:19, WC 23:19). Alle sofort wieder verbunden.
 - Erkenntnis: Nach einem HA-Neustart können die Displays verbunden sein, aber kaputt aussehen. Abhilfe: alle Seiten nacheinander neu laden.
+
+## 19.12. WZ: weißer Rand oben, Anzeige springt
+
+- Foto von Dennis: Oben ein weißer Balken (Text „OPEN HOME FOUNDATION“) und ein kleiner weißer Kasten rechts, darunter Leuchten-Reihe und Teile des Bildschirmschoners (Regen-Hinweis, Wind, „Drinnen“). Die Anzeige springt hin und her.
+- HA-Seite: WZ durchgehend verbunden auf /dashboard-wand/wohnzimmer, 30-min-Reloads regulär (zuletzt 06:09), keine Fehlnavigation. Fensterhöhe/-breite aller Displays 464×459, gleicher Benutzer. Ursache von hier aus nicht erkennbar.
+- Abgleich: Auf dem Server lief **wand-card v2.38.4** (außerhalb dieser Sitzung geändert: Schoner-Hinweise `ss_hints`, tiefe Sonne, Abstände unten). Repo stand noch auf v2.38.0 → Server-Stand (72.901 Bytes) ins Repo übernommen, damit Repo = Server.
