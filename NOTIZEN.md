@@ -1469,3 +1469,4 @@
 - Vermutung: Grafikspeicher-Überlauf der Android-7-WebView (Bildrest „OPEN HOME FOUNDATION“ = HA-Logo, weiße Kästen genau an den leuchtenden Kacheln Sofa/Esstisch mit Glüh-Effekten). WZ seit 16.12. nicht neu gestartet; 30-min-Reload räumt den Grafikspeicher nicht.
 - 06:17 auf Wunsch WZ-Display neu gestartet → Gerät 06:18:51 online, Seite 06:19:17 auf /dashboard-wand/wohnzimmer.
 - Falls es wiederkommt: Option in wand-card, Glüh-Effekte leuchtender Kacheln nur fürs WZ abschwächen (erst Vorschau).
+- Dennis bestätigt: Lichter-Seite im WZ nach dem Neustart wieder sauber (kein weißer Rand, kein Springen).
