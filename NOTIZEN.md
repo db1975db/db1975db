@@ -1465,3 +1465,7 @@
 - Foto von Dennis: Oben ein weißer Balken (Text „OPEN HOME FOUNDATION“) und ein kleiner weißer Kasten rechts, darunter Leuchten-Reihe und Teile des Bildschirmschoners (Regen-Hinweis, Wind, „Drinnen“). Die Anzeige springt hin und her.
 - HA-Seite: WZ durchgehend verbunden auf /dashboard-wand/wohnzimmer, 30-min-Reloads regulär (zuletzt 06:09), keine Fehlnavigation. Fensterhöhe/-breite aller Displays 464×459, gleicher Benutzer. Ursache von hier aus nicht erkennbar.
 - Abgleich: Auf dem Server lief **wand-card v2.38.4** (außerhalb dieser Sitzung geändert: Schoner-Hinweise `ss_hints`, tiefe Sonne, Abstände unten). Repo stand noch auf v2.38.0 → Server-Stand (72.901 Bytes) ins Repo übernommen, damit Repo = Server.
+- Lokaler Nachbau (Playwright, 464×459, echte Konfiguration und Zustände, wand-card v2.38.4 + raum-leuchten): Lichter-Seite einwandfrei → Karte selbst in Ordnung.
+- Vermutung: Grafikspeicher-Überlauf der Android-7-WebView (Bildrest „OPEN HOME FOUNDATION“ = HA-Logo, weiße Kästen genau an den leuchtenden Kacheln Sofa/Esstisch mit Glüh-Effekten). WZ seit 16.12. nicht neu gestartet; 30-min-Reload räumt den Grafikspeicher nicht.
+- 06:17 auf Wunsch WZ-Display neu gestartet → Gerät 06:18:51 online, Seite 06:19:17 auf /dashboard-wand/wohnzimmer.
+- Falls es wiederkommt: Option in wand-card, Glüh-Effekte leuchtender Kacheln nur fürs WZ abschwächen (erst Vorschau).
