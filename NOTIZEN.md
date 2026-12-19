@@ -1470,3 +1470,10 @@
 - 06:17 auf Wunsch WZ-Display neu gestartet → Gerät 06:18:51 online, Seite 06:19:17 auf /dashboard-wand/wohnzimmer.
 - Falls es wiederkommt: Option in wand-card, Glüh-Effekte leuchtender Kacheln nur fürs WZ abschwächen (erst Vorschau).
 - Dennis bestätigt: Lichter-Seite im WZ nach dem Neustart wieder sauber (kein weißer Rand, kein Springen).
+
+## 19.12. Bad wieder weiß (ab 06:18), Cache geleert, neue Kennung
+
+- 06:18:37 Bad-Seite getrennt (vermutlich beim 30-min-Reload). Neustart-Automation ab 06:23 drei Neustarts im 30-min-Abstand (letzter 07:23), alle ohne Erfolg. Gerät ab 07:25 online, Seite weiß.
+- Verbindungsstatistik 17.12. 18:00 bis 19.12. 08:00 (Trennungen gesamt / davon >2 min): Küche 180/14, WZ 165/8, Bad 110/1, KZ 95/0, Büro 91/0, Eingang 96/0, WC 98/0. → Lichtsteuerung ist nicht die Ursache (KZ und Büro mit Lichtern laufen sauber). Küche und WZ fallen meist gleichzeitig aus (EG-WLAN).
+- WLAN: Repeater 2400 (in HA Bereich Wohnzimmer) war bei keinem Display-Ausfall selbst weg. Laut Dennis hängt nur WZ am 2400, die Küche am 3000er oben (Büro). Dennis tauscht den 2400 an den Platz des 1750E (Flur unten) und nimmt den 1750E weg. Danach beobachten; später ggf. 1750E aus HA entfernen und 2400 in Bereich Flur unten verschieben.
+- ~08:33 Dennis hat im Bad den Cache geleert → neue Kennung **browser_mod_84c226f2_4e86e3a4** (Gerät d7e044308842cf76fded8660ab6d0908, „Wanddisplay Bad“, Bereich Bad). defaultPanel badezimmer gesetzt, neue ID in allen 4 Automationen (Bad-Ansicht e9529dac88936015, falsche Ansicht 9c3390669c133739, Neustart 84856a6be5e07ecb, Prüfung 017ba11d9c669356), alte 7f09cd4e_a0d701d2 abgemeldet.
