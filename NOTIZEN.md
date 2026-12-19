@@ -1513,3 +1513,8 @@
 - Ursache: `sensor.garden_wetterstation_niederschlag_pro_stunde` ist ein **Ableitungs-Helfer** (derivative, Quelle `sensor.garden_wetterstation_niederschlagsmenge`, Zeitfenster 15 min). Die Regenmenge hat sich zuletzt um 00:44 geändert; der Helfer rechnet nur bei Änderung der Quelle neu und **hing seit 00:44 auf 0,06 mm/h**. Das betraf auch das Wetter-Dashboard und die Handy-Karte. Mein Fehler: In der Vorschau habe ich den Wert als Niesel übernommen und nicht auf Aktualität geprüft.
 - Die Helligkeit stimmte: 12:13–12:27 nur 4,6–6 klx (Wolke), danach 10–18 klx (Sonne).
 - Behebung nach „Ja“: im Helfer **Maximales Teilintervall 5 min** gesetzt (12:34). Ab 12:40 rechnet er auch ohne neuen Regen neu → 0,00 mm/h. Danach Büro 12:40 und WC 12:41 neu geladen. Alle 7 auf v2.38.6 und verbunden.
+
+## Büro-Display abgedunkelt (19.12. 22:16)
+- Auf Dennis' Wunsch (nach „Ja“): `switch.buro_thermostat_automatische_displayhelligkeit` aus, `number.buro_thermostat_displayhelligkeit` fest auf 5 % (vorher automatische Helligkeit, Minimum 10 %).
+- Zurückstellen: automatische Helligkeit wieder einschalten. Ist in die geplante Auswertung am 20.12. 09:00 eingetragen.
+- Nebenbei geklärt: „Feucht“ in der Shelly-App ist die Nässefläche der Shelly BLU Wetterstation (`binary_sensor.garden_wetterstation_feuchte`). Sie wird auch durch Nebel und Tau nass (Luftfeuchte am Morgen 98–99 %). Heute tagsüber kein Regen gemessen; die Niederschlagsmenge hat sich seit 00:44 nicht verändert. Die wand-card nutzt diesen Sensor nicht.
