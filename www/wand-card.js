@@ -1,4 +1,4 @@
-// wand-card v2.38.5 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
+// wand-card v2.38.6 – Raumkarte + Wetter-Bildschirmschoner für Shelly Wall Displays (464×459, Android-7-WebView)
 // Ohne Blur; rendert nur neu, wenn sich eine beobachtete Entität ändert. Schoner-Szene je nach Wetter und Tageszeit.
 const WC_WX = { 'clear-night': ['Klar', 'mdi:weather-night'], sunny: ['Sonnig', 'mdi:weather-sunny'], partlycloudy: ['Teils bewölkt', 'mdi:weather-partly-cloudy'], cloudy: ['Bewölkt', 'mdi:weather-cloudy'], fog: ['Nebel', 'mdi:weather-fog'], rainy: ['Regen', 'mdi:weather-rainy'], pouring: ['Starkregen', 'mdi:weather-pouring'], snowy: ['Schnee', 'mdi:weather-snowy'], 'snowy-rainy': ['Schneeregen', 'mdi:weather-snowy-rainy'], hail: ['Hagel', 'mdi:weather-hail'], lightning: ['Gewitter', 'mdi:weather-lightning'], 'lightning-rainy': ['Gewitter', 'mdi:weather-lightning-rainy'], windy: ['Windig', 'mdi:weather-windy'], 'windy-variant': ['Windig', 'mdi:weather-windy-variant'], exceptional: ['Unwetter', 'mdi:alert-circle-outline'] };
 const wcF = (x, d = 1) => x == null || isNaN(x) ? '–' : (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : Number(x)).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -312,7 +312,7 @@ class WandCard extends HTMLElement {
       const I = X.map((x, i) => i).filter(i => free(X[i], Y[i])).slice(0, frost && clear ? 60 : 26);
       fx += I.map(i => [X[i], i]).map(([x, i]) => `<i class="st${frost && i % 2 === 0 ? ' tw' : ''}${frost && i % 5 === 0 ? ' x tw' : ''}" style="left:${x.toFixed(0)}px;top:${Y[i].toFixed(0)}px;opacity:${clear ? O[i].toFixed(2) : (O[i] * .3).toFixed(2)};animation-delay:${D[i].toFixed(1)}s"></i>`).join('');
       if (clear || /partly/.test(st)) fx += `<div class="moon">${wcMoon(mp)}</div>`; }
-    if (d >= .35 && cov < 1) { const lo = eb < 8, x = 360, y = lo ? 74 : 34, r = lo ? 140 : 120, /* tiefe Sonne bleibt oben rechts (nicht hinter der Windrose), nur etwas tiefer */ cs = lo ? '255,196,140' : '255,232,170';
+    if (d >= .35 && cov < 1) { const lo = eb < 8, x = 384, y = lo ? 88 : 56, r = lo ? 130 : 110, /* v2.38.6: Schein mittig hinter der Sonnenscheibe */ /* tiefe Sonne bleibt oben rechts (nicht hinter der Windrose), nur etwas tiefer */ cs = lo ? '255,196,140' : '255,232,170';
       fx += `<div class="sg" style="left:${x - r}px;top:${y - r}px;width:${r * 2}px;height:${r * 2}px;background:${lo /* tiefe Sonne: kräftig orange mit hellem Kern */ ? `radial-gradient(circle,rgba(255,230,170,${part ? .7 : 1}) 0,rgba(255,150,60,${part ? .6 : .9}) 8%,rgba(255,120,45,${part ? .3 : .45}) 18%,rgba(255,105,45,.16) 38%,rgba(255,105,45,0) 70%)` : `radial-gradient(circle,rgba(${cs},${part ? .55 : .95}) 0,rgba(${cs},${part ? .3 : .55}) 9%,rgba(${cs},.16) 28%,rgba(${cs},0) 70%)`}"></div>`;
       const sx = 384, sy = lo ? 88 : 56, sr = lo ? 28 : 30; /* v2.38.5: sichtbare Sonnenscheibe mit Strahlen (bei Teils bewölkt blasser) */
       fx += `<div class="ray${lo ? ' lo' : ''}" style="left:${sx - sr * 2.8}px;top:${sy - sr * 2.8}px;width:${sr * 5.6}px;height:${sr * 5.6}px;opacity:${part ? .35 : 1}"></div><div class="sun${lo ? ' lo' : ''}" style="left:${sx - sr}px;top:${sy - sr}px;width:${sr * 2}px;height:${sr * 2}px;opacity:${part ? .7 : 1}"></div>`; }
@@ -347,7 +347,8 @@ class WandCard extends HTMLElement {
     const sun = this.s('sun.sun'), el = sun ? sun.attributes.elevation : null;
     const day = sun ? sun.state === 'above_horizon' : n.getHours() >= 8 && n.getHours() < 16, tw = el != null && el > -6 && el < 4 ? 'dawn' : '';
     const t = this.n(c.outdoor) != null ? this.n(c.outdoor) : ws && ws.attributes.temperature, h = n.getHours();
-    if (rn != null && rn >= .1 && !/rain|pouring|lightning|hail|snow/.test(st)) st = t != null && t <= .5 ? 'snowy-rainy' : rn >= 4 ? 'pouring' : 'rainy'; // DWD-Zustand hinkt oft hinterher
+    if (rn != null && rn > 0 && !/rain|pouring|lightning|hail|snow/.test(st)) st = t != null && t <= .5 ? 'snowy-rainy' : rn >= 4 ? 'pouring' : 'rainy'; // Vorhersage-Zustand hinkt oft hinterher; wie Wetter-Dashboard: jeder Niederschlag der Station zählt (v2.38.6)
+    const lx = this.n(W.lux); if (lx != null && day && el != null && el > 3 && !/rain|pouring|lightning|hail|snow|fog/.test(st)) { const thr = Math.max(4000, 40000 * Math.sin(el * Math.PI / 180)); st = lx > thr ? 'sunny' : lx > thr * .45 ? 'partlycloudy' : 'cloudy'; } // v2.38.6: Himmel nach Helligkeit der Wetterstation (gleiche Schwelle wie Wetter-Dashboard)
     const ri = rn == null ? (st === 'pouring' ? 3 : 1) : rn < .1 ? 1 : rn < 1 ? 1 : rn < 4 ? 2 : 3;
     const cond = WC_WX[st] || [st, 'mdi:weather-cloudy'], frost = t != null && t <= 0;
     const fc = (this._fc || []), d0 = new Date(); d0.setHours(23, 59, 0, 0);

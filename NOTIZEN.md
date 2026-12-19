@@ -1503,3 +1503,13 @@
 - Wunsch Dennis: bei Sonne mehr als der kleine, diesige Ball. Vorschau `vorschau/schoner-sonne-v2.38.5.png`, nach „Ja“ eingespielt (Inline-Ressource 4c527eff4d324cca88aaeba3943f1d31, 73.410 Bytes, Hash b892d1ba…).
 - Neu: klare Sonnenscheibe mit warmem Schein und langsam drehenden Strahlen (150 s pro Umdrehung) oben rechts; tiefe Sonne orange; Teils bewölkt blasser; bisher ungenutzte CSS-Klassen `.sun`/`.ray` dafür verwendet.
 - Neu geladen: Küche 12:19, WZ 12:19, Eingang 12:20. Dann Foto von Dennis: Der alte weiche Schein liegt noch versetzt links oben hinter der neuen Scheibe → Vorschau v2.38.6 (Schein mittig hinter der Scheibe), wartet auf Freigabe. KZ, Bad, Büro, WC noch nicht neu geladen.
+- Dennis: „es ist gerade ein wenig bewölkt“ und Foto vom Wetter-Dashboard (Regen 0,1 mm/h). Der Bildschirmschoner folgte nur Foreca (`weather.garten_lebus` = Foreca, meldete „Sonnig“, 11 %). Andere Dienste: PirateWeather teils bewölkt 87 %, met.no teils bewölkt 60 %, DWD bewölkt 88 %.
+- **wand-card v2.38.6** (Vorschau `vorschau/schoner-wetterstation-v2.38.6.png`, nach „Ja“ eingespielt, 73.902 Bytes, Hash 551992d3…):
+  - Schein mittig hinter der Sonnenscheibe;
+  - jeder Niederschlag der Station zählt (vorher ab 0,1 mm/h);
+  - Himmel nach Helligkeit der Station, gleiche Schwelle wie die Wetterstation-Karte: max(4000, 40000·sin(Sonnenhöhe)) lx; darüber sonnig, über 45 % der Schwelle teils bewölkt, darunter bewölkt. Nebel und Gewitter kommen weiter von Foreca.
+  - Dashboard: in allen 7 wand-card-Ansichten `weather_sensors.lux: sensor.garden_wetterstation_beleuchtungsstarke` ergänzt (Dashboard-Hash 8779674325fa2758).
+- 12:28–12:31 Küche, WZ, Eingang, KZ, Bad neu geladen. **Dann Dennis: „Stop, bei mir scheint die Sonne, warum sagt die Station Regen?“**
+- Ursache: `sensor.garden_wetterstation_niederschlag_pro_stunde` ist ein **Ableitungs-Helfer** (derivative, Quelle `sensor.garden_wetterstation_niederschlagsmenge`, Zeitfenster 15 min). Die Regenmenge hat sich zuletzt um 00:44 geändert; der Helfer rechnet nur bei Änderung der Quelle neu und **hing seit 00:44 auf 0,06 mm/h**. Das betraf auch das Wetter-Dashboard und die Handy-Karte. Mein Fehler: In der Vorschau habe ich den Wert als Niesel übernommen und nicht auf Aktualität geprüft.
+- Die Helligkeit stimmte: 12:13–12:27 nur 4,6–6 klx (Wolke), danach 10–18 klx (Sonne).
+- Behebung nach „Ja“: im Helfer **Maximales Teilintervall 5 min** gesetzt (12:34). Ab 12:40 rechnet er auch ohne neuen Regen neu → 0,00 mm/h. Danach Büro 12:40 und WC 12:41 neu geladen. Alle 7 auf v2.38.6 und verbunden.
