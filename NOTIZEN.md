@@ -1551,7 +1551,7 @@
     - amount: `sensor.tibber_pulse_stadtvilla_kumulierter_verbrauch`
   - Dashboard-Hashes: handy cd49bcc7e62a3e94, haus 870f9339a77892d4.
 - Unverändert: „gestern“, „Vormonat“, die 7-Tage-Balken und das Fenster „Strom-Details“ (`report`) rechnen weiter mit den HA-eigenen Sensoren. Tibber liefert in HA keine Tageswerte der Vergangenheit.
-- Auffällig: Die Tagesstatistik `sensor.stromkosten_haus_tag` für den 19.12. zeigt nur 3,68 €. `last_period` meldet 8,33 € (Tibber-App: ca. 25 kWh). Noch nicht untersucht.
+- ~~Auffällig: Tagesstatistik 19.12. nur 3,68 €~~ → **Fehlalarm, von mir falsch abgelesen.** Die Statistik-Zeitstempel sind UTC: Start 1797721200000 ist der **20.12.** 00:00 Berlin (3,68 € = heute bis 17 Uhr). Der 19.12. (1797634800000) hat 8,332 €, das passt zu `last_period`. Zuordnung: 17.12. 5,66 · 18.12. 6,52 · 19.12. 8,33. Die Karte rechnet richtig. Nur die Vorschau-Testdaten waren um einen Tag verschoben; das betraf nur die 7-Tage-Balken im Vorschaubild.
 - Neu geladen: Tablet SZ 17:41 (kein Pfadwechsel zu sehen), iPad mini 17:41:53. Das iPhone war nicht verbunden und lädt beim nächsten Öffnen. Im Log keine Fehler.
 - Zurück: `costs.power` in beiden Dashboards löschen. Der Code bleibt dann wirkungslos.
 - Hinweis: `dashboards/handy.yaml` und `haus.yaml` im Repo sind ältere Stände, schon ohne `costs:` vom 11.12. Nicht nachgezogen.
