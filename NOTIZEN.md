@@ -1537,3 +1537,21 @@
 - 1750E aus HA entfernen: Dennis gefragt, noch offen.
 - **1750E aus HA entfernt** (20.12. ~08:50, nach „Ja“): Eintrag `01K83KWGQ7WXCA53Y5XJ4M9K4V` „FRITZ!WLAN Repeater 1750E“ (IP .108, seit dem Tausch nicht erreichbar) gelöscht, mit Gerät und 8 Entitäten. Vorher geprüft: keine Automation, kein Skript und keine Szene nutzte ihn. Danach keine Reste mehr gefunden. Übrig: FRITZ!Box 7590, Repeater 2400, Repeater 3000 (alle geladen), 1600 Outdoor (deaktiviert), alter 7490-Eintrag („ignoriert“).
 - Nach dem Entfernen geprüft (08:51): FRITZ!Box 7590, Repeater 2400 und 3000 geladen. Die Geräteerkennung läuft weiter (Tracker zuletzt aktualisiert 08:50:44, Sender unverändert). Wanddisplays auf ihren Ansichten. Übrig sind nur „ignoriert“-Merker ohne Funktion: 1750E (fritzbox) und 7490 (fritz, fritzbox, upnp ×2, dlna). Die bleiben, solange Dennis nichts anderes sagt.
+
+## 20.12. Haus-Kosten: Strom mit Tibber-Werten (handy-blaetter v1.15.6)
+- Frage von Dennis: Warum zeigt die Tibber-App 156,02 € (360,19 kWh) für Dezember, das Haus-Kosten-Fenster aber nur 145,75 €?
+  - Tibber-Sensor `sensor.stadtvilla_monatliche_kosten` meldet 148,65 € für dieselben 360,19 kWh. Die App liegt 7,37 € darüber, wahrscheinlich wegen fester Monatsgebühren (nicht nachprüfbar).
+  - Die HA-eigene Rechnung `sensor.stromkosten_haus_*` (Riemann-Integral über `sensor.stromkosten_haus_rate` = Netzbezug × Preis, YAML, nicht im Repo) liegt 2–3 % darunter, z. B. heute 10,4 kWh / 3,85 € gegenüber Tibber 10,75 kWh / 3,99 €.
+  - Der Tibber-Monatswert wird einmal pro Stunde aktualisiert (ca. :17 oder :24 nach der vollen Stunde) und enthält den laufenden Tag.
+- **Eingespielt nach „Ja“** (Vorschau `vorschau/haus-kosten-tibber-v1.15.6.png`):
+  - handy-blaetter **v1.15.6**: neue optionale Einstellung `costs.power: {today, month, amount}`. Ist sie gesetzt, nimmt die Strom-Kachel im Haus-Kosten-Fenster heute, Monat und kWh daraus, sonst wie bisher aus `report`. Hash 830a7e15…, 77.467 B.
+  - In dashboard-handy und dashboard-haus (`views[0].cards[0].costs.power`) eingetragen:
+    - today: `sensor.tibber_pulse_stadtvilla_kumulierte_kosten`
+    - month: `sensor.stadtvilla_monatliche_kosten`
+    - amount: `sensor.tibber_pulse_stadtvilla_kumulierter_verbrauch`
+  - Dashboard-Hashes: handy cd49bcc7e62a3e94, haus 870f9339a77892d4.
+- Unverändert: „gestern“, „Vormonat“, die 7-Tage-Balken und das Fenster „Strom-Details“ (`report`) rechnen weiter mit den HA-eigenen Sensoren. Tibber liefert in HA keine Tageswerte der Vergangenheit.
+- Auffällig: Die Tagesstatistik `sensor.stromkosten_haus_tag` für den 19.12. zeigt nur 3,68 €. `last_period` meldet 8,33 € (Tibber-App: ca. 25 kWh). Noch nicht untersucht.
+- Neu geladen: Tablet SZ 17:41 (kein Pfadwechsel zu sehen), iPad mini 17:41:53. Das iPhone war nicht verbunden und lädt beim nächsten Öffnen. Im Log keine Fehler.
+- Zurück: `costs.power` in beiden Dashboards löschen. Der Code bleibt dann wirkungslos.
+- Hinweis: `dashboards/handy.yaml` und `haus.yaml` im Repo sind ältere Stände, schon ohne `costs:` vom 11.12. Nicht nachgezogen.

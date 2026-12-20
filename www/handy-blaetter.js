@@ -1,4 +1,4 @@
-// Handy-Blätter – Fenster der Handy-Karte: Termin anlegen, Monatskalender, Heizung, Rollläden, „Haus heute“ und Haus-Kosten (Strom/Gas/Wasser), Kopfzeile mit Klartext-Kacheln und Nachrichten (v1.15.5: Blitz-Knopf öffnet Haus-Kosten; Warnungen erst ab 3 vollen Vergleichstagen)
+// Handy-Blätter – Fenster der Handy-Karte: Termin anlegen, Monatskalender, Heizung, Rollläden, „Haus heute“ und Haus-Kosten (Strom/Gas/Wasser), Kopfzeile mit Klartext-Kacheln und Nachrichten (v1.15.6: Strom in Haus-Kosten optional direkt von Tibber über costs.power)
 // Wird per Object.assign in HandyCard.prototype gemischt; P = Hilfsfunktionen aus handy-card.js
 window.HandyBlaetter = function (P) {
   const { P_esc, P_icon } = P;
@@ -117,9 +117,9 @@ window.HandyBlaetter = function (P) {
     o.querySelector('.ms').innerHTML = `${this.tabs('l')}<div class="hs">${on.length ? `${P_icon('mdi:lightbulb-on', 16)}${on.length} von ${L.length} Lichtern an` : 'Alle Lichter sind aus'}</div>
       ${on.length ? `<div class="hbt" style="margin:0 0 10px"><button data-h="loff" data-e="${on.join(',')}">${P_icon('mdi:lightbulb-group-off-outline', 18)}Alle aus</button></div><div class="dy">An</div>${on.map(row).join('')}` : ''}${off.length ? `<div class="dy">Aus</div>${off.map(row).join('')}` : ''}`;
   },
-  // Haus-Kosten: Strom, Gas und Wasser (Kachel `costs` auf der Startseite + Fenster); Strom aus `report`, Gas/Wasser aus `costs`
+  // Haus-Kosten: Strom, Gas und Wasser (Kachel `costs` auf der Startseite + Fenster); Strom aus `costs.power` (Tibber: today/month/amount), sonst aus `report`; Gas/Wasser aus `costs`
   hkCalc() {
-    if (!this._hass) return null; const c = this.c, K = c.costs || {}, R = c.report || {}, E = c.energy || {}, n = (e) => this.n(e), G = K.gas || {}, W = K.water || {}, B = K.budget || {};
+    if (!this._hass) return null; const c = this.c, K = c.costs || {}, R = c.report || {}, E = c.energy || {}, n = (e) => this.n(e), G = K.gas || {}, W = K.water || {}, B = K.budget || {}, PW = K.power || {};
     const F = (v, d) => v == null ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }), eur = (v) => F(v, 2) + ' €';
     const lp = (e) => { const v = parseFloat(((this.s(e) || {}).attributes || {}).last_period); return isNaN(v) ? null : v; };
     const now = new Date(), day0 = new Date(now); day0.setHours(0, 0, 0, 0); const ms0 = new Date(now.getFullYear(), now.getMonth(), 1), d7 = new Date(day0); d7.setDate(d7.getDate() - 7);
@@ -127,7 +127,7 @@ window.HandyBlaetter = function (P) {
     if (this._hass.callWS && (!this._hkT || Date.now() - this._hkT > 6e5)) { this._hkT = Date.now();
       this._hass.callWS({ type: 'recorder/statistics_during_period', start_time: new Date(Math.min(+ms0, +d7)).toISOString(), period: 'day', statistic_ids: ids, types: ['change'] }).then(r => { this._hkS = r || {}; this._k = null; try { if (this._ho) this.hkDraw(); else this.render(); } catch (e) { this.hkErr(e); } }, () => { this._hkT = 0; }); }
     const RS = this._hkS || {}, ch = (e, d) => { const x = (RS[e] || []).find(x => x.start === +d); return x && x.change != null ? x.change : null; };
-    const M = [{ k: 'st', nm: 'Strom', ic: 'mdi:lightning-bolt', col: '#d28e05', t: n(R.cost_today), m: n(R.cost_month), y: lp(R.cost_today), d: (d) => ch(R.cost_today, d), e: R.cost_today, em: R.cost_month },
+    const M = [{ k: 'st', nm: 'Strom', ic: 'mdi:lightning-bolt', col: '#d28e05', t: n(PW.today) ?? n(R.cost_today), m: n(PW.month) ?? n(R.cost_month), y: lp(R.cost_today), d: (d) => ch(R.cost_today, d), e: PW.today || R.cost_today, em: PW.month || R.cost_month },
       { k: 'ga', nm: 'Gas', ic: 'mdi:fire', col: '#e24d8b', t: n(G.cost), m: n(G.month), y: null, yl: lp(G.amount) != null && G.price ? lp(G.amount) * G.price : null, d: (d) => { const v = ch(G.meter, d); return v != null && G.price ? v * G.price : null; }, e: G.cost, em: G.month, q: n(G.amount), u: 'm³', p: G.price, b: B.gas, fl: n(G.flow), fe: G.flow },
       { k: 'wa', nm: 'Wasser', ic: 'mdi:water', col: '#338ced', t: n(W.cost), m: n(W.month), y: null, d: (d) => { const v = ch(W.meter, d); return v != null && W.price ? v * W.price : null; }, e: W.cost, em: W.month, q: n(W.amount), u: W.amount_unit || 'l', p: W.price, b: B.water, fl: n(W.flow), fe: W.flow }];
     const yd = new Date(day0); yd.setDate(yd.getDate() - 1);
@@ -173,7 +173,7 @@ window.HandyBlaetter = function (P) {
     const liveTxt = (x) => { if (x.k === 'st') { const h = n(E.home), p = n(E.pv); return [h > 0, `jetzt ${h != null ? F(h, 0) + ' W' : '–'}${p > 15 ? ` · Solar ${F(p, 0)} W` : ''}`]; }
       if (x.k === 'ga') return [x.fl > 0, x.fl > 0 ? `Heizung/Gas läuft · ${F(x.fl, 2)} m³/h` : 'gerade kein Gasverbrauch'];
       return [x.fl > 0, x.fl > 0 ? `Wasser läuft gerade${V.wMin >= 1 ? ` · seit ${Math.round(V.wMin)} Min.` : ''}` : 'kein Wasser läuft']; };
-    const tile = (x) => { const [on, lt] = liveTxt(x), sub = x.k === 'st' ? (() => { const g = n((this.c.report || {}).import_today); return g != null ? `${F(g, 1)} kWh vom Netz${g > .1 && x.t != null ? ` · Ø ${F(x.t / g * 100, 0)} ct/kWh` : ''}` : ''; })() : x.q != null ? `${F(x.q, x.u === 'm³' ? 2 : 0)} ${x.u} · ${F(x.p, 2)} €/m³` : '';
+    const tile = (x) => { const [on, lt] = liveTxt(x), sub = x.k === 'st' ? (() => { const g = n(((this.c.costs || {}).power || {}).amount) ?? n((this.c.report || {}).import_today); return g != null ? `${F(g, 1)} kWh vom Netz${g > .1 && x.t != null ? ` · Ø ${F(x.t / g * 100, 0)} ct/kWh` : ''}` : ''; })() : x.q != null ? `${F(x.q, x.u === 'm³' ? 2 : 0)} ${x.u} · ${F(x.p, 2)} €/m³` : '';
       return `<div class="rc hkm" style="--hc:${x.col}"><div class="rt" style="color:var(--p-fg)"><span style="color:${x.col};display:flex">${P_icon(x.ic, 17)}</span>${x.nm}</div><div class="big" ${mo(x.e)}>${x.t != null ? eur(x.t) : '–'}</div><div class="sm">${sub}</div>
         <div class="hkr"><span>gestern <b>${x.y != null ? eur(x.y) : '–'}</b></span><span ${mo(x.em)}>${mon} <b>${x.m != null ? eur(x.m) : '–'}</b></span></div><div class="hkx ${on ? 'on' : ''}" ${mo(x.fe || E.home)}><u></u>${lt}</div>${x.k === 'st' && this.c.report ? '<div class="hkx hkd" data-sd="1">Strom-Details: Sonne, Ersparnis, Waschtipp ›</div>' : ''}</div>`; };
     const cH = 120, bars = D7.map((a, i) => { const d = new Date(now); d.setDate(d.getDate() - 6 + i); const tot = a.reduce((s, v) => s + (v || 0), 0), has = a.some(v => v != null);
