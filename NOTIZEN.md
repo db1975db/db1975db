@@ -1518,3 +1518,20 @@
 - Auf Dennis' Wunsch (nach „Ja“): `switch.buro_thermostat_automatische_displayhelligkeit` aus, `number.buro_thermostat_displayhelligkeit` fest auf 5 % (vorher automatische Helligkeit, Minimum 10 %).
 - Zurückstellen: automatische Helligkeit wieder einschalten. Ist in die geplante Auswertung am 20.12. 09:00 eingetragen.
 - Nebenbei geklärt: „Feucht“ in der Shelly-App ist die Nässefläche der Shelly BLU Wetterstation (`binary_sensor.garden_wetterstation_feuchte`). Sie wird auch durch Nebel und Tau nass (Luftfeuchte am Morgen 98–99 %). Heute tagsüber kein Regen gemessen; die Niederschlagsmenge hat sich seit 00:44 nicht verändert. Die wand-card nutzt diesen Sensor nicht.
+
+## Auswertung nach dem Repeater-Tausch (20.12. 08:44, Zeitraum seit 19.12. 08:50 = 23,9 h)
+| Display | Trennungen jetzt (gesamt / echte über 15 s) | pro Stunde jetzt | vorher (38 h) | pro Stunde vorher |
+|---|---|---|---|---|
+| Küche | 49 / 0 | 2,1 | 180 / 14 | 4,7 |
+| WZ | 49 / 0 | 2,1 | 165 / 8 | 4,3 |
+| Bad | 53 / 1* | 2,2 | 110 / 1 | 2,9 |
+| Eingang | 49 / 0 | 2,1 | 96 / 0 | 2,5 |
+| KZ | 48 / 0 | 2,0 | 95 / 0 | 2,5 |
+| Büro | 48 / 0 | 2,0 | 91 / 0 | 2,4 |
+| WC | 48 / 0 | 2,0 | 98 / 0 | 2,6 |
+
+- *Bad: der eine längere Ausfall (08:56, 6 min) und die kurzen Ausflüge auf `/dashboard-handy` (09:01–09:29) gehören zur Einrichtung der zweiten Instanz. Danach keine Abbrüche mehr.
+- 2 pro Stunde ist nur noch das geplante Neuladen alle 30 Minuten. **Echte Abbrüche: überall 0** (vorher Küche 14, WZ 8).
+- Sender unverändert: FRITZ!Box: Küche, WZ, Bad, WC. Repeater: Büro, KZ, Eingang, Schlafzimmer.
+- Büro-Display: automatische Helligkeit um 08:45 wieder eingeschaltet (geprüft). Die geplante Aufgabe für 09:00 habe ich ausgeschaltet, weil schon alles erledigt war.
+- 1750E aus HA entfernen: Dennis gefragt, noch offen.
