@@ -1555,3 +1555,4 @@
 - Neu geladen: Tablet SZ 17:41 (kein Pfadwechsel zu sehen), iPad mini 17:41:53. Das iPhone war nicht verbunden und lädt beim nächsten Öffnen. Im Log keine Fehler.
 - Zurück: `costs.power` in beiden Dashboards löschen. Der Code bleibt dann wirkungslos.
 - Hinweis: `dashboards/handy.yaml` und `haus.yaml` im Repo sind ältere Stände, schon ohne `costs:` vom 11.12. Nicht nachgezogen.
+- iPhone bestätigt (Dennis, 20.12. abends): Strom-Kachel zeigt 148,65 € (Tibber-Monatswert). Tablet SZ noch nicht bestätigt.
