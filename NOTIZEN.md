@@ -1556,3 +1556,7 @@
 - Zurück: `costs.power` in beiden Dashboards löschen. Der Code bleibt dann wirkungslos.
 - Hinweis: `dashboards/handy.yaml` und `haus.yaml` im Repo sind ältere Stände, schon ohne `costs:` vom 11.12. Nicht nachgezogen.
 - iPhone bestätigt (Dennis, 20.12. abends): Strom-Kachel zeigt 148,65 € (Tibber-Monatswert). Tablet SZ noch nicht bestätigt.
+
+## 21.12. Büro-Schoner mit PV-Seite – verworfen
+- Wunsch: Der Büro-Schoner soll wechseln und PV zeigen. Entwurf wand-card v2.39.0: neue Einstellung `ss_energy`, Wetter und PV im Wechsel alle 20 s. Die PV-Seite zeigt PV jetzt, heute gegenüber Solcast-Prognose, Haus, Akku, Netz und morgen erwartet. Vorschau `vorschau/schoner-buero-pv-v2.39.0.png`.
+- Dennis: „Nein danke, wir lassen es“. **Nichts eingespielt**, Server und Repo bleiben auf v2.38.6. Der Entwurf lag nur im Scratchpad.
