@@ -45,16 +45,19 @@ details.vor>summary::-webkit-details-marker{display:none}
 details.vor>summary::before{content:"▸ ";}
 details.vor[open]>summary::before{content:"▾ ";}
 .seg.wrap{flex-wrap:wrap}.seg.wrap button{flex:1 1 45%;font-size:14px}
-.pos{border-bottom:1px solid var(--line);padding:10px 0}
+.pos{border-bottom:1px solid var(--line);padding:12px 0}
+.pos:last-child{border-bottom:0}
 .pkopf{display:flex;gap:8px;align-items:baseline;font-size:15px}
-.pzeile{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
-.pmenge{flex:1;min-width:100px;font-variant-numeric:tabular-nums}
+.pnr{flex:none;min-width:18px;color:var(--muted);font-size:13px}
+.ptitel{flex:1;min-width:0;font-weight:600;line-height:1.3}
+.pzeile{display:flex;align-items:center;gap:8px;margin:6px 0 0 26px}
+.pmenge{flex:1;min-width:0;font-variant-numeric:tabular-nums;color:var(--muted);font-size:15px}
 .pep{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
-.pep input{width:92px;padding:8px;font-size:17px;text-align:right}
-.pgp{min-width:90px;margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
-.pinfo{font-size:12px;margin-top:4px}
-.ptext{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13px}
-.ptext select{font-size:14px;padding:6px 8px}
+.pep input{width:84px;padding:6px 8px;font-size:16px;text-align:right}
+.pgp{flex:none;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pinfo{font-size:12px;margin:4px 0 0 26px}
+.ptext{display:block;margin:6px 0 0 26px}
+.ptext select{width:100%;font-size:13px;padding:5px 8px;color:var(--muted);background-color:transparent;border-color:var(--line)}
 .sumrow{display:flex;justify-content:space-between;padding:6px 0;font-variant-numeric:tabular-nums}
 .sumrow.big{font-size:22px;border-top:2px solid var(--ink);margin-top:4px;padding-top:8px}
 .fabbar{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;display:flex;gap:10px;max-width:728px;margin:0 auto}
@@ -172,6 +175,13 @@ a{color:var(--red)}
 .lbl{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:8px 0 6px}
 .sub.fl{border-style:solid;background:var(--card)}
 .sub.fl .chips{margin-bottom:4px}
+.wahl{display:flex;gap:8px;align-items:center;margin-top:8px}
+.wahl .wl{flex:none;width:84px;font-size:14px;color:var(--muted)}
+.wahl select,.wahl input{flex:1;min-width:0;padding:9px 10px;font-size:16px}
+.wahl select.anz{flex:none;width:66px}
+.wahl select:not(.gesetzt){color:var(--muted)}
+.rollen{margin:3px 0 0 92px;font-size:13px;color:var(--muted)}
+.rollen:empty{display:none}
 .sub.fl .chip{padding:8px 12px;font-size:14px}
 /* Foto-Messung */
 .mov{position:fixed;inset:0;z-index:150;background:#111;display:flex;flex-direction:column}
@@ -308,7 +318,7 @@ const VORARBEITEN = ['Alte Tapete entfernen','Untergrund reinigen','Risse ausbes
   'Spachteln Q4','Grundierung','Schimmelbehandlung'];
 const VORARBEITEN_FASSADE = ['Reinigen (Hochdruck)','Algen-/Pilzbehandlung','Risse sanieren','Putz ausbessern',
   'Grundierung','Armierung mit Gewebe'];
-const APP_VERSION = '51';
+const APP_VERSION = '52';
 // Rollengrößen der Tapeten (Brillux) mit Verschnitt; Relief mit Musteransatz
 const RELIEF_ROLLE = {m2:5.33, vs:1.15, mass:'0,53 × 10,05 m'};
 const ROLLEN = {'Raufaser':{m2:17.755, vs:1.10, mass:'0,53 × 33,5 m'}, 'Lightvlies 130':{m2:30, vs:1.10, mass:'0,75 × 40 m'},
@@ -317,7 +327,7 @@ const rolleVon = belag => /^Relief/.test(belag||'') ? RELIEF_ROLLE : ROLLEN[bela
 const rollenBedarf = (belag, m2) => { const R = rolleVon(belag); return R && m2 > 0 ? Math.ceil(m2 * R.vs / R.m2) : 0; };
 const rollenRelief = m2 => rollenBedarf('Relief', m2);
 const rollenText = (belag, m2) => { const R = rolleVon(belag), n = rollenBedarf(belag, m2);
-  return n ? `≈ ${n} ${n===1?'Rolle':'Rollen'} Tapete (${R.mass}, inkl. ${Math.round((R.vs-1)*100)} % Verschnitt)` : ''; };
+  return n ? `≈ ${n} ${n===1?'Rolle':'Rollen'} · ${R.mass} · inkl. ${Math.round((R.vs-1)*100)} % Verschnitt` : ''; };
 const BELAEGE = ['Raufaser','Lightvlies 130','Relief S','Relief XL','Relief pure','Relief (Tapete extra)','Vlies (andere)'];
 const ANSTRICHE_INNEN = ['Brillux Superlux','Brillux Intromatt','Brillux Raulan','Brillux Glemalux','Brillux Sedashine','Brillux Sedagloss','Brillux Sensocryl matt','Brillux Sensocryl seidenmatt','Brillux Sensocryl seidenglänzend'];
 const ANSTRICHE_FASSADE = ['Brillux Silicon-Fassadenfarbe','Brillux Fassadenfarbe Acryl','Brillux Fassadenfarbe Silikat'];
@@ -1085,6 +1095,18 @@ async function viewRoom(id){
     </div>`;
   }
 
+  const opt = (v, t, sel) => `<option value="${esc(v)}" ${sel?'selected':''}>${esc(t)}</option>`;
+  const tapetenOptionen = b => opt('', 'Keine Tapete', !b)
+    + BELAEGE.filter(x=>!/^Relief/.test(x)).map(x=>opt(x, x, b===x)).join('')
+    + `<optgroup label="Relief (Brillux 3490)">${BELAEGE.filter(x=>/^Relief/.test(x)).map(x=>opt(x, x, b===x)).join('')}</optgroup>`;
+  const anstrichOptionen = (liste, a, frei) => {
+    const name = x => x.replace('Brillux ','');
+    const std = liste.filter(x=>!/Glemalux|Sedashine|Sedagloss|Sensocryl/.test(x)), latex = liste.filter(x=>!std.includes(x));
+    return opt('', 'Kein Anstrich', !a && !frei)
+      + (latex.length ? `<optgroup label="Dispersion">${std.map(x=>opt(x, name(x), a===x)).join('')}</optgroup>
+         <optgroup label="Latex / Premium">${latex.map(x=>opt(x, name(x), a===x)).join('')}</optgroup>` : std.map(x=>opt(x, name(x), a===x)).join(''))
+      + opt('__frei', 'Anderes Produkt …', !!frei);
+  };
   function flaecheHtml(key, titel, menge){
     const f = r.flaechen[key] ||= neueFlaeche();
     const vorList = F ? VORARBEITEN_FASSADE : VORARBEITEN;
@@ -1095,17 +1117,15 @@ async function viewRoom(id){
         <b style="font-size:18px">${titel}</b><span class="muted" id="fm-${key}">${fmt(menge)} m²</span></div>
       <details class="vor" ${f.vor.length?'open':''}><summary>Vorarbeiten${f.vor.length?` (${f.vor.length})`:''}</summary>
       <div class="chips">${vorList.map(v=>`<button class="chip ${f.vor.includes(v)?'on':''}" data-vor="${key}|${esc(v)}">${esc(v)}</button>`).join('')}</div></details>
-      ${F ? '' : `<div class="lbl">Tapezieren</div>
-      <div class="chips">${['', ...BELAEGE].map(b=>`<button class="chip ${f.belag===b?'on':''}" data-belag="${key}|${esc(b)}">${b?esc(b):'Keine Tapete'}</button>`).join('')}</div>
-      <div class="muted" id="rl-${key}" style="font-size:14px;margin:-2px 0 6px">${rollenText(f.belag, menge)}</div>`}
-      <div class="lbl">Anstrich (Brillux)</div>
-      <div class="chips">${['', ...anstriche].map(a=>`<button class="chip ${f.anstrich===a && (a||!frei)?'on':''}" data-an="${key}|${esc(a)}">${a?esc(a.replace('Brillux ','')):'Kein Anstrich'}</button>`).join('')}</div>
-      <div class="row" style="align-items:center">
-        <input data-anfrei="${key}" value="${esc(frei)}" placeholder="Anderes Brillux-Produkt …" style="flex:3">
-        <select data-anz="${key}" style="flex:1">${[1,2,3].map(n=>`<option value="${n}" ${(+f.anzahl||2)===n?'selected':''}>${n}×</option>`).join('')}</select>
-      </div>
-      ${f.anstrich ? `<label class="f" style="margin:8px 0 0"><span>🎨 Farbton</span>
-        <input data-farbe="${key}" value="${esc(f.farbton||'')}" list="farbtoene" autocomplete="off" placeholder="z. B. Weiß oder Brillux-Farbtonnummer"></label>` : ''}
+      ${F ? '' : `<div class="wahl"><span class="wl">Tapete</span>
+        <select data-belag="${key}" class="${f.belag?'gesetzt':''}">${tapetenOptionen(f.belag)}</select></div>
+      <div class="rollen" id="rl-${key}">${rollenText(f.belag, menge)}</div>`}
+      <div class="wahl"><span class="wl">Anstrich</span>
+        <select data-an="${key}" class="${f.anstrich?'gesetzt':''}">${anstrichOptionen(anstriche, f.anstrich, frei || f.anfrei)}</select>
+        ${f.anstrich || frei || f.anfrei ? `<select data-anz="${key}" class="anz">${[1,2,3].map(n=>`<option value="${n}" ${(+f.anzahl||2)===n?'selected':''}>${n}×</option>`).join('')}</select>` : ''}</div>
+      ${frei || f.anfrei ? `<input data-anfrei="${key}" value="${esc(frei)}" placeholder="Brillux-Produkt eintippen …" style="margin-top:6px">` : ''}
+      ${f.anstrich ? `<div class="wahl"><span class="wl">🎨 Farbton</span>
+        <input data-farbe="${key}" value="${esc(f.farbton||'')}" list="farbtoene" autocomplete="off" placeholder="z. B. Weiß oder Nr."></div>` : ''}
     </div>`;
   }
 
@@ -1384,21 +1404,22 @@ async function viewRoom(id){
       b.classList.toggle('on'); persist(); refreshSums();
       const sm = b.closest('details.vor')?.querySelector('summary'); if (sm) sm.textContent = 'Vorarbeiten' + (f.vor.length?` (${f.vor.length})`:'');
     });
-    $$('[data-belag]').forEach(b=>b.onclick=()=>{
-      const [k,v]=b.dataset.belag.split('|'), f=fl(k);
+    $$('[data-belag]').forEach(b=>b.onchange=()=>{
+      const k=b.dataset.belag, v=b.value, f=fl(k);
       f.belag = v;
       // Passender Brillux-Anstrich, solange nicht von Hand gewählt
       if (!f.manuell && (v || f.anstrich)) f.anstrich = standardAnstrich(v);
       persist(); render();
       if (v && !f.manuell) toast(`Anstrich: ${f.anstrich}`);
     });
-    $$('[data-an]').forEach(b=>b.onclick=()=>{
-      const [k,v]=b.dataset.an.split('|'), f=fl(k);
-      f.anstrich = v; f.manuell = true; persist(); render();
+    $$('[data-an]').forEach(b=>b.onchange=()=>{
+      const k=b.dataset.an, v=b.value, f=fl(k);
+      if (v==='__frei'){ f.anfrei = true; f.anstrich = ''; } else { f.anfrei = false; f.anstrich = v; }
+      f.manuell = true; persist(); render();
+      if (v==='__frei') $(`[data-anfrei="${k}"]`)?.focus();
     });
     $$('[data-anfrei]').forEach(s=>s.oninput=()=>{
       const f=fl(s.dataset.anfrei); f.anstrich = s.value.trim(); f.manuell = true; persist(); refreshSums();
-      $$(`[data-an^="${s.dataset.anfrei}|"]`).forEach(c=>c.classList.toggle('on', !f.anstrich && c.dataset.an.endsWith('|')));
     });
     $$('[data-anz]').forEach(s=>s.onchange=()=>{ fl(s.dataset.anz).anzahl = +s.value; persist(); });
     $$('[data-farbe]').forEach(s=>s.oninput=()=>{ fl(s.dataset.farbe).farbton = s.value; persist(); refreshSums(); });
@@ -2640,16 +2661,17 @@ async function viewOffer(id){
     const info = x.eigen!=null ? '✎ eigener Preis'
       : k.ep!=null ? `kalkuliert${k.schaetz?' ⚠️ Schätzwert':''}${k.fehlt?.length?` · ohne Preis: ${k.fehlt.join(', ')}`:''}`
       : (k.grund==='Stundensatz fehlt' ? '⚠️ Stundensatz fehlt (⚙︎ → Kalkulation)' : 'nach Aufwand – Preis eintragen');
+    const titel = (e.gruppe==="Sonstiges" || e.gruppe==='Katalog' ? e.kurz : e.arbeit).replace(/Brillux /g,'');
+    const hinweis = x.eigen!=null || k.ep==null || k.schaetz || k.fehlt?.length;
     return `<div class="pos">
-      <div class="pkopf"><span class="muted">${i+1}</span><b>${esc(e.gruppe==="Sonstiges" ? e.kurz : e.arbeit)}</b></div>
+      <div class="pkopf"><span class="pnr">${i+1}</span><b class="ptitel">${esc(titel)}</b><b class="pgp" id="gp-${i}">${x.gp!=null?fmt(x.gp)+' €':'–'}</b></div>
       <div class="pzeile">
         <span class="pmenge">${e.einheit==='psch' ? '1 psch' : fmtE(e.menge, e.einheit)}</span>
         <label class="pep">× <input data-ep="${i}" inputmode="decimal" value="${x.eigen!=null?fmt(x.eigen):''}" placeholder="${k.ep!=null?fmt(k.ep):'EP'}"> €/${einh}</label>
-        <b class="pgp" id="gp-${i}">${x.gp!=null?fmt(x.gp)+' €':'–'}</b>
       </div>
-      <div class="muted pinfo" id="info-${i}">${info}${x.eigen!=null?` <a href="#" data-reset="${i}">zurück auf Kalkulation</a>`:''}</div>
+      <div class="muted pinfo" id="info-${i}" ${hinweis?'':'hidden'}>${info}${x.eigen!=null?` <a href="#" data-reset="${i}">zurück auf Kalkulation</a>`:''}</div>
       ${!kat.length ? '' : e.katId ? `<div class="pinfo"><span class="muted">Text aus dem Leistungskatalog ·</span> <a href="#" data-xdel="${e.extraIdx}">Position entfernen</a></div>`
-        : `<label class="ptext"><span class="muted">Langtext:</span> <select data-tx="${i}"><option value="">– ohne Langtext –</option>${kat.filter(t=>t.einheit===e.einheit).map(t=>`<option value="${t.id}" ${textWahl(e)===t.id?'selected':''}>${esc(t.kurz)}</option>`).join('')}</select></label>`}
+        : `<label class="ptext"><select data-tx="${i}" aria-label="Langtext"><option value="">Langtext: keiner</option>${kat.filter(t=>t.einheit===e.einheit).map(t=>`<option value="${t.id}" ${textWahl(e)===t.id?'selected':''}>${esc(t.kurz)}</option>`).join('')}</select></label>`}
     </div>`;
   };
 
@@ -2689,15 +2711,14 @@ async function viewOffer(id){
         <h2>Angebot als PDF mit Briefkopf</h2>
         ${!ladeVorlage().briefbogen ? `<p class="muted" style="font-size:13px;margin-top:0">Noch kein Briefkopf eingespielt – <a href="#/kalkulation">⚙︎ Kalkulation → Briefkopf</a>. Ohne Briefkopf entsteht ein schlichtes PDF.</p>` : ''}
         <div class="row">
-          <label class="f"><span>Angebots-Nr. (aus WinWorker)</span><input id="angNr" value="${esc(p.angNr||'')}" placeholder="z. B. 2612104"></label>
+          <label class="f"><span>Angebots-Nr.</span><input id="angNr" value="${esc(p.angNr||'')}" placeholder="z. B. 2612104"></label>
           <label class="f"><span>Datum</span><input id="angDatum" type="date" value="${esc(p.angDatum || new Date().toISOString().slice(0,10))}"></label>
         </div>
         <label class="f"><span>Objekt</span><input id="objekt" value="${esc(p.objekt||'')}" placeholder="z. B. Malerarbeiten Wohnung EG"></label>
         <label class="f"><span>Anrede</span><input id="anrede" value="${esc(p.anrede || 'Sehr geehrte Damen und Herren,')}"></label>
         <button class="btn block" id="angPdf">📄 Angebot als PDF erstellen</button>
       </div>
-      <button class="btn sec block" id="send" style="margin-bottom:10px">An Claude senden</button>
-      <button class="btn sec block" id="copy">Text kopieren</button>
+      <div class="row"><button class="btn sec" id="send">An Claude senden</button><button class="btn sec" id="copy">Text kopieren</button></div>
       <p class="muted" style="font-size:13px">EP leer lassen = kalkulierter Preis (grau). Eigenen Preis eintippen, um ihn zu überschreiben. <a href="#/kalkulation">Kalkulation anpassen</a></p>`;
     bind();
   }
@@ -2706,7 +2727,7 @@ async function viewOffer(id){
   function aktualisieren(){
     const pos = positionen(), s = summen(pos);
     pos.forEach((x,i)=>{ const g=$('#gp-'+i); if (g) g.textContent = x.gp!=null ? fmt(x.gp)+' €' : '–';
-      const inf=$('#info-'+i); if (inf && x.eigen!=null) inf.textContent = '✎ eigener Preis'; });
+      const inf=$('#info-'+i); if (inf && x.eigen!=null){ inf.textContent = '✎ eigener Preis'; inf.hidden = false; } });
     $('#anf').textContent = s.anf!=null ? fmt(s.anf)+' €' : '–';
     $('#s-netto').textContent = fmt(s.netto)+' €';
     $('#s-mwst').textContent = p.p13b ? '–' : fmt(s.mwst)+' €';
