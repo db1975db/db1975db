@@ -520,7 +520,7 @@ const VORARBEITEN = ['Alte Tapete entfernen','Untergrund reinigen','Risse ausbes
   'Spachteln Q4','Grundierung','Schimmelbehandlung'];
 const VORARBEITEN_FASSADE = ['Reinigen (Hochdruck)','Algen-/Pilzbehandlung','Risse sanieren','Putz ausbessern',
   'Grundierung','Armierung mit Gewebe'];
-const APP_VERSION = '57';
+const APP_VERSION = '58';
 // Rollengrößen der Tapeten (Brillux) mit Verschnitt; Relief mit Musteransatz
 const RELIEF_ROLLE = {m2:5.33, vs:1.15, mass:'0,53 × 10,05 m'};
 const ROLLEN = {'Raufaser':{m2:17.755, vs:1.10, mass:'0,53 × 33,5 m'}, 'Lightvlies 130':{m2:30, vs:1.10, mass:'0,75 × 40 m'},
@@ -3002,11 +3002,6 @@ async function viewOffer(id){
         <label class="f"><span>Anrede</span><input id="anrede" value="${esc(p.anrede || 'Sehr geehrte Damen und Herren,')}"></label>
         <button class="btn block" id="angPdf">📄 Angebot als PDF erstellen</button>
       </div>
-      <div class="card">
-        <h2>Für WinWorker (GAEB)</h2>
-        <p class="muted" style="font-size:13px;margin-top:0">Datei speichern und in WinWorker unter <b>Austausch → GAEB Importieren…</b> einlesen. Kurz- und Langtexte, Mengen und Einheiten werden übernommen.</p>
-        <div class="row"><button class="btn sec" id="gaeb84">Mit Preisen (.X84)</button><button class="btn sec" id="gaeb83">Ohne Preise (.X83)</button></div>
-      </div>
       <div class="row"><button class="btn sec" id="send">An Claude senden</button><button class="btn sec" id="copy">Text kopieren</button></div>
       <p class="muted" style="font-size:13px">EP leer lassen = kalkulierter Preis (grau). Eigenen Preis eintippen, um ihn zu überschreiben. <a href="#/kalkulation">Kalkulation anpassen</a></p>`;
     bind();
@@ -3058,16 +3053,6 @@ async function viewOffer(id){
         if (r === null) pdfAnbieten(file);
       }catch(err){ console.error(err); alert('PDF konnte nicht erstellt werden: ' + err.message); }
       finally{ b.disabled = false; b.textContent = '📄 Angebot als PDF erstellen'; }
-    };
-    for (const dp of [83, 84]) $('#gaeb'+dp).onclick = async () => {
-      try{
-        await put('projects', p);
-        const {posten} = angebotsPosten();
-        const xml = gaebXml(p, posten, dp);
-        const file = new File([xml], `Angebot_${dateiName(p.kunde)}_${p.angNr || 'ohne-Nr'}.X${dp}`, {type:'application/xml'});
-        const r = await dateiTeilen(file, file.name);
-        if (r === null) pdfAnbieten(file);
-      }catch(err){ console.error(err); alert('GAEB-Datei konnte nicht erstellt werden: ' + err.message); }
     };
     $('#km').oninput = e => { p.km = e.target.value; speichern(); aktualisieren(); };
     $('#p13b').onchange = e => { p.p13b = e.target.checked; speichern(); render(); };
