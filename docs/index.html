@@ -308,6 +308,9 @@ const VORARBEITEN = ['Alte Tapete entfernen','Untergrund reinigen','Risse ausbes
   'Spachteln Q4','Grundierung','Schimmelbehandlung'];
 const VORARBEITEN_FASSADE = ['Reinigen (Hochdruck)','Algen-/Pilzbehandlung','Risse sanieren','Putz ausbessern',
   'Grundierung','Armierung mit Gewebe'];
+// Relief-Kleinrolle 0,53 × 10,05 m = 5,33 m², 15 % Verschnitt/Musteransatz
+const rollenRelief = m2 => m2 > 0 ? Math.ceil(m2 * 1.15 / 5.33) : 0;
+const rollenText = (belag, m2) => /^Relief/.test(belag||'') && m2 > 0 ? `≈ ${rollenRelief(m2)} Rollen Tapete (0,53 × 10,05 m, inkl. 15 % Verschnitt)` : '';
 const BELAEGE = ['Raufaser','Lightvlies 130','Relief S','Relief XL','Relief pure','Relief (Tapete extra)','Vlies (andere)'];
 const ANSTRICHE_INNEN = ['Brillux Superlux','Brillux Intromatt','Brillux Raulan','Brillux Glemalux','Brillux Sedashine','Brillux Sedagloss','Brillux Sensocryl matt','Brillux Sensocryl seidenmatt','Brillux Sensocryl seidenglänzend'];
 const ANSTRICHE_FASSADE = ['Brillux Silicon-Fassadenfarbe','Brillux Fassadenfarbe Acryl','Brillux Fassadenfarbe Silikat'];
@@ -1084,7 +1087,8 @@ async function viewRoom(id){
       <details class="vor" ${f.vor.length?'open':''}><summary>Vorarbeiten${f.vor.length?` (${f.vor.length})`:''}</summary>
       <div class="chips">${vorList.map(v=>`<button class="chip ${f.vor.includes(v)?'on':''}" data-vor="${key}|${esc(v)}">${esc(v)}</button>`).join('')}</div></details>
       ${F ? '' : `<div class="lbl">Tapezieren</div>
-      <div class="chips">${['', ...BELAEGE].map(b=>`<button class="chip ${f.belag===b?'on':''}" data-belag="${key}|${esc(b)}">${b?esc(b):'Keine Tapete'}</button>`).join('')}</div>`}
+      <div class="chips">${['', ...BELAEGE].map(b=>`<button class="chip ${f.belag===b?'on':''}" data-belag="${key}|${esc(b)}">${b?esc(b):'Keine Tapete'}</button>`).join('')}</div>
+      <div class="muted" id="rl-${key}" style="font-size:14px;margin:-2px 0 6px">${rollenText(f.belag, menge)}</div>`}
       <div class="lbl">Anstrich (Brillux)</div>
       <div class="chips">${['', ...anstriche].map(a=>`<button class="chip ${f.anstrich===a && (a||!frei)?'on':''}" data-an="${key}|${esc(a)}">${a?esc(a.replace('Brillux ','')):'Kein Anstrich'}</button>`).join('')}</div>
       <div class="row" style="align-items:center">
@@ -1106,7 +1110,7 @@ async function viewRoom(id){
     abz: () => { const c=calc(r), n=r.abzuege.reduce((s,a)=>s+(num(a.n)??1),0);
       return n ? `${n} Öffnung${n>1?'en':''}${c.abzug?` · −${fmt(c.abzug)} m²`:''}${c.leibung?` · +${fmt(c.leibung)} Leibung`:''}` : 'keine'; },
     arb: () => { const t = flaechenVon(r).map(([k,tt])=>{ const f=r.flaechen[k]; if (!f) return '';
-        const x=[f.belag, f.anstrich?f.anstrich.replace('Brillux ','')+(f.farbton?` (${f.farbton})`:''):''].filter(Boolean).join(' + '); return x?`${tt}: ${x}`:''; })
+        const x=[f.belag ? f.belag + (/^Relief/.test(f.belag) ? ` (${rollenRelief(calc(r).fl[k])} Rollen)` : '') : '', f.anstrich?f.anstrich.replace('Brillux ','')+(f.farbton?` (${f.farbton})`:''):''].filter(Boolean).join(' + '); return x?`${tt}: ${x}`:''; })
         .filter(Boolean); if (r.arbeiten.length) t.push(`+${r.arbeiten.length}`); return t.join(' · ') || 'noch nichts gewählt'; },
     pos: () => r.pos.length ? r.pos.map(x=>`${x.label||'Pos.'} ${fmtMenge(x)} ${POS_UNITS[x.art]}${hkZusatz(x)}`).join(' · ') : 'keine',
   };
@@ -1268,7 +1272,8 @@ async function viewRoom(id){
     const c = calc(r);
     const el=$('#results'); if (el) el.innerHTML = resultsHtml(c); refreshPos();
     r.abzuege.forEach((a,i)=>{ const x=$('#abzinfo-'+i); if (x) x.innerHTML = oeffnungInfo(a); });
-    for (const [k] of flaechenVon(r)){ const x=$('#fm-'+k); if (x) x.textContent = fmt(c.fl[k])+' m²'; }
+    for (const [k] of flaechenVon(r)){ const x=$('#fm-'+k); if (x) x.textContent = fmt(c.fl[k])+' m²';
+      const y=$('#rl-'+k); if (y) y.textContent = rollenText(r.flaechen[k]?.belag, c.fl[k]); }
     refreshSums();
   };
 
@@ -1710,7 +1715,7 @@ function flaechenLeistungen(titel, f, menge){
   if (f.belag) out.push([`${titel} tapezieren: ${f.belag}`, menge, 'm²', titel, `Tapezieren: ${f.belag}`, 1, {typ:'tapezieren', gruppe:titel, belag:f.belag}]);
   // Relief „Tapete extra“: Tapete wird je Rolle gesondert berechnet (Rolle 5,33 m², 15 % Verschnitt/Musteransatz)
   if (f.belag === 'Relief (Tapete extra)' && menge > 0)
-    out.push(['Relieftapete nach Auswahl, je Rolle', Math.ceil(menge * 1.15 / 5.33), 'Rolle', titel, 'Relieftapete je Rolle', 1,
+    out.push(['Relieftapete nach Auswahl, je Rolle', rollenRelief(menge), 'Rolle', titel, 'Relieftapete je Rolle', 1,
       {typ:'materialverkauf', gruppe:titel, produkt:'Relief S', m2:5.33}]);
   if (f.anstrich) out.push([`${titel} streichen ${f.anzahl||2}×: ${f.anstrich}${f.farbton?`, Farbton ${f.farbton}`:''}`, menge, 'm²', titel,
     `Streichen ${f.anzahl||2}× ${f.anstrich.replace('Brillux ','')}${f.farbton?` · ${f.farbton}`:''}`, 2,
