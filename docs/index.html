@@ -1769,7 +1769,7 @@ const LEISTUNGS_TEXT = {
   'Fenster lackieren': 'Fenster anschleifen, Grundanstrich Impredur Grund 835, Schlussanstrich PU-Lack (Fläche je Seite)',
   'Fenster/Türen lackieren': 'Fenster und Türen anschleifen, Grundanstrich Impredur Grund 835, Schlussanstrich PU-Lack',
   'Tore lackieren': 'Tore anschleifen, Grundanstrich Impredur Grund 835, Schlussanstrich PU-Lack',
-  'Tapeten-Eckprofile': 'Tapeten-Eckprofile an Fenster- und Leibungskanten liefern und setzen',
+  'Tapeten-Eckprofile': 'Tapeten-Eckprofile an Fenster- und Leibungskanten liefern und setzen, Kanten 2× beispachteln und schleifen',
 };
 async function leistungen(id){
   const rooms=sortiert(await byIdx('rooms','projectId',id));
@@ -1866,7 +1866,7 @@ const KALK_STANDARD = {
     'Fensterläden lackieren':       {h:1.50, einheit:'Stk', s:true},
     'Fallrohre lackieren':          {h:0.15, einheit:'lfm', s:true},
     'Gerüst':                       {h:null},
-    'Tapeten-Eckprofile':           {h:0.08, einheit:'lfm', mat:[['Eckprofil',1]], s:true},
+    'Tapeten-Eckprofile':           {h:0.22, einheit:'lfm', mat:[['Eckprofil',1],['Spachtelmasse',0.15]], s:true},
   }
 };
 function ladeKalk(){
