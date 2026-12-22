@@ -308,7 +308,7 @@ const VORARBEITEN = ['Alte Tapete entfernen','Untergrund reinigen','Risse ausbes
   'Spachteln Q4','Grundierung','Schimmelbehandlung'];
 const VORARBEITEN_FASSADE = ['Reinigen (Hochdruck)','Algen-/Pilzbehandlung','Risse sanieren','Putz ausbessern',
   'Grundierung','Armierung mit Gewebe'];
-const BELAEGE = ['Raufaser','Lightvlies 130','Relief S','Relief XL','Relief pure','Vlies (andere)'];
+const BELAEGE = ['Raufaser','Lightvlies 130','Relief S','Relief XL','Relief pure','Relief (Tapete extra)','Vlies (andere)'];
 const ANSTRICHE_INNEN = ['Brillux Superlux','Brillux Intromatt','Brillux Raulan','Brillux Glemalux','Brillux Sedashine','Brillux Sedagloss','Brillux Sensocryl matt','Brillux Sensocryl seidenmatt','Brillux Sensocryl seidenglänzend'];
 const ANSTRICHE_FASSADE = ['Brillux Silicon-Fassadenfarbe','Brillux Fassadenfarbe Acryl','Brillux Fassadenfarbe Silikat'];
 const STANDARD_FASSADE = 'Brillux Silicon-Fassadenfarbe';
@@ -1708,6 +1708,10 @@ function flaechenLeistungen(titel, f, menge){
   const out = [];
   for (const v of f.vor||[]) out.push([`${titel}: ${v}`, menge, 'm²', titel, v, 0, {typ:'vor', gruppe:titel, v}]);
   if (f.belag) out.push([`${titel} tapezieren: ${f.belag}`, menge, 'm²', titel, `Tapezieren: ${f.belag}`, 1, {typ:'tapezieren', gruppe:titel, belag:f.belag}]);
+  // Relief „Tapete extra“: Tapete wird je Rolle gesondert berechnet (Rolle 5,33 m², 15 % Verschnitt/Musteransatz)
+  if (f.belag === 'Relief (Tapete extra)' && menge > 0)
+    out.push(['Relieftapete nach Auswahl, je Rolle', Math.ceil(menge * 1.15 / 5.33), 'Rolle', titel, 'Relieftapete je Rolle', 1,
+      {typ:'materialverkauf', gruppe:titel, produkt:'Relief S', m2:5.33}]);
   if (f.anstrich) out.push([`${titel} streichen ${f.anzahl||2}×: ${f.anstrich}${f.farbton?`, Farbton ${f.farbton}`:''}`, menge, 'm²', titel,
     `Streichen ${f.anzahl||2}× ${f.anstrich.replace('Brillux ','')}${f.farbton?` · ${f.farbton}`:''}`, 2,
     {typ:'streichen', gruppe:titel, n:+(f.anzahl||2), produkt:f.anstrich}]);
@@ -1845,6 +1849,7 @@ const KALK_STANDARD = {
     'Tapezieren Relief S':        {h:0.20, mat:[['Relief S',1],['Vlieskleber',1.3]], s:true},
     'Tapezieren Relief XL':       {h:0.20, mat:[['Relief XL',1],['Vlieskleber',1.3]], s:true},
     'Tapezieren Relief pure':     {h:0.20, mat:[['Relief pure',1],['Vlieskleber',1.3]], s:true},
+    'Tapezieren Relief (Tapete extra)': {h:0.20, mat:[['Vlieskleber',1.3]], s:true},
     'Alte Tapete entfernen':      {h:0.10, s:true},
     'Untergrund reinigen':        {h:0.05},
     'Risse ausbessern':           {h:null},
@@ -1918,6 +1923,13 @@ function kalkSchluessel(e){
 // Einheitspreis berechnen
 function kalkuliere(e, K){
   const key = kalkSchluessel(e), m = e.meta || {};
+  // Reiner Materialverkauf (z. B. Relieftapete je Rolle): Einkauf + Materialaufschlag, ohne Wagnis und Gewinn
+  if (m.typ==='materialverkauf'){
+    const P = K.produkte[m.produkt];
+    if (!P || P.preis==null) return {key, ep:null, grund:'Preis fehlt', fehlt:[m.produkt]};
+    const mat = P.preis * (m.m2 || 1);
+    return {key, ep: Math.round(mat * (1 + K.aufschlag/100) * 100) / 100, h:0, lohn:0, mat, fehlt:[], schaetz:false};
+  }
   let L = K.leistungen[key];
   // 3× Anstrich: aus 1× und 2× hochrechnen
   if (!L && m.typ==='streichen' && m.n===3){
@@ -2028,7 +2040,7 @@ function epKatalog(e, K){
     if (!P || P.preis == null){ fehlt.push(produktBez(name, P)); continue; }
     mat += P.preis * P.verbrauch * (+f||0); }
   const lohn = (+e.h) * K.stundensatz;
-  const ep = Math.round((lohn + mat*(1+K.aufschlag/100)) * (1+K.wg/100) * 100) / 100;
+  const ep = Math.round((lohn + mat*(1+K.aufschlag/100)) * (e.ohneWG ? 1 : 1+K.wg/100) * 100) / 100;
   return {ep, lohn, mat, fehlt};
 }
 
@@ -2469,7 +2481,9 @@ async function briefbogenAus(file){
 // Vorschlag: passender Langtext aus dem Leistungskatalog
 function textVorschlag(e, kat){
   const m = e.meta || {}; let id = '';
-  if (m.typ === 'streichen'){
+  if (m.typ === 'tapezieren' && m.belag === 'Relief (Tapete extra)') id = 'k48';
+  else if (m.typ === 'materialverkauf') id = 'k49';
+  else if (m.typ === 'streichen'){
     const pr = m.produkt || '';
     if (m.gruppe === 'Fassade' && /Silicon/.test(pr)) id = 'k33';
     else if (m.gruppe === 'Sockel') id = 'k34';
