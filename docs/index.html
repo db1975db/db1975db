@@ -308,6 +308,7 @@ const VORARBEITEN = ['Alte Tapete entfernen','Untergrund reinigen','Risse ausbes
   'Spachteln Q4','Grundierung','Schimmelbehandlung'];
 const VORARBEITEN_FASSADE = ['Reinigen (Hochdruck)','Algen-/Pilzbehandlung','Risse sanieren','Putz ausbessern',
   'Grundierung','Armierung mit Gewebe'];
+const APP_VERSION = '50';
 // Relief-Kleinrolle 0,53 × 10,05 m = 5,33 m², 15 % Verschnitt/Musteransatz
 const rollenRelief = m2 => m2 > 0 ? Math.ceil(m2 * 1.15 / 5.33) : 0;
 const rollenText = (belag, m2) => /^Relief/.test(belag||'') && m2 > 0 ? `≈ ${rollenRelief(m2)} Rollen Tapete (0,53 × 10,05 m, inkl. 15 % Verschnitt)` : '';
@@ -821,6 +822,7 @@ async function viewHome(){
     <a class="list-item" href="#/katalog" style="margin-top:14px"><div class="grow"><div class="t">📊 Kalkulation &amp; Leistungstexte</div>
       <div class="s">Brillux-Texte, aktuelle m²-Preise, Preisliste einlesen</div></div><span class="chev">›</span></a>
     ${projects.length ? `<p style="text-align:center"><a href="#/hilfe" class="muted">Hilfe: Leica DISTO verbinden</a></p>`:''}
+    <p class="muted" style="text-align:center;font-size:12px;margin-top:4px">Version ${APP_VERSION}</p>
   `;
   bindHinweis();
   fab('+ Neue Baustelle', async ()=>{
@@ -3178,7 +3180,7 @@ function viewHelp(){
 /* =========================================================
    Start
    ========================================================= */
-if ('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 if (navigator.storage?.persist) navigator.storage.persist();
 navigiere();
 </script>
