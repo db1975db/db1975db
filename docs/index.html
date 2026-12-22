@@ -53,6 +53,8 @@ details.vor[open]>summary::before{content:"▾ ";}
 .pep input{width:92px;padding:8px;font-size:17px;text-align:right}
 .pgp{min-width:90px;margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
 .pinfo{font-size:12px;margin-top:4px}
+.ptext{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13px}
+.ptext select{font-size:14px;padding:6px 8px}
 .sumrow{display:flex;justify-content:space-between;padding:6px 0;font-variant-numeric:tabular-nums}
 .sumrow.big{font-size:22px;border-top:2px solid var(--ink);margin-top:4px;padding-top:8px}
 .fabbar{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;display:flex;gap:10px;max-width:728px;margin:0 auto}
@@ -2287,7 +2289,7 @@ function viewKatalog(){
 /* ---------- Kalkulation zwischen Mac und iPhone austauschen ---------- */
 async function kalkExport(){
   const daten = {app:'aufmass-kalk', version:1, exportiert:new Date().toISOString(),
-    kalk: JSON.parse(ls.get('kalk') || '{}'), katalog: ladeKatalog()};
+    kalk: JSON.parse(ls.get('kalk') || '{}'), katalog: ladeKatalog(), vorlage: ladeVorlage()};
   const file = new File([JSON.stringify(daten)], `Kalkulation-${new Date().toISOString().slice(0,10)}.json`, {type:'application/json'});
   const r = await dateiTeilen(file, 'Kalkulation');
   if (r === null){ const a=document.createElement('a'); a.href=URL.createObjectURL(file); a.download=file.name; a.click(); }
@@ -2301,6 +2303,7 @@ async function kalkDateiEinspielen(file){
     if (!confirm('Kalkulation aus der Datei übernehmen? Deine bisherigen Preise, Aufwandswerte und Leistungstexte werden ersetzt.')) return false;
     ls.set('kalk', JSON.stringify(d.kalk || {}));
     if (Array.isArray(d.katalog)) speichereKatalog(d.katalog);
+    if (d.vorlage) speichereVorlage({...ladeVorlage(), ...d.vorlage});
     toast('Kalkulation übernommen ✓'); return true;
   }catch(e){ alert('Einspielen fehlgeschlagen: ' + e.message); return false; }
 }
@@ -2357,6 +2360,17 @@ function viewKalk(){
       <textarea id="k-json" placeholder="Kalkulationsdaten hier einfügen (Code von Claude) …" style="min-height:70px;font-size:14px"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn" id="k-imp">Einfügen</button><button class="btn sec" id="k-exp">Meine Werte kopieren</button></div>
       <label class="btn sec block" style="margin-top:8px"><input type="file" accept=".json,application/json" id="k-datei" hidden>📲 Kalkulation aus Datei einspielen (vom Mac)</label>
+    </div>
+    <div class="card">
+      <h2>Briefkopf &amp; Angebotstexte</h2>
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px">
+        ${ladeVorlage().briefbogen ? `<img src="${ladeVorlage().briefbogen}" alt="Briefkopf" style="width:80px;border:1px solid var(--line)">` : ''}
+        <label class="btn sec" style="flex:1"><input type="file" accept="image/*,application/pdf,.pdf" id="v-bb" hidden>${ladeVorlage().briefbogen ? 'Briefkopf ersetzen' : 'Briefkopf einspielen (PDF oder Bild)'}</label>
+      </div>
+      <label class="f"><span>Name unter „Mit freundlichen Grüßen“</span><input id="v-name" value="${esc(ladeVorlage().name)}"></label>
+      <label class="f"><span>Einleitung</span><textarea id="v-ein">${esc(ladeVorlage().einleitung)}</textarea></label>
+      <label class="f" style="margin:0"><span>Schlusstext</span><textarea id="v-sch">${esc(ladeVorlage().schluss)}</textarea></label>
+      <p class="muted" style="font-size:13px;margin:8px 0 0">Briefkopf und Texte werden nur auf diesem Gerät gespeichert.</p>
     </div>`;
   bindSecs();
   const neu = () => ladeKalk();
@@ -2380,8 +2394,159 @@ function viewKalk(){
     }catch(e){ alert('Der eingefügte Text ist kein gültiger Kalkulations-Code.'); }
   };
   $('#k-datei').onchange = async e => { if (await kalkDateiEinspielen(e.target.files[0])) viewKalk(); };
+  const vset = (f, w) => { const v = ladeVorlage(); v[f] = w; speichereVorlage(v); };
+  $('#v-name').oninput = e => vset('name', e.target.value);
+  $('#v-ein').oninput = e => vset('einleitung', e.target.value);
+  $('#v-sch').oninput = e => vset('schluss', e.target.value);
+  $('#v-bb').onchange = async e => { const f = e.target.files[0]; if (!f) return;
+    try{ vset('briefbogen', await briefbogenAus(f)); toast('Briefkopf gespeichert'); viewKalk(); }
+    catch(err){ alert('Briefkopf konnte nicht gelesen werden: ' + err.message); } };
   $('#k-exp').onclick = async () => { const t = localStorage.getItem('kalk') || '{}';
     try{ await navigator.clipboard.writeText(t); toast('Kopiert'); }catch{ prompt('Deine Werte:', t); } };
+}
+
+/* =========================================================
+   Angebot als PDF mit Briefkopf (jsPDF, Text statt Bild)
+   Briefbogen und Texte liegen nur lokal (Vorlage), nie im Programmcode.
+   ========================================================= */
+const VORLAGE_STANDARD = {
+  name: '',
+  einleitung: 'vielen Dank für Ihre Anfrage. Gerne unterbreite ich Ihnen folgendes Angebot:',
+  schluss: 'Wir freuen uns auf ihren Auftrag und sichern ihnen bereits heute eine termingerechte und fachlich einwandfreie Ausführung aller erforderlichen Malerarbeiten zu.\nFür Rückfragen und Erläuterungen stehe ich Ihnen gern zur Verfügung.',
+  briefbogen: ''
+};
+function ladeVorlage(){ let v = {}; try{ v = JSON.parse(ls.get('vorlage') || '{}'); }catch{} return {...VORLAGE_STANDARD, ...v}; }
+const speichereVorlage = v => ls.set('vorlage', JSON.stringify(v));
+
+function ladeSkriptGlobal(src, vorhanden){
+  return new Promise((res, rej)=>{
+    if (vorhanden()) return res();
+    const sc = document.createElement('script'); sc.src = src;
+    sc.onload = () => res(); sc.onerror = () => rej(new Error('Modul konnte nicht geladen werden: ' + src));
+    document.head.appendChild(sc);
+  });
+}
+// Briefbogen aus Bild oder PDF als A4-JPEG (150 dpi) aufbereiten
+async function briefbogenAus(file){
+  const c = document.createElement('canvas'); c.width = 1240; c.height = 1754;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  if (/pdf$/i.test(file.type) || /\.pdf$/i.test(file.name)){
+    const pdfjs = await import(new URL('lib/pdf.min.mjs', location.href).href);
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL('lib/pdf.worker.min.mjs', location.href).href;
+    const doc = await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+    const page = await doc.getPage(1), v1 = page.getViewport({scale:1});
+    const vp = page.getViewport({scale: c.width / v1.width});
+    await page.render({canvasContext:g, viewport:vp}).promise;
+  } else {
+    const url = URL.createObjectURL(file);
+    const img = await new Promise((r, j)=>{ const i = new Image(); i.onload = ()=>r(i); i.onerror = j; i.src = url; });
+    g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+  }
+  return c.toDataURL('image/jpeg', 0.85);
+}
+
+// Vorschlag: passender Langtext aus dem Leistungskatalog
+function textVorschlag(e, kat){
+  const m = e.meta || {}; let id = '';
+  if (m.typ === 'streichen'){
+    const pr = m.produkt || '';
+    if (m.gruppe === 'Fassade' && /Silicon/.test(pr)) id = 'k33';
+    else if (m.gruppe === 'Sockel') id = 'k34';
+    else if (/Superlux/.test(pr) && m.n === 2) id = 'k16';
+    else if (/Raulan/.test(pr) && m.n === 2) id = 'k20';
+    else if (/Intromatt/.test(pr) && m.n === 1) id = 'k18';
+  } else if (m.typ === 'vor'){
+    const aussen = m.gruppe === 'Fassade' || m.gruppe === 'Sockel';
+    id = {'Alte Tapete entfernen':'k04', 'Grundierung': aussen ? 'k32' : 'k07', 'Spachteln Q4':'k12'}[m.v] || '';
+  } else {
+    id = {'Abdecken / Abkleben':'k01','Türen lackieren':'k28','Fenster lackieren':'k29','Fenster/Türen lackieren':'k30',
+          'Tore lackieren':'k31','Heizkörper lackieren':'k25','Tapeten-Eckprofile':'k36'}[e.arbeit] || '';
+  }
+  const t = kat.find(x=>x.id === id);
+  return t && t.einheit === (e.einheit === 'Seite' ? 'Seite' : e.einheit) ? id : '';
+}
+
+// Angebot als PDF erzeugen
+async function angebotPdf(p, posten, s, K){
+  await ladeSkriptGlobal('lib/jspdf.umd.min.js', ()=>window.jspdf && window.jspdf.jsPDF);
+  const V = ladeVorlage();
+  const doc = new window.jspdf.jsPDF({unit:'mm', format:'a4'});
+  const L = 28, R = 190, W = R - L, LH = 4.1;
+  const X = {pos:L, menge:L+23, einh:L+24.5, text:L+40.5, ep:L+140, gp:R}, TW = 78;
+  let seite = 1, y = 57;
+  const unten = () => seite === 1 ? 255 : 277;
+  const zahl = (n, d=2) => n == null ? '' : n.toLocaleString('de-DE', {minimumFractionDigits:d, maximumFractionDigits:d});
+  const schrift = (art='normal', gr=9.5) => { doc.setFont('helvetica', art); doc.setFontSize(gr); };
+  const linie = (y1, dick=0.18, grau=0) => { doc.setLineWidth(dick); doc.setDrawColor(grau); doc.line(L, y1, R, y1); };
+  const kopfTabelle = () => {
+    linie(y); y += 4.2; schrift('bold', 9);
+    doc.text('Pos', X.pos, y); doc.text('Menge', X.menge, y, {align:'right'}); doc.text('Einh.', X.einh, y);
+    doc.text('Leistung', X.text, y); doc.text('EP [EUR]', X.ep, y, {align:'right'}); doc.text('GP [EUR]', X.gp, y, {align:'right'});
+    y += 2; linie(y); y += 5;
+  };
+  const neueSeite = () => {
+    doc.addPage(); seite++; y = 18;
+    schrift('normal', 9); doc.text(`- ${String(seite).padStart(2,'0')} -`, 105, 11, {align:'center'});
+    kopfTabelle();
+  };
+  const platz = h => { if (y + h > unten()) neueSeite(); };
+
+  // Seite 1: Briefbogen, Empfänger, Kopf
+  if (V.briefbogen) doc.addImage(V.briefbogen, 'JPEG', 0, 0, 210, 297);
+  schrift('bold', 10); doc.text(p.kunde || '', L, y); y += 4.6;
+  schrift('normal', 10);
+  for (const z of String(p.adresse||'').split(',').map(x=>x.trim()).filter(Boolean)){ doc.text(z, L, y); y += 4.6; }
+  y += 8;
+  schrift('bold', 11); doc.text('Angebot', L, y);
+  schrift('normal', 10); doc.text(fmtDate(p.angDatum || new Date().toISOString()), R, y, {align:'right'});
+  y += 2; linie(y); y += 5.5;
+  doc.text(`Nr. :    ${p.angNr || ''}`, L, y); y += 9;
+  doc.text(p.anrede || 'Sehr geehrte Damen und Herren,', L, y); y += 5.5;
+  for (const z of doc.splitTextToSize(V.einleitung || '', W)){ doc.text(z, L, y); y += 4.6; }
+  if (p.objekt){
+    y += 4; schrift('bold', 10); const t = 'Objekt: ' + p.objekt, w = doc.getTextWidth(t);
+    doc.text(t, 105, y, {align:'center'}); doc.setLineWidth(0.25); doc.line(105-w/2, y+0.9, 105+w/2, y+0.9); y += 4;
+  }
+  y += 5; kopfTabelle();
+
+  // Positionen
+  posten.forEach((x, i)=>{
+    schrift('bold', 9.5); const kz = doc.splitTextToSize(x.kurz || '', TW);
+    schrift('normal', 9); const lg = x.lang ? doc.splitTextToSize(x.lang, TW) : [];
+    platz(LH*(kz.length + lg.length) + 4);
+    const y0 = y;
+    schrift('normal', 9.5);
+    doc.text(String(i+1).padStart(2,'0'), X.pos, y);
+    doc.text(x.menge != null ? zahl(x.menge, x.einheit==='Stk'||x.einheit==='Seite'||x.einheit==='psch' ? 2 : 2) : '', X.menge, y, {align:'right'});
+    doc.text(x.einheit || '', X.einh, y);
+    if (x.ep != null){ doc.text(zahl(x.ep), X.ep, y, {align:'right'}); doc.text(zahl(x.gp), X.gp, y, {align:'right'}); }
+    schrift('bold', 9.5); doc.setLineWidth(0.2); doc.setDrawColor(0);
+    for (const z of kz){ doc.text(z, X.text, y); doc.line(X.text, y+0.8, X.text + doc.getTextWidth(z), y+0.8); y += LH; }
+    schrift('normal', 9);
+    for (const z of lg){ doc.text(z, X.text, y); y += LH - 0.3; }
+    y = Math.max(y, y0 + LH) + 1.5; linie(y - 2.2, 0.1, 170); y += 2;
+  });
+
+  // Summen + Schluss (zusammenhalten)
+  schrift('normal', 9.5);
+  const hinweis = p.angebotHinweis ? doc.splitTextToSize('Hinweise: ' + p.angebotHinweis, W) : [];
+  const schluss = doc.splitTextToSize(V.schluss || '', W);
+  platz(28 + (hinweis.length + schluss.length) * 4.6 + 16);
+  y += 2;
+  const sz = (txt, betrag, fett) => { schrift(fett ? 'bold' : 'normal', 10);
+    doc.text(txt, L+78, y); doc.text('EUR', L+122, y); doc.text(zahl(betrag), R, y, {align:'right'}); y += 5.2; };
+  sz('= Nettosumme', s.netto);
+  if (p.p13b){ schrift('normal', 9.5); doc.text('Steuerschuldnerschaft des Leistungsempfängers gem. §13b UStG', L+78, y); y += 5.2; }
+  else sz(`+ ${zahl(K.mwst)}% USt`, s.mwst);
+  doc.setLineWidth(0.3); doc.line(L+78, y-3.6, R, y-3.6);
+  sz('= Bruttosumme', p.p13b ? s.netto : s.brutto, true);
+  y += 5; schrift('normal', 10);
+  for (const z of hinweis){ doc.text(z, L, y); y += 4.6; }
+  if (hinweis.length) y += 3;
+  for (const z of schluss){ doc.text(z, L, y); y += 4.6; }
+  y += 4.6; doc.text('Mit freundlichen Grüßen', L, y); y += 9;
+  if (V.name) doc.text(V.name, L, y);
+  return doc.output('blob');
 }
 
 async function viewOffer(id){
@@ -2389,12 +2554,19 @@ async function viewOffer(id){
   setHeader('Angebot', {back:true});
   const {rooms, liste} = await leistungen(id);
   const K = ladeKalk();
-  p.angebotHinweis ||= ''; p.preise ||= {};
-  const posKey = e => e.arbeit+'|'+e.einheit;
+  p.angebotHinweis ||= ''; p.preise ||= {}; p.texte ||= {}; p.extra ||= [];
+  const posKey = e => e.katId ? `kat|${e.extraIdx}` : e.arbeit+'|'+e.einheit;
+  const kat = ladeKatalog(), katE = kid => kat.find(x=>x.id === kid);
+  const textWahl = e => (posKey(e) in p.texte) ? p.texte[posKey(e)] : textVorschlag(e, kat);
+  // Positionen aus dem Aufmaß + zusätzliche aus dem Leistungskatalog
+  let E = [];
+  const sammle = () => { E = liste.concat(p.extra.map((x,j)=>{ const t = katE(x.kid); if (!t) return null;
+    return {arbeit:t.kurz, kurz:t.kurz, einheit:t.einheit, menge: t.einheit==='psch' ? 1 : (num(x.menge)||0), gruppe:'Katalog', katId:t.id, extraIdx:j, raeume:[]}; }).filter(Boolean)); };
+  sammle();
 
   // Positionen mit EP (eigener Preis hat Vorrang vor Kalkulation)
-  const positionen = () => liste.map(e=>{
-    const k = kalkuliere(e, K), eigen = p.preise[posKey(e)];
+  const positionen = () => E.map(e=>{
+    const k = e.katId ? epKatalog(katE(e.katId), K) : kalkuliere(e, K), eigen = p.preise[posKey(e)];
     const ep = eigen!=null ? eigen : k.ep;
     const menge = e.menge || (e.einheit==='psch' ? 1 : 0);
     const gp = ep!=null ? Math.round(ep * (e.einheit==='psch' ? 1 : menge) * 100)/100 : null;
@@ -2420,6 +2592,8 @@ async function viewOffer(id){
         <b class="pgp" id="gp-${i}">${x.gp!=null?fmt(x.gp)+' €':'–'}</b>
       </div>
       <div class="muted pinfo" id="info-${i}">${info}${x.eigen!=null?` <a href="#" data-reset="${i}">zurück auf Kalkulation</a>`:''}</div>
+      ${!kat.length ? '' : e.katId ? `<div class="pinfo"><span class="muted">Text aus dem Leistungskatalog ·</span> <a href="#" data-xdel="${e.extraIdx}">Position entfernen</a></div>`
+        : `<label class="ptext"><span class="muted">Langtext:</span> <select data-tx="${i}"><option value="">– ohne Langtext –</option>${kat.filter(t=>t.einheit===e.einheit).map(t=>`<option value="${t.id}" ${textWahl(e)===t.id?'selected':''}>${esc(t.kurz)}</option>`).join('')}</select></label>`}
     </div>`;
   };
 
@@ -2431,9 +2605,14 @@ async function viewOffer(id){
         <a class="btn block" href="#/kalkulation">⚙︎ Kalkulation einrichten</a></div>` : ''}
       <div class="card">
         <h2>Positionen</h2>
-        ${liste.length ? pos.map(zeile).join('') : `<p class="muted" style="margin:0">Noch keine Arbeiten ausgewählt.</p>`}
+        ${E.length ? pos.map(zeile).join('') : `<p class="muted" style="margin:0">Noch keine Arbeiten ausgewählt.</p>`}
+        ${kat.length ? `<div class="pos"><div class="row" style="align-items:center">
+          <select id="xKat" style="flex:3"><option value="">+ Position aus dem Leistungskatalog …</option>${KATALOG_GRUPPEN.map(g=>{ const l = kat.filter(t=>t.gruppe===g);
+            return l.length ? `<optgroup label="${g}">${l.map(t=>`<option value="${t.id}">${esc(t.kurz)} (${esc(t.einheit)})</option>`).join('')}</optgroup>` : ''; }).join('')}</select>
+          <input id="xMenge" inputmode="decimal" placeholder="Menge" style="flex:1">
+          <button class="btn small" id="xAdd" style="flex:none">+</button></div></div>` : ''}
         <div class="pos">
-          <div class="pkopf"><span class="muted">${liste.length+1}</span><b>Anfahrtspauschale</b></div>
+          <div class="pkopf"><span class="muted">${E.length+1}</span><b>Anfahrtspauschale</b></div>
           <div class="pzeile"><label class="pep" style="flex:1">Entfernung <input id="km" inputmode="numeric" value="${esc(p.km||'')}" placeholder="km" style="width:70px"> km</label>
             <b class="pgp" id="anf">${s.anf!=null?fmt(s.anf)+' €':'–'}</b></div>
         </div>
@@ -2450,7 +2629,18 @@ async function viewOffer(id){
         <h2>Hinweise fürs Angebot</h2>
         <textarea id="hinweis" placeholder="z. B. Ausführung KW 12, Möbel räumt Kunde selbst">${esc(p.angebotHinweis)}</textarea>
       </div>
-      <button class="btn block" id="send" style="margin-bottom:10px">An Claude senden (Angebot als PDF)</button>
+      <div class="card">
+        <h2>Angebot als PDF mit Briefkopf</h2>
+        ${!ladeVorlage().briefbogen ? `<p class="muted" style="font-size:13px;margin-top:0">Noch kein Briefkopf eingespielt – <a href="#/kalkulation">⚙︎ Kalkulation → Briefkopf</a>. Ohne Briefkopf entsteht ein schlichtes PDF.</p>` : ''}
+        <div class="row">
+          <label class="f"><span>Angebots-Nr. (aus WinWorker)</span><input id="angNr" value="${esc(p.angNr||'')}" placeholder="z. B. 2612104"></label>
+          <label class="f"><span>Datum</span><input id="angDatum" type="date" value="${esc(p.angDatum || new Date().toISOString().slice(0,10))}"></label>
+        </div>
+        <label class="f"><span>Objekt</span><input id="objekt" value="${esc(p.objekt||'')}" placeholder="z. B. Malerarbeiten Wohnung EG"></label>
+        <label class="f"><span>Anrede</span><input id="anrede" value="${esc(p.anrede || 'Sehr geehrte Damen und Herren,')}"></label>
+        <button class="btn block" id="angPdf">📄 Angebot als PDF erstellen</button>
+      </div>
+      <button class="btn sec block" id="send" style="margin-bottom:10px">An Claude senden</button>
       <button class="btn sec block" id="copy">Text kopieren</button>
       <p class="muted" style="font-size:13px">EP leer lassen = kalkulierter Preis (grau). Eigenen Preis eintippen, um ihn zu überschreiben. <a href="#/kalkulation">Kalkulation anpassen</a></p>`;
     bind();
@@ -2469,11 +2659,36 @@ async function viewOffer(id){
   }
   function bind(){
     $$('[data-ep]').forEach(inp=>inp.oninput=()=>{
-      const e = liste[+inp.dataset.ep], v = num(inp.value);
+      const e = E[+inp.dataset.ep], v = num(inp.value);
       if (v==null) delete p.preise[posKey(e)]; else p.preise[posKey(e)] = v;
       speichern(); aktualisieren();
     });
-    $$('[data-reset]').forEach(a=>a.onclick=ev=>{ ev.preventDefault(); delete p.preise[posKey(liste[+a.dataset.reset])]; speichern(); render(); });
+    $$('[data-reset]').forEach(a=>a.onclick=ev=>{ ev.preventDefault(); delete p.preise[posKey(E[+a.dataset.reset])]; speichern(); render(); });
+    $$('[data-tx]').forEach(s=>s.onchange=()=>{ p.texte[posKey(E[+s.dataset.tx])] = s.value; speichern(); });
+    $$('[data-xdel]').forEach(a=>a.onclick=ev=>{ ev.preventDefault(); p.extra.splice(+a.dataset.xdel,1); p.preise = Object.fromEntries(Object.entries(p.preise).filter(([k])=>!k.startsWith('kat|'))); speichern(); sammle(); render(); });
+    const xAdd = $('#xAdd');
+    if (xAdd) xAdd.onclick = ()=>{ const kid = $('#xKat').value; if (!kid){ toast('Bitte eine Leistung wählen'); return; }
+      const t = katE(kid); if (t.einheit!=='psch' && !num($('#xMenge').value)){ toast('Bitte die Menge eintragen'); $('#xMenge').focus(); return; }
+      p.extra.push({kid, menge: $('#xMenge').value}); speichern(); sammle(); render(); };
+    for (const f of ['angNr','angDatum','objekt','anrede']) $('#'+f).oninput = e => { p[f] = e.target.value; speichern(); };
+    $('#angPdf').onclick = async ()=>{
+      const b = $('#angPdf'); b.disabled = true; b.textContent = 'PDF wird erstellt …';
+      try{
+        await put('projects', p);
+        const pos = positionen(), s = summen(pos);
+        const posten = pos.map(x=>{ const e = x.e, tid = e.katId || textWahl(e), t = tid ? katE(tid) : null;
+          let lang = t ? t.lang : ''; const fb = /Farbton (.+)$/.exec(e.arbeit||'');
+          if (t && fb) lang = /^(Standard)?[Ff]arbton:.*$/m.test(lang) ? lang.replace(/^(Standard)?[Ff]arbton:.*$/m, `Farbton: ${fb[1]}`) : lang + `\nFarbton: ${fb[1]}`;
+          return {kurz: t ? t.kurz : (e.gruppe==='Sonstiges' || e.gruppe==='Katalog' ? e.kurz : e.arbeit), lang,
+            menge: e.einheit==='psch' ? 1 : e.menge, einheit: e.einheit==='psch' ? 'pausch' : e.einheit, ep:x.ep, gp:x.gp}; });
+        if (s.anf != null) posten.push({kurz:'Anfahrtspauschale', lang:'', menge:1, einheit:'pausch', ep:s.anf, gp:s.anf});
+        const blob = await angebotPdf(p, posten, s, K);
+        const file = new File([blob], `Angebot_${dateiName(p.kunde)}_${p.angNr || 'ohne-Nr'}.pdf`, {type:'application/pdf'});
+        const r = await dateiTeilen(file, file.name);
+        if (r === null){ const u = URL.createObjectURL(file); const w = window.open(u, '_blank'); if (!w) location.href = u; }
+      }catch(err){ console.error(err); alert('PDF konnte nicht erstellt werden: ' + err.message); }
+      finally{ b.disabled = false; b.textContent = '📄 Angebot als PDF erstellen'; }
+    };
     $('#km').oninput = e => { p.km = e.target.value; speichern(); aktualisieren(); };
     $('#p13b').onchange = e => { p.p13b = e.target.checked; speichern(); render(); };
     $('#hinweis').oninput = e => { p.angebotHinweis = e.target.value; speichern(); };
@@ -2833,7 +3048,7 @@ async function exportAll(){
   toast('Sicherung wird erstellt …');
   const photos = await Promise.all((await all('photos')).map(async p=>({...p, blob: await blobToB64(p.blob), annot: p.annot ? await blobToB64(p.annot) : undefined})));
   const data = {app:'aufmass', version:1, exported:new Date().toISOString(),
-    projects: await all('projects'), rooms: await all('rooms'), photos, kalk: ls.get('kalk'), katalog: ls.get('katalog'), preisliste: ls.get('preisliste')};
+    projects: await all('projects'), rooms: await all('rooms'), photos, kalk: ls.get('kalk'), katalog: ls.get('katalog'), preisliste: ls.get('preisliste'), vorlage: ls.get('vorlage')};
   const file = new File([JSON.stringify(data)], `Aufmass-Sicherung-${new Date().toISOString().slice(0,10)}.json`, {type:'application/json'});
   const geteilt = await dateiTeilen(file, 'Aufmaß-Sicherung');
   if (geteilt === true) return gesichert();
@@ -2853,6 +3068,7 @@ async function importAll(file){
     if (data.kalk) ls.set('kalk', data.kalk);
     if (data.katalog) ls.set('katalog', data.katalog);
     if (data.preisliste) ls.set('preisliste', data.preisliste);
+    if (data.vorlage) ls.set('vorlage', data.vorlage);
     for (const ph of data.photos){ ph.blob = await (await fetch(ph.blob)).blob(); if (ph.annot) ph.annot = await (await fetch(ph.annot)).blob(); await put('photos', ph); }
     toast('Sicherung eingespielt'); location.hash='#/';
   }catch(e){ alert('Fehler beim Einspielen: '+e.message); }
