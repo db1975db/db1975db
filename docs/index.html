@@ -2156,7 +2156,7 @@ function viewKatalog(){
           <div class="actions" style="margin-top:10px">
             <a class="btn sec small" href="#/kalkulation">Grundwerte ändern</a>
             <button class="btn sec small" id="kExport">📲 Für iPhone exportieren</button>
-            <label class="btn sec small"><input type="file" accept=".json,application/json" id="kImport" hidden>Datei einspielen</label>
+            <label class="btn sec small"><input type="file" id="kImport" hidden>Datei einspielen</label>
           </div>
         </div>
       </div>
@@ -2298,7 +2298,7 @@ async function kalkExport(){
 async function kalkDateiEinspielen(file){
   if (!file) return false;
   try{
-    const d = JSON.parse(await file.text());
+    const d = JSON.parse((await file.text()).replace(/^\uFEFF/, '').trim());
     if (d.app !== 'aufmass-kalk') throw new Error('Das ist keine Kalkulations-Datei.');
     if (!confirm('Kalkulation aus der Datei übernehmen? Deine bisherigen Preise, Aufwandswerte und Leistungstexte werden ersetzt.')) return false;
     ls.set('kalk', JSON.stringify(d.kalk || {}));
@@ -2359,7 +2359,7 @@ function viewKalk(){
       <h2>Daten einfügen / sichern</h2>
       <textarea id="k-json" placeholder="Kalkulationsdaten hier einfügen (Code von Claude) …" style="min-height:70px;font-size:14px"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn" id="k-imp">Einfügen</button><button class="btn sec" id="k-exp">Meine Werte kopieren</button></div>
-      <label class="btn sec block" style="margin-top:8px"><input type="file" accept=".json,application/json" id="k-datei" hidden>📲 Kalkulation aus Datei einspielen (vom Mac)</label>
+      <label class="btn sec block" style="margin-top:8px"><input type="file" id="k-datei" hidden>📲 Kalkulation aus Datei einspielen (vom Mac)</label>
     </div>
     <div class="card">
       <h2>Briefkopf &amp; Angebotstexte</h2>
@@ -3002,7 +3002,7 @@ function viewData(){
       <h2>Sicherung</h2>
       <p style="margin-top:0">Alle Daten liegen <b>nur auf diesem iPhone</b>. Mach ab und zu eine Sicherung (z. B. in iCloud Drive oder per Mail an dich).</p>
       <button class="btn block" id="exp" style="margin-bottom:10px">Sicherung erstellen</button>
-      <label class="btn sec block"><input type="file" accept=".json,application/json" id="imp" hidden>Sicherung einspielen</label>
+      <label class="btn sec block"><input type="file" id="imp" hidden>Sicherung einspielen</label>
       <p class="muted" id="usage" style="font-size:14px;margin-bottom:0"></p>
     </div>
     <div class="card"><h2>Kalkulation</h2><p style="margin-top:0">Stundensatz, Wagnis &amp; Gewinn, Aufwandswerte und Materialpreise.</p>
