@@ -1,0 +1,22 @@
+{
+  "name": "aufmass-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aufmaß-App als echte iPhone-App (Capacitor). Die Web-App liegt in ../docs.",
+  "scripts": {
+    "www": "rm -rf www && mkdir -p www && cp -R ../docs/. www/",
+    "sync": "npm run www && npx cap sync ios",
+    "open": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor-community/bluetooth-le": "9.0.0",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/ios": "9.2.0",
+    "@capacitor/share": "9.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "9.2.0"
+  }
+}

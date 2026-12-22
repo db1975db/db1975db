@@ -214,6 +214,7 @@ a{color:var(--red)}
    Datenbank (IndexedDB) – alles bleibt auf dem iPhone
    ========================================================= */
 const DB_NAME = 'aufmass', DB_VER = 1;
+if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) document.documentElement.classList.add('app');
 let dbp;
 function db(){
   if (!dbp) dbp = new Promise((res, rej) => {
@@ -577,13 +578,39 @@ function oeffnungInfo(a){
 }
 
 /* =========================================================
+   Echte iPhone-App (Capacitor): native Module, falls vorhanden
+   ========================================================= */
+const istApp = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const appModul = name => istApp() && window.Capacitor.Plugins ? window.Capacitor.Plugins[name] : null;
+// Hex-Text aus dem nativen Bluetooth-Modul in DataView umwandeln
+function hexZuDataView(hex){
+  if (hex && typeof hex !== 'string') return hex;
+  const b = (String(hex||'').match(/[0-9a-f]{2}/gi) || []).map(x=>parseInt(x,16));
+  return new DataView(new Uint8Array(b).buffer);
+}
+// Datei über das iPhone-Teilen-Menü anbieten (App) bzw. Web-Share (Browser)
+async function dateiTeilen(file, titel){
+  const Share = appModul('Share'), FS = appModul('Filesystem');
+  if (Share && FS){
+    const b64 = await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(String(fr.result).split(',')[1]); fr.readAsDataURL(file); });
+    const w = await FS.writeFile({path: file.name, data: b64, directory: 'CACHE'});
+    try{ await Share.share({title: titel, files: [w.uri]}); }catch(e){ if (!/cancel/i.test(e.message||'')) throw e; return false; }
+    return true;
+  }
+  if (navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file], title: titel}); return true; }catch(e){ if (e.name==='AbortError') return false; }
+  }
+  return null;   // Teilen nicht möglich → Aufrufer zeigt/lädt die Datei
+}
+
+/* =========================================================
    Leica DISTO direkt per Bluetooth (Web Bluetooth, z. B. Browser „Bluefy“)
    Leica-Dienst 3ab10100-…, Distanz = 3ab10101-… (Float32, Meter)
    ========================================================= */
 const Disto = {
   SVC:  '3ab10100-f831-4395-b29d-570977d5bf94',
   DIST: '3ab10101-f831-4395-b29d-570977d5bf94',
-  supported: !!(navigator.bluetooth && navigator.bluetooth.requestDevice),
+  get supported(){ return !!(navigator.bluetooth && navigator.bluetooth.requestDevice) || !!appModul('BluetoothLe'); },
   device: null, connected: false, target: null, onRaw: null, onFilled: null,
 
   ui(state, text){
@@ -592,8 +619,43 @@ const Disto = {
   },
   show(on){ $('#disto').hidden = !on || !this.supported; },
 
+  async connectNativ(){
+    const B = appModul('BluetoothLe');
+    await B.initialize();
+    if (!this.nativId){
+      const dev = await B.requestDevice({namePrefix:'DISTO', optionalServices:[this.SVC]});
+      this.nativId = dev.deviceId; this.nativName = dev.name || 'DISTO';
+    }
+    const id = this.nativId;
+    this.ui('busy','Verbinde …');
+    if (this.nativTrenn) await this.nativTrenn.remove();
+    this.nativTrenn = await B.addListener(`disconnected|${id}`, ()=>this.lost());
+    await B.connect({deviceId:id});
+    const {services} = await B.getServices({deviceId:id});
+    const svc = (services||[]).find(x=>String(x.uuid).toLowerCase()===this.SVC);
+    if (!svc) throw new Error('Leica-Dienst nicht gefunden – ist das ein DISTO mit Bluetooth?');
+    for (const ch of svc.characteristics||[]){
+      if (!(ch.properties.notify || ch.properties.indicate)) continue;
+      const cu = String(ch.uuid).toLowerCase();
+      await B.addListener(`notification|${id}|${this.SVC}|${cu}`, ev=>this.data(cu, hexZuDataView(ev && ev.value)));
+      await B.startNotifications({deviceId:id, service:this.SVC, characteristic:cu});
+      await new Promise(r=>setTimeout(r,150));
+    }
+    return this.nativName;
+  },
+  async trennen(){
+    const B = appModul('BluetoothLe');
+    if (B && this.nativId) await B.disconnect({deviceId:this.nativId});
+    else if (this.device) this.device.gatt.disconnect();
+  },
   async connect(){
     try{
+      if (appModul('BluetoothLe')){
+        const name = await this.connectNativ();
+        this.connected = true; this.ui('on', name);
+        toast('DISTO verbunden – jetzt messen'); updateMeasureInputs(true);
+        return;
+      }
       if (!this.device){
         this.device = await navigator.bluetooth.requestDevice({
           filters: [{namePrefix:'DISTO'}, {services:[this.SVC]}],
@@ -669,7 +731,7 @@ function updateMeasureInputs(ersteLeere=false){
 }
 $('#distoBtn').onclick = ()=>{
   if (Disto.connected){
-    if (confirm('DISTO trennen?')){ Disto.device.gatt.disconnect(); }
+    if (confirm('DISTO trennen?')){ Disto.trennen(); }
   } else Disto.connect();
 };
 
@@ -1603,10 +1665,8 @@ async function pdfTeilen(el, name){
       }).from(kopie).outputPdf('blob');
     } finally { box.remove(); }
     const file = new File([blob], name, {type:'application/pdf'});
-    if (navigator.canShare && navigator.canShare({files:[file]})){
-      try{ await navigator.share({files:[file], title:name}); return; }
-      catch(e){ if (e.name==='AbortError') return; }
-    }
+    const geteilt = await dateiTeilen(file, name);
+    if (geteilt !== null) return;
     // Falls Teilen nicht geht: PDF direkt anzeigen (dort über das Teilen-Symbol drucken/sichern)
     const url = URL.createObjectURL(file);
     const w = window.open(url, '_blank'); if (!w) location.href = url;
@@ -2081,6 +2141,8 @@ async function projectText(id){
   return t;
 }
 async function shareText(text){
+  const Share = appModul('Share');
+  if (Share){ try{ await Share.share({text}); return; }catch(e){ if (/cancel/i.test(e.message||'')) return; } }
   if (navigator.share){ try{ await navigator.share({text}); return; }catch(e){ if(e.name==='AbortError') return; } }
   try{ await navigator.clipboard.writeText(text); toast('In Zwischenablage kopiert'); }
   catch{ prompt('Text kopieren:', text); }
@@ -2369,9 +2431,9 @@ async function exportAll(){
   const data = {app:'aufmass', version:1, exported:new Date().toISOString(),
     projects: await all('projects'), rooms: await all('rooms'), photos, kalk: ls.get('kalk')};
   const file = new File([JSON.stringify(data)], `Aufmass-Sicherung-${new Date().toISOString().slice(0,10)}.json`, {type:'application/json'});
-  if (navigator.canShare && navigator.canShare({files:[file]})){
-    try{ await navigator.share({files:[file], title:'Aufmaß-Sicherung'}); return gesichert(); }catch(e){ if(e.name==='AbortError') return false; }
-  }
+  const geteilt = await dateiTeilen(file, 'Aufmaß-Sicherung');
+  if (geteilt === true) return gesichert();
+  if (geteilt === false) return false;
   const a=document.createElement('a'); a.href=URL.createObjectURL(file); a.download=file.name; a.click();
   return gesichert();
 }
