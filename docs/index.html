@@ -309,7 +309,7 @@ const VORARBEITEN = ['Alte Tapete entfernen','Untergrund reinigen','Risse ausbes
 const VORARBEITEN_FASSADE = ['Reinigen (Hochdruck)','Algen-/Pilzbehandlung','Risse sanieren','Putz ausbessern',
   'Grundierung','Armierung mit Gewebe'];
 const BELAEGE = ['Raufaser','Lightvlies 130','Relief S','Relief XL','Relief pure','Vlies (andere)'];
-const ANSTRICHE_INNEN = ['Brillux Superlux','Brillux Intromatt','Brillux Raulan'];
+const ANSTRICHE_INNEN = ['Brillux Superlux','Brillux Intromatt','Brillux Raulan','Brillux Glemalux','Brillux Sedashine','Brillux Sedagloss','Brillux Sensocryl matt','Brillux Sensocryl seidenmatt','Brillux Sensocryl seidenglänzend'];
 const ANSTRICHE_FASSADE = ['Brillux Silicon-Fassadenfarbe','Brillux Fassadenfarbe Acryl','Brillux Fassadenfarbe Silikat'];
 const STANDARD_FASSADE = 'Brillux Silicon-Fassadenfarbe';
 // Raufaser → Intromatt, glatte Flächen (Lightvlies 130, ohne Tapete) → Superlux
@@ -1805,6 +1805,12 @@ const KALK_STANDARD = {
   // Verbrauch je m² und Anstrich (Tapete/Vlies inkl. 10 % Verschnitt), Preis = Einkauf netto je Einheit
   produkte: {
     'Brillux Superlux':              {einheit:'l',  verbrauch:0.14,  preis:null},
+    'Brillux Glemalux': {einheit:'l', verbrauch:0.13, preis:null},
+    'Brillux Sedashine': {einheit:'l', verbrauch:0.14, preis:null},
+    'Brillux Sedagloss': {einheit:'l', verbrauch:0.14, preis:null},
+    'Brillux Sensocryl matt': {einheit:'l', verbrauch:0.14, preis:null},
+    'Brillux Sensocryl seidenmatt': {einheit:'l', verbrauch:0.14, preis:null},
+    'Brillux Sensocryl seidenglänzend': {einheit:'l', verbrauch:0.14, preis:null},
     'Brillux Intromatt':             {einheit:'l',  verbrauch:0.145, preis:null},
     'Brillux Raulan':                {einheit:'l',  verbrauch:0.14,  preis:null},
     'Brillux Silicon-Fassadenfarbe': {einheit:'l',  verbrauch:0.165, preis:null},
@@ -1940,6 +1946,12 @@ const anfahrtPauschale = (km, K) => { if (km==null || km==='' || isNaN(km)) retu
 // Woher die Preise der Produkte kommen: Sorte + Gebinde in der Brillux-Preisliste
 const PRODUKT_QUELLE = {
   'Brillux Superlux':              {bez:'Superlux 3000',         sorte:'3000', gebinde:'15-l-Eimer',      text:'weiß'},
+  'Brillux Glemalux': {bez:'Glemalux 1000', sorte:'1000', gebinde:'15-l-Eimer', text:'weiß', genau:true},
+  'Brillux Sedashine': {bez:'Sedashine 991', sorte:'991', gebinde:'15-l-Eimer', text:'weiß, seidenmatt'},
+  'Brillux Sedagloss': {bez:'Sedagloss 993', sorte:'993', gebinde:'15-l-Eimer', text:'weiß, seidenglänzend'},
+  'Brillux Sensocryl matt': {bez:'Sensocryl 266', sorte:'266', gebinde:'15-l-Eimer', text:'weiß, matt'},
+  'Brillux Sensocryl seidenmatt': {bez:'Sensocryl 267', sorte:'267', gebinde:'15-l-Eimer', text:'weiß, seidenmatt'},
+  'Brillux Sensocryl seidenglänzend': {bez:'Sensocryl 268', sorte:'268', gebinde:'15-l-Eimer', text:'weiß, seidenglänzend'},
   'Brillux Intromatt':             {bez:'Intromatt 954',         sorte:'954',  gebinde:'15-l-Eimer',      text:'weiß'},
   'Brillux Raulan':                {bez:'Raulan 953',            sorte:'953',  gebinde:'15-l-Eimer',      text:'weiß'},
   'Dolomit 900':                   {bez:'Dolomit 900',           sorte:'900',  gebinde:'15-l-Eimer',      text:'weiß'},
@@ -2464,6 +2476,8 @@ function textVorschlag(e, kat){
     else if (/Superlux/.test(pr) && m.n === 2) id = 'k16';
     else if (/Raulan/.test(pr) && m.n === 2) id = 'k20';
     else if (/Intromatt/.test(pr) && m.n === 1) id = 'k18';
+    else if (m.n === 2) id = {'Brillux Glemalux':'k42','Brillux Sedashine':'k43','Brillux Sedagloss':'k44','Brillux Sensocryl matt':'k45',
+      'Brillux Sensocryl seidenmatt':'k46','Brillux Sensocryl seidenglänzend':'k47'}[pr] || '';
   } else if (m.typ === 'vor'){
     const aussen = m.gruppe === 'Fassade' || m.gruppe === 'Sockel';
     id = {'Alte Tapete entfernen':'k04', 'Grundierung': aussen ? 'k32' : 'k07', 'Spachteln Q4':'k12'}[m.v] || '';
