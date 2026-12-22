@@ -520,7 +520,7 @@ const VORARBEITEN = ['Alte Tapete entfernen','Untergrund reinigen','Risse ausbes
   'Spachteln Q4','Grundierung','Schimmelbehandlung'];
 const VORARBEITEN_FASSADE = ['Reinigen (Hochdruck)','Algen-/Pilzbehandlung','Risse sanieren','Putz ausbessern',
   'Grundierung','Armierung mit Gewebe'];
-const APP_VERSION = '54';
+const APP_VERSION = '55';
 // Rollengrößen der Tapeten (Brillux) mit Verschnitt; Relief mit Musteransatz
 const RELIEF_ROLLE = {m2:5.33, vs:1.15, mass:'0,53 × 10,05 m'};
 const ROLLEN = {'Raufaser':{m2:17.755, vs:1.10, mass:'0,53 × 33,5 m'}, 'Lightvlies 130':{m2:30, vs:1.10, mass:'0,75 × 40 m'},
@@ -839,22 +839,25 @@ async function dateiTeilen(file, titel){
     try{ await Share.share({title: titel, files: [w.uri]}); }catch(e){ if (!/cancel/i.test(e.message||'')) throw e; return false; }
     return true;
   }
-  if (navigator.canShare && navigator.canShare({files:[file]})){
+  if (navigator.canShare && navigator.canShare({files:[file]}) && !istComputer()){
     try{ await navigator.share({files:[file], title: titel}); return true; }catch(e){ if (e.name==='AbortError') return false; }
   }
   return null;   // Teilen nicht möglich → Aufrufer zeigt/lädt die Datei
 }
 // Fertige PDF anbieten, wenn das Teilen-Menü nicht von selbst aufging (z. B. Mac-App, Safari):
 // eigene Knöpfe = frischer Klick, damit Browser Teilen/Öffnen/Sichern erlauben
+// Mac/PC (keine Touch-Bedienung): dort lieber PDF öffnen/sichern als das Teilen-Menü
+const istComputer = () => !(navigator.maxTouchPoints > 0) && !/iPhone|iPad|Android/i.test(navigator.userAgent);
 function pdfAnbieten(file){
   document.querySelector('.pdfbox')?.remove();
   const url = URL.createObjectURL(file), teilen = !!(navigator.canShare && navigator.canShare({files:[file]}));
   const box = document.createElement('div'); box.className = 'pdfbox';
   box.innerHTML = `<div class="pdfkarte"><div style="font-size:40px">📄</div>
     <b>PDF ist fertig</b><div class="muted" style="font-size:13px;margin:4px 0 14px;word-break:break-all">${esc(file.name)}</div>
-    ${teilen ? `<button class="btn block" id="pdfTeilen" style="margin-bottom:8px">📤 Teilen / Drucken / Mail</button>` : ''}
-    <a class="btn ${teilen?'sec':''} block" href="${url}" target="_blank" rel="noopener" style="margin-bottom:8px">PDF öffnen</a>
+    ${teilen && !istComputer() ? `<button class="btn block" id="pdfTeilen" style="margin-bottom:8px">📤 Teilen / Drucken / Mail</button>` : ''}
+    <a class="btn ${teilen && !istComputer()?'sec':''} block" href="${url}" target="_blank" rel="noopener" style="margin-bottom:8px">📄 PDF öffnen (ansehen, drucken)</a>
     <a class="btn sec block" href="${url}" download="${esc(file.name.replace(/[äöüÄÖÜß]/g, c=>({ä:'ae',ö:'oe',ü:'ue',Ä:'Ae',Ö:'Oe',Ü:'Ue',ß:'ss'}[c])))}" style="margin-bottom:8px">⬇︎ In „Downloads“ sichern</a>
+    ${teilen && istComputer() ? `<button class="btn sec block" id="pdfTeilen" style="margin-bottom:8px">📤 Per Mail / Nachricht senden</button>` : ''}
     <button class="btn sec block" id="pdfZu">Schließen</button></div>`;
   document.body.appendChild(box);
   const zu = () => { box.remove(); setTimeout(()=>URL.revokeObjectURL(url), 60000); };

@@ -1,5 +1,5 @@
 // Offline-Cache für die Aufmaß-App. Bei Änderungen VERSION erhöhen.
-const VERSION = 'aufmass-v54';
+const VERSION = 'aufmass-v55';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './lib/html2pdf.bundle.min.js', './lib/pdf.min.mjs', './lib/pdf.worker.min.mjs', './lib/jspdf.umd.min.js'];
 
 self.addEventListener('install', e => {
