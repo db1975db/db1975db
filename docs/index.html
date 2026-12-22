@@ -65,6 +65,23 @@ header h1{font-size:20px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text
 header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;
   font-size:16px;padding:8px 12px;font-weight:600}
 main{padding:14px 16px;max-width:760px;margin:0 auto}
+main.breit{max-width:1100px}
+.kat-kopf{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+h2.kgruppe{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--red);margin:18px 2px 6px}
+details.kat{border-bottom:1px solid var(--line)}
+details.kat:last-child{border-bottom:0}
+details.kat>summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:center;padding:12px 0}
+details.kat>summary::-webkit-details-marker{display:none}
+details.kat .kt{flex:1;min-width:0}
+details.kat .ks{font-size:13px;margin-top:2px}
+details.kat .ke{flex:none;text-align:right;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+details.kat .ke .muted{font-size:13px;margin-left:2px}
+details.kat[open]>summary{border-bottom:1px dashed var(--line)}
+.kedit{padding:12px 0 14px}
+.kmat{margin-bottom:6px}
+table.kdiff{width:100%;border-collapse:collapse;font-size:14px}
+table.kdiff td,table.kdiff th{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left}
+table.kdiff .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
   padding:14px;margin-bottom:14px;border:1px solid var(--line)}
 .card h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 10px}
@@ -757,7 +774,7 @@ function fab(label, fn){ clearFab(); const b=document.createElement('button'); b
 
 async function route(){
   if (offenesSpeichern){ try{ await offenesSpeichern.flush(); }catch(e){ console.error(e); } offenesSpeichern = null; }
-  clearFab(); window.scrollTo(0,0);
+  clearFab(); window.scrollTo(0,0); app.classList.remove('breit');
   Disto.target = null; Disto.targetKey = null; Disto.onRaw = null; Disto.onFilled = null; Disto.onTarget = null;
   Disto.show(/^#\/(r|hilfe)/.test(location.hash));
   const h = location.hash.replace(/^#\/?/, '').split('/');
@@ -769,6 +786,7 @@ async function route(){
     if (h[0]==='hilfe') return viewHelp();
     if (h[0]==='daten') return viewData();
     if (h[0]==='kalkulation') return viewKalk();
+    if (h[0]==='katalog') return viewKatalog();
     return await viewHome();
   }catch(e){ console.error(e); app.innerHTML = `<div class="card">Fehler: ${esc(e.message)}</div>`; }
 }
@@ -795,6 +813,8 @@ async function viewHome(){
         <div class="s">${esc(p.adresse||'')}${p.adresse?' · ':''}${fmtDate(p.datum)} · ${n} ${n===1?'Raum':'Räume'}${nf?` · ${nf} Fassade`:''}${p.fertig?' · <b style="color:var(--green)">✓ fertig</b>':''}</div>
       </div><span class="chev">›</span></a>`;
     }).join('')}
+    <a class="list-item" href="#/katalog" style="margin-top:14px"><div class="grow"><div class="t">📊 Kalkulation &amp; Leistungstexte</div>
+      <div class="s">Brillux-Texte, aktuelle m²-Preise, Preisliste einlesen</div></div><span class="chev">›</span></a>
     ${projects.length ? `<p style="text-align:center"><a href="#/hilfe" class="muted">Hilfe: Leica DISTO verbinden</a></p>`:''}
   `;
   bindHinweis();
@@ -1863,7 +1883,7 @@ function speichereKalk(K){
     if (JSON.stringify(K[k]) !== JSON.stringify(KALK_STANDARD[k])) diff[k] = K[k];
   for (const [n,v] of Object.entries(K.produkte)){
     const st = KALK_STANDARD.produkte[n] || {}; const d = {};
-    for (const f of ['einheit','verbrauch','preis','s']) if (v[f] !== st[f]) d[f] = v[f];
+    for (const f of ['einheit','verbrauch','preis','s','bez','sorte','gebinde','text','laenge','genau']) if (v[f] !== st[f]) d[f] = v[f];
     if (Object.keys(d).length) diff.produkte[n] = d;
   }
   for (const [n,v] of Object.entries(K.leistungen)){
@@ -1904,6 +1924,387 @@ function kalkuliere(e, K){
 }
 const anfahrtPauschale = (km, K) => { if (km==null || km==='' || isNaN(km)) return null;
   for (const [bis, euro] of K.anfahrt) if (bis==null || km <= bis) return euro; return null; };
+
+/* =========================================================
+   Kalkulationsprogramm: Leistungskatalog mit Brillux-Texten
+   Preise kommen aus der eingelesenen Brillux-Preisliste (nur lokal gespeichert).
+   ========================================================= */
+// Woher die Preise der Produkte kommen: Sorte + Gebinde in der Brillux-Preisliste
+const PRODUKT_QUELLE = {
+  'Brillux Superlux':              {bez:'Superlux 3000',         sorte:'3000', gebinde:'15-l-Eimer',      text:'weiß'},
+  'Brillux Intromatt':             {bez:'Intromatt 954',         sorte:'954',  gebinde:'15-l-Eimer',      text:'weiß'},
+  'Brillux Raulan':                {bez:'Raulan 953',            sorte:'953',  gebinde:'15-l-Eimer',      text:'weiß'},
+  'Dolomit 900':                   {bez:'Dolomit 900',           sorte:'900',  gebinde:'15-l-Eimer',      text:'weiß'},
+  'Brillux Silicon-Fassadenfarbe': {bez:'Secolux 918',           sorte:'918',  gebinde:'15-l-Eimer',      text:'weiß'},
+  'Brillux Fassadenfarbe Acryl':   {bez:'Evocryl 200',           sorte:'200',  gebinde:'15-l-Eimer',      text:'weiß', genau:true},
+  'Brillux Fassadenfarbe Silikat': {bez:'Ultrasil HP 1901',      sorte:'1901', gebinde:'15-l-Eimer',      text:'Silikat-Fassadenfarbe, weiß'},
+  'Tiefgrund':                     {bez:'Lacryl Tiefgrund 595',  sorte:'595',  gebinde:'10-l-Kanister',   text:'transparent'},
+  'Haftgrund 3720':                {bez:'Haftgrund 3720',        sorte:'3720', gebinde:'15-l-Eimer',      text:'weiß'},
+  'Isogrund 924':                  {bez:'Isogrund 924',          sorte:'924',  gebinde:'10-l-Eimer',      text:'weiß'},
+  'Spachtelmasse':                 {bez:'Briplast Manofill 1882',sorte:'1882', gebinde:'10-l-Eimer'},
+  'Finofill 1887':                 {bez:'Briplast Finofill 1887',sorte:'1887', gebinde:'15-l-Eimer'},
+  'Silafill 1886':                 {bez:'Briplast Silafill 1886',sorte:'1886', gebinde:'15-l-Eimer'},
+  'Teriofill 1883':                {bez:'Briplast Teriofill 1883',sorte:'1883',gebinde:'25-kg-Eimer'},
+  'Maxifill 1893':                 {bez:'Briplast Maxifill 1893'},
+  'Spachtelvlies 1560':            {bez:'Glasfaser-Spachtelvlies 1560'},
+  'Raufaser':                      {bez:'Raufaser 51 grob',      sorte:'151',  gebinde:'17,755-m²-Rolle'},
+  'Rauvlies 41':                   {bez:'Rauvlies 41 fein-exklusiv', sorte:'149', gebinde:'18,75-m²-Rolle'},
+  'Lightvlies 130':                {bez:'Lightvlies 130',        sorte:'1301', gebinde:'30-m²-Rolle'},
+  'Vlieskleber':                   {bez:'Vlieskleber 375',       sorte:'375',  gebinde:'18-kg-Eimer'},
+  'Kleister (Raufaser)':           {bez:'Metylan NP 1543'},
+  'Lack':                          {bez:'Impredur Seidenmattlack 880', sorte:'880', gebinde:'3-l-Dose'},
+  'Heizkörperlack':                {bez:'Lacryl-PU Heizkörperlack 265', sorte:'265', gebinde:'3-l-Dose', text:'weiß'},
+  'Heizkörperlack 990':            {bez:'Impredur Heizkörperlack 990', sorte:'990', gebinde:'3-l-Dose', text:'weiß'},
+  'PU-Lack':                       {bez:'Lacryl-PU Seidenmattlack 270', sorte:'270', gebinde:'3-l-Dose', text:'weiß'},
+  'Allgrund':                      {bez:'Lacryl Allgrund 246',   sorte:'246',  gebinde:'3-l-Dose',        text:'weiß'},
+  'Grund 835':                     {bez:'Impredur Grund 835',    sorte:'835',  gebinde:'3-l-Dose',        text:'weiß'},
+  'Haftgrund 850':                 {bez:'Haftgrund 850',         sorte:'850',  gebinde:'3-l-Dose'},
+  'Multigrund 227':                {bez:'Multigrund 227',        sorte:'227',  gebinde:'3-l-Dose'},
+  'Residur 891':                   {bez:'Residur 891',           sorte:'891',  gebinde:'3-l-Dose',        text:'weiß'},
+  'Eckprofil':                     {bez:'Tapeten-Eckprofil 3093',sorte:'3093', gebinde:'Stück', laenge:2.6},
+  'Abdeckvlies':                   {bez:'Abdeckvlies (Rolle 50 m²)'},
+};
+// Zusätzliche Produkte für den Katalog (Verbrauch je m² und Anstrich bzw. je mm)
+const PRODUKTE_KATALOG = {
+  'Dolomit 900':        {einheit:'l',  verbrauch:0.13,  preis:null},
+  'Haftgrund 3720':     {einheit:'l',  verbrauch:0.175, preis:null},
+  'Isogrund 924':       {einheit:'l',  verbrauch:0.15,  preis:null},
+  'Finofill 1887':      {einheit:'l',  verbrauch:1.0,   preis:null},
+  'Silafill 1886':      {einheit:'l',  verbrauch:1.0,   preis:null},
+  'Teriofill 1883':     {einheit:'kg', verbrauch:1.0,   preis:null},
+  'Maxifill 1893':      {einheit:'l',  verbrauch:1.0,   preis:null},
+  'Spachtelvlies 1560': {einheit:'m²', verbrauch:1.1,   preis:null},
+  'Rauvlies 41':        {einheit:'m²', verbrauch:1.1,   preis:null},
+  'Heizkörperlack 990': {einheit:'l',  verbrauch:0.09,  preis:null},
+  'Haftgrund 850':      {einheit:'l',  verbrauch:0.09,  preis:null},
+  'Multigrund 227':     {einheit:'l',  verbrauch:0.12,  preis:null},
+  'Residur 891':        {einheit:'l',  verbrauch:0.09,  preis:null},
+};
+const KATALOG_GRUPPEN = ['Schutz / Vorbereitung','Grundierung','Spachtelarbeiten','Innenanstrich','Tapezieren','Lacke / Metall','Fassade','Zubehör'];
+// h = Aufwand je Einheit; mat = [[Produkt, Faktor]] (Faktor × Verbrauch, z. B. Anzahl Anstriche); h null = pauschal / nach Aufwand
+const KATALOG_STANDARD = [];   // Leistungstexte werden per Datei eingespielt (nur lokal gespeichert)
+
+Object.assign(KALK_STANDARD.produkte, PRODUKTE_KATALOG);
+const KAT_EINHEITEN = ['m²','lfm','Stk','Seite','Std','psch'];
+
+function ladeKatalog(){
+  try{ const k = JSON.parse(localStorage.getItem('katalog') || 'null'); if (Array.isArray(k) && k.length) return k; }catch{}
+  return JSON.parse(JSON.stringify(KATALOG_STANDARD));
+}
+const speichereKatalog = k => ls.set('katalog', JSON.stringify(k));
+const produktBez = (key, P) => (P && P.bez) || (PRODUKT_QUELLE[key] && PRODUKT_QUELLE[key].bez) || key;
+const produktQuelle = (key, P) => (P && P.sorte) ? {sorte:P.sorte, gebinde:P.gebinde, text:P.text, laenge:P.laenge, genau:P.genau} : PRODUKT_QUELLE[key];
+
+// Einheitspreis einer Katalog-Leistung
+function epKatalog(e, K){
+  if (e.fix != null && e.fix !== '') return {ep:+e.fix, lohn:null, mat:null, fehlt:[], fix:true};
+  if (e.h == null || e.h === '') return {ep:null, grund:'pauschal / nach Aufwand'};
+  if (!K.stundensatz) return {ep:null, grund:'Stundensatz fehlt'};
+  let mat = 0; const fehlt = [];
+  for (const [name, f] of e.mat||[]){ const P = K.produkte[name];
+    if (!P || P.preis == null){ fehlt.push(produktBez(name, P)); continue; }
+    mat += P.preis * P.verbrauch * (+f||0); }
+  const lohn = (+e.h) * K.stundensatz;
+  const ep = Math.round((lohn + mat*(1+K.aufschlag/100)) * (1+K.wg/100) * 100) / 100;
+  return {ep, lohn, mat, fehlt};
+}
+
+/* ---------- Brillux-Preisliste (PDF) einlesen ---------- */
+async function pdfZeilen(file){
+  const pdfjs = await import(new URL('lib/pdf.min.mjs', location.href).href);
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL('lib/pdf.worker.min.mjs', location.href).href;
+  const doc = await pdfjs.getDocument({data: new Uint8Array(await file.arrayBuffer())}).promise;
+  const out = [];
+  for (let n = 1; n <= doc.numPages; n++){
+    const tc = await (await doc.getPage(n)).getTextContent();
+    const rows = [];
+    for (const it of tc.items){
+      if (!it.str || !it.str.trim()) continue;
+      const x = it.transform[4], y = it.transform[5];
+      let r = rows.find(r=>Math.abs(r.y - y) < 2.5);
+      if (!r){ r = {y, items:[]}; rows.push(r); }
+      r.items.push({x, w:it.width, s:it.str});
+    }
+    rows.sort((a,b)=>b.y - a.y);
+    for (const r of rows){
+      r.items.sort((a,b)=>a.x - b.x);
+      let line = '', end = null;
+      for (const it of r.items){
+        if (end !== null){ const gap = it.x - end; line += gap > 4 ? '   ' : gap > 0.8 ? ' ' : ''; }
+        line += it.s; end = it.x + it.w;
+      }
+      out.push(line);
+    }
+  }
+  return out;
+}
+function parsePreisliste(lines){
+  const GEB = '(?:Eimer|Kanister|Dose|Flasche|Rolle|Stück|Karton|Sack|Beutel|Kartusche|Gebinde|Tube|Pack)';
+  const reArt = new RegExp('^([0-9/][\\w,/]{2,5})\\s{2,}(.*?)\\s*(\\S*' + GEB + ')\\s+(\\d+)\\s+([\\d.]+,\\d\\d)\\s*€/(\\S+)');
+  const prods = []; let cur = null, gueltig = null;
+  lines.forEach((l, i)=>{
+    if (!gueltig){ const g = l.match(/Preise gültig ab\s+(\d{2}\.\d{2}\.\d{4})/); if (g) gueltig = g[1]; }
+    const m = l.match(/^(\d{2,4})\s{2,}(\S.*?)\s*$/);
+    if (m && !/\s{2,}/.test(m[2]) && lines.slice(i+1, i+12).some(x=>x.includes('Produktdetails'))){
+      cur = {sorte:m[1], name:m[2].trim(), verbrauch:null, artikel:[]}; prods.push(cur); return;
+    }
+    if (!cur) return;
+    const v = l.match(/Verbrauch:\s*Ca\.\s*([\d,]+)\s*[-–]?\s*([\d,]*)\s*(ml|g|l|kg)\s*\/\s*m/i);
+    if (v && !cur.verbrauch){
+      const a = parseFloat(v[1].replace(',','.')), b = v[2] ? parseFloat(v[2].replace(',','.')) : a;
+      let w = (a+b)/2; if (/^(ml|g)$/i.test(v[3]) && w >= 1) w /= 1000;
+      cur.verbrauch = Math.round(w*1000)/1000;
+    }
+    const a = l.match(reArt);
+    if (a) cur.artikel.push({code:a[1], text:a[2].trim(), gebinde:a[3], preis:parseFloat(a[5].replace(/\./g,'').replace(',','.')), je:a[6]});
+  });
+  return {gueltig, produkte: prods.filter(p=>p.artikel.length)};
+}
+function artikelPreis(a, q){
+  if (['l','kg','m'].includes(a.je)) return a.preis;
+  if (a.je === 'Rolle'){ const m = a.gebinde.match(/([\d,]+)-m²-Rolle/); return m ? a.preis / parseFloat(m[1].replace(',','.')) : null; }
+  if (a.je === 'Stück' && q && q.laenge) return a.preis / q.laenge;
+  return null;
+}
+function findeArtikel(pl, q){
+  if (!q || !q.sorte) return null;
+  for (const p of pl.produkte.filter(p=>p.sorte === q.sorte)){
+    let c = p.artikel.filter(a=>!a.code.startsWith('/') && (!q.gebinde || a.gebinde === q.gebinde));
+    if (q.text) c = c.filter(a=> q.genau ? a.text === q.text : a.text.startsWith(q.text));
+    if (c.length) return {produkt:p, artikel:c[0]};
+  }
+  return null;
+}
+// Vergleich: welche Produktpreise ändern sich?
+function preisAenderungen(pl, K){
+  const out = [];
+  for (const [key, P] of Object.entries(K.produkte)){
+    const q = produktQuelle(key, P); const t = findeArtikel(pl, q); if (!t) continue;
+    const neu = artikelPreis(t.artikel, q); if (neu == null) continue;
+    out.push({key, bez:produktBez(key, P), einheit:P.einheit, alt:P.preis, neu:Math.round(neu*1000)/1000, gebinde:t.artikel.gebinde});
+  }
+  return out;
+}
+
+/* ---------- Ansicht: Kalkulationsprogramm ---------- */
+function viewKatalog(){
+  setHeader('Kalkulation', {back:true});
+  app.classList.add('breit');
+  let K = ladeKalk(), kat = ladeKatalog(), suche = '', offenId = null;
+  let pl = null; try{ pl = JSON.parse(localStorage.getItem('preisliste') || 'null'); }catch{}
+  const eur = v => v == null ? '–' : fmt(v) + ' €';
+  const fehlende = () => Object.entries(K.produkte).filter(([k,P])=>P.preis == null && kat.some(e=>(e.mat||[]).some(m=>m[0]===k)));
+  const pruefeSchritte = () => !K.stundensatz;
+
+  function zeileHtml(e){
+    const r = epKatalog(e, K);
+    return `<details class="kat" data-kid="${e.id}" ${offenId===e.id?'open':''}>
+      <summary>
+        <div class="kt"><b>${esc(e.kurz||'Neue Leistung')}</b>
+          <div class="muted ks" id="ks-${e.id}">${r.fix ? 'fester Preis' : r.ep!=null ? `Lohn ${eur(r.lohn)} · Material ${eur(r.mat)}${r.fehlt.length?` · <span style="color:var(--red)">ohne Preis: ${esc(r.fehlt.join(', '))}</span>`:''}` : esc(r.grund)}</div></div>
+        <div class="ke" id="ke-${e.id}">${r.ep!=null ? `<b>${fmt(r.ep)} €</b><span class="muted">/${esc(e.einheit)}</span>` : '<span class="muted">nach Aufwand</span>'}</div>
+      </summary>
+      <div class="kedit">
+        <div class="row">
+          <label class="f" style="flex:3"><span>Kurztext</span><input data-kf="kurz" value="${esc(e.kurz)}"></label>
+          <label class="f" style="flex:1.4"><span>Gruppe</span><select data-kf="gruppe">${KATALOG_GRUPPEN.map(g=>`<option ${g===e.gruppe?'selected':''}>${g}</option>`).join('')}</select></label>
+          <label class="f" style="flex:.9"><span>Einheit</span><select data-kf="einheit">${KAT_EINHEITEN.map(u=>`<option ${u===e.einheit?'selected':''}>${u}</option>`).join('')}</select></label>
+        </div>
+        <div class="row">
+          <label class="f"><span>Aufwand (Std je ${esc(e.einheit)})</span><input data-kf="h" inputmode="decimal" value="${e.h==null?'':String(e.h).replace('.',',')}" placeholder="leer = nach Aufwand"></label>
+          <label class="f"><span>Ziel-EP → Aufwand ausrechnen</span><input data-kziel inputmode="decimal" placeholder="z. B. 6,50 €"></label>
+          <label class="f"><span>oder fester Preis (ohne Kalkulation)</span><input data-kf="fix" inputmode="decimal" value="${e.fix==null?'':String(e.fix).replace('.',',')}" placeholder="–"></label>
+        </div>
+        <div class="lbl">Material (Faktor = Anzahl Anstriche bzw. Menge je ${esc(e.einheit)})</div>
+        ${(e.mat||[]).map(([name,f],j)=>{ const P=K.produkte[name]||{};
+          const menge = (P.verbrauch||0)*(+f||0), kosten = P.preis!=null ? P.preis*menge : null;
+          return `<div class="row kmat" style="align-items:center">
+            <select data-km="${j}" style="flex:3">${Object.keys(K.produkte).sort((a,b)=>produktBez(a,K.produkte[a]).localeCompare(produktBez(b,K.produkte[b]))).map(k=>`<option value="${esc(k)}" ${k===name?'selected':''}>${esc(produktBez(k,K.produkte[k]))}</option>`).join('')}</select>
+            <input data-kmf="${j}" inputmode="decimal" value="${String(f).replace('.',',')}" style="flex:.7;text-align:right">
+            <div class="muted" style="flex:2;font-size:13px">= ${fmt(menge,3)} ${esc(P.einheit||'')} · ${kosten!=null?fmt(kosten)+' €':'<span style="color:var(--red)">kein Preis</span>'}</div>
+            <button class="x" data-kmdel="${j}" aria-label="Material entfernen">✕</button></div>`; }).join('')}
+        <div class="actions" style="margin-bottom:10px">
+          <button class="btn sec small" data-kmadd>+ Material</button>
+          ${pl ? '<button class="btn sec small" data-kmpl>+ aus Brillux-Preisliste</button>' : ''}
+          <button class="btn sec small" data-kerkenne>Produkte im Text erkennen</button>
+        </div>
+        <label class="f"><span>Langtext (Brillux-Ausschreibungstext)</span><textarea data-kf="lang" style="min-height:180px;font-size:15px">${esc(e.lang)}</textarea></label>
+        <div class="actions"><button class="btn sec small" data-kdup>Kopieren</button><button class="btn sec small" data-kdel style="color:var(--red)">Löschen</button></div>
+      </div>
+    </details>`;
+  }
+
+  function render(){
+    K = ladeKalk();
+    const liste = kat.filter(e=>!suche || (e.kurz+' '+e.lang+' '+e.gruppe).toLowerCase().includes(suche.toLowerCase()));
+    const fehlt = fehlende();
+    app.innerHTML = `
+      <div class="kat-kopf">
+        <div class="card" style="margin:0">
+          <h2>Brillux-Preise</h2>
+          ${pl ? `<div><b>Preisliste gültig ab ${esc(pl.gueltig||'?')}</b> · ${pl.produkte.length} Produkte<br><span class="muted" style="font-size:13px">eingelesen am ${fmtDate(pl.eingelesen)}</span></div>`
+               : `<div class="muted">Noch keine Preisliste eingelesen. Preise stammen aus deinem Kalkulations-Code.</div>`}
+          <label class="btn block" style="margin-top:10px"><input type="file" accept="application/pdf,.pdf" id="plFile" hidden>📄 Neue Preisliste einlesen (PDF)</label>
+          ${fehlt.length ? `<p style="font-size:13px;margin:8px 0 0;color:var(--red)">Ohne Preis: ${esc(fehlt.map(([k,P])=>produktBez(k,P)).join(', '))}</p>` : ''}
+        </div>
+        <div class="card" style="margin:0">
+          <h2>Grundwerte</h2>
+          ${K.stundensatz ? `<div>Stundensatz <b>${fmt(K.stundensatz)} €</b> · W+G <b>${fmt(K.wg,0)} %</b> · Materialaufschlag <b>${fmt(K.aufschlag,0)} %</b></div>`
+                          : `<div style="color:var(--red)"><b>Stundensatz fehlt</b> – ohne ihn keine Preise.</div>`}
+          <div class="actions" style="margin-top:10px">
+            <a class="btn sec small" href="#/kalkulation">Grundwerte ändern</a>
+            <button class="btn sec small" id="kExport">📲 Für iPhone exportieren</button>
+            <label class="btn sec small"><input type="file" accept=".json,application/json" id="kImport" hidden>Datei einspielen</label>
+          </div>
+        </div>
+      </div>
+      <div id="plDiff"></div>
+      <div class="row" style="margin:14px 0 6px;align-items:center">
+        <input id="kSuche" value="${esc(suche)}" placeholder="🔍 Leistung suchen (Text, Produkt …)" style="flex:3">
+        <button class="btn" id="kNeu" style="flex:none">+ Neue Leistung</button>
+      </div>
+      ${!kat.length ? `<div class="card" style="border:2px solid var(--yellow)"><b>Noch keine Leistungstexte.</b>
+        <p class="muted" style="margin:4px 0 0">Deine Datei „Kalkulation-Boehme.json“ oben mit <b>„Datei einspielen“</b> laden – dann sind alle Brillux-Texte, Aufwandswerte und Grundwerte da. Oder mit „+ Neue Leistung“ selbst anlegen.</p></div>` : ''}
+      ${KATALOG_GRUPPEN.map(g=>{ const l = liste.filter(e=>e.gruppe===g); if (!l.length) return '';
+        return `<h2 class="kgruppe">${g}</h2><div class="card" style="padding:0 14px">${l.map(zeileHtml).join('')}</div>`; }).join('') || (kat.length ? '<p class="muted">Keine Leistung gefunden.</p>' : '')}
+      <p class="muted" style="font-size:13px">Preise und Texte werden nur auf diesem Gerät gespeichert (und in deiner Sicherung).</p>`;
+    bind();
+  }
+  const speichern = () => speichereKatalog(kat);
+  const eintrag = el => kat.find(e=>e.id === el.closest('[data-kid]').dataset.kid);
+  function aktualisiere(e){
+    const r = epKatalog(e, ladeKalk());
+    const ke = $('#ke-'+e.id), ks = $('#ks-'+e.id);
+    if (ke) ke.innerHTML = r.ep!=null ? `<b>${fmt(r.ep)} €</b><span class="muted">/${esc(e.einheit)}</span>` : '<span class="muted">nach Aufwand</span>';
+    if (ks) ks.innerHTML = r.fix ? 'fester Preis' : r.ep!=null ? `Lohn ${eur(r.lohn)} · Material ${eur(r.mat)}${r.fehlt.length?` · <span style="color:var(--red)">ohne Preis: ${esc(r.fehlt.join(', '))}</span>`:''}` : esc(r.grund);
+  }
+  function bind(){
+    $('#kSuche').oninput = debounce(e=>{ suche = e.target.value; const pos = e.target.selectionStart; render(); const s=$('#kSuche'); s.focus(); s.setSelectionRange(pos,pos); }, 250);
+    $('#kNeu').onclick = ()=>{ const e = {id:uid(), gruppe:'Innenanstrich', einheit:'m²', h:null, mat:[], kurz:'', lang:''};
+      kat.push(e); speichern(); offenId = e.id; suche=''; render(); const d=$(`[data-kid="${e.id}"]`); d.scrollIntoView({block:'center'}); d.querySelector('[data-kf="kurz"]').focus(); };
+    $$('details.kat').forEach(d=>d.addEventListener('toggle', ()=>{ if (d.open) offenId = d.dataset.kid; }));
+    $$('[data-kf]').forEach(inp=>{
+      const ev = inp.tagName==='SELECT' ? 'onchange' : 'oninput';
+      inp[ev] = ()=>{ const e = eintrag(inp), f = inp.dataset.kf;
+        if (f==='h' || f==='fix'){ const n = num(inp.value); e[f] = n==null ? null : n; }
+        else e[f] = inp.value;
+        speichern(); aktualisiere(e);
+        if (f==='kurz'){ const b = inp.closest('details').querySelector('summary .kt b'); if (b) b.textContent = inp.value || 'Neue Leistung'; }
+        if (f==='gruppe' || f==='einheit') render();
+      };
+    });
+    $$('[data-kziel]').forEach(inp=>inp.onchange=()=>{
+      const e = eintrag(inp), ziel = num(inp.value), K2 = ladeKalk(); if (ziel==null || !K2.stundensatz) return;
+      let mat = 0; for (const [n,f] of e.mat||[]){ const P=K2.produkte[n]; if (P && P.preis!=null) mat += P.preis*P.verbrauch*(+f||0); }
+      const h = (ziel/(1+K2.wg/100) - mat*(1+K2.aufschlag/100)) / K2.stundensatz;
+      if (h < 0){ alert('Der Ziel-Preis ist niedriger als das Material allein.'); return; }
+      e.h = Math.round(h*10000)/10000; e.fix = null; speichern(); render(); toast(`Aufwand ${fmt(e.h,4)} Std → ${fmt(epKatalog(e,ladeKalk()).ep)} €`);
+    });
+    $$('[data-km]').forEach(s=>s.onchange=()=>{ const e=eintrag(s); e.mat[+s.dataset.km][0]=s.value; speichern(); render(); });
+    $$('[data-kmf]').forEach(s=>s.oninput=()=>{ const e=eintrag(s); e.mat[+s.dataset.kmf][1]=num(s.value)||0; speichern(); aktualisiere(e); });
+    $$('[data-kmdel]').forEach(b=>b.onclick=()=>{ const e=eintrag(b); e.mat.splice(+b.dataset.kmdel,1); speichern(); render(); });
+    $$('[data-kmadd]').forEach(b=>b.onclick=()=>{ const e=eintrag(b); (e.mat ||= []).push(['Brillux Superlux', 1]); speichern(); render(); });
+    $$('[data-kmpl]').forEach(b=>b.onclick=()=>produktWahl(eintrag(b)));
+    $$('[data-kerkenne]').forEach(b=>b.onclick=()=>{
+      const e = eintrag(b), text = e.kurz + '\n' + e.lang; let neu = 0;
+      for (const [key, P] of Object.entries(ladeKalk().produkte)){
+        const q = produktQuelle(key, P); if (!q || !q.sorte || q.sorte.length < 3) continue;
+        if (!new RegExp('\\b' + q.sorte + '\\b').test(text) || (e.mat||[]).some(m=>m[0]===key)) continue;
+        const name = produktBez(key, P).replace(/\s*\d+$/,'').split(' ').pop();
+        const zweimal = new RegExp('Zwischenanstrich mit[^\\n]*' + q.sorte).test(text) && new RegExp('Schlussanstrich mit[^\\n]*' + q.sorte).test(text);
+        (e.mat ||= []).push([key, zweimal ? 2 : 1]); neu++;
+      }
+      speichern(); render(); toast(neu ? `${neu} Produkt(e) übernommen – Menge bitte prüfen` : 'Keine weiteren Produkte erkannt');
+    });
+    $$('[data-kdup]').forEach(b=>b.onclick=()=>{ const e=eintrag(b), c=JSON.parse(JSON.stringify(e)); c.id=uid(); c.kurz += ' (Kopie)';
+      kat.splice(kat.indexOf(e)+1, 0, c); speichern(); offenId=c.id; render(); });
+    $$('[data-kdel]').forEach(b=>b.onclick=()=>{ const e=eintrag(b); if (!confirm(`„${e.kurz}“ löschen?`)) return;
+      kat.splice(kat.indexOf(e),1); speichern(); render(); });
+    $('#plFile').onchange = e => preislisteEinlesen(e.target.files[0]);
+    $('#kExport').onclick = kalkExport;
+    $('#kImport').onchange = async e => { if (await kalkDateiEinspielen(e.target.files[0])){ kat = ladeKatalog(); render(); } };
+  }
+
+  async function preislisteEinlesen(file){
+    if (!file) return;
+    const box = $('#plDiff'); box.innerHTML = `<div class="card">⏳ Preisliste wird gelesen … (${esc(file.name)})</div>`;
+    try{
+      const res = parsePreisliste(await pdfZeilen(file));
+      if (!res.produkte.length) throw new Error('In der Datei wurden keine Brillux-Produkte gefunden.');
+      const diff = preisAenderungen(res, ladeKalk());
+      const geaendert = diff.filter(d=>d.alt==null || Math.abs(d.neu - d.alt) > 0.0005);
+      box.innerHTML = `<div class="card" style="border:2px solid var(--yellow)">
+        <h2>Preisliste gelesen</h2>
+        <p style="margin-top:0"><b>${res.produkte.length} Produkte</b> gefunden · gültig ab <b>${esc(res.gueltig||'?')}</b>.
+          ${geaendert.length} von ${diff.length} deiner Produkte ändern sich:</p>
+        <table class="kdiff"><thead><tr><th>Produkt</th><th>Gebinde</th><th class="n">bisher</th><th class="n">neu</th><th class="n">Δ</th></tr></thead><tbody>
+          ${diff.map(d=>{ const p = d.alt ? (d.neu/d.alt-1)*100 : null;
+            return `<tr ${d.alt!=null && Math.abs(d.neu-d.alt)<=0.0005?'class="muted"':''}><td>${esc(d.bez)}</td><td>${esc(d.gebinde)}</td>
+              <td class="n">${d.alt!=null?fmt(d.alt)+' €/'+esc(d.einheit):'–'}</td><td class="n"><b>${fmt(d.neu)} €/${esc(d.einheit)}</b></td>
+              <td class="n" style="color:${p>0.05?'var(--red)':p<-0.05?'var(--green)':'inherit'}">${p==null?'neu':(p>0?'+':'')+fmt(p,1)+' %'}</td></tr>`; }).join('')}
+        </tbody></table>
+        <div class="actions" style="margin-top:10px"><button class="btn" id="plOk">Preise übernehmen</button><button class="btn sec" id="plAb">Abbrechen</button></div></div>`;
+      $('#plAb').onclick = ()=>{ box.innerHTML=''; };
+      $('#plOk').onclick = ()=>{
+        const K2 = ladeKalk();
+        for (const d of diff){ K2.produkte[d.key].preis = d.neu; K2.produkte[d.key].s = false; }
+        speichereKalk(K2);
+        const kompakt = {gueltig:res.gueltig, eingelesen:Date.now(), produkte:res.produkte.map(p=>({sorte:p.sorte, name:p.name, verbrauch:p.verbrauch,
+          artikel:p.artikel.filter(a=>!a.code.startsWith('/')).map(a=>({code:a.code, text:a.text, gebinde:a.gebinde, preis:a.preis, je:a.je}))}))};
+        ls.set('preisliste', JSON.stringify(kompakt)); pl = kompakt;
+        toast(`${diff.length} Preise übernommen – alle m²-Preise sind aktualisiert`); render();
+      };
+    }catch(err){ console.error(err); box.innerHTML = `<div class="card" style="border:2px solid var(--red)">Die Preisliste konnte nicht gelesen werden: ${esc(err.message)}</div>`; }
+  }
+
+  // Beliebiges Produkt aus der eingelesenen Preisliste als Material hinzufügen
+  function produktWahl(e){
+    const ov = document.createElement('div'); ov.className = 'viewer'; ov.style.background = 'rgba(0,0,0,.6)';
+    ov.innerHTML = `<div class="card" style="max-width:720px;width:100%;margin:auto;max-height:85vh;display:flex;flex-direction:column">
+      <div class="row" style="align-items:center"><input id="pwSuche" placeholder="Produkt oder Sortennummer, z. B. Superlux oder 3000" style="flex:1"><button class="btn sec small" id="pwZu" style="flex:none">Schließen</button></div>
+      <div id="pwListe" style="overflow:auto;margin-top:10px"></div></div>`;
+    document.body.appendChild(ov);
+    const liste = () => { const q = $('#pwSuche').value.toLowerCase();
+      $('#pwListe').innerHTML = pl.produkte.filter(p=>!q || (p.sorte+' '+p.name).toLowerCase().includes(q)).slice(0,60).map((p,i)=>`
+        <div style="border-bottom:1px solid var(--line);padding:6px 0"><b>${esc(p.name)}</b> <span class="muted">${p.verbrauch?`· ca. ${fmt(p.verbrauch,3)} je m²`:''}</span>
+        <div class="chips" style="margin:4px 0 0">${p.artikel.map((a,j)=>`<button class="chip" data-pw="${pl.produkte.indexOf(p)}|${j}">${esc(a.gebinde)}${a.text?' · '+esc(a.text):''} · ${fmt(a.preis)} €/${esc(a.je)}</button>`).join('')}</div></div>`).join('') || '<p class="muted">Nichts gefunden.</p>';
+      $$('[data-pw]', ov).forEach(b=>b.onclick=()=>{
+        const [pi,ai] = b.dataset.pw.split('|').map(Number), p = pl.produkte[pi], a = p.artikel[ai];
+        const einheit = a.je==='Rolle' ? 'm²' : a.je==='Stück' ? 'Stk' : a.je;
+        const preis = artikelPreis(a, {}) ?? a.preis;
+        const K2 = ladeKalk(), key = p.name;
+        K2.produkte[key] = {einheit, verbrauch: p.verbrauch || 1, preis, bez:p.name, sorte:p.sorte, gebinde:a.gebinde, text:a.text, s:false};
+        speichereKalk(K2);
+        (e.mat ||= []).push([key, 1]); speichern(); ov.remove(); render();
+        toast(`${p.name} hinzugefügt – Faktor bitte prüfen`);
+      });
+    };
+    $('#pwSuche').oninput = liste; $('#pwZu').onclick = ()=>ov.remove(); liste(); $('#pwSuche').focus();
+  }
+  render();
+}
+
+/* ---------- Kalkulation zwischen Mac und iPhone austauschen ---------- */
+async function kalkExport(){
+  const daten = {app:'aufmass-kalk', version:1, exportiert:new Date().toISOString(),
+    kalk: JSON.parse(ls.get('kalk') || '{}'), katalog: ladeKatalog()};
+  const file = new File([JSON.stringify(daten)], `Kalkulation-${new Date().toISOString().slice(0,10)}.json`, {type:'application/json'});
+  const r = await dateiTeilen(file, 'Kalkulation');
+  if (r === null){ const a=document.createElement('a'); a.href=URL.createObjectURL(file); a.download=file.name; a.click(); }
+  toast('Kalkulation exportiert – auf dem iPhone unter ⚙︎ → Kalkulation einspielen');
+}
+async function kalkDateiEinspielen(file){
+  if (!file) return false;
+  try{
+    const d = JSON.parse(await file.text());
+    if (d.app !== 'aufmass-kalk') throw new Error('Das ist keine Kalkulations-Datei.');
+    if (!confirm('Kalkulation aus der Datei übernehmen? Deine bisherigen Preise, Aufwandswerte und Leistungstexte werden ersetzt.')) return false;
+    ls.set('kalk', JSON.stringify(d.kalk || {}));
+    if (Array.isArray(d.katalog)) speichereKatalog(d.katalog);
+    toast('Kalkulation übernommen ✓'); return true;
+  }catch(e){ alert('Einspielen fehlgeschlagen: ' + e.message); return false; }
+}
+
 
 /* ---------- Einstellungen: Kalkulation ---------- */
 function viewKalk(){
@@ -1955,6 +2356,7 @@ function viewKalk(){
       <h2>Daten einfügen / sichern</h2>
       <textarea id="k-json" placeholder="Kalkulationsdaten hier einfügen (Code von Claude) …" style="min-height:70px;font-size:14px"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn" id="k-imp">Einfügen</button><button class="btn sec" id="k-exp">Meine Werte kopieren</button></div>
+      <label class="btn sec block" style="margin-top:8px"><input type="file" accept=".json,application/json" id="k-datei" hidden>📲 Kalkulation aus Datei einspielen (vom Mac)</label>
     </div>`;
   bindSecs();
   const neu = () => ladeKalk();
@@ -1977,6 +2379,7 @@ function viewKalk(){
       speichereKalk(k); toast('Kalkulationsdaten übernommen ✓'); viewKalk();
     }catch(e){ alert('Der eingefügte Text ist kein gültiger Kalkulations-Code.'); }
   };
+  $('#k-datei').onchange = async e => { if (await kalkDateiEinspielen(e.target.files[0])) viewKalk(); };
   $('#k-exp').onclick = async () => { const t = localStorage.getItem('kalk') || '{}';
     try{ await navigator.clipboard.writeText(t); toast('Kopiert'); }catch{ prompt('Deine Werte:', t); } };
 }
@@ -2388,7 +2791,8 @@ function viewData(){
       <p class="muted" id="usage" style="font-size:14px;margin-bottom:0"></p>
     </div>
     <div class="card"><h2>Kalkulation</h2><p style="margin-top:0">Stundensatz, Wagnis &amp; Gewinn, Aufwandswerte und Materialpreise.</p>
-      <a class="btn sec block" href="#/kalkulation">⚙︎ Kalkulation bearbeiten</a></div>
+      <a class="btn sec block" href="#/kalkulation" style="margin-bottom:8px">⚙︎ Kalkulation bearbeiten</a>
+      <a class="btn sec block" href="#/katalog">📊 Leistungstexte &amp; m²-Preise</a></div>
     <div class="card"><h2>Hilfe</h2><a href="#/hilfe">Leica DISTO verbinden & benutzen</a></div>`;
   if (navigator.storage?.estimate) navigator.storage.estimate().then(e=>{
     $('#usage').textContent=`Belegter Speicher: ${(e.usage/1048576).toFixed(1)} MB · Letzte Sicherung: ${letzteSicherung() ? new Date(letzteSicherung()).toLocaleDateString('de-DE')+' ('+vorTagen(letzteSicherung())+')' : 'noch keine'}`;
@@ -2429,7 +2833,7 @@ async function exportAll(){
   toast('Sicherung wird erstellt …');
   const photos = await Promise.all((await all('photos')).map(async p=>({...p, blob: await blobToB64(p.blob), annot: p.annot ? await blobToB64(p.annot) : undefined})));
   const data = {app:'aufmass', version:1, exported:new Date().toISOString(),
-    projects: await all('projects'), rooms: await all('rooms'), photos, kalk: ls.get('kalk')};
+    projects: await all('projects'), rooms: await all('rooms'), photos, kalk: ls.get('kalk'), katalog: ls.get('katalog'), preisliste: ls.get('preisliste')};
   const file = new File([JSON.stringify(data)], `Aufmass-Sicherung-${new Date().toISOString().slice(0,10)}.json`, {type:'application/json'});
   const geteilt = await dateiTeilen(file, 'Aufmaß-Sicherung');
   if (geteilt === true) return gesichert();
@@ -2447,6 +2851,8 @@ async function importAll(file){
     for (const p of data.projects) await put('projects', p);
     for (const r of data.rooms) await put('rooms', r);
     if (data.kalk) ls.set('kalk', data.kalk);
+    if (data.katalog) ls.set('katalog', data.katalog);
+    if (data.preisliste) ls.set('preisliste', data.preisliste);
     for (const ph of data.photos){ ph.blob = await (await fetch(ph.blob)).blob(); if (ph.annot) ph.annot = await (await fetch(ph.annot)).blob(); await put('photos', ph); }
     toast('Sicherung eingespielt'); location.hash='#/';
   }catch(e){ alert('Fehler beim Einspielen: '+e.message); }
