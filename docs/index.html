@@ -308,10 +308,16 @@ const VORARBEITEN = ['Alte Tapete entfernen','Untergrund reinigen','Risse ausbes
   'Spachteln Q4','Grundierung','Schimmelbehandlung'];
 const VORARBEITEN_FASSADE = ['Reinigen (Hochdruck)','Algen-/Pilzbehandlung','Risse sanieren','Putz ausbessern',
   'Grundierung','Armierung mit Gewebe'];
-const APP_VERSION = '50';
-// Relief-Kleinrolle 0,53 × 10,05 m = 5,33 m², 15 % Verschnitt/Musteransatz
-const rollenRelief = m2 => m2 > 0 ? Math.ceil(m2 * 1.15 / 5.33) : 0;
-const rollenText = (belag, m2) => /^Relief/.test(belag||'') && m2 > 0 ? `≈ ${rollenRelief(m2)} Rollen Tapete (0,53 × 10,05 m, inkl. 15 % Verschnitt)` : '';
+const APP_VERSION = '51';
+// Rollengrößen der Tapeten (Brillux) mit Verschnitt; Relief mit Musteransatz
+const RELIEF_ROLLE = {m2:5.33, vs:1.15, mass:'0,53 × 10,05 m'};
+const ROLLEN = {'Raufaser':{m2:17.755, vs:1.10, mass:'0,53 × 33,5 m'}, 'Lightvlies 130':{m2:30, vs:1.10, mass:'0,75 × 40 m'},
+  'Vlies (andere)':{m2:5.33, vs:1.10, mass:'0,53 × 10,05 m, Standardrolle'}};
+const rolleVon = belag => /^Relief/.test(belag||'') ? RELIEF_ROLLE : ROLLEN[belag];
+const rollenBedarf = (belag, m2) => { const R = rolleVon(belag); return R && m2 > 0 ? Math.ceil(m2 * R.vs / R.m2) : 0; };
+const rollenRelief = m2 => rollenBedarf('Relief', m2);
+const rollenText = (belag, m2) => { const R = rolleVon(belag), n = rollenBedarf(belag, m2);
+  return n ? `≈ ${n} ${n===1?'Rolle':'Rollen'} Tapete (${R.mass}, inkl. ${Math.round((R.vs-1)*100)} % Verschnitt)` : ''; };
 const BELAEGE = ['Raufaser','Lightvlies 130','Relief S','Relief XL','Relief pure','Relief (Tapete extra)','Vlies (andere)'];
 const ANSTRICHE_INNEN = ['Brillux Superlux','Brillux Intromatt','Brillux Raulan','Brillux Glemalux','Brillux Sedashine','Brillux Sedagloss','Brillux Sensocryl matt','Brillux Sensocryl seidenmatt','Brillux Sensocryl seidenglänzend'];
 const ANSTRICHE_FASSADE = ['Brillux Silicon-Fassadenfarbe','Brillux Fassadenfarbe Acryl','Brillux Fassadenfarbe Silikat'];
@@ -337,9 +343,10 @@ function wandLaengen(r){
 }
 
 // Kurzbeschreibung einer Fläche, z. B. "Spachteln Q2 · Raufaser · 2× Brillux Intromatt"
-function flaecheText(f){
+function flaecheText(f, m2){
   if (!f) return '';
-  return [...(f.vor||[]), f.belag ? f.belag+' tapezieren' : '', f.anstrich ? `${f.anzahl||2}× ${f.anstrich}${f.farbton?`, Farbton ${f.farbton}`:''}` : '']
+  const n = f.belag && m2 ? rollenBedarf(f.belag, m2) : 0;
+  return [...(f.vor||[]), f.belag ? f.belag+' tapezieren'+(n?` (≈ ${n} ${n===1?'Rolle':'Rollen'})`:'') : '', f.anstrich ? `${f.anzahl||2}× ${f.anstrich}${f.farbton?`, Farbton ${f.farbton}`:''}` : '']
     .filter(Boolean).join(' · ');
 }
 
@@ -877,7 +884,7 @@ async function viewProject(id){
     const zeile = r.typ==='fassade'
       ? `Fassade ${fmt(c.fassade)} m²${c.sockel?` · Sockel ${fmt(c.sockel)} m²`:''}`
       : `Wand ${fmt(c.wand)} m² · Decke ${fmt(c.decke)} m²`;
-    const arb = flaechenVon(r).map(([k,t])=>{ const s=flaecheText(r.flaechen[k]); return s?`${t}: ${s}`:''; }).filter(Boolean).join(' | ');
+    const arb = flaechenVon(r).map(([k,t])=>{ const s=flaecheText(r.flaechen[k], calc(r).fl[k]); return s?`${t}: ${s}`:''; }).filter(Boolean).join(' | ');
     return `<a class="list-item" href="#/r/${r.id}" style="box-shadow:none"><div class="grow">
       <div class="t">${esc(r.name||(r.typ==='fassade'?'Fassadenseite':'Raum ohne Namen'))}</div>
       <div class="s">${zeile}${np?` · 📷 ${np}`:''}</div>
@@ -1112,7 +1119,7 @@ async function viewRoom(id){
     abz: () => { const c=calc(r), n=r.abzuege.reduce((s,a)=>s+(num(a.n)??1),0);
       return n ? `${n} Öffnung${n>1?'en':''}${c.abzug?` · −${fmt(c.abzug)} m²`:''}${c.leibung?` · +${fmt(c.leibung)} Leibung`:''}` : 'keine'; },
     arb: () => { const t = flaechenVon(r).map(([k,tt])=>{ const f=r.flaechen[k]; if (!f) return '';
-        const x=[f.belag ? f.belag + (/^Relief/.test(f.belag) ? ` (${rollenRelief(calc(r).fl[k])} Rollen)` : '') : '', f.anstrich?f.anstrich.replace('Brillux ','')+(f.farbton?` (${f.farbton})`:''):''].filter(Boolean).join(' + '); return x?`${tt}: ${x}`:''; })
+        const x=[f.belag ? f.belag + (rollenBedarf(f.belag, calc(r).fl[k]) ? ` (≈ ${rollenBedarf(f.belag, calc(r).fl[k])} Rl.)` : '') : '', f.anstrich?f.anstrich.replace('Brillux ','')+(f.farbton?` (${f.farbton})`:''):''].filter(Boolean).join(' + '); return x?`${tt}: ${x}`:''; })
         .filter(Boolean); if (r.arbeiten.length) t.push(`+${r.arbeiten.length}`); return t.join(' · ') || 'noch nichts gewählt'; },
     pos: () => r.pos.length ? r.pos.map(x=>`${x.label||'Pos.'} ${fmtMenge(x)} ${POS_UNITS[x.art]}${hkZusatz(x)}`).join(' · ') : 'keine',
   };
@@ -1599,7 +1606,7 @@ async function viewReport(id){
       : r.form==='dach' ? `Dachschräge (${c.n}) · ${esc(r.l)} × ${esc(r.b)} m · H ${esc(r.h)} · K ${esc(r.kn)} · S ${esc(r.sl)} m · Schrägen ${fmt(c.schraege)} m²`
       : r.form==='treppe' ? `Treppenhaus · ${esc(r.l)} × ${esc(r.b)} m · Gesamthöhe ${esc(r.h)} m${r.geschosse?` · ${esc(r.geschosse)} Geschosse`:''}`
       : `${esc(r.l)} × ${esc(r.b)} m · H ${esc(r.h)} m`;
-    const arb = flaechenVon(r).map(([k,t])=>{ const x=flaecheText(r.flaechen[k]); return x?`<b>${t}:</b> ${esc(x.replace(/Brillux /g,''))}`:''; }).filter(Boolean)
+    const arb = flaechenVon(r).map(([k,t])=>{ const x=flaecheText(r.flaechen[k], c.fl[k]); return x?`<b>${t}:</b> ${esc(x.replace(/Brillux /g,''))}`:''; }).filter(Boolean)
       .concat((r.arbeiten||[]).length?[`<b>Sonstiges:</b> ${esc(r.arbeiten.join(', '))}`]:[]).concat(r.pos.map(x=>`${esc(x.label||'Position')} ${fmtMenge(x)} ${POS_UNITS[x.art]}${hkZusatz(x)}`));
     return `<div class="room">
       <div class="rhead"><b>${esc(r.name||(r.typ==='fassade'?'Fassade':'Raum'))}</b><span>${masse}</span></div>
@@ -1626,6 +1633,11 @@ async function viewReport(id){
 
     <h2 class="rh">Leistungen <span class="small" style="text-transform:none;letter-spacing:0;color:#777">· Material Brillux · Flächen nach VOB</span></h2>
     ${liste.length ? `<table><tbody>${leistHtml}</tbody></table>` : '<p class="small">Noch keine Arbeiten ausgewählt.</p>'}
+    ${(()=>{ const sum = {};
+      for (const r of rooms) if (r.typ!=='fassade'){ const c = calc(r);
+        for (const [k] of flaechenVon(r)){ const f = r.flaechen?.[k]; if (f?.belag && rolleVon(f.belag)) sum[f.belag] = (sum[f.belag]||0) + (c.fl[k]||0); } }
+      const t = Object.entries(sum).filter(([b,m])=>m>0).map(([b,m])=>`${esc(b)}: <b>${rollenBedarf(b,m)} ${rollenBedarf(b,m)===1?'Rolle':'Rollen'}</b> <span style="color:#777">(${fmt(m)} m², ${rolleVon(b).mass})</span>`);
+      return t.length ? `<p class="small" style="margin:6px 0 0"><b>Tapetenbedarf:</b> ${t.join(' · ')}</p>` : ''; })()}
     ${posAll.length ? `<p class="small" style="margin:6px 0 0"><b>Gemessen:</b> ${posAll.map(e=>`${esc(e.label)} ${e.art==='stk'?fmt(e.menge,0):fmt(e.menge)} ${POS_UNITS[e.art]}`).join(' · ')}</p>` : ''}
 
     ${ri.length?`<h2 class="rh">Räume</h2>
@@ -2792,7 +2804,7 @@ async function projectText(id){
     for (const x of r.pos) t+=`${x.label||'Position'}: ${fmtMenge(x)} ${POS_UNITS[x.art]}${hkZusatz(x)}${x.art==='lfm'&&(x.werte||[]).filter(Boolean).length>1?` (${x.werte.filter(Boolean).join(' + ')})`:''}\n`;
     if (r.typ==='fassade') t+=`Fassadenfläche (VOB): ${fmt(c.fassade)} m²${c.sockel?` | Sockel: ${fmt(c.sockel)} m²`:''}\n`;
     else t+=`Wandfläche (VOB): ${fmt(c.wand)} m² | Decke: ${fmt(c.decke)} m² | Umfang: ${fmt(c.umfang)} m\n`;
-    for (const [k,tt] of flaechenVon(r)){ const s=flaecheText(r.flaechen[k]); if (s) t+=`${tt}: ${s}\n`; }
+    for (const [k,tt] of flaechenVon(r)){ const s=flaecheText(r.flaechen[k], calc(r).fl[k]); if (s) t+=`${tt}: ${s}\n`; }
     if ((r.arbeiten||[]).length) t+=`Sonstiges: ${r.arbeiten.join(', ')}\n`;
     if (r.notiz) t+=`Notiz: ${r.notiz}\n`;
     t+='\n';
