@@ -184,6 +184,9 @@ a{color:var(--red)}
 .rollen:empty{display:none}
 .syncinfo{text-align:center;font-size:13px;color:var(--green);margin:14px 0 0}
 .syncinfo.fehler{color:var(--red)}
+.pdfbox{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.pdfkarte{background:var(--card);border-radius:16px;padding:20px;width:100%;max-width:360px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.pdfkarte a.btn{text-decoration:none;display:block;box-sizing:border-box}
 .sub.fl .chip{padding:8px 12px;font-size:14px}
 /* Foto-Messung */
 .mov{position:fixed;inset:0;z-index:150;background:#111;display:flex;flex-direction:column}
@@ -517,7 +520,7 @@ const VORARBEITEN = ['Alte Tapete entfernen','Untergrund reinigen','Risse ausbes
   'Spachteln Q4','Grundierung','Schimmelbehandlung'];
 const VORARBEITEN_FASSADE = ['Reinigen (Hochdruck)','Algen-/Pilzbehandlung','Risse sanieren','Putz ausbessern',
   'Grundierung','Armierung mit Gewebe'];
-const APP_VERSION = '53';
+const APP_VERSION = '54';
 // Rollengrößen der Tapeten (Brillux) mit Verschnitt; Relief mit Musteransatz
 const RELIEF_ROLLE = {m2:5.33, vs:1.15, mass:'0,53 × 10,05 m'};
 const ROLLEN = {'Raufaser':{m2:17.755, vs:1.10, mass:'0,53 × 33,5 m'}, 'Lightvlies 130':{m2:30, vs:1.10, mass:'0,75 × 40 m'},
@@ -840,6 +843,26 @@ async function dateiTeilen(file, titel){
     try{ await navigator.share({files:[file], title: titel}); return true; }catch(e){ if (e.name==='AbortError') return false; }
   }
   return null;   // Teilen nicht möglich → Aufrufer zeigt/lädt die Datei
+}
+// Fertige PDF anbieten, wenn das Teilen-Menü nicht von selbst aufging (z. B. Mac-App, Safari):
+// eigene Knöpfe = frischer Klick, damit Browser Teilen/Öffnen/Sichern erlauben
+function pdfAnbieten(file){
+  document.querySelector('.pdfbox')?.remove();
+  const url = URL.createObjectURL(file), teilen = !!(navigator.canShare && navigator.canShare({files:[file]}));
+  const box = document.createElement('div'); box.className = 'pdfbox';
+  box.innerHTML = `<div class="pdfkarte"><div style="font-size:40px">📄</div>
+    <b>PDF ist fertig</b><div class="muted" style="font-size:13px;margin:4px 0 14px;word-break:break-all">${esc(file.name)}</div>
+    ${teilen ? `<button class="btn block" id="pdfTeilen" style="margin-bottom:8px">📤 Teilen / Drucken / Mail</button>` : ''}
+    <a class="btn ${teilen?'sec':''} block" href="${url}" target="_blank" rel="noopener" style="margin-bottom:8px">PDF öffnen</a>
+    <a class="btn sec block" href="${url}" download="${esc(file.name.replace(/[äöüÄÖÜß]/g, c=>({ä:'ae',ö:'oe',ü:'ue',Ä:'Ae',Ö:'Oe',Ü:'Ue',ß:'ss'}[c])))}" style="margin-bottom:8px">⬇︎ In „Downloads“ sichern</a>
+    <button class="btn sec block" id="pdfZu">Schließen</button></div>`;
+  document.body.appendChild(box);
+  const zu = () => { box.remove(); setTimeout(()=>URL.revokeObjectURL(url), 60000); };
+  box.querySelector('#pdfZu').onclick = zu;
+  box.onclick = e => { if (e.target === box) zu(); };
+  box.querySelector('#pdfTeilen')?.addEventListener('click', async () => {
+    try{ await navigator.share({files:[file], title:file.name}); zu(); }catch(e){ if (e.name !== 'AbortError') toast('Teilen nicht möglich – „PDF öffnen“ nehmen'); }
+  });
 }
 
 /* =========================================================
@@ -1931,8 +1954,7 @@ async function pdfTeilen(el, name){
     const geteilt = await dateiTeilen(file, name);
     if (geteilt !== null) return;
     // Falls Teilen nicht geht: PDF direkt anzeigen (dort über das Teilen-Symbol drucken/sichern)
-    const url = URL.createObjectURL(file);
-    const w = window.open(url, '_blank'); if (!w) location.href = url;
+    pdfAnbieten(file);
   }catch(e){
     console.error(e); alert('PDF konnte nicht erstellt werden: ' + e.message);
   }finally{
@@ -2963,7 +2985,7 @@ async function viewOffer(id){
         const blob = await angebotPdf(p, posten, s, K);
         const file = new File([blob], `Angebot_${dateiName(p.kunde)}_${p.angNr || 'ohne-Nr'}.pdf`, {type:'application/pdf'});
         const r = await dateiTeilen(file, file.name);
-        if (r === null){ const u = URL.createObjectURL(file); const w = window.open(u, '_blank'); if (!w) location.href = u; }
+        if (r === null) pdfAnbieten(file);
       }catch(err){ console.error(err); alert('PDF konnte nicht erstellt werden: ' + err.message); }
       finally{ b.disabled = false; b.textContent = '📄 Angebot als PDF erstellen'; }
     };
