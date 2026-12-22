@@ -182,6 +182,8 @@ a{color:var(--red)}
 .wahl select:not(.gesetzt){color:var(--muted)}
 .rollen{margin:3px 0 0 92px;font-size:13px;color:var(--muted)}
 .rollen:empty{display:none}
+.syncinfo{text-align:center;font-size:13px;color:var(--green);margin:14px 0 0}
+.syncinfo.fehler{color:var(--red)}
 .sub.fl .chip{padding:8px 12px;font-size:14px}
 /* Foto-Messung */
 .mov{position:fixed;inset:0;z-index:150;background:#111;display:flex;flex-direction:column}
@@ -262,11 +264,208 @@ function db(){
 }
 function req(r){ return new Promise((res,rej)=>{ r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
 async function store(name, mode='readonly'){ return (await db()).transaction(name, mode).objectStore(name); }
-const put    = async (s, v) => req((await store(s,'readwrite')).put(v));
+const putRoh = async (s, v) => req((await store(s,'readwrite')).put(v));
+const delRoh = async (s, id) => req((await store(s,'readwrite')).delete(id));
+const put    = async (s, v) => { v._t = Date.now(); const r = await putRoh(s, v); Sync.merke(s, v.id); return r; };
 const get    = async (s, id) => req((await store(s)).get(id));
-const del    = async (s, id) => req((await store(s,'readwrite')).delete(id));
+const del    = async (s, id) => { const r = await delRoh(s, id); Sync.merke(s, id, true); return r; };
 const all    = async (s) => req((await store(s)).getAll());
 const byIdx  = async (s, idx, v) => req((await store(s)).index(idx).getAll(v));
+
+/* =========================================================
+   Abgleich iPhone ↔ Mac über das eigene Supabase-Konto
+   (Zugangsdaten stehen nur im Gerät, nie im Programmcode)
+   ========================================================= */
+const Sync = (() => {
+  const L = k => { try{ return JSON.parse(localStorage.getItem('sync:'+k)); }catch{ return null; } };
+  const S = (k, v) => { try{ v==null ? localStorage.removeItem('sync:'+k) : localStorage.setItem('sync:'+k, JSON.stringify(v)); }catch{} };
+  const LS_KEYS = ['kalk','katalog','preisliste','vorlage'];
+  const STORES = ['projects','rooms','photos'];
+  const hash = v => { if (v==null) return 'null'; let h = 5381; for (let i=0; i<v.length; i++) h = (h*33 ^ v.charCodeAt(i)) | 0; return v.length+':'+h; };
+  const marke = weg => (weg?'-':'+') + Date.now() + Math.random().toString(36).slice(2,6);
+  let timer = null, laeuft = null, fehler = '', aenderungen = 0;
+
+  const cfg = () => L('cfg'), sitzung = () => L('sitzung');
+  const aktiv = () => !!(cfg() && sitzung());
+
+  function merke(s, id, weg=false){
+    if (!aktiv()) return;
+    const o = L('offen') || {}; o[s+'|'+id] = marke(weg); S('offen', o); bald();
+  }
+  function bald(ms=2500){ clearTimeout(timer); timer = setTimeout(jetzt, ms); }
+
+  async function auth(pfad, body){
+    const c = cfg();
+    const r = await fetch(c.url+'/auth/v1/'+pfad, {method:'POST', headers:{apikey:c.key, 'Content-Type':'application/json'}, body:JSON.stringify(body)});
+    const d = await r.json().catch(()=>({}));
+    if (!r.ok){
+      const m = d.error_description || d.msg || d.message || d.error || ('Fehler '+r.status);
+      throw new Error(/invalid login/i.test(m) ? 'E-Mail oder Passwort falsch' : m);
+    }
+    S('sitzung', {access_token:d.access_token, refresh_token:d.refresh_token,
+      ablauf: Date.now() + (d.expires_in||3600)*1000, user:{id:d.user.id, email:d.user.email}});
+  }
+  async function token(){
+    let z = sitzung(); if (!z) throw new Error('Nicht angemeldet');
+    if (Date.now() > z.ablauf - 120000){
+      try{ await auth('token?grant_type=refresh_token', {refresh_token:z.refresh_token}); }
+      catch(e){ if (navigator.onLine){ S('sitzung', null); throw new Error('Anmeldung abgelaufen – bitte unter ⚙︎ neu anmelden'); } throw e; }
+      z = sitzung();
+    }
+    return z.access_token;
+  }
+  async function api(pfad, opt={}){
+    const c = cfg();
+    const r = await fetch(c.url+pfad, {...opt, headers:{apikey:c.key, Authorization:'Bearer '+await token(), ...(opt.headers||{})}});
+    if (!r.ok){
+      const t = await r.text().catch(()=> '');
+      if (/relation .*daten.* does not exist|Could not find the table/i.test(t)) throw new Error('Tabelle „daten“ fehlt – SQL-Befehl aus der Anleitung ausführen');
+      throw new Error(`${r.status} ${t.slice(0,160)}`);
+    }
+    return r;
+  }
+  const fotoPfad = (id, a) => `/storage/v1/object/fotos/${sitzung().user.id}/${id}${a?'-a':''}`;
+
+  // ---- Vom Server holen ----
+  async function runter(){
+    const stand = L('stand'), ab = stand ? new Date(Date.parse(stand) - 10000).toISOString() : '1970-01-01T00:00:00Z';
+    let neu = stand, offset = 0, geaendert = 0;
+    const lsStand = L('ls') || {};
+    for (;;){
+      const r = await api(`/rest/v1/daten?select=id,art,inhalt,geloescht,t,aktualisiert&aktualisiert=gte.${encodeURIComponent(ab)}&order=aktualisiert.asc,id.asc&limit=200&offset=${offset}`);
+      const zeilen = await r.json();
+      for (const z of zeilen){
+        if (z.art === 'ls'){
+          const k = z.id.slice(3), st = lsStand[k];
+          if (LS_KEYS.includes(k) && (!st || z.t > st.t)){
+            const v = z.geloescht || !z.inhalt ? null : z.inhalt.v;
+            if (hash(localStorage.getItem(k)) !== hash(v)){ try{ v==null ? localStorage.removeItem(k) : localStorage.setItem(k, v); }catch{} geaendert++; }
+            lsStand[k] = {h:hash(v), t:z.t};
+          }
+        } else if (STORES.includes(z.art)){
+          const lokal = await get(z.art, z.id), lt = lokal?._t || 0;
+          const o = L('offen') || {}, key = z.art+'|'+z.id;
+          if (lokal && lt > z.t) { /* hier neuer – wird hochgeladen */ }
+          else if (!lokal && o[key]?.[0] === '-') { /* hier gerade gelöscht – Löschung wird hochgeladen */ }
+          else if (lokal && lt === z.t && !z.geloescht) { delete o[key]; S('offen', o); }
+          else if (z.geloescht){ if (lokal){ await delRoh(z.art, z.id); geaendert++; } delete o[key]; S('offen', o); }
+          else {
+            const v = {...z.inhalt, _t:z.t};
+            if (z.art === 'photos'){
+              v.blob = await (await api(fotoPfad(z.id).replace('/object/', '/object/authenticated/'))).blob();
+              if (v.hatAnnot) v.annot = await (await api(fotoPfad(z.id, true).replace('/object/', '/object/authenticated/'))).blob();
+              delete v.hatAnnot;
+            }
+            await putRoh(z.art, v); geaendert++;
+            delete o[key]; S('offen', o);
+          }
+        }
+        if (!neu || z.aktualisiert > neu) neu = z.aktualisiert;
+      }
+      if (zeilen.length < 200) break;
+      offset += 200;
+    }
+    S('ls', lsStand); if (neu) S('stand', neu);
+    return geaendert;
+  }
+
+  // ---- Zum Server schicken ----
+  async function hoch(){
+    const uid = sitzung().user.id, o = L('offen') || {}, keys = Object.keys(o), zeilen = [];
+    for (const key of keys){
+      const i = key.indexOf('|'), s = key.slice(0, i), id = key.slice(i+1);
+      const v = o[key][0] === '-' ? null : await get(s, id);
+      if (!v){
+        zeilen.push({user_id:uid, id, art:s, inhalt:null, geloescht:true, t:Date.now()});
+        if (s === 'photos') for (const a of [false, true]) await api(fotoPfad(id, a), {method:'DELETE'}).catch(()=>{});
+        continue;
+      }
+      let inhalt = v;
+      if (s === 'photos'){
+        inhalt = {...v}; delete inhalt.blob; delete inhalt.annot;
+        await api(fotoPfad(id), {method:'POST', headers:{'x-upsert':'true', 'Content-Type':v.blob?.type||'image/jpeg'}, body:v.blob});
+        if (v.annot){ await api(fotoPfad(id, true), {method:'POST', headers:{'x-upsert':'true', 'Content-Type':'image/jpeg'}, body:v.annot}); inhalt.hatAnnot = true; }
+      }
+      delete inhalt._t;
+      zeilen.push({user_id:uid, id, art:s, inhalt, geloescht:false, t:v._t || Date.now()});
+    }
+    // Kalkulation, Leistungstexte, Preisliste, Briefkopf
+    const lsStand = L('ls') || {}, lsNeu = {};
+    for (const k of LS_KEYS){
+      const v = localStorage.getItem(k), h = hash(v), st = lsStand[k];
+      if (st ? st.h !== h : v != null){
+        const t = Date.now(); lsNeu[k] = {h, t};
+        zeilen.push({user_id:uid, id:'ls:'+k, art:'ls', inhalt:v==null?null:{v}, geloescht:v==null, t});
+      }
+    }
+    for (let i=0; i<zeilen.length; i+=50)
+      await api('/rest/v1/daten?on_conflict=user_id,id', {method:'POST',
+        headers:{'Content-Type':'application/json', Prefer:'resolution=merge-duplicates,return=minimal'},
+        body:JSON.stringify(zeilen.slice(i, i+50))});
+    // erledigt – aber nur, was sich währenddessen nicht schon wieder geändert hat
+    const jetztOffen = L('offen') || {};
+    for (const key of keys) if (jetztOffen[key] === o[key]) delete jetztOffen[key];
+    S('offen', jetztOffen); S('ls', {...(L('ls')||{}), ...lsNeu});
+    return zeilen.length;
+  }
+
+  async function jetzt(){
+    clearTimeout(timer);
+    if (!aktiv()) return;
+    if (laeuft) return laeuft;
+    laeuft = (async () => {
+      try{
+        if (!navigator.onLine){ fehler = 'offline – wird abgeglichen, sobald wieder Netz da ist'; return; }
+        const g = await runter();
+        await hoch();
+        fehler = ''; S('zuletzt', Date.now());
+        if (g){ aenderungen += g; neuZeichnen(); }
+      }catch(e){ console.error(e); fehler = e.message || String(e); }
+      finally{ laeuft = null; zeige(); }
+    })();
+    return laeuft;
+  }
+  function neuZeichnen(){
+    const h = location.hash.replace(/^#\/?/, '');
+    const tippt = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    if (!tippt && (h === '' || /^p\//.test(h) || h === 'daten')) navigiere();
+    else toast('☁︎ Neue Daten vom anderen Gerät');
+  }
+  function text(){
+    if (!aktiv()) return '';
+    const z = L('zuletzt');
+    return fehler ? '☁︎ Abgleich: ' + fehler
+      : laeuft ? '☁︎ wird abgeglichen …'
+      : '☁︎ Abgleich aktiv' + (z ? ' · zuletzt ' + new Date(z).toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'}) : '');
+  }
+  function zeige(){ const e = document.getElementById('syncInfo'); if (e){ e.textContent = text(); e.classList.toggle('fehler', !!fehler); } }
+
+  async function verbinden(url, key, email, pw){
+    url = url.trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
+    if (!/^https?:\/\//.test(url)) url = 'https://' + url;
+    S('cfg', {url, key:key.trim()});
+    try{
+      await auth('token?grant_type=password', {email:email.trim(), password:pw});
+      await api('/rest/v1/daten?select=id&limit=1');
+    }catch(e){ S('cfg', null); S('sitzung', null); throw e; }
+    S('stand', null); S('ls', {}); fehler = '';
+    const o = {};
+    for (const s of STORES) for (const v of await all(s)) o[s+'|'+v.id] = marke(false);
+    S('offen', o);
+    await jetzt();
+    if (fehler) throw new Error(fehler);
+  }
+  function trennen(){ ['cfg','sitzung','offen','stand','ls','zuletzt'].forEach(k=>S(k, null)); fehler = ''; }
+  const offen = () => Object.keys(L('offen') || {}).length;
+
+  // automatisch: beim Start, beim Zurückkehren in die App, wenn wieder Netz da ist, und jede Minute
+  setTimeout(jetzt, 800);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') jetzt(); });
+  window.addEventListener('online', () => jetzt());
+  setInterval(() => { if (document.visibilityState === 'visible') jetzt(); }, 60000);
+
+  return {merke, jetzt, aktiv, verbinden, trennen, text, zeige, cfg, sitzung, offen};
+})();
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
 
@@ -318,7 +517,7 @@ const VORARBEITEN = ['Alte Tapete entfernen','Untergrund reinigen','Risse ausbes
   'Spachteln Q4','Grundierung','Schimmelbehandlung'];
 const VORARBEITEN_FASSADE = ['Reinigen (Hochdruck)','Algen-/Pilzbehandlung','Risse sanieren','Putz ausbessern',
   'Grundierung','Armierung mit Gewebe'];
-const APP_VERSION = '52';
+const APP_VERSION = '53';
 // Rollengrößen der Tapeten (Brillux) mit Verschnitt; Relief mit Musteransatz
 const RELIEF_ROLLE = {m2:5.33, vs:1.15, mass:'0,53 × 10,05 m'};
 const ROLLEN = {'Raufaser':{m2:17.755, vs:1.10, mass:'0,53 × 33,5 m'}, 'Lightvlies 130':{m2:30, vs:1.10, mass:'0,75 × 40 m'},
@@ -822,7 +1021,7 @@ async function viewHome(){
   const projects = (await all('projects')).sort((a,b)=>(b.updated||0)-(a.updated||0));
   const rooms = await all('rooms');
   const offen = await ungesichert(), zuletzt = letzteSicherung();
-  const zeigen = offen && !erinnerungPausiert() &&
+  const zeigen = offen && !Sync.aktiv() && !erinnerungPausiert() &&
     (zuletzt ? Date.now()-zuletzt > 7*TAG : (Date.now()-offen.aeltestes > TAG || offen.fertig));
   app.innerHTML = `
     ${zeigen ? sicherungsHinweis(zuletzt ? `Letzte Sicherung ${vorTagen(zuletzt)}` : 'Noch keine Sicherung gemacht') : ''}
@@ -839,8 +1038,10 @@ async function viewHome(){
     <a class="list-item" href="#/katalog" style="margin-top:14px"><div class="grow"><div class="t">📊 Kalkulation &amp; Leistungstexte</div>
       <div class="s">Brillux-Texte, aktuelle m²-Preise, Preisliste einlesen</div></div><span class="chev">›</span></a>
     ${projects.length ? `<p style="text-align:center"><a href="#/hilfe" class="muted">Hilfe: Leica DISTO verbinden</a></p>`:''}
+    ${Sync.aktiv() ? `<p id="syncInfo" class="syncinfo"></p>` : ''}
     <p class="muted" style="text-align:center;font-size:12px;margin-top:4px">Version ${APP_VERSION}</p>
   `;
+  Sync.zeige();
   bindHinweis();
   fab('+ Neue Baustelle', async ()=>{
     const p = {id:uid(), kunde:'', adresse:'', telefon:'', datum:new Date().toISOString().slice(0,10), notiz:'', created:Date.now(), updated:Date.now()};
@@ -3074,10 +3275,26 @@ function openMeasure(photo, ctx, onChange){
    ========================================================= */
 function viewData(){
   setHeader('Daten & Sicherung', {back:true});
+  const c = Sync.cfg() || {}, z = Sync.sitzung();
   app.innerHTML = `
     <div class="card">
+      <h2>☁︎ iPhone ↔ Mac abgleichen</h2>
+      ${Sync.aktiv() ? `
+        <p style="margin-top:0">Angemeldet als <b>${esc(z.user.email)}</b>. Baustellen, Fotos und Kalkulation werden automatisch zwischen deinen Geräten abgeglichen.</p>
+        <p id="syncInfo" class="syncinfo" style="text-align:left"></p>
+        <div class="row"><button class="btn" id="syJetzt">Jetzt abgleichen</button><button class="btn sec" id="syAus">Abmelden</button></div>`
+      : `
+        <p style="margin-top:0">Mit deinem eigenen Supabase-Konto (Server in Frankfurt) haben iPhone und Mac automatisch denselben Stand. Die Zugangsdaten bleiben nur auf diesem Gerät.</p>
+        <label class="f"><span>Projekt-URL</span><input id="syUrl" value="${esc(c.url||'')}" placeholder="https://xxxx.supabase.co" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+        <label class="f"><span>Publishable Key (anon)</span><input id="syKey" value="${esc(c.key||'')}" placeholder="sb_publishable_… oder eyJ…" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+        <label class="f"><span>E-Mail</span><input id="syMail" type="email" autocapitalize="off" autocomplete="username"></label>
+        <label class="f"><span>Passwort</span><input id="syPw" type="password" autocomplete="current-password"></label>
+        <button class="btn block" id="syAn">Verbinden</button>
+        <p class="muted" id="syMeld" style="font-size:14px;margin-bottom:0"></p>`}
+    </div>
+    <div class="card">
       <h2>Sicherung</h2>
-      <p style="margin-top:0">Alle Daten liegen <b>nur auf diesem iPhone</b>. Mach ab und zu eine Sicherung (z. B. in iCloud Drive oder per Mail an dich).</p>
+      <p style="margin-top:0">${Sync.aktiv() ? 'Zusätzlich zum Abgleich kannst du eine Sicherungsdatei erstellen (z. B. in iCloud Drive).' : 'Ohne Abgleich liegen alle Daten <b>nur auf diesem Gerät</b>. Mach ab und zu eine Sicherung (z. B. in iCloud Drive oder per Mail an dich).'}</p>
       <button class="btn block" id="exp" style="margin-bottom:10px">Sicherung erstellen</button>
       <label class="btn sec block"><input type="file" id="imp" hidden>Sicherung einspielen</label>
       <p class="muted" id="usage" style="font-size:14px;margin-bottom:0"></p>
@@ -3091,6 +3308,17 @@ function viewData(){
   });
   $('#exp').onclick = exportAll;
   $('#imp').onchange = e => importAll(e.target.files[0]);
+  Sync.zeige();
+  if (Sync.aktiv()){
+    $('#syJetzt').onclick = async () => { await Sync.jetzt(); toast(Sync.text()); };
+    $('#syAus').onclick = () => { if (confirm('Abgleich auf diesem Gerät beenden? Deine Daten bleiben auf dem Gerät und im Konto erhalten.')){ Sync.trennen(); viewData(); } };
+  } else $('#syAn').onclick = async () => {
+    const m = $('#syMeld'), b = $('#syAn');
+    if (!$('#syUrl').value.trim() || !$('#syKey').value.trim() || !$('#syMail').value.trim() || !$('#syPw').value){ m.textContent = 'Bitte alle vier Felder ausfüllen.'; return; }
+    b.disabled = true; m.textContent = 'Verbinde und gleiche ab … (beim ersten Mal mit vielen Fotos kann das etwas dauern)';
+    try{ await Sync.verbinden($('#syUrl').value, $('#syKey').value, $('#syMail').value, $('#syPw').value); toast('☁︎ Verbunden und abgeglichen'); viewData(); }
+    catch(e){ m.textContent = '⚠️ ' + e.message; b.disabled = false; }
+  };
 }
 const blobToB64 = b => new Promise(r=>{ const f=new FileReader(); f.onload=()=>r(f.result); f.readAsDataURL(b); });
 /* Erinnerung an die Sicherung */
