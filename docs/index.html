@@ -520,7 +520,7 @@ const VORARBEITEN = ['Alte Tapete entfernen','Untergrund reinigen','Risse ausbes
   'Spachteln Q4','Grundierung','Schimmelbehandlung'];
 const VORARBEITEN_FASSADE = ['Reinigen (Hochdruck)','Algen-/Pilzbehandlung','Risse sanieren','Putz ausbessern',
   'Grundierung','Armierung mit Gewebe'];
-const APP_VERSION = '55';
+const APP_VERSION = '56';
 // Rollengrößen der Tapeten (Brillux) mit Verschnitt; Relief mit Musteransatz
 const RELIEF_ROLLE = {m2:5.33, vs:1.15, mass:'0,53 × 10,05 m'};
 const ROLLEN = {'Raufaser':{m2:17.755, vs:1.10, mass:'0,53 × 33,5 m'}, 'Lightvlies 130':{m2:30, vs:1.10, mass:'0,75 × 40 m'},
@@ -1938,21 +1938,25 @@ async function pdfTeilen(el, name){
     await ladeSkript('lib/html2pdf.bundle.min.js');
     // Kopie in fester A4-Breite, unabhängig von Bildschirmbreite und Scroll-Position
     const box = document.createElement('div');
-    box.style.cssText = 'position:absolute;left:-10000px;top:0;width:680px;background:#fff';
+    // Safari (Mac) schneidet Kopien weit außerhalb des Bildschirms ab → oben links hinter einer Abdeckung rendern
+    box.style.cssText = 'position:absolute;left:0;top:0;width:680px;background:#fff;z-index:0';
+    const deck = document.createElement('div'); deck.className = 'pdfbox';
+    deck.innerHTML = '<div class="pdfkarte"><div style="font-size:40px">📄</div><b>PDF wird erstellt …</b></div>';
+    const scrollY0 = window.scrollY; window.scrollTo(0, 0);
     const kopie = el.cloneNode(true);
     kopie.style.cssText = 'margin:0;border:0;box-shadow:none;border-radius:0;padding:0;background:#fff;color:#111';
     kopie.querySelectorAll('.rdet > summary').forEach(x=>x.remove());
-    box.appendChild(kopie); document.body.appendChild(box);
+    box.appendChild(kopie); document.body.appendChild(box); document.body.appendChild(deck);
     let blob;
     try{
       blob = await html2pdf().set({
         margin: [12, 12, 14, 12],
         image: {type:'jpeg', quality:0.9},
-        html2canvas: {scale:2, backgroundColor:'#ffffff', useCORS:true, logging:false, scrollX:0, scrollY:0, windowWidth:680},
+        html2canvas: {scale:2, backgroundColor:'#ffffff', useCORS:true, logging:false, x:0, y:0, scrollX:0, scrollY:0, windowWidth:680},
         jsPDF: {unit:'mm', format:'a4', orientation:'portrait'},
         pagebreak: {mode:['css','legacy'], avoid:['.room','tr','.kpis','.rtop','.rhead']}
       }).from(kopie).outputPdf('blob');
-    } finally { box.remove(); }
+    } finally { box.remove(); deck.remove(); window.scrollTo(0, scrollY0); }
     const file = new File([blob], name, {type:'application/pdf'});
     const geteilt = await dateiTeilen(file, name);
     if (geteilt !== null) return;
