@@ -520,7 +520,7 @@ const VORARBEITEN = ['Alte Tapete entfernen','Untergrund reinigen','Risse ausbes
   'Spachteln Q4','Grundierung','Schimmelbehandlung'];
 const VORARBEITEN_FASSADE = ['Reinigen (Hochdruck)','Algen-/Pilzbehandlung','Risse sanieren','Putz ausbessern',
   'Grundierung','Armierung mit Gewebe'];
-const APP_VERSION = '58';
+const APP_VERSION = '59';
 // Rollengrößen der Tapeten (Brillux) mit Verschnitt; Relief mit Musteransatz
 const RELIEF_ROLLE = {m2:5.33, vs:1.15, mass:'0,53 × 10,05 m'};
 const ROLLEN = {'Raufaser':{m2:17.755, vs:1.10, mass:'0,53 × 33,5 m'}, 'Lightvlies 130':{m2:30, vs:1.10, mass:'0,75 × 40 m'},
@@ -2249,6 +2249,7 @@ const PRODUKT_QUELLE = {
   'Silafill 1886':                 {bez:'Briplast Silafill 1886',sorte:'1886', gebinde:'15-l-Eimer'},
   'Teriofill 1883':                {bez:'Briplast Teriofill 1883',sorte:'1883',gebinde:'25-kg-Eimer'},
   'Maxifill 1893':                 {bez:'Briplast Maxifill 1893'},
+  'Lightfill 1894':                {bez:'Briplast Lightfill 1894',sorte:'1894', gebinde:'15-l-Eimer'},
   'Spachtelvlies 1560':            {bez:'Glasfaser-Spachtelvlies 1560'},
   'Raufaser':                      {bez:'Raufaser 51 grob',      sorte:'151',  gebinde:'17,755-m²-Rolle'},
   'Rauvlies 41':                   {bez:'Rauvlies 41 fein-exklusiv', sorte:'149', gebinde:'18,75-m²-Rolle'},
@@ -2279,6 +2280,7 @@ const PRODUKTE_KATALOG = {
   'Silafill 1886':      {einheit:'l',  verbrauch:1.0,   preis:null},
   'Teriofill 1883':     {einheit:'kg', verbrauch:1.0,   preis:null},
   'Maxifill 1893':      {einheit:'l',  verbrauch:1.0,   preis:null},
+  'Lightfill 1894':     {einheit:'l',  verbrauch:1.0,   preis:null},
   'Spachtelvlies 1560': {einheit:'m²', verbrauch:1.1,   preis:null},
   'Rauvlies 41':        {einheit:'m²', verbrauch:1.1,   preis:null},
   'Heizkörperlack 990': {einheit:'l',  verbrauch:0.09,  preis:null},
@@ -2604,6 +2606,7 @@ async function kalkDateiEinspielen(file){
   try{
     const d = JSON.parse((await file.text()).replace(/^\uFEFF/, '').trim());
     if (d.app !== 'aufmass-kalk') throw new Error('Das ist keine Kalkulations-Datei.');
+    if (d.nachtrag) return kalkNachtrag(d);
     if (!confirm('Kalkulation aus der Datei übernehmen? Deine bisherigen Preise, Aufwandswerte und Leistungstexte werden ersetzt.')) return false;
     ls.set('kalk', JSON.stringify(d.kalk || {}));
     if (Array.isArray(d.katalog)) speichereKatalog(d.katalog);
@@ -2612,6 +2615,25 @@ async function kalkDateiEinspielen(file){
   }catch(e){ alert('Einspielen fehlgeschlagen: ' + e.message); return false; }
 }
 
+// Nachtrag: ergänzt einzelne Preise und Leistungen, ohne den Rest zu ersetzen
+function kalkNachtrag(d){
+  const produkte = Object.keys(d.kalk?.produkte || {});
+  const kat = ladeKatalog(), geaendert = [];
+  for (const pa of d.katalog || []){
+    const e = kat.find(x => x.id === pa.id) || kat.find(x => pa.kurz && x.kurz === pa.kurz);
+    if (!e) continue;
+    if (pa.mat) e.mat = pa.mat;
+    for (const [a, b] of pa.ersetzen || []) for (const f of ['kurz','lang']) if (typeof e[f] === 'string') e[f] = e[f].split(a).join(b);
+    geaendert.push(e.kurz);
+  }
+  const text = [produkte.length ? 'Preise: ' + produkte.join(', ') : '', geaendert.length ? 'Leistungen: ' + geaendert.join(', ') : ''].filter(Boolean).join('\n');
+  if (!confirm('Nachtrag übernehmen?\n\n' + (text || 'Nichts zu ändern.') + '\n\nAlle anderen Werte bleiben unverändert.')) return false;
+  const K = ladeKalk();
+  for (const [n, v] of Object.entries(d.kalk?.produkte || {})) K.produkte[n] = {...(K.produkte[n] || {einheit:'l', verbrauch:0}), ...v, s:false};
+  speichereKalk(K);
+  if (geaendert.length) speichereKatalog(kat);
+  toast('Nachtrag übernommen ✓'); return true;
+}
 
 /* ---------- Einstellungen: Kalkulation ---------- */
 function viewKalk(){
