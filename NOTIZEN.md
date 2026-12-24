@@ -1568,3 +1568,4 @@
 - Vorschau: `vorschau/schoner-strompreis-morgen-v1.16.0.png` (morgen = Testwerte, heute = echte Preise vom 24.12.).
 - Am 24.12. um 13:55 hatte Tibber noch keine Preise für morgen geliefert (`binary_sensor.stadtvilla_morgige_daten_verfugbar` = off, keine Fehler im Log). Wahrscheinlich wegen Heiligabend.
 - Eingespielt 24.12.: Ressource `cb37bfa41a3249a693ca662d394c03a7`, Hash `c51aea39b4d7249fc5e666fb99c65c1b8e2a347278fec942444b92b71f616713`, 79.210 B. Repo = Server. Tablet SZ und iPad nacheinander per browser_mod neu geladen, keine Fehler im Log.
+- 24.12. 14:30: Foto von Dennis bestätigt, dass die Preise für morgen da sind und das Diagramm auf dem Tablet beide Tage zeigt (Titel „heute + morgen“, Trennstrich, HEUTE/MORGEN, 16–35 ct). Morgen (25.12.) ist durchgehend teuer, am günstigsten um 4 Uhr mit 28,4 ct.
