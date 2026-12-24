@@ -1561,3 +1561,10 @@
 - Wunsch: Der Büro-Schoner soll wechseln und PV zeigen. Entwurf wand-card v2.39.0: neue Einstellung `ss_energy`, Wetter und PV im Wechsel alle 20 s. Die PV-Seite zeigt PV jetzt, heute gegenüber Solcast-Prognose, Haus, Akku, Netz und morgen erwartet. Vorschau `vorschau/schoner-buero-pv-v2.39.0.png`.
 - Dennis: „Nein danke, wir lassen es“. **Nichts eingespielt**, Server und Repo bleiben auf v2.38.6. Der Entwurf lag nur im Scratchpad.
 - Zweiter Entwurf (21.12.): eigene bildschirmfüllende PV-Live-Seite mit Energiefluss Sonne/Haus/Akku/Netz und laufenden Punkten, im Wechsel mit dem Wetter. Vorschau `vorschau/schoner-buero-pv-seite-v2.39.0.png`. Dennis: „Nein, wir lassen alles so“. **Nicht eingespielt**, alles bleibt auf v2.38.6.
+
+## 24.12. – Schoner-Strompreisdiagramm mit Preisen für morgen (handy-blaetter v1.16.0)
+- Wunsch Dennis: Sobald Tibber (ab ca. 13 Uhr) die Preise für morgen liefert, sollen sie im Strompreis-Diagramm des Bildschirmschoners (Tablet/iPad, `ssPrice`) erscheinen.
+- Umsetzung: `ssPrice` liest aus `outlook_quarters` (bzw. `outlook_hours`) heute **und** morgen. Morgen wird erst gezeigt, wenn ≥ 80 Viertelstunden (bzw. ≥ 20 Stunden) da sind. Dann: beide Tage nebeneinander, Trennstrich bei Mitternacht, Achse 0·6·12·18·0·6·12·18·24 Uhr, darunter HEUTE / MORGEN, Titel „Strompreis heute + morgen · je ¼ Std.“, Spanne und Farben über beide Tage. Der Ring „… für heute“ bleibt nur auf heute bezogen. Ohne Morgen-Daten ist das Diagramm unverändert (Bildvergleich identisch).
+- Vorschau: `vorschau/schoner-strompreis-morgen-v1.16.0.png` (morgen = Testwerte, heute = echte Preise vom 24.12.).
+- Am 24.12. um 13:55 hatte Tibber noch keine Preise für morgen geliefert (`binary_sensor.stadtvilla_morgige_daten_verfugbar` = off, keine Fehler im Log). Wahrscheinlich wegen Heiligabend.
+- Eingespielt 24.12.: Ressource `cb37bfa41a3249a693ca662d394c03a7`, Hash `c51aea39b4d7249fc5e666fb99c65c1b8e2a347278fec942444b92b71f616713`, 79.210 B. Repo = Server. Tablet SZ und iPad nacheinander per browser_mod neu geladen, keine Fehler im Log.
