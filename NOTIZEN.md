@@ -1569,3 +1569,11 @@
 - Am 24.12. um 13:55 hatte Tibber noch keine Preise für morgen geliefert (`binary_sensor.stadtvilla_morgige_daten_verfugbar` = off, keine Fehler im Log). Wahrscheinlich wegen Heiligabend.
 - Eingespielt 24.12.: Ressource `cb37bfa41a3249a693ca662d394c03a7`, Hash `c51aea39b4d7249fc5e666fb99c65c1b8e2a347278fec942444b92b71f616713`, 79.210 B. Repo = Server. Tablet SZ und iPad nacheinander per browser_mod neu geladen, keine Fehler im Log.
 - 24.12. 14:30: Foto von Dennis bestätigt, dass die Preise für morgen da sind und das Diagramm auf dem Tablet beide Tage zeigt (Titel „heute + morgen“, Trennstrich, HEUTE/MORGEN, 16–35 ct). Morgen (25.12.) ist durchgehend teuer, am günstigsten um 4 Uhr mit 28,4 ct.
+
+## 25./26.12. – wand-card v2.38.7: Schoner ab 23 Uhr wieder vollständig
+- Dennis' Fotos (23:05/23:06): Temperatur, Wettertext, Hinweis und der Kasten „Drinnen“ (Raumtemperatur und Luftfeuchte) fehlten, nur die Windrose war zu sehen. Auf dem WC war der Klo-Weisheit-Kasten nur ein schmaler Streifen.
+- Ursache: Ab 23 Uhr (bis 5 Uhr) bekommt `.ss.dim .wrap` den Filter `filter:brightness(.55)`. Ein Filter macht `.wrap` zum Bezugsrahmen für die absolut positionierten Kinder. Nachts hatte `.wrap` aber keine eigene Position und deshalb die Höhe 0, denn nur `.ss:not(.nt) .wrap` hatte `inset:0`. Alles, was mit `bottom` platziert ist (`.now`, `.hn`, `.ia`, `.nw`), rutschte deshalb nach oben aus dem Bild bzw. schrumpfte. Was mit `top` platziert ist (Uhr, Mond, Windrose), blieb stehen.
+- Korrektur: `.ss .wrap{position:absolute;inset:0;…}` gilt jetzt immer. Vor 23 Uhr ist das Bild unverändert.
+- Vorschau: `vorschau/schoner-nacht-dimmen-v2.38.7.png`.
+- Eingespielt: Ressource `4c527eff4d324cca88aaeba3943f1d31`, Hash `70598887ad518730e2e1e0abbb8b674f845c5621cf16240524aed002f99dd831`, 73.928 B. Repo = Server. Alle 7 Displays nacheinander im Abstand von je 20 s per browser_mod neu geladen.
+- Offen: Beim Büro-Display ist die automatische Helligkeit aus und die Helligkeit steht fest auf 2. Laut Notiz vom 20.12. war sie wieder an. Frage an Dennis gestellt.
