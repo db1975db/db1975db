@@ -1576,4 +1576,4 @@
 - Korrektur: `.ss .wrap{position:absolute;inset:0;…}` gilt jetzt immer. Vor 23 Uhr ist das Bild unverändert.
 - Vorschau: `vorschau/schoner-nacht-dimmen-v2.38.7.png`.
 - Eingespielt: Ressource `4c527eff4d324cca88aaeba3943f1d31`, Hash `70598887ad518730e2e1e0abbb8b674f845c5621cf16240524aed002f99dd831`, 73.928 B. Repo = Server. Alle 7 Displays nacheinander im Abstand von je 20 s per browser_mod neu geladen.
-- Offen: Beim Büro-Display ist die automatische Helligkeit aus und die Helligkeit steht fest auf 2. Laut Notiz vom 20.12. war sie wieder an. Frage an Dennis gestellt.
+- Büro-Helligkeit (Korrektur meiner Vermutung): Kein Fehler. Die Automation `automation.buro_wanddisplay_nachtabdunklung` („Büro Wanddisplay - Nachtabdunklung“) schaltet jeden Tag um 20:00 die automatische Helligkeit aus und setzt die Helligkeit auf 2. Um 06:30 schaltet sie die Automatik wieder ein. Meine Abfrage um 23:07 fiel in diese Nachtphase. Am 26.12. war die Automatik schon seit 06:30 wieder an, mein Einschalten auf Dennis' Wunsch hat also nichts verändert. Die Automation bleibt, wie sie ist.
