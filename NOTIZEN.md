@@ -1577,3 +1577,10 @@
 - Vorschau: `vorschau/schoner-nacht-dimmen-v2.38.7.png`.
 - Eingespielt: Ressource `4c527eff4d324cca88aaeba3943f1d31`, Hash `70598887ad518730e2e1e0abbb8b674f845c5621cf16240524aed002f99dd831`, 73.928 B. Repo = Server. Alle 7 Displays nacheinander im Abstand von je 20 s per browser_mod neu geladen.
 - Büro-Helligkeit (Korrektur meiner Vermutung): Kein Fehler. Die Automation `automation.buro_wanddisplay_nachtabdunklung` („Büro Wanddisplay - Nachtabdunklung“) schaltet jeden Tag um 20:00 die automatische Helligkeit aus und setzt die Helligkeit auf 2. Um 06:30 schaltet sie die Automatik wieder ein. Meine Abfrage um 23:07 fiel in diese Nachtphase. Am 26.12. war die Automatik schon seit 06:30 wieder an, mein Einschalten auf Dennis' Wunsch hat also nichts verändert. Die Automation bleibt, wie sie ist.
+
+## 27.12. – Wanddisplays nach HA-Neustart 08:25:51
+- Home Assistant ist um 08:25:51 neu gestartet (nicht durch mich). Danach haben die Seiten auf Küche, WZ, Büro und WC nicht wieder verbunden. Die Geräte selbst waren online. Um 08:35 hat die Automation „Wanddisplays: Prüfung nach HA-Start“ eine Meldung geschickt.
+- Meine `browser_mod.refresh`-Aufrufe um 08:34–08:35 haben nichts bewirkt, weil `refresh` nur bei verbundenen Seiten ankommt. Erkenntnis: Ist eine Seite getrennt, die Shelly-Neustart-Taste nehmen (`button.shellywalldisplay_<mac>_reboot`).
+- Neu gestartet: WZ 08:37, Küche 08:37, WC 08:38, jeweils mit 30 s Abstand. Wieder verbunden: WZ 08:38:32, Küche 08:39:03, WC 08:39:41.
+- Büro (`button.shellywalldisplay_000822d8f919_reboot`) war um 08:41 noch getrennt. Ob ich es neu starte, habe ich Dennis gefragt.
+- ha-mcp verlangt jetzt auch für `ha_call_service` einen `BestPracticeKey` (aus `references/device-control.md`).
