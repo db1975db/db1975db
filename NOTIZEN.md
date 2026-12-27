@@ -1582,5 +1582,5 @@
 - Home Assistant ist um 08:25:51 neu gestartet (nicht durch mich). Danach haben die Seiten auf Küche, WZ, Büro und WC nicht wieder verbunden. Die Geräte selbst waren online. Um 08:35 hat die Automation „Wanddisplays: Prüfung nach HA-Start“ eine Meldung geschickt.
 - Meine `browser_mod.refresh`-Aufrufe um 08:34–08:35 haben nichts bewirkt, weil `refresh` nur bei verbundenen Seiten ankommt. Erkenntnis: Ist eine Seite getrennt, die Shelly-Neustart-Taste nehmen (`button.shellywalldisplay_<mac>_reboot`).
 - Neu gestartet: WZ 08:37, Küche 08:37, WC 08:38, jeweils mit 30 s Abstand. Wieder verbunden: WZ 08:38:32, Küche 08:39:03, WC 08:39:41.
-- Büro (`button.shellywalldisplay_000822d8f919_reboot`) war um 08:41 noch getrennt. Ob ich es neu starte, habe ich Dennis gefragt.
+- Büro war um 08:41 noch getrennt. Auf Dennis' Wunsch um 08:42:30 neu gestartet (`button.shellywalldisplay_000822d8f919_reboot`), wieder verbunden um 08:43:50. Damit sind alle 7 Displays wieder da.
 - ha-mcp verlangt jetzt auch für `ha_call_service` einen `BestPracticeKey` (aus `references/device-control.md`).
