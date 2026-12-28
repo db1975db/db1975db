@@ -1,4 +1,4 @@
-// Handy-Blätter – Fenster der Handy-Karte: Termin anlegen, Monatskalender, Heizung, Rollläden, „Haus heute“ und Haus-Kosten (Strom/Gas/Wasser), Kopfzeile mit Klartext-Kacheln und Nachrichten (v1.17.0: Etagen-Ansicht auf Tablet/iPad quer füllt den Bildschirm ohne Freiflächen; v1.16.0: Schoner-Preisdiagramm zeigt ab Verfügbarkeit auch die Preise für morgen; v1.15.6: Strom in Haus-Kosten optional direkt von Tibber über costs.power)
+// Handy-Blätter – Fenster der Handy-Karte: Termin anlegen, Monatskalender, Heizung, Rollläden, „Haus heute“ und Haus-Kosten (Strom/Gas/Wasser), Kopfzeile mit Klartext-Kacheln und Nachrichten (v1.17.1: Etagen-Kacheln enden über der unteren Leiste; v1.17.0: Etagen-Ansicht auf Tablet/iPad quer füllt den Bildschirm ohne Freiflächen; v1.16.0: Schoner-Preisdiagramm zeigt ab Verfügbarkeit auch die Preise für morgen; v1.15.6: Strom in Haus-Kosten optional direkt von Tibber über costs.power)
 // Wird per Object.assign in HandyCard.prototype gemischt; P = Hilfsfunktionen aus handy-card.js
 window.HandyBlaetter = function (P) {
   const { P_esc, P_icon } = P;
@@ -39,12 +39,15 @@ window.HandyBlaetter = function (P) {
       if (!this._flr) { this._flr = 1; window.addEventListener('resize', () => this.flFit()); }
       if (!this.root.getElementById('flcss')) { const st = document.createElement('style'); st.id = 'flcss'; st.textContent = FLCSS; this.root.appendChild(st); }
       const T = [...w.querySelectorAll('.rm,.gi')], on = window.innerWidth >= 1000 && window.innerWidth > window.innerHeight && T.length > 1;
-      w.classList.toggle('fl', on); if (!on) { w.style.gridTemplateColumns = w.style.gridTemplateRows = ''; T.forEach(t => { t.style.gridColumn = ''; }); return; }
+      w.classList.toggle('fl', on); if (!on) { w.style.gridTemplateColumns = w.style.gridTemplateRows = w.style.height = w.style.paddingBottom = ''; T.forEach(t => { t.style.gridColumn = ''; }); return; }
       const rows = T.length <= 4 ? 1 : T.length <= 8 ? 2 : 3, cnt = []; let left = T.length;
       for (let r = 0; r < rows; r++) { const k = Math.ceil(left / (rows - r)); cnt.push(k); left -= k; }
       const gcd = (a, b) => b ? gcd(b, a % b) : a, L = cnt.reduce((a, b) => a * b / gcd(a, b), 1); let i = 0;
       cnt.forEach(k => { for (let j = 0; j < k; j++) T[i++].style.gridColumn = `span ${L / k}`; });
       w.style.gridTemplateColumns = `repeat(${L},minmax(0,1fr))`; w.style.gridTemplateRows = `auto repeat(${rows},minmax(0,1fr))`;
+      // v1.17.1: Höhe und Abstand zur unteren Leiste messen statt 100vh/92px (iPad: 100vh ist größer als der sichtbare Bereich)
+      const H = window.innerHeight, nv = this.root.querySelector('.nav'), y0 = Math.max(0, w.getBoundingClientRect().top), nb = nv ? Math.max(0, H - nv.getBoundingClientRect().top) + 12 : 16;
+      w.style.height = Math.max(300, H - y0) + 'px'; w.style.paddingBottom = nb + 'px';
     };
   }
   return {
