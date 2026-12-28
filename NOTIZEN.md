@@ -1584,3 +1584,9 @@
 - Neu gestartet: WZ 08:37, Küche 08:37, WC 08:38, jeweils mit 30 s Abstand. Wieder verbunden: WZ 08:38:32, Küche 08:39:03, WC 08:39:41.
 - Büro war um 08:41 noch getrennt. Auf Dennis' Wunsch um 08:42:30 neu gestartet (`button.shellywalldisplay_000822d8f919_reboot`), wieder verbunden um 08:43:50. Damit sind alle 7 Displays wieder da.
 - ha-mcp verlangt jetzt auch für `ha_call_service` einen `BestPracticeKey` (aus `references/device-control.md`).
+
+## 28.12. – Etagen-Ansicht ohne Freiflächen (handy-blaetter v1.17.0)
+- Wunsch Dennis (Fotos vom Tablet): Auf den Seiten Obergeschoss, Erdgeschoss und Garten sollen die Kacheln den Bildschirm ganz ausfüllen, ohne leere Flächen.
+- Umsetzung in `handy-blaetter.js`, weil `handy-card.js` mit 127.896 B fast an der Grenze von 128.000 B liegt. `HandyBlaetter()` hängt sich an `handy-floor.render` (`flFit`). Auf breiten Bildschirmen im Querformat (≥ 1000 px) bekommt `#w` die Klasse `fl`: Höhe 100vh, Raster mit Zeilen `auto repeat(n,1fr)`, Kacheln auf 1–3 Reihen gleichmäßig verteilt (5 → 3+2, 7 → 4+3), Spaltenzahl = kgV der Reihenlängen, jede Kachel spannt `L/k` Spalten. Dazu größere Schrift, Symbole und Lichtknöpfe. Bei einem Fenster-Resize wird neu berechnet. Auf dem iPhone ist die Ansicht unverändert (Bildvergleich identisch).
+- Vorschau: `vorschau/etagen-ausgefuellt-v1.17.0.png`.
+- Eingespielt: Ressource `cb37bfa41a3249a693ca662d394c03a7`, Hash `575f8ad9049fd8bfd999f6e715743122ba925f99142d5992a9757f1d7f6addc2`, 81.893 B. Repo = Server. Tablet SZ und iPad mini nacheinander neu geladen. Das iPad hat um 11:58:13 neu geladen. Beim Tablet SZ ändert sich `browser_path` beim Neuladen nicht, deshalb konnte ich es nicht überprüfen. Keine Fehler im Log.
