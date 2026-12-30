@@ -538,7 +538,7 @@ const VORARBEITEN = ['Alte Tapete entfernen','Untergrund reinigen','Risse ausbes
   'Spachteln Q4','Grundierung','Schimmelbehandlung'];
 const VORARBEITEN_FASSADE = ['Reinigen (Hochdruck)','Algen-/Pilzbehandlung','Risse sanieren','Putz ausbessern',
   'Grundierung','Armierung mit Gewebe'];
-const APP_VERSION = '65';
+const APP_VERSION = '66';
 // Rollengrößen der Tapeten (Brillux) mit Verschnitt; Relief mit Musteransatz
 const RELIEF_ROLLE = {m2:5.33, vs:1.15, mass:'0,53 × 10,05 m'};
 const ROLLEN = {'Raufaser':{m2:17.755, vs:1.10, mass:'0,53 × 33,5 m'}, 'Lightvlies 130':{m2:30, vs:1.10, mass:'0,75 × 40 m'},
@@ -783,7 +783,7 @@ function calcRaum(r){
       const oo = oeffnung(a); if (oo && oo.abziehen){ abz += oo.gesamt; leib += oo.leibung; } }
     return {brutto: l*h, abz, leib}; };
   lens0.forEach((_,i)=>{ const was = wandWas(r,i); if (!was) return; const n = wandNetto(i); if (!n) return;
-    if (was==='schutz') schutzWand += Math.max(0, n.brutto - n.abz); else nichtsWand += Math.max(0, n.brutto - n.abz);
+    if (was==='schutz') schutzWand += n.brutto; // Folie über alles, Fenster und Türen werden mit zugehängt else nichtsWand += Math.max(0, n.brutto - n.abz);
     if (wand!=null) wand = Math.max(0, wand - (n.brutto - n.abz + n.leib)); });
   const deckeGemessen = decke;
   const schutzDecke = r.deckeWas==='schutz' ? (decke||0) : 0;
