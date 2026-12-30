@@ -538,7 +538,7 @@ const VORARBEITEN = ['Alte Tapete entfernen','Untergrund reinigen','Risse ausbes
   'Spachteln Q4','Grundierung','Schimmelbehandlung'];
 const VORARBEITEN_FASSADE = ['Reinigen (Hochdruck)','Algen-/Pilzbehandlung','Risse sanieren','Putz ausbessern',
   'Grundierung','Armierung mit Gewebe'];
-const APP_VERSION = '64';
+const APP_VERSION = '65';
 // Rollengrößen der Tapeten (Brillux) mit Verschnitt; Relief mit Musteransatz
 const RELIEF_ROLLE = {m2:5.33, vs:1.15, mass:'0,53 × 10,05 m'};
 const ROLLEN = {'Raufaser':{m2:17.755, vs:1.10, mass:'0,53 × 33,5 m'}, 'Lightvlies 130':{m2:30, vs:1.10, mass:'0,75 × 40 m'},
@@ -3603,7 +3603,7 @@ async function raeumeEinspielen(d){
   let p = projekte.find(x=>norm(x.kunde).includes(norm(d.kunde)));
   const alle = await all('rooms');
   const vorh = p ? alle.filter(r=>r.projectId===p.id) : [];
-  let h = vorh.map(r=>r.h).find(v=>num(v)!=null);
+  let h = d.hFest || vorh.map(r=>r.h).find(v=>num(v)!=null);
   if (!h){ h = prompt('Raumhöhe in m (gilt für alle Räume, später änderbar):', d.h || '2,50'); if (!h) return; }
   const plan = [], neu = [], ohne = [];
   const genutzt = new Set();
@@ -3627,7 +3627,7 @@ async function raeumeEinspielen(d){
   p.updated = Date.now(); await put('projects', p);
   let order = Date.now();
   for (const {pr, alt} of plan){
-    const geo = {form:'walls', h: alt?.h || h, l: pr.l||'', b: pr.b||'', deckeManuell: pr.deckeManuell||'', deckeWas: pr.deckeWas||'',
+    const geo = {form:'walls', h: d.hFest || alt?.h || h, l: pr.l||'', b: pr.b||'', deckeManuell: pr.deckeManuell||'', deckeWas: pr.deckeWas||'',
       walls: pr.walls.map(w=>({len:w.len, was:w.was||''})), abzuege: (pr.abzuege||[]).map(a=>({n:1, ...a})), wandWas:[], wandTeile:[]};
     let r;
     if (alt){
