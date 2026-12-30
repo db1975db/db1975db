@@ -538,7 +538,7 @@ const VORARBEITEN = ['Alte Tapete entfernen','Untergrund reinigen','Risse ausbes
   'Spachteln Q4','Grundierung','Schimmelbehandlung'];
 const VORARBEITEN_FASSADE = ['Reinigen (Hochdruck)','Algen-/Pilzbehandlung','Risse sanieren','Putz ausbessern',
   'Grundierung','Armierung mit Gewebe'];
-const APP_VERSION = '67';
+const APP_VERSION = '68';
 // Rollengrößen der Tapeten (Brillux) mit Verschnitt; Relief mit Musteransatz
 const RELIEF_ROLLE = {m2:5.33, vs:1.15, mass:'0,53 × 10,05 m'};
 const ROLLEN = {'Raufaser':{m2:17.755, vs:1.10, mass:'0,53 × 33,5 m'}, 'Lightvlies 130':{m2:30, vs:1.10, mass:'0,75 × 40 m'},
@@ -2049,20 +2049,24 @@ async function aufmassPdf(el, name){
   try{
     await ladeSkriptGlobal('lib/jspdf.umd.min.js', ()=>window.jspdf && window.jspdf.jsPDF);
     const doc = new window.jspdf.jsPDF({unit:'mm', format:'a4'});
-    const L = 16, R = 194, W = R - L, UNTEN = 282;
-    let y = 18, seite = 1;
+    const V = ladeVorlage(), bb = !!V.briefbogen;   // Briefbogen wie beim Angebot (liegt nur lokal)
+    const L = bb ? 28 : 16, R = bb ? 190 : 194, W = R - L;
+    let y = bb ? 57 : 18, seite = 1;
+    const unten = () => bb ? (seite === 1 ? 255 : 277) : 282;
+    if (bb) doc.addImage(V.briefbogen, 'JPEG', 0, 0, 210, 297);
     const ok = '€–—‘’‚“”„•…';
     const clean = t => String(t||'').replace(/🛡\uFE0F?/g,'').replace(/[−‑]/g,'-').replace(/\u00a0/g,' ')
       .split('').filter(c=>c.charCodeAt(0)<=255 || ok.includes(c)).join('').replace(/[ \t]+/g,' ').replace(/\( /g,'(').trim();
     const schrift = (art='normal', gr=9.5, farbe=20) => { doc.setFont('helvetica', art); doc.setFontSize(gr); doc.setTextColor(farbe); };
     const linie = (yy, dick=0.2, grau=120) => { doc.setLineWidth(dick); doc.setDrawColor(grau); doc.line(L, yy, R, yy); };
-    const fuss = () => { schrift('normal', 8, 120); doc.text(`Seite ${seite}`, R, 290, {align:'right'}); };
-    const platz = h => { if (y + h > UNTEN){ fuss(); doc.addPage(); seite++; y = 16; } };
+    const fuss = () => { if (bb) return; schrift('normal', 8, 120); doc.text(`Seite ${seite}`, R, 290, {align:'right'}); };
+    const platz = h => { if (y + h > unten()){ fuss(); doc.addPage(); seite++; y = bb ? 20 : 16;
+      if (bb){ schrift('normal', 9, 20); doc.text(`- ${String(seite).padStart(2,'0')} -`, 105, 11, {align:'center'}); } } };
     // Zeile mit fettem Anfang (z. B. "Decke: …"), Rest umbrechen
     const absatz = (fett, rest, gr=9, farbe=40, kursiv=false) => {
       schrift('bold', gr, farbe); const fw = fett ? doc.getTextWidth(fett + ' ') : 0;
       schrift(kursiv?'italic':'normal', gr, farbe);
-      const zeilen = doc.splitTextToSize(rest, W - fw);
+      const zeilen = doc.splitTextToSize(rest, W - fw - 3);
       const lh = gr * 0.45;
       zeilen.forEach((z, i) => { platz(lh); if (i===0 && fett){ schrift('bold', gr, farbe); doc.text(fett, L, y); schrift(kursiv?'italic':'normal', gr, farbe); }
         doc.text(z, L + (i===0 ? fw : 0), y); y += lh; });
@@ -2146,7 +2150,17 @@ async function aufmassPdf(el, name){
       y += 2;
     };
     for (const n of el.children){
-      if (n.classList.contains('rtop')){
+      if (n.classList.contains('rtop') && bb){
+        const pk = clean(n.querySelector('h1')?.textContent), adr = clean(n.querySelector('.small')?.textContent);
+        schrift('bold', 10, 0); doc.text(pk, L, y); y += 4.6;
+        schrift('normal', 10, 0);
+        for (const z of adr.split(/,|·/).map(x=>x.trim()).filter(Boolean)){ doc.text(z, L, y); y += 4.6; }
+        y += 8;
+        const dat = clean((n.children[1]?.innerHTML || '').split(/<br\s*\/?>/i).pop().replace(/<[^>]+>/g,''));
+        schrift('bold', 11, 0); doc.text('Aufmaß', L, y);
+        schrift('normal', 10, 0); doc.text(dat, R, y, {align:'right'});
+        y += 2; linie(y, 0.18, 0); y += 8;
+      } else if (n.classList.contains('rtop')){
         const [li, re] = n.children;
         schrift('bold', 18, 10); doc.text(clean(li.querySelector('h1')?.textContent || 'Aufmaß'), L, y + 2);
         schrift('normal', 9.5, 60);
@@ -2172,7 +2186,7 @@ async function aufmassPdf(el, name){
       else if (n.nodeName==='P') textBlock(n, 9, 40);
       else if (n.classList.contains('rdet')){
         if (!n.open) continue;
-        platz(14); y += 2; schrift('bold', 12, 15); doc.text('Details je Raum', L, y); y += 2; linie(y, 0.4, 40); y += 6;
+        platz(40); y += 2; schrift('bold', 12, 15); doc.text('Details je Raum', L, y); y += 2; linie(y, 0.4, 40); y += 6;
         for (const r of n.querySelectorAll('.room')) await raum(r);
       }
     }
