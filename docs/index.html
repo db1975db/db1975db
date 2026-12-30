@@ -538,7 +538,7 @@ const VORARBEITEN = ['Alte Tapete entfernen','Untergrund reinigen','Risse ausbes
   'Spachteln Q4','Grundierung','Schimmelbehandlung'];
 const VORARBEITEN_FASSADE = ['Reinigen (Hochdruck)','Algen-/Pilzbehandlung','Risse sanieren','Putz ausbessern',
   'Grundierung','Armierung mit Gewebe'];
-const APP_VERSION = '62';
+const APP_VERSION = '63';
 // Rollengrößen der Tapeten (Brillux) mit Verschnitt; Relief mit Musteransatz
 const RELIEF_ROLLE = {m2:5.33, vs:1.15, mass:'0,53 × 10,05 m'};
 const ROLLEN = {'Raufaser':{m2:17.755, vs:1.10, mass:'0,53 × 33,5 m'}, 'Lightvlies 130':{m2:30, vs:1.10, mass:'0,75 × 40 m'},
@@ -3596,10 +3596,61 @@ async function exportAll(){
   return gesichert();
 }
 function gesichert(){ ls.set('sicherung:zuletzt', Date.now()); ls.set('sicherung:spaeter', 0); toast('Sicherung erstellt ✓'); return true; }
+// Fertig vorbereitetes Aufmaß (z. B. aus einem Grundriss) in eine vorhandene Baustelle übernehmen
+async function raeumeEinspielen(d){
+  const norm = x => String(x||'').toLowerCase().replace(/[^a-zäöüß]/g,'');
+  const projekte = await all('projects');
+  let p = projekte.find(x=>norm(x.kunde).includes(norm(d.kunde)));
+  const alle = await all('rooms');
+  const vorh = p ? alle.filter(r=>r.projectId===p.id) : [];
+  let h = vorh.map(r=>r.h).find(v=>num(v)!=null);
+  if (!h){ h = prompt('Raumhöhe in m (gilt für alle Räume, später änderbar):', d.h || '2,50'); if (!h) return; }
+  const plan = [], neu = [], ohne = [];
+  const genutzt = new Set();
+  for (const pr of d.raeume){
+    const namen = [pr.name, ...(pr.auch||[])].map(norm);
+    const alt = vorh.find(r=>!genutzt.has(r.id) && namen.some(n=>norm(r.name)===n || norm(r.name).startsWith(n) || n.startsWith(norm(r.name)||'#')));
+    if (alt) genutzt.add(alt.id);
+    plan.push({pr, alt});
+  }
+  for (const r of vorh) if (!genutzt.has(r.id) && r.typ!=='fassade') ohne.push(r.name||'(ohne Namen)');
+  const zeile = ({pr, alt}) => {
+    const dp = num(pr.deckeManuell) ?? (num(pr.l)*num(pr.b));
+    if (!alt) return `+ ${pr.name}: neu (Decke ${fmt(dp)} m²)`;
+    const ca = calcRaum(alt);
+    return `✎ ${alt.name}: vorhanden${ca.deckeGemessen!=null?` (Decke ${fmt(ca.deckeGemessen)} m²)`:' (noch ohne Maße)'} → Plan ${fmt(dp)} m²`;
+  };
+  if (!confirm(`Aufmaß ${p ? 'in „'+p.kunde+'“' : 'als neue Baustelle „'+d.kunde+'“'} übernehmen?\n\n${plan.map(zeile).join('\n')}`
+    + (ohne.length?`\n\nBleiben unverändert: ${ohne.join(', ')}`:'')
+    + `\n\nRaumhöhe: ${h} m. Deine bisherigen Maße werden in der Notiz des Raums aufgehoben.`)) return;
+  if (!p){ p = {id:uid(), kunde:d.kunde, adresse:d.adresse||'', telefon:'', datum:new Date().toISOString().slice(0,10), notiz:'', created:Date.now(), updated:Date.now()}; }
+  p.updated = Date.now(); await put('projects', p);
+  let order = Date.now();
+  for (const {pr, alt} of plan){
+    const geo = {form:'walls', h: alt?.h || h, l: pr.l||'', b: pr.b||'', deckeManuell: pr.deckeManuell||'', deckeWas: pr.deckeWas||'',
+      walls: pr.walls.map(w=>({len:w.len, was:w.was||''})), abzuege: (pr.abzuege||[]).map(a=>({n:1, ...a})), wandWas:[], wandTeile:[]};
+    let r;
+    if (alt){
+      const ca = calcRaum(alt);
+      const merk = ca.deckeGemessen!=null ? `Vorher gemessen: Decke ${fmt(ca.deckeGemessen)} m², Wand ${fmt(ca.wand)} m²` + (alt.l||alt.b?` (L ${alt.l} × B ${alt.b})`:'') : '';
+      r = {...alt, ...geo, notiz: [alt.notiz, merk, pr.notiz].filter(Boolean).join('\n')};
+    } else r = neuerRaum(p.id, {name: pr.name, ...geo, notiz: pr.notiz||'', order: order++});
+    r.flaechen ||= {decke:neueFlaeche(), wand:neueFlaeche()};
+    for (const k of ['decke','wand']){
+      const f = r.flaechen[k] ||= neueFlaeche(), v = pr[k] || {};
+      for (const x of v.vor||[]) if (!f.vor.includes(x)) f.vor.push(x);
+      if (!f.anstrich && v.anstrich){ f.anstrich = v.anstrich; f.anzahl = v.anzahl || 2; }
+    }
+    r.updated = Date.now();
+    await put('rooms', r);
+  }
+  toast('Aufmaß übernommen ✓'); location.hash = '#/p/' + p.id;
+}
 async function importAll(file){
   if(!file) return;
   try{
     const data = JSON.parse(await file.text());
+    if (data.app==='aufmass-raeume') return raeumeEinspielen(data);
     if (data.app!=='aufmass') throw new Error('Keine Aufmaß-Sicherung');
     if (!confirm(`${data.projects.length} Baustellen einspielen? Vorhandene Einträge mit gleicher ID werden überschrieben.`)) return;
     for (const p of data.projects) await put('projects', p);
