@@ -538,7 +538,7 @@ const VORARBEITEN = ['Alte Tapete entfernen','Untergrund reinigen','Risse ausbes
   'Spachteln Q4','Grundierung','Schimmelbehandlung'];
 const VORARBEITEN_FASSADE = ['Reinigen (Hochdruck)','Algen-/Pilzbehandlung','Risse sanieren','Putz ausbessern',
   'Grundierung','Armierung mit Gewebe'];
-const APP_VERSION = '66';
+const APP_VERSION = '67';
 // Rollengrößen der Tapeten (Brillux) mit Verschnitt; Relief mit Musteransatz
 const RELIEF_ROLLE = {m2:5.33, vs:1.15, mass:'0,53 × 10,05 m'};
 const ROLLEN = {'Raufaser':{m2:17.755, vs:1.10, mass:'0,53 × 33,5 m'}, 'Lightvlies 130':{m2:30, vs:1.10, mass:'0,75 × 40 m'},
@@ -1936,7 +1936,7 @@ async function viewReport(id){
   const ri = innen(rooms), rf = fassaden(rooms);
   const {liste} = await leistungen(id);
   const pdfName = `Aufmass_${dateiName(p.kunde)}_${(p.datum||'').slice(0,10)}.pdf`;
-  setHeader('Übersicht', {back:true, action:{label:'PDF', fn:()=>pdfTeilen($('.report'), pdfName)}});
+  setHeader('Übersicht', {back:true, action:{label:'PDF', fn:()=>aufmassPdf($('.report'), pdfName)}});
 
   let sW=0,sD=0,sF=0,sS=0;
   ri.forEach(r=>{ const c=calc(r); sW+=c.wand||0; sD+=c.decke||0; });
@@ -2026,7 +2026,7 @@ async function viewReport(id){
   </div>`;
   const det = $('.rdet'); det.addEventListener('toggle', ()=>{ try{ localStorage.setItem('sec:details', det.open?'1':'0'); }catch{} });
   bindHinweis();
-  $('#rpdf').onclick = ()=>pdfTeilen($('.report'), pdfName);
+  $('#rpdf').onclick = ()=>aufmassPdf($('.report'), pdfName);
   $('#roffer').onclick = ()=>{ location.hash='#/angebot/'+id; };
   $('#rshare').onclick = async ()=>shareText(await projectText(id));
 }
@@ -2043,6 +2043,153 @@ function ladeSkript(src){
   });
 }
 const dateiName = t => String(t||'').replace(/[\\/:*?"<>|]/g,'').trim().replace(/\s+/g,'_') || 'Aufmass';
+// Aufmaß als echtes Text-PDF (schnell, scharf, klein) – liest die Übersicht Zeile für Zeile aus
+async function aufmassPdf(el, name){
+  const knopf = $('#rpdf'); if (knopf){ knopf.disabled = true; knopf.textContent = 'PDF wird erstellt …'; }
+  try{
+    await ladeSkriptGlobal('lib/jspdf.umd.min.js', ()=>window.jspdf && window.jspdf.jsPDF);
+    const doc = new window.jspdf.jsPDF({unit:'mm', format:'a4'});
+    const L = 16, R = 194, W = R - L, UNTEN = 282;
+    let y = 18, seite = 1;
+    const ok = '€–—‘’‚“”„•…';
+    const clean = t => String(t||'').replace(/🛡\uFE0F?/g,'').replace(/[−‑]/g,'-').replace(/\u00a0/g,' ')
+      .split('').filter(c=>c.charCodeAt(0)<=255 || ok.includes(c)).join('').replace(/[ \t]+/g,' ').replace(/\( /g,'(').trim();
+    const schrift = (art='normal', gr=9.5, farbe=20) => { doc.setFont('helvetica', art); doc.setFontSize(gr); doc.setTextColor(farbe); };
+    const linie = (yy, dick=0.2, grau=120) => { doc.setLineWidth(dick); doc.setDrawColor(grau); doc.line(L, yy, R, yy); };
+    const fuss = () => { schrift('normal', 8, 120); doc.text(`Seite ${seite}`, R, 290, {align:'right'}); };
+    const platz = h => { if (y + h > UNTEN){ fuss(); doc.addPage(); seite++; y = 16; } };
+    // Zeile mit fettem Anfang (z. B. "Decke: …"), Rest umbrechen
+    const absatz = (fett, rest, gr=9, farbe=40, kursiv=false) => {
+      schrift('bold', gr, farbe); const fw = fett ? doc.getTextWidth(fett + ' ') : 0;
+      schrift(kursiv?'italic':'normal', gr, farbe);
+      const zeilen = doc.splitTextToSize(rest, W - fw);
+      const lh = gr * 0.45;
+      zeilen.forEach((z, i) => { platz(lh); if (i===0 && fett){ schrift('bold', gr, farbe); doc.text(fett, L, y); schrift(kursiv?'italic':'normal', gr, farbe); }
+        doc.text(z, L + (i===0 ? fw : 0), y); y += lh; });
+    };
+    const textBlock = (node, gr=9, farbe=40) => {
+      // an <br> in Zeilen teilen
+      const teile = [[]];
+      node.childNodes.forEach(c => { if (c.nodeName==='BR') teile.push([]); else teile[teile.length-1].push(c); });
+      for (const t of teile){
+        if (!t.length) continue;
+        const erst = t.find(c => c.nodeType!==3 || c.textContent.trim());
+        const kursiv = erst && erst.nodeName==='I';
+        let fett = '', rest = '';
+        t.forEach(c => { if (c===erst && c.nodeName==='B') fett = clean(c.textContent); else rest += c.textContent; });
+        rest = clean(rest); if (!fett && !rest) continue;
+        absatz(fett, rest, gr, farbe, kursiv);
+      }
+      y += 1;
+    };
+    const tabelle = (tb, klein=false) => {
+      const rows = [...tb.querySelectorAll('tr')];
+      const nCol = Math.max(...rows.map(r=>[...r.children].reduce((a,c)=>a + (+c.colSpan||1), 0)));
+      const gr = klein ? 8.5 : 9.5, lh = gr * 0.47;
+      const colR = nCol >= 3 ? [R - 32, R] : [R];
+      const txtW = nCol >= 3 ? W - 70 : W - 40;
+      for (const tr of rows){
+        const cells = [...tr.children];
+        const kopf = tr.parentNode.nodeName==='THEAD', grp = tr.classList.contains('grp'), sum = tr.classList.contains('sum');
+        const art = (kopf || grp || sum) ? 'bold' : 'normal';
+        schrift(art, grp ? gr + 0.5 : gr, kopf ? 90 : 25);
+        const z0 = doc.splitTextToSize(clean(cells[0]?.textContent), grp ? W : txtW);
+        const h = z0.length * lh + (grp ? 2.5 : 1.6);
+        platz(h + (sum ? 1 : 0));
+        if (grp) y += 1.2;
+        if (sum){ linie(y - lh + 0.6, 0.3, 60); y += 0.6; }
+        z0.forEach((z, i) => doc.text(z, L, y + i * lh));
+        cells.slice(1).forEach((c, i) => { const x = colR[i] ?? R; doc.text(clean(c.textContent), x, y, {align:'right'}); });
+        y += z0.length * lh;
+        if (kopf){ linie(y - lh + 1.6, 0.3, 60); y += 1.4; }
+        else if (!grp && !sum && !klein){ doc.setLineWidth(0.1); doc.setDrawColor(215); doc.line(L, y - lh + 1.7, R, y - lh + 1.7); y += 1.2; }
+        else y += 0.8;
+      }
+      y += 2;
+    };
+    const bilder = async box => {
+      const imgs = [...box.querySelectorAll('img')]; const bw = (W - 6) / 2;
+      for (let i = 0; i < imgs.length; i++){
+        const im = imgs[i]; if (!im.complete) await new Promise(r=>{ im.onload = im.onerror = r; });
+        if (!im.naturalWidth) continue;
+        const sc = Math.min(1, 1000 / Math.max(im.naturalWidth, im.naturalHeight));
+        const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth*sc); c.height = Math.round(im.naturalHeight*sc);
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(im, 0, 0, c.width, c.height);
+        const bh = bw * c.height / c.width;
+        if (i % 2 === 0) platz(bh + 6);
+        const x = L + (i % 2) * (bw + 6);
+        doc.addImage(c.toDataURL('image/jpeg', 0.8), 'JPEG', x, y, bw, bh);
+        const cap = im.parentNode.querySelector('figcaption');
+        if (cap){ schrift('normal', 8, 90); doc.text(doc.splitTextToSize(clean(cap.textContent), bw)[0], x, y + bh + 3.5); }
+        if (i % 2 === 1 || i === imgs.length - 1){
+          const prev = i % 2 === 1 ? imgs[i-1] : null;
+          const hPrev = prev && prev.naturalWidth ? bw * prev.naturalHeight / prev.naturalWidth : 0;
+          y += Math.max(bh, hPrev) + 9;
+        }
+      }
+    };
+    const raum = async room => {
+      const kopf = room.querySelector('.rhead');
+      platz(14); linie(y - 3.6, 0.15, 190);
+      schrift('bold', 11, 15); const nm = clean(kopf.querySelector('b')?.textContent);
+      doc.text(nm, L, y); const nw = doc.getTextWidth(nm + '   ');
+      schrift('normal', 9, 70);
+      const mz = doc.splitTextToSize(clean(kopf.querySelector('span')?.textContent), W - nw);
+      mz.forEach((z, i) => { if (i) { y += 4; platz(4); } doc.text(z, L + nw, y); });
+      y += 5.5;
+      for (const c of room.children){
+        if (c === kopf) continue;
+        if (c.nodeName==='TABLE') tabelle(c, true);
+        else if (c.classList.contains('rph')) await bilder(c);
+        else textBlock(c, 8.8, 50);
+      }
+      y += 2;
+    };
+    for (const n of el.children){
+      if (n.classList.contains('rtop')){
+        const [li, re] = n.children;
+        schrift('bold', 18, 10); doc.text(clean(li.querySelector('h1')?.textContent || 'Aufmaß'), L, y + 2);
+        schrift('normal', 9.5, 60);
+        const rz = re.innerHTML.split(/<br\s*\/?>/i).map(t=>clean(t.replace(/<[^>]+>/g,'')));
+        rz.forEach((t, i) => doc.text(t, R, y + i * 4.5, {align:'right'}));
+        const adr = clean(li.querySelector('.small')?.textContent);
+        y += 8; if (adr){ doc.text(adr, L, y); y += 4; }
+        y += 2; linie(y, 0.5, 40); y += 7;
+      } else if (n.classList.contains('kpis')){
+        const k = [...n.querySelectorAll('.kpi')];
+        if (k.length){ let x = L;
+          k.forEach(e => { schrift('normal', 8.5, 100); doc.text(clean(e.querySelector('.k')?.textContent).toUpperCase(), x, y);
+            schrift('bold', 14, 15); doc.text(clean(e.querySelector('.v')?.textContent), x, y + 6); x += 46; });
+          y += 13; }
+      } else if (n.nodeName==='H2'){
+        platz(14); y += 2;
+        const sp = n.querySelector('span');
+        const haupt = clean([...n.childNodes].filter(c=>c!==sp).map(c=>c.textContent).join(''));
+        schrift('bold', 12, 15); doc.text(haupt, L, y);
+        if (sp){ const w = doc.getTextWidth(haupt + ' '); schrift('normal', 8.5, 120); doc.text(clean(sp.textContent), L + w, y); }
+        y += 2; linie(y, 0.4, 40); y += 5.5;
+      } else if (n.nodeName==='TABLE') tabelle(n);
+      else if (n.nodeName==='P') textBlock(n, 9, 40);
+      else if (n.classList.contains('rdet')){
+        if (!n.open) continue;
+        platz(14); y += 2; schrift('bold', 12, 15); doc.text('Details je Raum', L, y); y += 2; linie(y, 0.4, 40); y += 6;
+        for (const r of n.querySelectorAll('.room')) await raum(r);
+      }
+    }
+    fuss();
+    const blob = doc.output('blob');
+    const file = new File([blob], name, {type:'application/pdf'});
+    const geteilt = await dateiTeilen(file, name);
+    if (geteilt !== null) return;
+    pdfAnbieten(file);
+  }catch(e){
+    console.error(e);
+    if (knopf){ knopf.disabled = false; knopf.textContent = '📄 PDF – drucken, sichern, senden'; }
+    return pdfTeilen(el, name);   // Notlösung: altes Bild-PDF
+  }finally{
+    if (knopf){ knopf.disabled = false; knopf.textContent = '📄 PDF – drucken, sichern, senden'; }
+  }
+}
 async function pdfTeilen(el, name){
   const knopf = $('#rpdf'); if (knopf){ knopf.disabled = true; knopf.textContent = 'PDF wird erstellt …'; }
   try{
