@@ -538,7 +538,7 @@ const VORARBEITEN = ['Alte Tapete entfernen','Untergrund reinigen','Risse ausbes
   'Spachteln Q4','Grundierung','Schimmelbehandlung'];
 const VORARBEITEN_FASSADE = ['Reinigen (Hochdruck)','Algen-/Pilzbehandlung','Risse sanieren','Putz ausbessern',
   'Grundierung','Armierung mit Gewebe'];
-const APP_VERSION = '63';
+const APP_VERSION = '64';
 // Rollengrößen der Tapeten (Brillux) mit Verschnitt; Relief mit Musteransatz
 const RELIEF_ROLLE = {m2:5.33, vs:1.15, mass:'0,53 × 10,05 m'};
 const ROLLEN = {'Raufaser':{m2:17.755, vs:1.10, mass:'0,53 × 33,5 m'}, 'Lightvlies 130':{m2:30, vs:1.10, mass:'0,75 × 40 m'},
@@ -3633,13 +3633,14 @@ async function raeumeEinspielen(d){
     if (alt){
       const ca = calcRaum(alt);
       const merk = ca.deckeGemessen!=null ? `Vorher gemessen: Decke ${fmt(ca.deckeGemessen)} m², Wand ${fmt(ca.wand)} m²` + (alt.l||alt.b?` (L ${alt.l} × B ${alt.b})`:'') : '';
-      r = {...alt, ...geo, notiz: [alt.notiz, merk, pr.notiz].filter(Boolean).join('\n')};
+      r = {...alt, ...geo, notiz: [alt.notiz, ...[merk, pr.notiz].filter(x=>x && !(alt.notiz||'').includes(x) && !(x===merk && /Planmaß/.test(alt.notiz||'')))].filter(Boolean).join('\n')};
     } else r = neuerRaum(p.id, {name: pr.name, ...geo, notiz: pr.notiz||'', order: order++});
     r.flaechen ||= {decke:neueFlaeche(), wand:neueFlaeche()};
     for (const k of ['decke','wand']){
       const f = r.flaechen[k] ||= neueFlaeche(), v = pr[k] || {};
       for (const x of v.vor||[]) if (!f.vor.includes(x)) f.vor.push(x);
       if (!f.anstrich && v.anstrich){ f.anstrich = v.anstrich; f.anzahl = v.anzahl || 2; }
+      if (!f.belag && v.belag) f.belag = v.belag;
     }
     r.updated = Date.now();
     await put('rooms', r);
