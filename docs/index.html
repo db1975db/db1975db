@@ -205,6 +205,7 @@ a{color:var(--red)}
 .pdfkarte{background:var(--card);border-radius:16px;padding:20px;width:100%;max-width:360px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)}
 .pdfkarte a.btn{text-decoration:none;display:block;box-sizing:border-box}
 .sub.fl .chip{padding:8px 12px;font-size:14px}
+.vorchips{display:grid;grid-template-columns:1fr 1fr;gap:6px}.vorchips .chip{padding:8px 4px;font-size:14px;text-align:center;margin:0}.vorchips .chip:first-child{grid-column:1/-1;font-weight:650}
 /* Foto-Messung */
 .mov{position:fixed;inset:0;z-index:150;background:#111;display:flex;flex-direction:column}
 .mtop{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;background:#1d1b19}
@@ -537,7 +538,7 @@ const VORARBEITEN = ['Alte Tapete entfernen','Untergrund reinigen','Risse ausbes
   'Spachteln Q4','Grundierung','Schimmelbehandlung'];
 const VORARBEITEN_FASSADE = ['Reinigen (Hochdruck)','Algen-/Pilzbehandlung','Risse sanieren','Putz ausbessern',
   'Grundierung','Armierung mit Gewebe'];
-const APP_VERSION = '61';
+const APP_VERSION = '62';
 // Rollengrößen der Tapeten (Brillux) mit Verschnitt; Relief mit Musteransatz
 const RELIEF_ROLLE = {m2:5.33, vs:1.15, mass:'0,53 × 10,05 m'};
 const ROLLEN = {'Raufaser':{m2:17.755, vs:1.10, mass:'0,53 × 33,5 m'}, 'Lightvlies 130':{m2:30, vs:1.10, mass:'0,75 × 40 m'},
@@ -1432,8 +1433,8 @@ async function viewRoom(id){
     return `<div class="sub fl">
       <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px">
         <b style="font-size:18px">${titel}</b><span class="muted" id="fm-${key}">${fmt(menge)} m²</span></div>
-      <details class="vor" ${f.vor.length?'open':''}><summary>Vorarbeiten${f.vor.length?` (${f.vor.length})`:''}</summary>
-      <div class="chips">${vorList.map(v=>`<button class="chip ${f.vor.includes(v)?'on':''}" data-vor="${key}|${esc(v)}">${esc(v)}</button>`).join('')}</div></details>
+      <div style="margin:8px 0 6px;font-size:14px;color:var(--muted)">Vorarbeiten – antippen</div>
+      <div class="chips vorchips">${['Grundierung', ...vorList.filter(v=>v!=='Grundierung')].map(v=>`<button class="chip ${f.vor.includes(v)?'on':''}" data-vor="${key}|${esc(v)}">${v==='Grundierung'?(F?'Grundierung':'Grundierung (Tiefgrund)'):esc(v)}</button>`).join('')}</div>
       ${F ? '' : `<div class="wahl"><span class="wl">Tapete</span>
         <select data-belag="${key}" class="${f.belag?'gesetzt':''}">${tapetenOptionen(f.belag)}</select></div>
       <div class="rollen" id="rl-${key}">${rollenText(f.belag, menge)}</div>`}
