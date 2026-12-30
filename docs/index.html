@@ -538,7 +538,7 @@ const VORARBEITEN = ['Alte Tapete entfernen','Untergrund reinigen','Risse ausbes
   'Spachteln Q4','Grundierung','Schimmelbehandlung'];
 const VORARBEITEN_FASSADE = ['Reinigen (Hochdruck)','Algen-/Pilzbehandlung','Risse sanieren','Putz ausbessern',
   'Grundierung','Armierung mit Gewebe'];
-const APP_VERSION = '68';
+const APP_VERSION = '69';
 // Rollengrößen der Tapeten (Brillux) mit Verschnitt; Relief mit Musteransatz
 const RELIEF_ROLLE = {m2:5.33, vs:1.15, mass:'0,53 × 10,05 m'};
 const ROLLEN = {'Raufaser':{m2:17.755, vs:1.10, mass:'0,53 × 33,5 m'}, 'Lightvlies 130':{m2:30, vs:1.10, mass:'0,75 × 40 m'},
@@ -548,7 +548,10 @@ const rollenBedarf = (belag, m2) => { const R = rolleVon(belag); return R && m2 
 const rollenRelief = m2 => rollenBedarf('Relief', m2);
 const rollenText = (belag, m2) => { const R = rolleVon(belag), n = rollenBedarf(belag, m2);
   return n ? `≈ ${n} ${n===1?'Rolle':'Rollen'} · ${R.mass} · inkl. ${Math.round((R.vs-1)*100)} % Verschnitt` : ''; };
-const BELAEGE = ['Raufaser','Lightvlies 130','Relief S','Relief XL','Relief pure','Relief (Tapete extra)','Vlies (andere)'];
+// Lightvlies kleben + 2× Superlux als eine Leistung mit eigenem Festpreis je m² (Trockenbau)
+const KOMPLETT = 'Lightvlies + 2× Superlux';
+ROLLEN[KOMPLETT] = ROLLEN['Lightvlies 130'];
+const BELAEGE = ['Raufaser','Lightvlies 130',KOMPLETT,'Relief S','Relief XL','Relief pure','Relief (Tapete extra)','Vlies (andere)'];
 const ANSTRICHE_INNEN = ['Brillux Superlux','Brillux Intromatt','Brillux Raulan','Brillux Glemalux','Brillux Sedashine','Brillux Sedagloss','Brillux Sensocryl matt','Brillux Sensocryl seidenmatt','Brillux Sensocryl seidenglänzend'];
 const ANSTRICHE_FASSADE = ['Brillux Silicon-Fassadenfarbe','Brillux Fassadenfarbe Acryl','Brillux Fassadenfarbe Silikat'];
 const STANDARD_FASSADE = 'Brillux Silicon-Fassadenfarbe';
@@ -1438,12 +1441,15 @@ async function viewRoom(id){
       ${F ? '' : `<div class="wahl"><span class="wl">Tapete</span>
         <select data-belag="${key}" class="${f.belag?'gesetzt':''}">${tapetenOptionen(f.belag)}</select></div>
       <div class="rollen" id="rl-${key}">${rollenText(f.belag, menge)}</div>`}
+      ${!F && f.belag===KOMPLETT ? `<div class="muted" style="font-size:14px;margin:2px 0 8px">✓ 2× Superlux ist im Festpreis enthalten</div>
+      <div class="wahl"><span class="wl">🎨 Farbton</span>
+        <input data-farbe="${key}" value="${esc(f.farbton||'')}" list="farbtoene" autocomplete="off" placeholder="z. B. Weiß oder Nr."></div>` : `
       <div class="wahl"><span class="wl">Anstrich</span>
         <select data-an="${key}" class="${f.anstrich?'gesetzt':''}">${anstrichOptionen(anstriche, f.anstrich, frei || f.anfrei)}</select>
         ${f.anstrich || frei || f.anfrei ? `<select data-anz="${key}" class="anz">${[1,2,3].map(n=>`<option value="${n}" ${(+f.anzahl||2)===n?'selected':''}>${n}×</option>`).join('')}</select>` : ''}</div>
       ${frei || f.anfrei ? `<input data-anfrei="${key}" value="${esc(frei)}" placeholder="Brillux-Produkt eintippen …" style="margin-top:6px">` : ''}
       ${f.anstrich ? `<div class="wahl"><span class="wl">🎨 Farbton</span>
-        <input data-farbe="${key}" value="${esc(f.farbton||'')}" list="farbtoene" autocomplete="off" placeholder="z. B. Weiß oder Nr."></div>` : ''}
+        <input data-farbe="${key}" value="${esc(f.farbton||'')}" list="farbtoene" autocomplete="off" placeholder="z. B. Weiß oder Nr."></div>` : ''}`}
     </div>`;
   }
 
@@ -1745,7 +1751,7 @@ async function viewRoom(id){
       // Passender Brillux-Anstrich, solange nicht von Hand gewählt
       if (!f.manuell && (v || f.anstrich)) f.anstrich = standardAnstrich(v);
       persist(); render();
-      if (v && !f.manuell) toast(`Anstrich: ${f.anstrich}`);
+      if (v && !f.manuell && v!==KOMPLETT) toast(`Anstrich: ${f.anstrich}`);
     });
     $$('[data-an]').forEach(b=>b.onchange=()=>{
       const k=b.dataset.an, v=b.value, f=fl(k);
@@ -2249,6 +2255,10 @@ function flaechenLeistungen(titel, f, menge){
   if (!f) return [];
   const out = [];
   for (const v of f.vor||[]) out.push([`${titel}: ${v}`, menge, 'm²', titel, v, 0, {typ:'vor', gruppe:titel, v}]);
+  if (f.belag === KOMPLETT){
+    out.push([`${titel}: ${KOMPLETT}${f.farbton?`, Farbton ${f.farbton}`:''}`, menge, 'm²', titel, `Lightvlies kleben + 2× Superlux${f.farbton?` · ${f.farbton}`:''}`, 1, {typ:'komplett', gruppe:titel}]);
+    return out;   // Anstrich ist im Festpreis enthalten
+  }
   if (f.belag) out.push([`${titel} tapezieren: ${f.belag}`, menge, 'm²', titel, `Tapezieren: ${f.belag}`, 1, {typ:'tapezieren', gruppe:titel, belag:f.belag}]);
   // Relief „Tapete extra“: Tapete wird je Rolle gesondert berechnet (Rolle 5,33 m², 15 % Verschnitt/Musteransatz)
   if (f.belag === 'Relief (Tapete extra)' && menge > 0)
@@ -2392,6 +2402,8 @@ const KALK_STANDARD = {
     'Fassade streichen 1×': {h:0.12}, 'Fassade streichen 2×': {h:0.23},
     'Sockel streichen 1×':  {h:0.15, s:true}, 'Sockel streichen 2×': {h:0.28, s:true},
     'Tapezieren Raufaser':        {h:0.25, mat:[['Raufaser',1],['Kleister (Raufaser)',1]]},
+    'Decke: Lightvlies + 2× Superlux': {fest:true, ep:null, s:true},
+    'Wände: Lightvlies + 2× Superlux': {fest:true, ep:null, s:true},
     'Tapezieren Lightvlies 130':  {h:0.25, mat:[['Lightvlies 130',1],['Vlieskleber',1]], s:true},
     'Tapezieren Vlies (andere)':  {h:0.30, mat:[['Vlieskleber',1]], s:true},
     'Tapezieren Relief S':        {h:0.20, mat:[['Relief S',1],['Vlieskleber',1.3]], s:true},
@@ -2456,7 +2468,7 @@ function speichereKalk(K){
   }
   for (const [n,v] of Object.entries(K.leistungen)){
     const st = KALK_STANDARD.leistungen[n] || {}; const d = {};
-    for (const f of ['h','s','einheit','mat']) if (JSON.stringify(v[f]) !== JSON.stringify(st[f])) d[f] = v[f];
+    for (const f of ['h','s','einheit','mat','ep','fest']) if (JSON.stringify(v[f]) !== JSON.stringify(st[f])) d[f] = v[f];
     if (Object.keys(d).length) diff.leistungen[n] = d;
   }
   try{ localStorage.setItem('kalk', JSON.stringify(diff)); }catch{}
@@ -2466,6 +2478,7 @@ function kalkSchluessel(e){
   const m = e.meta || {};
   if (m.typ==='streichen') return `${m.gruppe} streichen ${m.n}×`;
   if (m.typ==='tapezieren') return `Tapezieren ${m.belag}`;
+  if (m.typ==='komplett') return `${m.gruppe}: ${KOMPLETT}`;
   if (m.typ==='vor') return (m.gruppe==='Fassade'||m.gruppe==='Sockel' ? 'außen: ' : '') + m.v;
   return e.arbeit;
 }
@@ -2485,6 +2498,7 @@ function kalkuliere(e, K){
     const a = K.leistungen[`${m.gruppe} streichen 1×`], b = K.leistungen[`${m.gruppe} streichen 2×`];
     if (a && b && a.h!=null && b.h!=null) L = {h: b.h + (b.h - a.h), s:true};
   }
+  if (L && L.fest) return L.ep==null ? {key, ep:null, grund:'Festpreis fehlt'} : {key, ep:+L.ep, h:0, lohn:0, mat:0, fehlt:[], schaetz:!!L.s, fest:true};
   if (!L || L.h==null) return {key, ep:null, grund:'nach Aufwand'};
   if (!K.stundensatz) return {key, ep:null, grund:'Stundensatz fehlt'};
   let mat = 0; const fehlt = [];
@@ -2928,6 +2942,7 @@ function viewKalk(){
     <input id="${id}" inputmode="decimal" value="${val==null?'':fmt(val, 2).replace(/,00$/,'')}" placeholder="–"><span class="unit">${unit}</span></label>`;
   const gruppen = [
     ['Anstrich', k=>/streichen \d×$/.test(k) && !/Untersicht/.test(k)],
+    ['Festpreise (€ je m²)', k=>!!K.leistungen[k].fest],
     ['Tapezieren', k=>k.startsWith('Tapezieren')],
     ['Vorarbeiten innen', k=>VORARBEITEN.includes(k)],
     ['Vorarbeiten außen', k=>k.startsWith('außen:')],
@@ -2939,8 +2954,9 @@ function viewKalk(){
     return `<details class="vor" style="margin-top:10px"><summary>${titel} (${keys.length})</summary>
       ${keys.map(k=>{ const L=K.leistungen[k]; return `<div class="row" style="align-items:center;margin-bottom:6px">
         <div style="flex:3;font-size:15px">${esc(k.replace('außen: ',''))}${L.s?' <span title="Schätzwert – bitte prüfen">⚠️</span>':''}</div>
-        <input data-lh="${esc(k)}" inputmode="decimal" value="${L.h==null?'':String(L.h).replace('.',',')}" placeholder="Aufwand" style="flex:1.4;font-size:16px;padding:8px">
-        <div class="muted" style="flex:none;font-size:13px;width:44px">h/${L.einheit||'m²'}</div></div>`; }).join('')}
+        ${L.fest ? `<input data-lep="${esc(k)}" inputmode="decimal" value="${L.ep==null?'':String(L.ep).replace('.',',')}" placeholder="Preis" style="flex:1.4;font-size:16px;padding:8px">
+        <div class="muted" style="flex:none;font-size:13px;width:44px">€/m²</div></div>` : `<input data-lh="${esc(k)}" inputmode="decimal" value="${L.h==null?'':String(L.h).replace('.',',')}" placeholder="Aufwand" style="flex:1.4;font-size:16px;padding:8px">
+        <div class="muted" style="flex:none;font-size:13px;width:44px">h/${L.einheit||'m²'}</div></div>`}`; }).join('')}
     </details>`;
   }).join('');
   const prodHtml = Object.entries(K.produkte).map(([n,P])=>`<div class="sub" style="padding:8px 10px;margin-bottom:8px">
@@ -2992,6 +3008,7 @@ function viewKalk(){
   $('#k-auf').oninput  = e => set(k=>k.aufschlag = nz(e.target.value) ?? 0);
   $('#k-mwst').oninput = e => set(k=>k.mwst = nz(e.target.value) ?? 19);
   $$('[data-lh]').forEach(i=>i.oninput=()=>set(k=>{ const L=k.leistungen[i.dataset.lh]; L.h = nz(i.value); L.s = false; }));
+  $$('[data-lep]').forEach(i=>i.oninput=()=>set(k=>{ const L=k.leistungen[i.dataset.lep]; L.ep = nz(i.value); L.s = false; }));
   $$('[data-pp]').forEach(i=>i.oninput=()=>set(k=>{ const P=k.produkte[i.dataset.pp]; P.preis = nz(i.value); P.s = false; }));
   $$('[data-pv]').forEach(i=>i.oninput=()=>set(k=>{ const P=k.produkte[i.dataset.pv]; P.verbrauch = nz(i.value) ?? 0; }));
   $('#k-imp').onclick = () => {
@@ -3114,6 +3131,7 @@ function textVorschlag(e, kat){
   const m = e.meta || {}; let id = '';
   if (m.typ === 'tapezieren' && m.belag === 'Relief (Tapete extra)') id = 'k48';
   else if (m.typ === 'materialverkauf') id = 'k49';
+  else if (m.typ === 'komplett') id = 'k22';
   else if (m.typ === 'streichen'){
     const pr = m.produkt || '';
     if (m.gruppe === 'Fassade' && /Silicon/.test(pr)) id = 'k33';
@@ -3801,7 +3819,7 @@ async function raeumeEinspielen(d){
       const f = r.flaechen[k] ||= neueFlaeche(), v = pr[k] || {};
       for (const x of v.vor||[]) if (!f.vor.includes(x)) f.vor.push(x);
       if (!f.anstrich && v.anstrich){ f.anstrich = v.anstrich; f.anzahl = v.anzahl || 2; }
-      if (!f.belag && v.belag) f.belag = v.belag;
+      if (v.belag && (!f.belag || v.belagFest)) f.belag = v.belag;
     }
     r.updated = Date.now();
     await put('rooms', r);
