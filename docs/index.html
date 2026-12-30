@@ -269,7 +269,8 @@ const DB_NAME = 'aufmass', DB_VER = 1;
 if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) document.documentElement.classList.add('app');
 let dbp;
 function db(){
-  if (!dbp) dbp = new Promise((res, rej) => {
+  // Safari (Mac) meldet manchmal „Unable to establish IDB database file“ – dann kurz warten und erneut öffnen
+  if (!dbp) dbp = new Promise((res, rej) => { const versuch = n => {
     const r = indexedDB.open(DB_NAME, DB_VER);
     r.onupgradeneeded = () => {
       const d = r.result;
@@ -278,9 +279,9 @@ function db(){
       const ph = d.createObjectStore('photos', {keyPath:'id'});
       ph.createIndex('roomId','roomId'); ph.createIndex('projectId','projectId');
     };
-    r.onsuccess = () => res(r.result);
-    r.onerror = () => rej(r.error);
-  });
+    r.onsuccess = () => { const d = r.result; d.onclose = () => { dbp = null; }; d.onversionchange = () => { d.close(); dbp = null; }; res(d); };
+    r.onerror = e => { e.preventDefault?.(); if (n < 5) setTimeout(()=>versuch(n+1), 300*n); else { dbp = null; rej(r.error); } };
+  }; versuch(1); });
   return dbp;
 }
 function req(r){ return new Promise((res,rej)=>{ r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
@@ -538,7 +539,7 @@ const VORARBEITEN = ['Alte Tapete entfernen','Untergrund reinigen','Risse ausbes
   'Spachteln Q4','Grundierung','Schimmelbehandlung'];
 const VORARBEITEN_FASSADE = ['Reinigen (Hochdruck)','Algen-/Pilzbehandlung','Risse sanieren','Putz ausbessern',
   'Grundierung','Armierung mit Gewebe'];
-const APP_VERSION = '69';
+const APP_VERSION = '70';
 // Rollengrößen der Tapeten (Brillux) mit Verschnitt; Relief mit Musteransatz
 const RELIEF_ROLLE = {m2:5.33, vs:1.15, mass:'0,53 × 10,05 m'};
 const ROLLEN = {'Raufaser':{m2:17.755, vs:1.10, mass:'0,53 × 33,5 m'}, 'Lightvlies 130':{m2:30, vs:1.10, mass:'0,75 × 40 m'},
@@ -1101,7 +1102,15 @@ async function route(){
     if (h[0]==='kalkulation') return viewKalk();
     if (h[0]==='katalog') return viewKatalog();
     return await viewHome();
-  }catch(e){ console.error(e); app.innerHTML = `<div class="card">Fehler: ${esc(e.message)}</div>`; }
+  }catch(e){ console.error(e);
+    const idb = /IDB|database|Connection|IndexedDB/i.test(e.message||'');
+    app.innerHTML = idb ? `<div class="card"><h2>Speicher kurz nicht erreichbar</h2>
+      <p>Safari kann den Speicher der App gerade nicht öffnen. <b>Deine Daten sind nicht weg</b> – sie liegen auf dem Gerät und in deiner Cloud-Sicherung.</p>
+      <p>1. Auf „Neu versuchen“ tippen.<br>2. Hilft das nicht: App <b>und</b> Safari ganz beenden (⌘ Q) und neu öffnen.<br>3. Hilft das auch nicht: Mac bzw. iPhone neu starten.</p>
+      <p style="color:var(--red)"><b>Bitte keine Websitedaten löschen!</b></p>
+      <button class="btn block" onclick="dbp=null;location.reload()">Neu versuchen</button>
+      <p class="muted" style="font-size:12px">${esc(e.message)}</p></div>`
+      : `<div class="card">Fehler: ${esc(e.message)}</div>`; }
 }
 
 /* =========================================================
