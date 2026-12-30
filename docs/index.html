@@ -537,7 +537,7 @@ const VORARBEITEN = ['Alte Tapete entfernen','Untergrund reinigen','Risse ausbes
   'Spachteln Q4','Grundierung','Schimmelbehandlung'];
 const VORARBEITEN_FASSADE = ['Reinigen (Hochdruck)','Algen-/Pilzbehandlung','Risse sanieren','Putz ausbessern',
   'Grundierung','Armierung mit Gewebe'];
-const APP_VERSION = '60';
+const APP_VERSION = '61';
 // Rollengrößen der Tapeten (Brillux) mit Verschnitt; Relief mit Musteransatz
 const RELIEF_ROLLE = {m2:5.33, vs:1.15, mass:'0,53 × 10,05 m'};
 const ROLLEN = {'Raufaser':{m2:17.755, vs:1.10, mass:'0,53 × 33,5 m'}, 'Lightvlies 130':{m2:30, vs:1.10, mass:'0,75 × 40 m'},
@@ -2735,7 +2735,7 @@ async function kalkDateiEinspielen(file){
 
 // Nachtrag: ergänzt einzelne Preise und Leistungen, ohne den Rest zu ersetzen
 function kalkNachtrag(d){
-  const produkte = Object.keys(d.kalk?.produkte || {});
+  const produkte = Object.keys(d.kalk?.produkte || {}).concat(Object.keys(d.kalk?.leistungen || {}));
   const kat = ladeKatalog(), geaendert = [];
   for (const pa of d.katalog || []){
     const e = kat.find(x => x.id === pa.id) || kat.find(x => pa.kurz && x.kurz === pa.kurz);
@@ -2752,6 +2752,7 @@ function kalkNachtrag(d){
   if (!confirm('Nachtrag übernehmen?\n\n' + (text || 'Nichts zu ändern.') + '\n\nAlle anderen Werte bleiben unverändert.')) return false;
   const K = ladeKalk();
   for (const [n, v] of Object.entries(d.kalk?.produkte || {})) K.produkte[n] = {...(K.produkte[n] || {einheit:'l', verbrauch:0}), ...v, s:false};
+  for (const [n, v] of Object.entries(d.kalk?.leistungen || {})) K.leistungen[n] = {...(K.leistungen[n] || {}), ...v, s:false};
   speichereKalk(K);
   if (geaendert.length) speichereKatalog(kat);
   toast('Nachtrag übernommen ✓'); return true;
