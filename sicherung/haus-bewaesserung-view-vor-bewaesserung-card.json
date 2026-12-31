@@ -1,0 +1,113 @@
+{
+ "title": "Bewässerung",
+ "path": "bewaesserung",
+ "icon": "mdi:sprinkler-variant",
+ "type": "panel",
+ "subview": true,
+ "back_path": "/dashboard-haus/garten",
+ "cards": [
+  {
+   "type": "custom:raum-card",
+   "name": "Bewässerung",
+   "floor": "Garten",
+   "icon": "mdi:sprinkler-variant",
+   "back": "garten",
+   "back_label": "Garten",
+   "base_path": "/dashboard-haus",
+   "inset": "ipad",
+   "temperature": "sensor.garden_wetterstation_temperatur",
+   "humidity": "sensor.garden_wetterstation_luftfeuchtigkeit",
+   "sockets_title": "Brunnenpumpe & Zonen – von Hand starten",
+   "sockets_icon": "mdi:sprinkler-variant",
+   "sockets": [
+    {
+     "entity": "switch.shelly_1pm_gen4",
+     "name": "Brunnenpumpe",
+     "icon": "mdi:water-pump",
+     "power": "sensor.shelly_1pm_gen4_leistung"
+    },
+    {
+     "entity": "switch.vorgarten_manuelle_bewasserung",
+     "name": "Vorgarten",
+     "icon": "mdi:sprinkler-variant"
+    },
+    {
+     "entity": "switch.holzregal_manuelle_bewasserung",
+     "name": "Holzregal",
+     "icon": "mdi:sprinkler-variant"
+    },
+    {
+     "entity": "switch.poolpumpe_manuelle_bewasserung",
+     "name": "Poolpumpe",
+     "icon": "mdi:sprinkler-variant"
+    },
+    {
+     "entity": "switch.pool_manuelle_bewasserung",
+     "name": "Pool",
+     "icon": "mdi:sprinkler-variant"
+    },
+    {
+     "entity": "switch.feuerstelle_manuelle_bewasserung",
+     "name": "Feuerstelle",
+     "icon": "mdi:sprinkler-variant"
+    },
+    {
+     "entity": "switch.rosenbeet_manuelle_bewasserung",
+     "name": "Rosenbeet",
+     "icon": "mdi:sprinkler-variant"
+    },
+    {
+     "entity": "switch.gewachshaus_manuelle_bewasserung",
+     "name": "Gewächshaus",
+     "icon": "mdi:sprinkler-variant"
+    },
+    {
+     "entity": "switch.kompost_manuelle_bewasserung",
+     "name": "Kompost",
+     "icon": "mdi:sprinkler-variant"
+    },
+    {
+     "entity": "switch.terrasse_manuelle_bewasserung",
+     "name": "Terrasse",
+     "icon": "mdi:sprinkler-variant"
+    },
+    {
+     "entity": "switch.garage_manuelle_bewasserung",
+     "name": "Garage",
+     "icon": "mdi:sprinkler-variant"
+    },
+    {
+     "entity": "switch.nebeneingang_manuelle_bewasserung",
+     "name": "Nebeneingang",
+     "icon": "mdi:sprinkler-variant"
+    }
+   ],
+   "switches": [],
+   "batteries": [
+    {
+     "entity": "sensor.garden_wetterstation_batterie",
+     "name": "Wetterstation"
+    },
+    {
+     "entity": "sensor.bthome_sensor_4d05_battery",
+     "name": "Sensor Holzregal"
+    },
+    {
+     "entity": "sensor.shelly_blu_button1_f719_battery",
+     "name": "Taster Brunnenpumpe"
+    }
+   ],
+   "power": [
+    {
+     "entity": "sensor.shelly_1pm_gen4_leistung",
+     "name": "Brunnenpumpe"
+    }
+   ],
+   "link": {
+    "path": "/hunter-bewasserung",
+    "label": "Zeitpläne & Zonen",
+    "icon": "mdi:sprinkler-variant"
+   }
+  }
+ ]
+}
