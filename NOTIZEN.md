@@ -1600,3 +1600,12 @@
 - Vorschau (nachgebaut mit Platzhalterfotos): `vorschau/etagen-fotos-v1.18.0-eg.png`, `vorschau/etagen-fotos-v1.18.0-garten.png`, `vorschau/bewaesserung-card-v1.0.0.png`.
 - Tablet SZ und iPad mini nacheinander (20 s Abstand) per browser_mod neu geladen.
 - v1.18.1 (31.12.): Dennis' Fotos vom Tablet zeigten bei allen Fotokacheln einen hellen Rand unten. Ursache war vermutlich, dass die Verlaufsebene (`::before`) und das Foto auf dem iPad um Bruchteile eines Pixels verschieden gerundet werden. Jetzt sind Verlauf und Foto ein gemeinsamer Hintergrund (`background-origin:border-box`), die `::before`-Ebene ist entfernt. Außerdem: Pfeil hinter dem Raumnamen auf Fotokacheln ausgeblendet, „heizt“ sitzt direkt unter der Temperatur (`gap:2px`, `line-height:1`). Handy-Ansicht identisch. Ressource-Hash `dc2aec7916aa573109250b201902004e7dc35575e1f9122932b6dcacc86b7378`, 84.915 B, Repo = Server. Vorschau `vorschau/etagen-fotos-v1.18.1-eg.png`. Tablet SZ und iPad mini nacheinander neu geladen.
+- Bewässerung v1.1.0 (31.12.): Nach Dennis' Foto vom Tablet (viel Leerfläche, alles sehr blau, „Nebeneinga…“ abgeschnitten, „Pausieren“ gelb) umgestaltet:
+  - Farben neutral dunkelgrau: Seite `#111317`, Spalte `#1b1e24`, Kacheln `#1f232a`.
+  - Minuten pro Start stehen groß (44 px) in der Kachelmitte, Antippen öffnet weiter den Regler. Darunter „pro Start“ bzw. „· Automatik aus“. Unten Wochenlaufzeit („N Min. / Woche“) und ein Start-Knopf.
+  - Pumpe zeigt groß die Watt. Eine laufende Zone zeigt groß „X Min. übrig“, „von Y Min. · läuft“ und einen Balken.
+  - Namen über 10 Zeichen in 14 px.
+  - Empfehlung: pausieren/aussetzen = rot mit „Automatik setzt aus“, reduzieren = gelb mit „kürzere Laufzeiten“, normal = grün. Jeweils mit farbigem Rand links.
+  - Neu links: Regenkarte mit 60 Minutenbalken aus `input_text.regen_nowcast_verlauf` (Ziffer 0–9) und „Regen in X Min.“ aus `input_number.regenbeginn_in_minuten` bzw. „kein Regen erwartet“. Darunter die Wochenübersicht (Summe und die fünf Zonen mit der längsten Laufzeit, sonst „noch keine Zone gelaufen“).
+  - Neue Kartenoptionen `rain_trend` und `rain_start`, im Dashboard ergänzt (Hash `fb60cd855498605a`).
+  - Ressource `79897bdad7f54edc9de3876be9ad895b`, Hash `756deef6a3eb895c9283f1b42f6976d19a83d2080f6e7f6dbba16a6b5d0ce821`, 14.198 B, Repo = Server. Vorschau `vorschau/bewaesserung-card-v1.1.0.png`. Tablet SZ und iPad mini nacheinander neu geladen.
