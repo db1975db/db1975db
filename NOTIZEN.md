@@ -1612,3 +1612,12 @@
 - v1.18.2 und WC-Licht (31.12.): Laut Dennis' Foto fehlte beim WC der Lichtknopf und die Birne saß nicht mittig.
   - WC: Im Raum „WC“ war kein Licht eingetragen. Ergänzt wurde `lights: [switch.shellyplus1pm_d4d4da7cb368]` (Shelly „Licht Beleuchtung“) in `dashboard-haus` (Erdgeschoss, neuer Hash `7339a8ddf1833fe8`) und `dashboard-handy` (Hash `b83aa0fddce42ad3`). Das Sicherheitsnetz (max. 10 Minuten) bleibt unverändert.
   - Birne: `.fl .rm .lb2 ha-icon` setzte nur `--mdc-icon-size:32px`, das `<ha-icon>` behielt aber die Breite/Höhe von 20 px aus `P_icon`. Das Symbol ragte deshalb nach rechts unten heraus. Jetzt gilt auch `width/height:32px`. Ressource-Hash `d4bc289a0d34ef3825859c41ebc674c1456a507f11c945974ec941c3c62b72b0`, 84.993 B, Repo = Server. Tablet SZ und iPad mini nacheinander neu geladen.
+
+## HWR: rechte Kachel neu (Raum-Zähler v1.0.0) – 31.12.2026
+- Wunsch: Handy unverändert, auf dem Tablet links alles wie bisher; nur die rechte Kachel neu mit Licht, Steckdosen und Übersicht Strom/Gas/Wasser.
+- Neue Ressource `www/raum-zaehler.js` (ID `a89b18d996d4443999c993d5ecf3aecd`, Hash `934ca5df…7d4e9b`, 10.227 B), erweitert `raum-card` per Patch (raum-card.js ist voll). Greift nur im Tablet-Querformat (`.pn`-Panel) und nur bei Karten mit `meters`/`leaks`.
+  - Licht & Steckdosen als eine Reihe großer Kacheln (Überschrift „Licht & Steckdosen“).
+  - „Verbrauch heute“: Strom/Gas/Wasser mit heute + Kosten, Live-Wert, Stundenverbrauch der letzten 24 h (Recorder-Statistik `change`, alle 10 Min.), Monat mit Budgetbalken, Zählerstand.
+- HWR-Ansicht (dashboard-haus, Pfad `hwr`): nur `meters` ergänzt (Gas-Budget 128 €, Wasser 68,5 €, Wasser in Litern). Neuer Hash `ba914c580f757819`. Sicherung: `sicherung/haus-hwr-view-vor-raum-zaehler.json`.
+- Vorschau: `vorschau/hwr-raum-zaehler-v1.0.0.png`. Tablet SZ und iPad mini nacheinander neu geladen.
+- Verworfen: große Zählerkacheln mit leerer Mitte („Bitte anders“) und die eigenständige Technik-Zentrale (sollte links und Handy nicht ändern).

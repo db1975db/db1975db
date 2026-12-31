@@ -1,0 +1,102 @@
+{
+ "title": "HWR",
+ "path": "hwr",
+ "icon": "mdi:washing-machine",
+ "type": "panel",
+ "subview": true,
+ "back_path": "/dashboard-haus/erdgeschoss",
+ "cards": [
+  {
+   "type": "custom:raum-card",
+   "name": "HWR",
+   "floor": "Erdgeschoss",
+   "icon": "mdi:washing-machine",
+   "back": "erdgeschoss",
+   "back_label": "Erdgeschoss",
+   "base_path": "/dashboard-haus",
+   "inset": "ipad",
+   "temperature": "sensor.shelly_blu_h_t_c34d_temperature",
+   "humidity": "sensor.shelly_blu_h_t_c34d_humidity",
+   "switches": [
+    {
+     "entity": "switch.shelly1pmmini_348518e06610",
+     "name": "Licht",
+     "icon": "mdi:ceiling-light",
+     "power": "sensor.shelly1pmmini_348518e06610_power"
+    }
+   ],
+   "sockets": [
+    {
+     "entity": "switch.shelly1pmg4_a085e3bd38e0",
+     "name": "Strom im Garten",
+     "icon": "mdi:power-plug-outline",
+     "power": "sensor.shelly1pmg4_a085e3bd38e0_power"
+    },
+    {
+     "entity": "switch.shelly_1pm_gen4",
+     "name": "Brunnenpumpe",
+     "icon": "mdi:water-pump",
+     "power": "sensor.shelly_1pm_gen4_leistung"
+    }
+   ],
+   "covers": [
+    {
+     "entity": "cover.shellyplus2pm_e86beae5a6bc",
+     "name": "HWR",
+     "panes": 1
+    }
+   ],
+   "windows": [
+    {
+     "entity": "binary_sensor.bthome_sensor_cc6a_window",
+     "name": "Fenster"
+    },
+    {
+     "entity": "binary_sensor.hwr_aqara_door_and_window_sensor_p2_tur",
+     "name": "Tür"
+    }
+   ],
+   "power": [
+    {
+     "entity": "sensor.hwr_steckdose_leistung",
+     "name": "Steckdose"
+    },
+    {
+     "entity": "sensor.shelly_1pm_gen4_leistung",
+     "name": "Brunnenpumpe"
+    },
+    {
+     "entity": "sensor.shelly1pmg4_a085e3bd38e0_power",
+     "name": "Strom im Garten"
+    }
+   ],
+   "batteries": [
+    {
+     "entity": "sensor.shelly_blu_h_t_c34d_battery",
+     "name": "Klimasensor"
+    },
+    {
+     "entity": "sensor.bthome_sensor_cc6a_battery",
+     "name": "Fensterkontakt"
+    },
+    {
+     "entity": "sensor.hwr_aqara_door_and_window_sensor_p2_batterie",
+     "name": "Türkontakt"
+    },
+    {
+     "entity": "sensor.hwr_rauchmelder_batterie",
+     "name": "Rauchmelder"
+    },
+    {
+     "entity": "sensor.wassersensor_hwr_battery",
+     "name": "Wassersensor"
+    },
+    {
+     "entity": "sensor.shelly_blu_motion_7c97_battery",
+     "name": "Bewegungsmelder"
+    }
+   ],
+   "cover_style": "scene"
+  }
+ ]
+}
