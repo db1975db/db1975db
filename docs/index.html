@@ -539,7 +539,7 @@ const VORARBEITEN = ['Alte Tapete entfernen','Untergrund reinigen','Risse ausbes
   'Spachteln Q4','Grundierung','Schimmelbehandlung'];
 const VORARBEITEN_FASSADE = ['Reinigen (Hochdruck)','Algen-/Pilzbehandlung','Risse sanieren','Putz ausbessern',
   'Grundierung','Armierung mit Gewebe'];
-const APP_VERSION = '71';
+const APP_VERSION = '72';
 // Rollengrößen der Tapeten (Brillux) mit Verschnitt; Relief mit Musteransatz
 const RELIEF_ROLLE = {m2:5.33, vs:1.15, mass:'0,53 × 10,05 m'};
 const ROLLEN = {'Raufaser':{m2:17.755, vs:1.10, mass:'0,53 × 33,5 m'}, 'Lightvlies 130':{m2:30, vs:1.10, mass:'0,75 × 40 m'},
@@ -590,6 +590,11 @@ const hatWandWahl = r => r.typ!=='fassade' && r.form!=='dach';
 function flaecheText(f, m2){
   if (!f) return '';
   const n = f.belag && m2 ? rollenBedarf(f.belag, m2) : 0;
+  if (f.belag === 'Lightvlies + 2× Superlux'){
+    const an = (f.anstrich || 'Brillux Superlux').replace('Brillux ',''), v = /Vita/.test(an);
+    return [...(f.vor||[]).map(x=> v && x==='Grundierung' ? 'Grundierung (Vitabase)' : x),
+      `Lightvlies kleben${v?' (Vitaglue)':''}${n?` (≈ ${n} ${n===1?'Rolle':'Rollen'})`:''}`, `2× ${an}${f.farbton?`, Farbton ${f.farbton}`:''}`].join(' · ');
+  }
   return [...(f.vor||[]), f.belag ? f.belag+' tapezieren'+(n?` (≈ ${n} ${n===1?'Rolle':'Rollen'})`:'') : '', f.anstrich ? `${f.anzahl||2}× ${f.anstrich}${f.farbton?`, Farbton ${f.farbton}`:''}` : '']
     .filter(Boolean).join(' · ');
 }
