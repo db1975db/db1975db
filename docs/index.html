@@ -541,7 +541,7 @@ const VORARBEITEN = ['Alte Tapete entfernen','Untergrund reinigen','Risse ausbes
   'Spachteln Q4','Grundierung','Schimmelbehandlung'];
 const VORARBEITEN_FASSADE = ['Reinigen (Hochdruck)','Algen-/Pilzbehandlung','Risse sanieren','Putz ausbessern',
   'Grundierung','Armierung mit Gewebe'];
-const APP_VERSION = '73';
+const APP_VERSION = '75';
 // Rollengrößen der Tapeten (Brillux) mit Verschnitt; Relief mit Musteransatz
 const RELIEF_ROLLE = {m2:5.33, vs:1.15, mass:'0,53 × 10,05 m'};
 const ROLLEN = {'Raufaser':{m2:17.755, vs:1.10, mass:'0,53 × 33,5 m'}, 'Lightvlies 130':{m2:30, vs:1.10, mass:'0,75 × 40 m'},
@@ -2283,9 +2283,11 @@ function flaechenLeistungen(titel, f, menge){
   }
   if (f.belag === KOMPLETT){
     const an = f.anstrich || 'Brillux Superlux', nm = an.replace('Brillux ','');
-    out.push([`${titel}: ${an==='Brillux Superlux' ? KOMPLETT : `Lightvlies + 2× ${nm}`}${f.farbton?`, Farbton ${f.farbton}`:''}`, menge, 'm²', titel,
-      `Lightvlies kleben + 2× ${nm}${f.farbton?` · ${f.farbton}`:''}`, 1, {typ:'komplett', gruppe:titel, produkt:an, vita:istVita(an)}]);
-    return out;   // Anstrich ist im Festpreis enthalten
+    const v = istVita(an);
+    // Festpreis wird auf zwei Positionen aufgeteilt: Kleben und Anstrich (je die Hälfte + Materialunterschied)
+    out.push([`${titel}: Lightvlies kleben${v?' (Vitaglue)':''}`, menge, 'm²', titel, `Lightvlies kleben${v?' mit Vitaglue':''}`, 1, {typ:'komplett', teil:'kleben', gruppe:titel, produkt:an, vita:v}]);
+    out.push([`${titel}: 2× ${nm}${f.farbton?`, Farbton ${f.farbton}`:''}`, menge, 'm²', titel, `2× ${nm}${f.farbton?` · ${f.farbton}`:''}`, 1, {typ:'komplett', teil:'anstrich', gruppe:titel, produkt:an, vita:v}]);
+    return out;
   }
   if (f.belag) out.push([`${titel} tapezieren: ${f.belag}${vita?' (Vita)':''}`, menge, 'm²', titel, `Tapezieren: ${f.belag}${vita?' mit Vitaglue':''}`, 1, {typ:'tapezieren', gruppe:titel, belag:f.belag, vita}]);
   // Relief „Tapete extra“: Tapete wird je Rolle gesondert berechnet (Rolle 5,33 m², 15 % Verschnitt/Musteransatz)
@@ -2525,7 +2527,7 @@ function kalkuliere(e, K){
   // Reiner Materialverkauf (z. B. Relieftapete je Rolle): Einkauf + Materialaufschlag, ohne Wagnis und Gewinn
   if (m.typ==='materialverkauf'){
     const P = K.produkte[m.produkt];
-    if (!P || P.preis==null) return {key, ep:null, grund:'Preis fehlt', fehlt:[m.produkt]};
+    if (!P || !(P.preis>0)) return {key, ep:null, grund:'Preis fehlt', fehlt:[m.produkt]};
     const mat = P.preis * (m.m2 || 1);
     return {key, ep: Math.round(mat * (1 + K.aufschlag/100) * 100) / 100, h:0, lohn:0, mat, fehlt:[], schaetz:false};
   }
@@ -2539,18 +2541,22 @@ function kalkuliere(e, K){
     if (L.ep==null) return {key, ep:null, grund:'Festpreis fehlt'};
     // Festpreis gilt für Superlux + Vlieskleber; anderes Produkt → nur der Materialunterschied kommt dazu
     let plus = 0; const fehlt = [];
-    if (m.typ==='komplett' && m.produkt && m.produkt!=='Brillux Superlux'){
-      const k = n => { const P = K.produkte[n]; if (!P || P.preis==null){ fehlt.push(n); return 0; } return P.preis * P.verbrauch; };
-      const neu = 2*k(m.produkt) + k(m.vita ? 'Vitaglue' : 'Vlieskleber'), alt = 2*k('Brillux Superlux') + k('Vlieskleber');
+    const an = m.produkt || 'Brillux Superlux', kl = m.vita ? 'Vitaglue' : 'Vlieskleber';
+    if (m.typ==='komplett' && (an!=='Brillux Superlux' || kl!=='Vlieskleber')){
+      const k = n => { const P = K.produkte[n]; if (!P || !(P.preis>0)){ fehlt.push(n); return 0; } return P.preis * P.verbrauch; };
+      let neu = 0, alt = 0;
+      if (m.teil!=='anstrich'){ neu += k(kl); alt += k('Vlieskleber'); }
+      if (m.teil!=='kleben'){ neu += 2*k(an); alt += 2*k('Brillux Superlux'); }
       if (!fehlt.length) plus = (neu - alt) * (1 + K.aufschlag/100) * (1 + K.wg/100);
     }
-    return {key, ep: Math.round((+L.ep + plus) * 100) / 100, h:0, lohn:0, mat:0, fehlt, schaetz:!!L.s, fest:true};
+    const basis = m.teil ? +L.ep / 2 : +L.ep;
+    return {key, ep: Math.round((basis + plus) * 100) / 100, h:0, lohn:0, mat:0, fehlt, schaetz:!!L.s, fest:true};
   }
   if (!L || L.h==null) return {key, ep:null, grund:'nach Aufwand'};
   if (!K.stundensatz) return {key, ep:null, grund:'Stundensatz fehlt'};
   let mat = 0; const fehlt = [];
   const add = (name, faktor) => { const P = K.produkte[name];
-    if (!P || P.preis==null){ fehlt.push(name); return; } mat += P.preis * P.verbrauch * faktor; };
+    if (!P || !(P.preis>0)){ fehlt.push(name); return; } mat += P.preis * P.verbrauch * faktor; };
   for (const [name, f] of L.mat||[]) add(name, f);
   if (m.typ==='streichen' && m.produkt) add(m.produkt, m.n);
   const lohn = L.h * K.stundensatz;
@@ -2658,7 +2664,7 @@ function epKatalog(e, K){
   if (!K.stundensatz) return {ep:null, grund:'Stundensatz fehlt'};
   let mat = 0; const fehlt = [];
   for (const [name, f] of e.mat||[]){ const P = K.produkte[name];
-    if (!P || P.preis == null){ fehlt.push(produktBez(name, P)); continue; }
+    if (!P || !(P.preis>0)){ fehlt.push(produktBez(name, P)); continue; }
     mat += P.preis * P.verbrauch * (+f||0); }
   const lohn = (+e.h) * K.stundensatz;
   const ep = Math.round((lohn + mat*(1+K.aufschlag/100)) * (e.ohneWG ? 1 : 1+K.wg/100) * 100) / 100;
@@ -2975,6 +2981,7 @@ function kalkNachtrag(d){
       continue;
     }
     if (pa.mat) e.mat = pa.mat;
+    if (pa.gruppe && KATALOG_GRUPPEN.includes(pa.gruppe)) e.gruppe = pa.gruppe;
     for (const [a, b] of pa.ersetzen || []) for (const f of ['kurz','lang']) if (typeof e[f] === 'string') e[f] = e[f].split(a).join(b);
     geaendert.push(e.kurz);
   }
@@ -3185,6 +3192,8 @@ function textVorschlag(e, kat){
   const m = e.meta || {}; let id = '';
   if (m.typ === 'tapezieren' && m.belag === 'Relief (Tapete extra)') id = 'k48';
   else if (m.typ === 'materialverkauf') id = 'k49';
+  else if (m.typ === 'komplett' && m.teil === 'kleben') id = m.vita ? 'k54' : 'k56';
+  else if (m.typ === 'komplett' && m.teil === 'anstrich') id = {'Brillux Vitasense':'k55','Brillux Superlux':'k16'}[m.produkt || 'Brillux Superlux'] || '';
   else if (m.typ === 'komplett') id = m.produkt==='Brillux Vitasense' ? 'k53' : m.vita ? '' : 'k22';
   else if (m.typ === 'streichen'){
     const pr = m.produkt || '';
@@ -3363,7 +3372,7 @@ async function viewOffer(id){
     const info = x.eigen!=null ? '✎ eigener Preis'
       : k.ep!=null ? `kalkuliert${k.schaetz?' ⚠️ Schätzwert':''}${k.fehlt?.length?` · ohne Preis: ${k.fehlt.join(', ')}`:''}`
       : (k.grund==='Stundensatz fehlt' ? '⚠️ Stundensatz fehlt (⚙︎ → Kalkulation)' : 'nach Aufwand – Preis eintragen');
-    const titel = (e.gruppe==="Sonstiges" || e.gruppe==='Katalog' || e.gruppe==='Schutz' ? e.kurz : e.arbeit).replace(/Brillux /g,'');
+    const titel = (e.gruppe==="Sonstiges" || e.gruppe==='Katalog' || e.gruppe==='Schutz' ? e.kurz : e.arbeit).replace(/Brillux /g,'').replace(/^Decke:/,'Deckenflächen:').replace(/^Wände:/,'Wandflächen:');
     const hinweis = x.eigen!=null || k.ep==null || k.schaetz || k.fehlt?.length;
     return `${kopf}<div class="pos">
       <div class="pkopf"><span class="pnr">${x.nr}</span><b class="ptitel">${esc(titel)}</b><b class="pgp" id="gp-${i}">${x.gp!=null?fmt(x.gp)+' €':'–'}</b></div>
@@ -3435,9 +3444,14 @@ async function viewOffer(id){
       let lang = t ? t.lang : ''; const fb = /Farbton (.+)$/.exec(e.arbeit||'');
       if (t && fb) lang = /^(Standard)?[Ff]arbton:.*$/m.test(lang) ? lang.replace(/^(Standard)?[Ff]arbton:.*$/m, `Farbton: ${fb[1]}`) : lang + `\nFarbton: ${fb[1]}`;
       let kurz = t ? t.kurz : (e.gruppe==='Sonstiges' || e.gruppe==='Katalog' || e.gruppe==='Schutz' ? e.kurz : e.arbeit);
+      // Decken- und Wandflächen deutlich kennzeichnen (Kurztext + erste Zeile Langtext)
+      if (e.gruppe==='Decke' || e.gruppe==='Wände'){
+        const fl = e.gruppe==='Decke' ? 'Deckenflächen' : 'Wandflächen';
+        kurz = kurz.replace(/^(Decke|Wände):\s*/, '').replace(/,\s*(Decken|Wände|Deckenflächen|Wandflächen)$/, '') + ', ' + fl;
+        if (lang){ if (/^(Decken|Wand)?[Ff]lächen\b/.test(lang)) lang = lang.replace(/^(Decken|Wand)?[Ff]lächen/, fl); else lang = fl + ':\n' + lang; }
+      }
       if (x.raum){
         if (i===0 || pos[i-1].raum?.nr !== x.raum.nr) posten.push({art:'titel', nr:x.raum.nr, kurz:x.raum.name});
-        if (t && (e.gruppe==='Decke' || e.gruppe==='Wände') && !/(Decke|Wand|Wände)/.test(kurz)) kurz += e.gruppe==='Decke' ? ', Decken' : ', Wände';
         const key = kurz + '|' + lang;
         if (lang && schon.has(key)) lang = `Ausführung wie Pos. ${schon.get(key)} beschrieben.`; else schon.set(key, x.nr);
       }
