@@ -66,6 +66,8 @@ details.vor[open]>summary::before{content:"▾ ";}
 .pos:last-child{border-bottom:0}
 .pkopf{display:flex;gap:8px;align-items:baseline;font-size:15px}
 .pnr{flex:none;min-width:18px;color:var(--muted);font-size:13px}
+.raumkopf{font-weight:700;font-size:16px;margin:16px 0 0;padding-bottom:4px;border-bottom:2px solid var(--text)}
+.raumsum{display:flex;justify-content:space-between;font-weight:650;padding:8px 0 4px;font-size:15px}
 .ptitel{flex:1;min-width:0;font-weight:600;line-height:1.3}
 .pzeile{display:flex;align-items:center;gap:8px;margin:6px 0 0 26px}
 .pmenge{flex:1;min-width:0;font-variant-numeric:tabular-nums;color:var(--muted);font-size:15px}
@@ -539,7 +541,7 @@ const VORARBEITEN = ['Alte Tapete entfernen','Untergrund reinigen','Risse ausbes
   'Spachteln Q4','Grundierung','Schimmelbehandlung'];
 const VORARBEITEN_FASSADE = ['Reinigen (Hochdruck)','Algen-/Pilzbehandlung','Risse sanieren','Putz ausbessern',
   'Grundierung','Armierung mit Gewebe'];
-const APP_VERSION = '72';
+const APP_VERSION = '73';
 // Rollengrößen der Tapeten (Brillux) mit Verschnitt; Relief mit Musteransatz
 const RELIEF_ROLLE = {m2:5.33, vs:1.15, mass:'0,53 × 10,05 m'};
 const ROLLEN = {'Raufaser':{m2:17.755, vs:1.10, mass:'0,53 × 33,5 m'}, 'Lightvlies 130':{m2:30, vs:1.10, mass:'0,75 × 40 m'},
@@ -2281,7 +2283,7 @@ function flaechenLeistungen(titel, f, menge){
   }
   if (f.belag === KOMPLETT){
     const an = f.anstrich || 'Brillux Superlux', nm = an.replace('Brillux ','');
-    out.push([`${titel}: ${KOMPLETT}${an!=='Brillux Superlux'?` – ${nm}`:''}${f.farbton?`, Farbton ${f.farbton}`:''}`, menge, 'm²', titel,
+    out.push([`${titel}: ${an==='Brillux Superlux' ? KOMPLETT : `Lightvlies + 2× ${nm}`}${f.farbton?`, Farbton ${f.farbton}`:''}`, menge, 'm²', titel,
       `Lightvlies kleben + 2× ${nm}${f.farbton?` · ${f.farbton}`:''}`, 1, {typ:'komplett', gruppe:titel, produkt:an, vita:istVita(an)}]);
     return out;   // Anstrich ist im Festpreis enthalten
   }
@@ -2356,16 +2358,16 @@ const LEISTUNGS_TEXT = {
 };
 async function leistungen(id){
   const rooms=sortiert(await byIdx('rooms','projectId',id));
-  const map = new Map();
+  const map = new Map(); let aktRaum = null;
   const add = (arbeit, menge, einheit, name, gruppe='Sonstiges', kurz=arbeit, art=3, meta=null) => {
     const key = arbeit+'|'+einheit;
     const e = map.get(key) || {arbeit, einheit, menge:0, raeume:[], gruppe, kurz, art, meta};
     if (menge) e.menge += menge;
-    e.raeume.push({name, menge});
+    e.raeume.push({name, menge, rid: aktRaum});
     map.set(key, e);
   };
   for (const r of rooms){
-    const c = calc(r), name = r.name || (r.typ==='fassade'?'Fassade':'Raum');
+    const c = calc(r), name = r.name || (r.typ==='fassade'?'Fassade':'Raum'); aktRaum = r.id;
     for (const [k,t] of flaechenVon(r)){
       if (c.fl[k] === 0 && r.typ!=='fassade' && (r.deckeWas || (wandLaengen(r)||[]).some((_,i)=>wandWas(r,i)))) continue;
       for (const [a,m,u,g,kz,art,meta] of flaechenLeistungen(basisTitel(k,t), r.flaechen[k], c.fl[k])) add(a, m, u, name, g, kz, art, meta);
@@ -3248,13 +3250,22 @@ async function angebotPdf(p, posten, s, K){
   y += 5; kopfTabelle();
 
   // Positionen
+  let nrLauf = 0;
   posten.forEach((x, i)=>{
+    if (x.art === 'titel'){
+      platz(24); y += 2; schrift('bold', 10.5); doc.text(x.nr, X.pos, y); doc.text(x.kurz, X.text - 16, y); y += 6; return;
+    }
+    if (x.art === 'summe'){
+      platz(8); schrift('bold', 9.5); doc.text(x.kurz, X.text - 16, y); doc.text('EUR', X.ep - 20, y); doc.text(zahl(x.gp), X.gp, y, {align:'right'});
+      y += 1.8; linie(y, 0.3); y += 6; return;
+    }
+    nrLauf++;
     schrift('bold', 9.5); const kz = doc.splitTextToSize(x.kurz || '', TW);
     schrift('normal', 9); const lg = x.lang ? doc.splitTextToSize(x.lang, TW) : [];
     platz(LH*(kz.length + lg.length) + 4);
     const y0 = y;
     schrift('normal', 9.5);
-    doc.text(String(i+1).padStart(2,'0'), X.pos, y);
+    doc.text(x.nr ? (x.nr.includes('.') ? x.nr : x.nr.padStart(2,'0')) : String(nrLauf).padStart(2,'0'), X.pos, y);
     doc.text(x.menge != null ? zahl(x.menge, x.einheit==='Stk'||x.einheit==='Seite'||x.einheit==='psch' ? 2 : 2) : '', X.menge, y, {align:'right'});
     doc.text(x.einheit || '', X.einh, y);
     if (x.ep != null){ doc.text(zahl(x.ep), X.ep, y, {align:'right'}); doc.text(zahl(x.gp), X.gp, y, {align:'right'}); }
@@ -3265,6 +3276,13 @@ async function angebotPdf(p, posten, s, K){
     y = Math.max(y, y0 + LH) + 1.5; linie(y - 2.2, 0.1, 170); y += 2;
   });
 
+  // Zusammenstellung der Räume
+  if (s.zus){
+    platz(12 + s.zus.length * 5); y += 3; schrift('bold', 10); doc.text('Zusammenstellung', L, y); y += 1.8; linie(y, 0.25); y += 5;
+    schrift('normal', 9.5);
+    for (const z of s.zus){ doc.text(z.nr, X.pos, y); doc.text(z.name, X.text - 16, y); doc.text(zahl(z.summe), X.gp, y, {align:'right'}); y += 5; }
+    y += 2;
+  }
   // Summen + Schluss (zusammenhalten)
   schrift('normal', 9.5);
   const hinweis = p.angebotHinweis ? doc.splitTextToSize('Hinweise: ' + p.angebotHinweis, W) : [];
@@ -3303,13 +3321,34 @@ async function viewOffer(id){
   sammle();
 
   // Positionen mit EP (eigener Preis hat Vorrang vor Kalkulation)
-  const positionen = () => E.map(e=>{
+  const nachRaeumen = () => p.nachRaeumen !== false;
+  const preisVon = (e, ei, menge) => {
+    menge = Math.round((menge||0)*100)/100; // gerundete Menge wie im Angebot gedruckt
     const k = e.katId ? epKatalog(katE(e.katId), K) : kalkuliere(e, K), eigen = p.preise[posKey(e)];
-    const ep = eigen!=null ? eigen : k.ep;
-    const menge = e.menge || (e.einheit==='psch' ? 1 : 0);
+    const ep = eigen!=null ? eigen : (k.ep!=null ? Math.round(k.ep*100)/100 : null); // wie in WinWorker: mit gerundetem EP rechnen
     const gp = ep!=null ? Math.round(ep * (e.einheit==='psch' ? 1 : menge) * 100)/100 : null;
-    return {e, k, ep, eigen, gp};
-  });
+    return {e, ei, k, ep, eigen, gp, menge};
+  };
+  // Zeilen: zusammengefasst (eine Zeile je Leistung) oder je Raum (Raum → Schutz, Decke, Wände, Sonstiges)
+  const positionen = () => {
+    if (!nachRaeumen()) return E.map((e,ei)=>({...preisVon(e, ei, e.menge || (e.einheit==='psch' ? 1 : 0)), nr:String(ei+1)}));
+    const out = []; let rn = 0;
+    for (const r of rooms){
+      const zeilen = [];
+      E.forEach((e,ei)=>{ if (e.katId) return;
+        const m = (e.raeume||[]).filter(x=>x.rid===r.id).reduce((a,x)=>a+(x.menge||0),0);
+        const hat = (e.raeume||[]).some(x=>x.rid===r.id);
+        if (hat && (m || e.einheit==='psch')) zeilen.push([e, ei, m || (e.einheit==='psch' ? 1 : 0)]); });
+      if (!zeilen.length) continue;
+      rn++; const raum = {nr:String(rn).padStart(2,'0'), name: r.name || (r.typ==='fassade'?'Fassade':'Raum')};
+      zeilen.forEach(([e,ei,m],j)=>out.push({...preisVon(e, ei, m), raum, nr:`${raum.nr}.${String(j+1).padStart(2,'0')}`}));
+    }
+    const rest = E.map((e,ei)=>[e,ei]).filter(([e])=>e.katId);
+    if (rest.length){ rn++; const raum = {nr:String(rn).padStart(2,'0'), name:'Weitere Leistungen'};
+      rest.forEach(([e,ei],j)=>out.push({...preisVon(e, ei, e.menge || (e.einheit==='psch' ? 1 : 0)), raum, nr:`${raum.nr}.${String(j+1).padStart(2,'0')}`})); }
+    return out;
+  };
+  const raumSummen = pos => { const m = new Map(); for (const x of pos) if (x.raum){ const z = m.get(x.raum.nr) || {...x.raum, summe:0}; z.summe = Math.round((z.summe + (x.gp||0))*100)/100; m.set(x.raum.nr, z); } return [...m.values()]; };
   const summen = pos => {
     const anf = anfahrtPauschale(num(p.km), K);
     const netto = pos.reduce((s,x)=>s+(x.gp||0),0) + (anf||0);
@@ -3319,31 +3358,35 @@ async function viewOffer(id){
 
   const zeile = (x, i) => {
     const {e, k} = x, einh = e.einheit==='psch' ? 'psch' : e.einheit;
+    const kopf = x.raum && (i===0 || positionen_cache[i-1]?.raum?.nr !== x.raum.nr) ? `<div class="raumkopf">${x.raum.nr} ${esc(x.raum.name)}</div>` : '';
+    const fuss = x.raum && positionen_cache[i+1]?.raum?.nr !== x.raum.nr ? `<div class="raumsum"><span>Summe ${x.raum.nr} ${esc(x.raum.name)}</span><span id="rs-${x.raum.nr}">${fmt(raumSummen(positionen_cache).find(z=>z.nr===x.raum.nr).summe)} €</span></div>` : '';
     const info = x.eigen!=null ? '✎ eigener Preis'
       : k.ep!=null ? `kalkuliert${k.schaetz?' ⚠️ Schätzwert':''}${k.fehlt?.length?` · ohne Preis: ${k.fehlt.join(', ')}`:''}`
       : (k.grund==='Stundensatz fehlt' ? '⚠️ Stundensatz fehlt (⚙︎ → Kalkulation)' : 'nach Aufwand – Preis eintragen');
     const titel = (e.gruppe==="Sonstiges" || e.gruppe==='Katalog' || e.gruppe==='Schutz' ? e.kurz : e.arbeit).replace(/Brillux /g,'');
     const hinweis = x.eigen!=null || k.ep==null || k.schaetz || k.fehlt?.length;
-    return `<div class="pos">
-      <div class="pkopf"><span class="pnr">${i+1}</span><b class="ptitel">${esc(titel)}</b><b class="pgp" id="gp-${i}">${x.gp!=null?fmt(x.gp)+' €':'–'}</b></div>
+    return `${kopf}<div class="pos">
+      <div class="pkopf"><span class="pnr">${x.nr}</span><b class="ptitel">${esc(titel)}</b><b class="pgp" id="gp-${i}">${x.gp!=null?fmt(x.gp)+' €':'–'}</b></div>
       <div class="pzeile">
-        <span class="pmenge">${e.einheit==='psch' ? '1 psch' : fmtE(e.menge, e.einheit)}</span>
-        <label class="pep">× <input data-ep="${i}" inputmode="decimal" value="${x.eigen!=null?fmt(x.eigen):''}" placeholder="${k.ep!=null?fmt(k.ep):'EP'}"> €/${einh}</label>
+        <span class="pmenge">${e.einheit==='psch' ? '1 psch' : fmtE(x.menge, e.einheit)}</span>
+        <label class="pep">× <input data-ep="${x.ei}" inputmode="decimal" value="${x.eigen!=null?fmt(x.eigen):''}" placeholder="${k.ep!=null?fmt(k.ep):'EP'}"> €/${einh}</label>
       </div>
-      <div class="muted pinfo" id="info-${i}" ${hinweis?'':'hidden'}>${info}${x.eigen!=null?` <a href="#" data-reset="${i}">zurück auf Kalkulation</a>`:''}</div>
+      <div class="muted pinfo" id="info-${i}" ${hinweis?'':'hidden'}>${info}${x.eigen!=null?` <a href="#" data-reset="${x.ei}">zurück auf Kalkulation</a>`:''}</div>
       ${!kat.length ? '' : e.katId ? `<div class="pinfo"><span class="muted">Text aus dem Leistungskatalog ·</span> <a href="#" data-xdel="${e.extraIdx}">Position entfernen</a></div>`
-        : `<label class="ptext"><select data-tx="${i}" aria-label="Langtext"><option value="">Langtext: keiner</option>${kat.filter(t=>t.einheit===e.einheit).map(t=>`<option value="${t.id}" ${textWahl(e)===t.id?'selected':''}>${esc(t.kurz)}</option>`).join('')}</select></label>`}
-    </div>`;
+        : `<label class="ptext"><select data-tx="${x.ei}" aria-label="Langtext"><option value="">Langtext: keiner</option>${kat.filter(t=>t.einheit===e.einheit).map(t=>`<option value="${t.id}" ${textWahl(e)===t.id?'selected':''}>${esc(t.kurz)}</option>`).join('')}</select></label>`}
+    </div>${fuss}`;
   };
+  let positionen_cache = [];
 
   function render(){
-    const pos = positionen(), s = summen(pos);
+    const pos = positionen(), s = summen(pos); positionen_cache = pos;
     app.innerHTML = `
       ${!K.stundensatz ? `<div class="card" style="border:2px solid var(--yellow)"><b>⚠️ Noch keine Kalkulationsdaten in diesem Browser.</b>
         <p class="muted" style="font-size:14px;margin:4px 0 10px">Ohne Stundensatz kann die App keine Preise rechnen. Einmal den Code von Claude einfügen.</p>
         <a class="btn block" href="#/kalkulation">⚙︎ Kalkulation einrichten</a></div>` : ''}
       <div class="card">
         <h2>Positionen</h2>
+        <label style="display:flex;gap:10px;align-items:center;font-size:15px;margin:-4px 0 6px"><input type="checkbox" id="nachR" ${nachRaeumen()?'checked':''} style="width:22px;height:22px"> Nach Räumen gliedern</label>
         ${E.length ? pos.map(zeile).join('') : `<p class="muted" style="margin:0">Noch keine Arbeiten ausgewählt.</p>`}
         ${kat.length ? `<div class="pos"><div class="row" style="align-items:center">
           <select id="xKat" style="flex:3"><option value="">+ Position aus dem Leistungskatalog …</option>${KATALOG_GRUPPEN.map(g=>{ const l = kat.filter(t=>t.gruppe===g);
@@ -3351,7 +3394,7 @@ async function viewOffer(id){
           <input id="xMenge" inputmode="decimal" placeholder="Menge" style="flex:1">
           <button class="btn small" id="xAdd" style="flex:none">+</button></div></div>` : ''}
         <div class="pos">
-          <div class="pkopf"><span class="muted">${E.length+1}</span><b>Anfahrtspauschale</b></div>
+          <div class="pkopf"><span class="muted">${nachRaeumen() ? '' : E.length+1}</span><b>Anfahrtspauschale</b></div>
           <div class="pzeile"><label class="pep" style="flex:1">Entfernung <input id="km" inputmode="numeric" value="${esc(p.km||'')}" placeholder="km" style="width:70px"> km</label>
             <b class="pgp" id="anf">${s.anf!=null?fmt(s.anf)+' €':'–'}</b></div>
         </div>
@@ -3387,16 +3430,28 @@ async function viewOffer(id){
   offenesSpeichern = speichern;
   function angebotsPosten(){
     const pos = positionen(), s = summen(pos);
-    const posten = pos.map(x=>{ const e = x.e, tid = e.katId || textWahl(e), t = tid ? katE(tid) : null;
+    const schon = new Map(), posten = [], rs = raumSummen(pos);
+    pos.forEach((x,i)=>{ const e = x.e, tid = e.katId || textWahl(e), t = tid ? katE(tid) : null;
       let lang = t ? t.lang : ''; const fb = /Farbton (.+)$/.exec(e.arbeit||'');
       if (t && fb) lang = /^(Standard)?[Ff]arbton:.*$/m.test(lang) ? lang.replace(/^(Standard)?[Ff]arbton:.*$/m, `Farbton: ${fb[1]}`) : lang + `\nFarbton: ${fb[1]}`;
-      return {kurz: t ? t.kurz : (e.gruppe==='Sonstiges' || e.gruppe==='Katalog' || e.gruppe==='Schutz' ? e.kurz : e.arbeit), lang, gruppe: e.gruppe || 'Leistungen',
-        menge: e.einheit==='psch' ? 1 : e.menge, einheit: e.einheit==='psch' ? 'pausch' : e.einheit, ep:x.ep, gp:x.gp}; });
-    if (s.anf != null) posten.push({kurz:'Anfahrtspauschale', lang:'', gruppe:'Sonstiges', menge:1, einheit:'pausch', ep:s.anf, gp:s.anf});
-    return {posten, s};
+      let kurz = t ? t.kurz : (e.gruppe==='Sonstiges' || e.gruppe==='Katalog' || e.gruppe==='Schutz' ? e.kurz : e.arbeit);
+      if (x.raum){
+        if (i===0 || pos[i-1].raum?.nr !== x.raum.nr) posten.push({art:'titel', nr:x.raum.nr, kurz:x.raum.name});
+        if (t && (e.gruppe==='Decke' || e.gruppe==='Wände') && !/(Decke|Wand|Wände)/.test(kurz)) kurz += e.gruppe==='Decke' ? ', Decken' : ', Wände';
+        const key = kurz + '|' + lang;
+        if (lang && schon.has(key)) lang = `Ausführung wie Pos. ${schon.get(key)} beschrieben.`; else schon.set(key, x.nr);
+      }
+      posten.push({nr:x.nr, kurz, lang, gruppe: e.gruppe || 'Leistungen',
+        menge: e.einheit==='psch' ? 1 : x.menge, einheit: e.einheit==='psch' ? 'pausch' : e.einheit, ep:x.ep, gp:x.gp});
+      if (x.raum && pos[i+1]?.raum?.nr !== x.raum.nr) posten.push({art:'summe', kurz:`Summe ${x.raum.nr} ${x.raum.name}`, gp: rs.find(z=>z.nr===x.raum.nr).summe});
+    });
+    if (s.anf != null) posten.push({nr: rs.length ? String(rs.length+1).padStart(2,'0') : null, kurz:'Anfahrtspauschale', lang:'', gruppe:'Sonstiges', menge:1, einheit:'pausch', ep:s.anf, gp:s.anf});
+    return {posten, s: {...s, zus: rs.length ? rs : null}};
   }
   function aktualisieren(){
     const pos = positionen(), s = summen(pos);
+    positionen_cache = pos;
+    for (const z of raumSummen(pos)){ const el = $('#rs-'+z.nr); if (el) el.textContent = fmt(z.summe)+' €'; }
     pos.forEach((x,i)=>{ const g=$('#gp-'+i); if (g) g.textContent = x.gp!=null ? fmt(x.gp)+' €' : '–';
       const inf=$('#info-'+i); if (inf && x.eigen!=null){ inf.textContent = '✎ eigener Preis'; inf.hidden = false; } });
     $('#anf').textContent = s.anf!=null ? fmt(s.anf)+' €' : '–';
@@ -3409,10 +3464,12 @@ async function viewOffer(id){
     $$('[data-ep]').forEach(inp=>inp.oninput=()=>{
       const e = E[+inp.dataset.ep], v = num(inp.value);
       if (v==null) delete p.preise[posKey(e)]; else p.preise[posKey(e)] = v;
+      $$(`[data-ep="${inp.dataset.ep}"]`).forEach(o=>{ if (o!==inp) o.value = inp.value; });
       speichern(); aktualisieren();
     });
     $$('[data-reset]').forEach(a=>a.onclick=ev=>{ ev.preventDefault(); delete p.preise[posKey(E[+a.dataset.reset])]; speichern(); render(); });
-    $$('[data-tx]').forEach(s=>s.onchange=()=>{ p.texte[posKey(E[+s.dataset.tx])] = s.value; speichern(); });
+    $$('[data-tx]').forEach(s=>s.onchange=()=>{ p.texte[posKey(E[+s.dataset.tx])] = s.value; $$(`[data-tx="${s.dataset.tx}"]`).forEach(o=>o.value = s.value); speichern(); });
+    $('#nachR').onchange = e => { p.nachRaeumen = e.target.checked; speichern(); render(); };
     $$('[data-xdel]').forEach(a=>a.onclick=ev=>{ ev.preventDefault(); p.extra.splice(+a.dataset.xdel,1); p.preise = Object.fromEntries(Object.entries(p.preise).filter(([k])=>!k.startsWith('kat|'))); speichern(); sammle(); render(); });
     const xAdd = $('#xAdd');
     if (xAdd) xAdd.onclick = ()=>{ const kid = $('#xKat').value; if (!kid){ toast('Bitte eine Leistung wählen'); return; }
@@ -3449,11 +3506,12 @@ function angebotText(p, rooms, pos, s, K){
   t += `POSITIONEN (Mengen aus dem Aufmaß, Flächen nach VOB):\n`;
   pos.forEach((x,i)=>{
     const e = x.e, einh = e.einheit==='psch' ? 'psch' : e.einheit;
-    t += `${i+1}. ${e.gruppe==='Sonstiges' || e.gruppe==='Schutz' ? e.kurz : e.arbeit}: ${e.einheit==='psch' ? '1 psch' : fmtE(e.menge, e.einheit)}`;
+    if (x.raum && (i===0 || pos[i-1].raum?.nr !== x.raum.nr)) t += `\n${x.raum.nr} ${x.raum.name.toUpperCase()}\n`;
+    t += `${x.nr || i+1}. ${e.gruppe==='Sonstiges' || e.gruppe==='Schutz' ? e.kurz : e.arbeit}: ${e.einheit==='psch' ? '1 psch' : fmtE(x.menge ?? e.menge, e.einheit)}`;
     t += x.ep!=null ? ` × ${fmt(x.ep)} €/${einh} = ${fmt(x.gp)} €` : ` – Preis nach Aufwand (bitte nachfragen)`;
-    t += ` (${e.raeume.map(r=>r.name).join(', ')})\n`;
+    t += x.raum ? '\n' : ` (${e.raeume.map(r=>r.name).join(', ')})\n`;
   });
-  if (s.anf!=null) t += `${pos.length+1}. Anfahrtspauschale (${p.km} km): ${fmt(s.anf)} € psch\n`;
+  if (s.anf!=null) t += `${pos[0]?.raum ? '' : (pos.length+1)+'. '}Anfahrtspauschale (${p.km} km): ${fmt(s.anf)} € psch\n`;
   t += `\nNETTO: ${fmt(s.netto)} €\n`;
   t += p.p13b ? `Steuerschuldnerschaft des Leistungsempfängers gem. §13b UStG\n` : `MwSt ${fmt(K.mwst,0)} %: ${fmt(s.mwst)} €\nBRUTTO: ${fmt(s.brutto)} €\n`;
   if (s.offen) t += `(${s.offen} Position(en) ohne Preis sind nicht enthalten)\n`;
