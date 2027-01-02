@@ -539,7 +539,7 @@ const VORARBEITEN = ['Alte Tapete entfernen','Untergrund reinigen','Risse ausbes
   'Spachteln Q4','Grundierung','Schimmelbehandlung'];
 const VORARBEITEN_FASSADE = ['Reinigen (Hochdruck)','Algen-/Pilzbehandlung','Risse sanieren','Putz ausbessern',
   'Grundierung','Armierung mit Gewebe'];
-const APP_VERSION = '70';
+const APP_VERSION = '71';
 // Rollengrößen der Tapeten (Brillux) mit Verschnitt; Relief mit Musteransatz
 const RELIEF_ROLLE = {m2:5.33, vs:1.15, mass:'0,53 × 10,05 m'};
 const ROLLEN = {'Raufaser':{m2:17.755, vs:1.10, mass:'0,53 × 33,5 m'}, 'Lightvlies 130':{m2:30, vs:1.10, mass:'0,75 × 40 m'},
@@ -553,7 +553,9 @@ const rollenText = (belag, m2) => { const R = rolleVon(belag), n = rollenBedarf(
 const KOMPLETT = 'Lightvlies + 2× Superlux';
 ROLLEN[KOMPLETT] = ROLLEN['Lightvlies 130'];
 const BELAEGE = ['Raufaser','Lightvlies 130',KOMPLETT,'Relief S','Relief XL','Relief pure','Relief (Tapete extra)','Vlies (andere)'];
-const ANSTRICHE_INNEN = ['Brillux Superlux','Brillux Intromatt','Brillux Raulan','Brillux Glemalux','Brillux Sedashine','Brillux Sedagloss','Brillux Sensocryl matt','Brillux Sensocryl seidenmatt','Brillux Sensocryl seidenglänzend'];
+const ANSTRICHE_INNEN = ['Brillux Superlux','Brillux Intromatt','Brillux Raulan','Brillux Glemalux','Brillux Sedashine','Brillux Sedagloss','Brillux Sensocryl matt','Brillux Sensocryl seidenmatt','Brillux Sensocryl seidenglänzend','Brillux Vitalux','Brillux Vitasmart','Brillux Vitasense','Brillux Vitashine','Brillux Vitasil'];
+// Brillux Vita-Reihe (konservierungsmittelfrei): Grundierung Vitabase 9002 und Kleber Vitaglue 9003 gehören dazu
+const istVita = a => /Brillux Vita/.test(a||'');
 const ANSTRICHE_FASSADE = ['Brillux Silicon-Fassadenfarbe','Brillux Fassadenfarbe Acryl','Brillux Fassadenfarbe Silikat'];
 const STANDARD_FASSADE = 'Brillux Silicon-Fassadenfarbe';
 // Raufaser → Intromatt, glatte Flächen (Lightvlies 130, ohne Tapete) → Superlux
@@ -1427,14 +1429,16 @@ async function viewRoom(id){
 
   const opt = (v, t, sel) => `<option value="${esc(v)}" ${sel?'selected':''}>${esc(t)}</option>`;
   const tapetenOptionen = b => opt('', 'Keine Tapete', !b)
-    + BELAEGE.filter(x=>!/^Relief/.test(x)).map(x=>opt(x, x, b===x)).join('')
+    + BELAEGE.filter(x=>!/^Relief/.test(x)).map(x=>opt(x, x===KOMPLETT ? 'Lightvlies + 2× Anstrich (Festpreis)' : x, b===x)).join('')
     + `<optgroup label="Relief (Brillux 3490)">${BELAEGE.filter(x=>/^Relief/.test(x)).map(x=>opt(x, x, b===x)).join('')}</optgroup>`;
   const anstrichOptionen = (liste, a, frei) => {
     const name = x => x.replace('Brillux ','');
-    const std = liste.filter(x=>!/Glemalux|Sedashine|Sedagloss|Sensocryl/.test(x)), latex = liste.filter(x=>!std.includes(x));
+    const vita = liste.filter(istVita);
+    const std = liste.filter(x=>!/Glemalux|Sedashine|Sedagloss|Sensocryl/.test(x) && !istVita(x)), latex = liste.filter(x=>!std.includes(x) && !istVita(x));
     return opt('', 'Kein Anstrich', !a && !frei)
       + (latex.length ? `<optgroup label="Dispersion">${std.map(x=>opt(x, name(x), a===x)).join('')}</optgroup>
          <optgroup label="Latex / Premium">${latex.map(x=>opt(x, name(x), a===x)).join('')}</optgroup>` : std.map(x=>opt(x, name(x), a===x)).join(''))
+      + (vita.length ? `<optgroup label="Vita – konservierungsmittelfrei">${vita.map(x=>opt(x, name(x), a===x)).join('')}</optgroup>` : '')
       + opt('__frei', 'Anderes Produkt …', !!frei);
   };
   function flaecheHtml(key, titel, menge){
@@ -1450,7 +1454,9 @@ async function viewRoom(id){
       ${F ? '' : `<div class="wahl"><span class="wl">Tapete</span>
         <select data-belag="${key}" class="${f.belag?'gesetzt':''}">${tapetenOptionen(f.belag)}</select></div>
       <div class="rollen" id="rl-${key}">${rollenText(f.belag, menge)}</div>`}
-      ${!F && f.belag===KOMPLETT ? `<div class="muted" style="font-size:14px;margin:2px 0 8px">✓ 2× Superlux ist im Festpreis enthalten</div>
+      ${!F && f.belag===KOMPLETT ? `<div class="wahl"><span class="wl">Farbe 2×</span>
+        <select data-an="${key}" class="gesetzt">${['Brillux Superlux', ...ANSTRICHE_INNEN.filter(istVita)].map(x=>opt(x, x.replace('Brillux ',''), (f.anstrich||'Brillux Superlux')===x)).join('')}</select></div>
+      <div class="muted" style="font-size:13px;margin:2px 0 8px">Festpreis gilt für Superlux · andere Farbe: Materialunterschied wird automatisch dazugerechnet${istVita(f.anstrich)?' · Kleber Vitaglue, Grundierung Vitabase':''}</div>
       <div class="wahl"><span class="wl">🎨 Farbton</span>
         <input data-farbe="${key}" value="${esc(f.farbton||'')}" list="farbtoene" autocomplete="off" placeholder="z. B. Weiß oder Nr."></div>` : `
       <div class="wahl"><span class="wl">Anstrich</span>
@@ -2263,12 +2269,18 @@ async function pdfTeilen(el, name){
 function flaechenLeistungen(titel, f, menge){
   if (!f) return [];
   const out = [];
-  for (const v of f.vor||[]) out.push([`${titel}: ${v}`, menge, 'm²', titel, v, 0, {typ:'vor', gruppe:titel, v}]);
+  const vita = istVita(f.anstrich);
+  for (const v of f.vor||[]){
+    const vv = vita && v==='Grundierung';
+    out.push([`${titel}: ${v}${vv?' (Vita)':''}`, menge, 'm²', titel, vv ? 'Grundierung mit Vitabase' : v, 0, {typ:'vor', gruppe:titel, v, vita:vv}]);
+  }
   if (f.belag === KOMPLETT){
-    out.push([`${titel}: ${KOMPLETT}${f.farbton?`, Farbton ${f.farbton}`:''}`, menge, 'm²', titel, `Lightvlies kleben + 2× Superlux${f.farbton?` · ${f.farbton}`:''}`, 1, {typ:'komplett', gruppe:titel}]);
+    const an = f.anstrich || 'Brillux Superlux', nm = an.replace('Brillux ','');
+    out.push([`${titel}: ${KOMPLETT}${an!=='Brillux Superlux'?` – ${nm}`:''}${f.farbton?`, Farbton ${f.farbton}`:''}`, menge, 'm²', titel,
+      `Lightvlies kleben + 2× ${nm}${f.farbton?` · ${f.farbton}`:''}`, 1, {typ:'komplett', gruppe:titel, produkt:an, vita:istVita(an)}]);
     return out;   // Anstrich ist im Festpreis enthalten
   }
-  if (f.belag) out.push([`${titel} tapezieren: ${f.belag}`, menge, 'm²', titel, `Tapezieren: ${f.belag}`, 1, {typ:'tapezieren', gruppe:titel, belag:f.belag}]);
+  if (f.belag) out.push([`${titel} tapezieren: ${f.belag}${vita?' (Vita)':''}`, menge, 'm²', titel, `Tapezieren: ${f.belag}${vita?' mit Vitaglue':''}`, 1, {typ:'tapezieren', gruppe:titel, belag:f.belag, vita}]);
   // Relief „Tapete extra“: Tapete wird je Rolle gesondert berechnet (Rolle 5,33 m², 15 % Verschnitt/Musteransatz)
   if (f.belag === 'Relief (Tapete extra)' && menge > 0)
     out.push(['Relieftapete nach Auswahl, je Rolle', rollenRelief(menge), 'Rolle', titel, 'Relieftapete je Rolle', 1,
@@ -2386,6 +2398,13 @@ const KALK_STANDARD = {
     'Brillux Fassadenfarbe Acryl':   {einheit:'l',  verbrauch:0.155, preis:null},
     'Brillux Fassadenfarbe Silikat': {einheit:'l',  verbrauch:0.18,  preis:null, s:true},
     'Tiefgrund':                     {einheit:'l',  verbrauch:0.175, preis:null},
+    'Brillux Vitalux':   {einheit:'l', verbrauch:0.13,  preis:null},
+    'Brillux Vitasmart': {einheit:'l', verbrauch:0.13,  preis:null},
+    'Brillux Vitasense': {einheit:'l', verbrauch:0.13,  preis:null},
+    'Brillux Vitashine': {einheit:'l', verbrauch:0.145, preis:null},
+    'Brillux Vitasil':   {einheit:'l', verbrauch:0.14,  preis:null},
+    'Vitabase':          {einheit:'l', verbrauch:0.175, preis:null},
+    'Vitaglue':          {einheit:'kg', verbrauch:0.175, preis:null},
     'Spachtelmasse':                 {einheit:'l',  verbrauch:1.0,   preis:null},
     'Raufaser':                      {einheit:'m²', verbrauch:1.10,  preis:null},
     'Lightvlies 130':                {einheit:'m²', verbrauch:1.10,  preis:null},
@@ -2413,6 +2432,8 @@ const KALK_STANDARD = {
     'Tapezieren Raufaser':        {h:0.25, mat:[['Raufaser',1],['Kleister (Raufaser)',1]]},
     'Decke: Lightvlies + 2× Superlux': {fest:true, ep:null, s:true},
     'Wände: Lightvlies + 2× Superlux': {fest:true, ep:null, s:true},
+    'Grundierung (Vita)':         {h:0.02, mat:[['Vitabase',1]], s:true},
+    'Tapezieren Lightvlies 130 (Vita)': {h:0.25, mat:[['Lightvlies 130',1],['Vitaglue',1]], s:true},
     'Tapezieren Lightvlies 130':  {h:0.25, mat:[['Lightvlies 130',1],['Vlieskleber',1]], s:true},
     'Tapezieren Vlies (andere)':  {h:0.30, mat:[['Vlieskleber',1]], s:true},
     'Tapezieren Relief S':        {h:0.20, mat:[['Relief S',1],['Vlieskleber',1.3]], s:true},
@@ -2486,9 +2507,9 @@ function speichereKalk(K){
 function kalkSchluessel(e){
   const m = e.meta || {};
   if (m.typ==='streichen') return `${m.gruppe} streichen ${m.n}×`;
-  if (m.typ==='tapezieren') return `Tapezieren ${m.belag}`;
+  if (m.typ==='tapezieren') return `Tapezieren ${m.belag}` + (m.vita && m.belag==='Lightvlies 130' ? ' (Vita)' : '');
   if (m.typ==='komplett') return `${m.gruppe}: ${KOMPLETT}`;
-  if (m.typ==='vor') return (m.gruppe==='Fassade'||m.gruppe==='Sockel' ? 'außen: ' : '') + m.v;
+  if (m.typ==='vor') return (m.gruppe==='Fassade'||m.gruppe==='Sockel' ? 'außen: ' : '') + m.v + (m.vita ? ' (Vita)' : '');
   return e.arbeit;
 }
 // Einheitspreis berechnen
@@ -2507,7 +2528,17 @@ function kalkuliere(e, K){
     const a = K.leistungen[`${m.gruppe} streichen 1×`], b = K.leistungen[`${m.gruppe} streichen 2×`];
     if (a && b && a.h!=null && b.h!=null) L = {h: b.h + (b.h - a.h), s:true};
   }
-  if (L && L.fest) return L.ep==null ? {key, ep:null, grund:'Festpreis fehlt'} : {key, ep:+L.ep, h:0, lohn:0, mat:0, fehlt:[], schaetz:!!L.s, fest:true};
+  if (L && L.fest){
+    if (L.ep==null) return {key, ep:null, grund:'Festpreis fehlt'};
+    // Festpreis gilt für Superlux + Vlieskleber; anderes Produkt → nur der Materialunterschied kommt dazu
+    let plus = 0; const fehlt = [];
+    if (m.typ==='komplett' && m.produkt && m.produkt!=='Brillux Superlux'){
+      const k = n => { const P = K.produkte[n]; if (!P || P.preis==null){ fehlt.push(n); return 0; } return P.preis * P.verbrauch; };
+      const neu = 2*k(m.produkt) + k(m.vita ? 'Vitaglue' : 'Vlieskleber'), alt = 2*k('Brillux Superlux') + k('Vlieskleber');
+      if (!fehlt.length) plus = (neu - alt) * (1 + K.aufschlag/100) * (1 + K.wg/100);
+    }
+    return {key, ep: Math.round((+L.ep + plus) * 100) / 100, h:0, lohn:0, mat:0, fehlt, schaetz:!!L.s, fest:true};
+  }
   if (!L || L.h==null) return {key, ep:null, grund:'nach Aufwand'};
   if (!K.stundensatz) return {key, ep:null, grund:'Stundensatz fehlt'};
   let mat = 0; const fehlt = [];
@@ -2542,6 +2573,13 @@ const PRODUKT_QUELLE = {
   'Brillux Silicon-Fassadenfarbe': {bez:'Secolux 918',           sorte:'918',  gebinde:'15-l-Eimer',      text:'weiß'},
   'Brillux Fassadenfarbe Acryl':   {bez:'Evocryl 200',           sorte:'200',  gebinde:'15-l-Eimer',      text:'weiß', genau:true},
   'Brillux Fassadenfarbe Silikat': {bez:'Ultrasil HP 1901',      sorte:'1901', gebinde:'15-l-Eimer',      text:'Silikat-Fassadenfarbe, weiß'},
+  'Brillux Vitalux':   {bez:'Vitalux 9000',   sorte:'9000', gebinde:'15-l-Eimer', text:'stumpfmatt, Klasse 2, konservierungsmittelfrei'},
+  'Brillux Vitasmart': {bez:'Vitasmart 9004', sorte:'9004', gebinde:'15-l-Eimer', text:'stumpfmatt, Klasse 3, konservierungsmittelfrei'},
+  'Brillux Vitasense': {bez:'Vitasense 9005', sorte:'9005', gebinde:'15-l-Eimer', text:'stumpfmatt, Klasse 1, konservierungsmittelfrei'},
+  'Brillux Vitashine': {bez:'Vitashine 9006', sorte:'9006', gebinde:'15-l-Eimer', text:'seidenmatt, Klasse 1, konservierungsmittelfrei'},
+  'Brillux Vitasil':   {bez:'Vitasil 9009',   sorte:'9009', gebinde:'15-l-Eimer', text:'Sol-Silikat, Klasse 1, konservierungsmittelfrei'},
+  'Vitabase':          {bez:'Vitabase 9002',  sorte:'9002', gebinde:'10-l-Kanister', text:'Grundierung, transparent, konservierungsmittelfrei'},
+  'Vitaglue':          {bez:'Vitaglue 9003',  sorte:'9003', gebinde:'18-kg-Eimer', text:'Wandbelagskleber, konservierungsmittelfrei'},
   'Tiefgrund':                     {bez:'Lacryl Tiefgrund 595',  sorte:'595',  gebinde:'10-l-Kanister',   text:'transparent'},
   'Haftgrund 3720':                {bez:'Haftgrund 3720',        sorte:'3720', gebinde:'15-l-Eimer',      text:'weiß'},
   'Isogrund 924':                  {bez:'Isogrund 924',          sorte:'924',  gebinde:'10-l-Eimer',      text:'weiß'},
@@ -3140,7 +3178,7 @@ function textVorschlag(e, kat){
   const m = e.meta || {}; let id = '';
   if (m.typ === 'tapezieren' && m.belag === 'Relief (Tapete extra)') id = 'k48';
   else if (m.typ === 'materialverkauf') id = 'k49';
-  else if (m.typ === 'komplett') id = 'k22';
+  else if (m.typ === 'komplett') id = m.produkt==='Brillux Vitasense' ? 'k53' : m.vita ? '' : 'k22';
   else if (m.typ === 'streichen'){
     const pr = m.produkt || '';
     if (m.gruppe === 'Fassade' && /Silicon/.test(pr)) id = 'k33';
@@ -3152,7 +3190,7 @@ function textVorschlag(e, kat){
       'Brillux Sensocryl seidenmatt':'k46','Brillux Sensocryl seidenglänzend':'k47'}[pr] || '';
   } else if (m.typ === 'vor'){
     const aussen = m.gruppe === 'Fassade' || m.gruppe === 'Sockel';
-    id = {'Alte Tapete entfernen':'k04', 'Grundierung': aussen ? 'k32' : 'k07', 'Spachteln Q4':'k12'}[m.v] || '';
+    id = m.vita && m.v==='Grundierung' ? 'k52' : {'Alte Tapete entfernen':'k04', 'Grundierung': aussen ? 'k32' : 'k07', 'Spachteln Q4':'k12'}[m.v] || '';
   } else {
     id = {'Sichtholz schützen':'k51', 'Abdecken / Abkleben':'k01','Türen lackieren':'k28','Fenster lackieren':'k29','Fenster/Türen lackieren':'k30',
           'Tore lackieren':'k31','Heizkörper lackieren':'k25','Tapeten-Eckprofile':'k36'}[e.arbeit] || '';
@@ -3827,7 +3865,7 @@ async function raeumeEinspielen(d){
     for (const k of ['decke','wand']){
       const f = r.flaechen[k] ||= neueFlaeche(), v = pr[k] || {};
       for (const x of v.vor||[]) if (!f.vor.includes(x)) f.vor.push(x);
-      if (!f.anstrich && v.anstrich){ f.anstrich = v.anstrich; f.anzahl = v.anzahl || 2; }
+      if (v.anstrich && (!f.anstrich || v.anstrichFest)){ f.anstrich = v.anstrich; f.anzahl = v.anzahl || 2; f.manuell = true; }
       if (v.belag && (!f.belag || v.belagFest)) f.belag = v.belag;
     }
     r.updated = Date.now();
