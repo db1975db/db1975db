@@ -541,7 +541,7 @@ const VORARBEITEN = ['Alte Tapete entfernen','Untergrund reinigen','Risse ausbes
   'Spachteln Q4','Grundierung','Schimmelbehandlung'];
 const VORARBEITEN_FASSADE = ['Reinigen (Hochdruck)','Algen-/Pilzbehandlung','Risse sanieren','Putz ausbessern',
   'Grundierung','Armierung mit Gewebe'];
-const APP_VERSION = '77';
+const APP_VERSION = '78';
 // Rollengrößen der Tapeten (Brillux) mit Verschnitt; Relief mit Musteransatz
 const RELIEF_ROLLE = {m2:5.33, vs:1.15, mass:'0,53 × 10,05 m'};
 const ROLLEN = {'Raufaser':{m2:17.755, vs:1.10, mass:'0,53 × 33,5 m'}, 'Lightvlies 130':{m2:30, vs:1.10, mass:'0,75 × 40 m'},
@@ -3356,7 +3356,21 @@ async function viewOffer(id){
         if (hat && (m || e.einheit==='psch')) zeilen.push([e, ei, m || (e.einheit==='psch' ? 1 : 0)]); });
       if (!zeilen.length) continue;
       rn++; const raum = {nr:String(rn).padStart(2,'0'), name: r.name || (r.typ==='fassade'?'Fassade':'Raum')};
-      zeilen.forEach(([e,ei,m],j)=>out.push({...preisVon(e, ei, m), raum, nr:`${raum.nr}.${String(j+1).padStart(2,'0')}`}));
+      // Decke + Wände mit gleichem Preis und Text zu einer Position zusammenfassen
+      let rz = zeilen.map(([e,ei,m])=>preisVon(e, ei, m));
+      if (p.dwZusammen !== false){
+        const sig = x => kalkSchluessel(x.e).replace(/^(Decke|Wände):\s*/,'') + '|' + textWahl(x.e) + '|' + x.ep;
+        const neu = [];
+        for (const x of rz){
+          if (x.e.gruppe==='Wände' && x.ep!=null){
+            const d = neu.find(y=>y.e.gruppe==='Decke' && !y.beide && sig(y)===sig(x));
+            if (d){ d.beide = true; d.eis = [d.ei, x.ei]; d.menge = Math.round((d.menge + x.menge)*100)/100; d.gp = Math.round(d.ep*d.menge*100)/100; continue; }
+          }
+          neu.push(x);
+        }
+        rz = neu;
+      }
+      rz.forEach((x,j)=>out.push({...x, raum, nr:`${raum.nr}.${String(j+1).padStart(2,'0')}`}));
     }
     const rest = E.map((e,ei)=>[e,ei]).filter(([e])=>e.katId);
     if (rest.length){ rn++; const raum = {nr:String(rn).padStart(2,'0'), name:'Weitere Leistungen'};
@@ -3378,17 +3392,17 @@ async function viewOffer(id){
     const info = x.eigen!=null ? '✎ eigener Preis'
       : k.ep!=null ? `kalkuliert${k.schaetz?' ⚠️ Schätzwert':''}${k.fehlt?.length?` · ohne Preis: ${k.fehlt.join(', ')}`:''}`
       : (k.grund==='Stundensatz fehlt' ? '⚠️ Stundensatz fehlt (⚙︎ → Kalkulation)' : 'nach Aufwand – Preis eintragen');
-    const titel = (e.gruppe==="Sonstiges" || e.gruppe==='Katalog' || e.gruppe==='Schutz' ? e.kurz : e.arbeit).replace(/Brillux /g,'').replace(/^Decke:/,'Deckenflächen:').replace(/^Wände:/,'Wandflächen:');
+    const titel = (e.gruppe==="Sonstiges" || e.gruppe==='Katalog' || e.gruppe==='Schutz' ? e.kurz : e.arbeit).replace(/Brillux /g,'').replace(/^Decke:/, x.beide ? 'Decken- und Wandflächen:' : 'Deckenflächen:').replace(/^Wände:/,'Wandflächen:');
     const hinweis = x.eigen!=null || k.ep==null || k.schaetz || k.fehlt?.length;
     return `${kopf}<div class="pos">
       <div class="pkopf"><span class="pnr">${x.nr}</span><b class="ptitel">${esc(titel)}</b><b class="pgp" id="gp-${i}">${x.gp!=null?fmt(x.gp)+' €':'–'}</b></div>
       <div class="pzeile">
         <span class="pmenge">${e.einheit==='psch' ? '1 psch' : fmtE(x.menge, e.einheit)}</span>
-        <label class="pep">× <input data-ep="${x.ei}" inputmode="decimal" value="${x.eigen!=null?fmt(x.eigen):''}" placeholder="${k.ep!=null?fmt(k.ep):'EP'}"> €/${einh}</label>
+        <label class="pep">× <input data-ep="${(x.eis||[x.ei]).join(',')}" inputmode="decimal" value="${x.eigen!=null?fmt(x.eigen):''}" placeholder="${k.ep!=null?fmt(k.ep):'EP'}"> €/${einh}</label>
       </div>
-      <div class="muted pinfo" id="info-${i}" ${hinweis?'':'hidden'}>${info}${x.eigen!=null?` <a href="#" data-reset="${x.ei}">zurück auf Kalkulation</a>`:''}</div>
+      <div class="muted pinfo" id="info-${i}" ${hinweis?'':'hidden'}>${info}${x.eigen!=null?` <a href="#" data-reset="${(x.eis||[x.ei]).join(',')}">zurück auf Kalkulation</a>`:''}</div>
       ${!kat.length ? '' : e.katId ? `<div class="pinfo"><span class="muted">Text aus dem Leistungskatalog ·</span> <a href="#" data-xdel="${e.extraIdx}">Position entfernen</a></div>`
-        : `<label class="ptext"><select data-tx="${x.ei}" aria-label="Langtext"><option value="">Langtext: keiner</option>${kat.filter(t=>t.einheit===e.einheit).map(t=>`<option value="${t.id}" ${textWahl(e)===t.id?'selected':''}>${esc(t.kurz)}</option>`).join('')}</select></label>`}
+        : `<label class="ptext"><select data-tx="${(x.eis||[x.ei]).join(',')}" aria-label="Langtext"><option value="">Langtext: keiner</option>${kat.filter(t=>t.einheit===e.einheit).map(t=>`<option value="${t.id}" ${textWahl(e)===t.id?'selected':''}>${esc(t.kurz)}</option>`).join('')}</select></label>`}
     </div>${fuss}`;
   };
   let positionen_cache = [];
@@ -3402,6 +3416,7 @@ async function viewOffer(id){
       <div class="card">
         <h2>Positionen</h2>
         <label style="display:flex;gap:10px;align-items:center;font-size:15px;margin:-4px 0 6px"><input type="checkbox" id="nachR" ${nachRaeumen()?'checked':''} style="width:22px;height:22px"> Nach Räumen gliedern</label>
+        ${nachRaeumen() ? `<label style="display:flex;gap:10px;align-items:center;font-size:15px;margin:0 0 6px"><input type="checkbox" id="dwZ" ${p.dwZusammen!==false?'checked':''} style="width:22px;height:22px"> Decke + Wände zusammen (bei gleichem Preis)</label>` : ''}
         ${E.length ? pos.map(zeile).join('') : `<p class="muted" style="margin:0">Noch keine Arbeiten ausgewählt.</p>`}
         ${kat.length ? `<div class="pos"><div class="row" style="align-items:center">
           <select id="xKat" style="flex:3"><option value="">+ Position aus dem Leistungskatalog …</option>${KATALOG_GRUPPEN.map(g=>{ const l = kat.filter(t=>t.gruppe===g);
@@ -3452,7 +3467,7 @@ async function viewOffer(id){
       let kurz = t ? t.kurz : (e.gruppe==='Sonstiges' || e.gruppe==='Katalog' || e.gruppe==='Schutz' ? e.kurz : e.arbeit);
       // Decken- und Wandflächen deutlich kennzeichnen (Kurztext + erste Zeile Langtext)
       if (e.gruppe==='Decke' || e.gruppe==='Wände'){
-        const fl = e.gruppe==='Decke' ? 'Deckenflächen' : 'Wandflächen';
+        const fl = x.beide ? 'Decken- und Wandflächen' : e.gruppe==='Decke' ? 'Deckenflächen' : 'Wandflächen';
         kurz = kurz.replace(/^(Decke|Wände):\s*/, '').replace(/,\s*(Decken|Wände|Deckenflächen|Wandflächen)$/, '') + ', ' + fl;
         if (lang){ if (/^(Decken|Wand)?[Ff]lächen\b/.test(lang)) lang = lang.replace(/^(Decken|Wand)?[Ff]lächen/, fl); else lang = fl + ':\n' + lang; }
       }
@@ -3482,14 +3497,15 @@ async function viewOffer(id){
   }
   function bind(){
     $$('[data-ep]').forEach(inp=>inp.oninput=()=>{
-      const e = E[+inp.dataset.ep], v = num(inp.value);
-      if (v==null) delete p.preise[posKey(e)]; else p.preise[posKey(e)] = v;
-      $$(`[data-ep="${inp.dataset.ep}"]`).forEach(o=>{ if (o!==inp) o.value = inp.value; });
+      const ids = inp.dataset.ep.split(',').map(Number), v = num(inp.value);
+      for (const ei of ids){ const e = E[ei]; if (v==null) delete p.preise[posKey(e)]; else p.preise[posKey(e)] = v; }
+      $$('[data-ep]').forEach(o=>{ if (o!==inp && o.dataset.ep.split(',').some(z=>ids.includes(+z))) o.value = inp.value; });
       speichern(); aktualisieren();
     });
-    $$('[data-reset]').forEach(a=>a.onclick=ev=>{ ev.preventDefault(); delete p.preise[posKey(E[+a.dataset.reset])]; speichern(); render(); });
-    $$('[data-tx]').forEach(s=>s.onchange=()=>{ p.texte[posKey(E[+s.dataset.tx])] = s.value; $$(`[data-tx="${s.dataset.tx}"]`).forEach(o=>o.value = s.value); speichern(); });
+    $$('[data-reset]').forEach(a=>a.onclick=ev=>{ ev.preventDefault(); for (const ei of a.dataset.reset.split(',')) delete p.preise[posKey(E[+ei])]; speichern(); render(); });
+    $$('[data-tx]').forEach(s=>s.onchange=()=>{ for (const ei of s.dataset.tx.split(',')) p.texte[posKey(E[+ei])] = s.value; $$(`[data-tx="${s.dataset.tx}"]`).forEach(o=>o.value = s.value); speichern(); render(); });
     $('#nachR').onchange = e => { p.nachRaeumen = e.target.checked; speichern(); render(); };
+    const dw = $('#dwZ'); if (dw) dw.onchange = e => { p.dwZusammen = e.target.checked; speichern(); render(); };
     $$('[data-xdel]').forEach(a=>a.onclick=ev=>{ ev.preventDefault(); p.extra.splice(+a.dataset.xdel,1); p.preise = Object.fromEntries(Object.entries(p.preise).filter(([k])=>!k.startsWith('kat|'))); speichern(); sammle(); render(); });
     const xAdd = $('#xAdd');
     if (xAdd) xAdd.onclick = ()=>{ const kid = $('#xKat').value; if (!kid){ toast('Bitte eine Leistung wählen'); return; }
