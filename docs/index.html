@@ -541,7 +541,7 @@ const VORARBEITEN = ['Alte Tapete entfernen','Untergrund reinigen','Risse ausbes
   'Spachteln Q4','Grundierung','Schimmelbehandlung'];
 const VORARBEITEN_FASSADE = ['Reinigen (Hochdruck)','Algen-/Pilzbehandlung','Risse sanieren','Putz ausbessern',
   'Grundierung','Armierung mit Gewebe'];
-const APP_VERSION = '76';
+const APP_VERSION = '77';
 // Rollengrößen der Tapeten (Brillux) mit Verschnitt; Relief mit Musteransatz
 const RELIEF_ROLLE = {m2:5.33, vs:1.15, mass:'0,53 × 10,05 m'};
 const ROLLEN = {'Raufaser':{m2:17.755, vs:1.10, mass:'0,53 × 33,5 m'}, 'Lightvlies 130':{m2:30, vs:1.10, mass:'0,75 × 40 m'},
@@ -2982,11 +2982,12 @@ function kalkNachtrag(d){
     const e = kat.find(x => x.id === pa.id) || kat.find(x => pa.kurz && x.kurz === pa.kurz);
     if (!e){
       // neue Leistung anhängen
-      if (pa.neu && pa.id && pa.kurz){ const {neu, ersetzen, ...rest} = pa; kat.push(rest); geaendert.push(pa.kurz + ' (neu)'); }
+      if (pa.neu && pa.id && pa.kurz){ const {neu, ersetzen, setzen, ...rest} = pa; kat.push(rest); geaendert.push(pa.kurz + ' (neu)'); }
       continue;
     }
     if (pa.mat) e.mat = pa.mat;
     if (pa.gruppe && KATALOG_GRUPPEN.includes(pa.gruppe)) e.gruppe = pa.gruppe;
+    if (pa.setzen){ for (const f of ['kurz','lang','einheit','h','mat']) if (pa[f] !== undefined) e[f] = pa[f]; }
     for (const [a, b] of pa.ersetzen || []) for (const f of ['kurz','lang']) if (typeof e[f] === 'string') e[f] = e[f].split(a).join(b);
     geaendert.push(e.kurz);
   }
